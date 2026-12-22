@@ -186,3 +186,5 @@ html[dir=rtl] body :is(h1,h2,h3,#brand,#dock button,.action,#task strong,#raid s
 .mission em{height:auto;margin-inline-start:auto;background:none;border:0;color:var(--gold);font-style:normal;white-space:nowrap}
 .vista{height:105rem;background:linear-gradient(transparent 20%,#050e1cde),url(assets/crown.webp) center 38%/cover;display:flex;align-items:end;justify-content:center;padding:10rem;color:var(--gold);font:22rem var(--font);border:1rem solid #be9455}
 @media (orientation:portrait){.choices.provinces{grid-template-columns:repeat(2,1fr)}#task{max-width:52vw}}
+#squad button{padding-inline:7rem}
+@media(max-aspect-ratio:1.6){#squad{max-width:92vw;white-space:normal}}

@@ -143,11 +143,11 @@ function scenery(list){
    if(e.meter)bar(e.x,e.y+44,Math.abs(e.meter),1,e.meter<0,138)
   }})
  }
- for(let b of g.b)if(b.k!==16&&inView(b,230)){
+ for(let b of g.b)if(visible(b)&&b.k!==16&&inView(b,230)){
   shadow(b.x,b.y,sizes[b.k]*1.18)
   if(isSeat(b)&&b.lv===3)c.drawImage(square,b.x-131,b.y-83,262,161)
  }
- for(let b of g.b)if(isSeat(b)&&inView(b,450)){
+ for(let b of g.b)if(visible(b)&&isSeat(b)&&inView(b,450)){
   let side=b.red?-1:1
   for(let [i,dx,dy,w] of [[15,-270,175,65],[15,-329,119,42],[14,-64,70,73]]){
    let x=b.x+dx*side,y=b.y+dy+3*Math.sin(time*.45+dx)

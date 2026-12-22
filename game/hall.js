@@ -1,6 +1,6 @@
 'use strict'
 let chapter=chapterOf(Math.min(24,Object.keys(book.stars).length+1)),selectedMission=1,warMap=0
-let setup={mode:0,difficulty:2,map:0,lord:0},recruitPage=0,slotId=0
+let setup={mode:0,difficulty:2,map:0,lord:0,fog:false},recruitPage=0,slotId=0
 const totalStars=()=>Object.values(book.stars).reduce((a,b)=>a+b,0)
 function changeRealm(state){
  cancel();g=state;speed=1;acc=0;formation=0;lastArchive=g.t;recruitPage=0
@@ -58,7 +58,7 @@ function gamePanel(d){
   let details=[['Hold every estate for one minute or destroy the rival hall.','احتفظ بالإقطاعيات لدقيقة أو دمّر مقر الخصم.'],['Destroy the rival hall.','دمّر مقر الخصم.'],['Repel ever stronger armies.','صدّ جيوشًا تزداد قوة.'],['Build freely without enemies.','ابنِ بحرية دون أعداء.'],['Breach a fortified castle with a siege army.','اقتحم قلعة محصّنة بجيش حصار.'],objectiveLabels.wealth,['Take the province by destroying its hall.','استولِ على المقاطعة بتدمير مقرّها.']]
   return [label(games[mode]),para(label(details[mode]))+
     lineRow(L('Battlefield','الميدان'),mode===6?label(regions[map]):btn(label(regions[map]),'maps'))+
-    (![3,5].includes(mode)?lineRow(L('Opponent','الخصم'),btn(label(lords[lord]),'lord'))+lineRow(L('Difficulty','الصعوبة'),btn(label(levels[difficulty]),'difficulty:0')):'')+
+    (![3,5].includes(mode)?lineRow(L('Fog of war','ضباب الحرب'),chip(setup.fog?L('On','مفعّل'):L('Off','مغلق'),'fog',setup.fog))+lineRow(L('Opponent','الخصم'),btn(label(lords[lord]),'lord'))+lineRow(L('Difficulty','الصعوبة'),btn(label(levels[difficulty]),'difficulty:0')):'')+
     actions(btn('Back',mode===6?'war':'new'),btn('Begin','launch','primary'))+replacement()]
  }
  case 'maps':return [L('Battlefield','الميدان'),'<div class="choices provinces">'+regions.map((r,i)=>chip(label(r),'region:'+i,i===setup.map)).join('')+'</div>']
@@ -117,6 +117,7 @@ function hallAction(a,i){
   }break
   case 'newcycle':book.stars={};book.choices={};book.times={};book.cycle++;chapter=0;saveBook();show('story');break
   case 'setup':setup.mode=i;show('setup');break
+  case 'fog':setup.fog=!setup.fog;show('setup');break
   case 'lord':setup.lord=(setup.lord+1)%8;show('setup');break
   case 'difficulty':setup.difficulty=(setup.difficulty+1)%5;show(i?'brief':'setup');break
   case 'region':setup.map=i;show('setup');break

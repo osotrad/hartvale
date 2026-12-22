@@ -27,14 +27,14 @@ function slots(units,p,form=0){
  let us=[...units].sort((a,b)=>a.kind-b.kind||a.id-b.id)
  let x=0,y=0
  for(let u of us){x+=u.x;y+=u.y}
- let angle=Math.atan2(p.y-y/us.length,p.x-x/us.length)
+ let angle=p.angle??Math.atan2(p.y-y/us.length,p.x-x/us.length)
  let dx=Math.cos(angle),dy=Math.sin(angle)
  if(form!==2)us.sort((a,b)=>a.kind-b.kind||((a.y-b.y)*dx-(a.x-b.x)*dy))
- let width=form===0?Math.min(10,us.length):Math.ceil(Math.sqrt(us.length))
+ let width=p.width|| (form===0?Math.min(10,us.length):Math.ceil(Math.sqrt(us.length)))
  return us.map((u,i)=>{
   let lateral=(i%width-(Math.min(width,us.length-Math.floor(i/width)*width)-1)/2)*32
   let depth=Math.floor(i/width)*35
-  if(form===2){lateral=Math.ceil(i/2)*(i%2?-1:1)*27;depth=Math.ceil(i/2)*24}
+  if(form===2&&!p.width){lateral=Math.ceil(i/2)*(i%2?-1:1)*27;depth=Math.ceil(i/2)*24}
   return {u,x:clamp(p.x-depth*dx-lateral*dy,100,MW-100),y:clamp(p.y-depth*dy+lateral*dx,110,MH-110)}
  })
 }
@@ -158,6 +158,7 @@ class Realm{
   u.jobs=[];u.patrol=null;this.assign(u,job)
  }
  assign(u,job){
+  u.post=job.post||0;u.facing=job.facing??null;u.garrison=0
   u.home={x:job.x,y:job.y};u.cmd=job.cmd;u.focus=job.focus||0;u.pace=job.pace||marchSpeeds[u.kind]
   u.path=[];u.aim=0;u.scan=0;u.plan=null;u.walk=false;u.waitPath=0
  }
@@ -167,7 +168,7 @@ class Realm{
   for(let {u,x,y} of slots(us,p,formation)){
    let m=nav(this,u.red)
    if(m[cell(x,y)])({x,y}=at(free(m,{x,y})))
-   this.issue(u,{x,y,cmd,focus,pace},append)
+   this.issue(u,{x,y,cmd,focus,pace,facing:p.angle==null?null:Math.cos(p.angle)},append)
   }
   if(!us[0].red){
    this.effect(cmd==='attack'?'strike':'flag',p,1.25)
@@ -180,13 +181,18 @@ class Realm{
   for(let red of this.foe?[false,true]:[false]){
    let h=this.side(red),s=h.stock,old=s.slice(),tally=k=>this.count(k,red)
    let bonus=!red&&this.boons.includes(0)?1.5:1
-   s[1]+=2+Math.round(6*bonus*tally(2));s[2]+=Math.round(4*bonus*tally(3))
+   s[1]+=2
+   for(let b of this.b)if(b.red===red&&b.active){
+    if(b.k===2)ship(this,b,1,Math.round(6*bonus*b.lv))
+    if(b.k===3)ship(this,b,2,Math.round(4*bonus*b.lv))
+    if(b.k===14)ship(this,b,3,6*b.lv*(this.config?.mission===11?.5:1))
+   }
    for(let [i,e] of this.estates.entries())if(e.owner===(red?-1:1))s[estateRes[i]]+=i===1?4:7
    s[4]+=4*tally(4)
    let amount=Math.min(s[4],4*tally(5));h.flour+=amount;s[4]-=amount
    amount=Math.min(h.flour,4*tally(6));h.flour-=amount
    if(!red)this.baked=(this.baked||0)+Math.floor(amount*4.5)
-   s[3]+=Math.floor((Math.floor(amount*4.5)+6*tally(14))*(this.config?.mission===11?.5:1))
+   if(amount)ship(this,this.b.find(b=>b.red===red&&b.k===6&&b.active),3,Math.floor(amount*4.5*(this.config?.mission===11?.5:1)))
    let morale=produceGoods(this,red,h,s,tally)
    amount=Math.min(Math.floor(s[1]/2),tally(10));s[1]-=amount*2;s[5]+=amount*2
    s[0]+=Math.floor(s[6]*[0,.32,.59][h.tax])+4*tally(7)
@@ -235,7 +241,7 @@ class Realm{
   let h=this.enemy,s=h.stock,home=this.foe
   let roster=this.b.filter(b=>b.red),reserve=this.u.filter(u=>u.red&&!u.raid&&!u.scout)
   let have=k=>roster.filter(b=>b.k===k).length
-  let threat=this.soldiers.filter(u=>dist(u,home)<620).sort((a,b)=>dist(a,home)-dist(b,home))[0]
+  let threat=this.soldiers.filter(u=>(!this.config?.fog||u.exposed)&&dist(u,home)<620).sort((a,b)=>dist(a,home)-dist(b,home))[0]
   let plan=[14,3,7,8,14,1,2,9,4,5,6,10,1,11,8,9,15,7,3,1,9,8,9,7]
   if(threat&&have(8))plan=[14,3,8,9,2,...plan.filter(k=>k!==9),9,9,9]
   plan=rivalPlan(this,plan)
@@ -286,7 +292,7 @@ class Realm{
    }
    this.scout=this.t+115
   }
-  if(!this.raid&&this.t>=this.next){
+  if(!this.raid&&this.t>=this.next&&!(this.truce>this.t)){
    if(reserve.length>=2){
     let n=Math.min(reserve.length,6+this.wave*4+(this.mode===1?4:0))
     let siege=reserve.filter(u=>u.kind===2).slice(0,Math.floor((1+this.wave)/2))
@@ -309,7 +315,7 @@ class Realm{
  }
  danger(i){
   let e=this.estates[i]
-  return this.soldiers.filter(u=>dist(u,e)<410).length+3*this.b.filter(b=>!b.red&&b.k===9&&dist(b,e)<480).length
+  return this.soldiers.filter(u=>(!this.config?.fog||u.exposed)&&dist(u,e)<410).length+3*this.b.filter(b=>!b.red&&(!this.config?.fog||b.exposed)&&b.k===9&&dist(b,e)<480).length
  }
  capture(dt){
   for(let [i,e] of this.estates.entries()){
@@ -331,7 +337,7 @@ class Realm{
   let target=position(a,b)
   if(kind)this.effect(kind===2?'rock':'arrow',{x:a.x,y:a.y-(a.k!=null?53:17)},kind===2?.66:.24,{x:target.x,y:target.y-12})
   else this.effect('cut',target,.24)
-  b.hp-=damage
+  b.hp-=b.garrison?damage*.5:damage
   if(b.k!=null&&a.kind!=null){
    for(let u of this.u)if(u.red===b.red&&u.cmd==='guard'&&dist(u,b)<315&&dist(u,a)<450){
     u.retaliate=a.id;u.alertUntil=this.t+5
@@ -399,6 +405,13 @@ class Realm{
    if(!u.walk)u.speed=0
    u.wait-=dt;u.swing=(u.swing||0)-dt;u.walk=false;u.scan-=dt
    let {red,kind}=u,range=types[kind][1],m=nav(this,red)
+   if(u.post){
+    let fort=byId.get(u.post)
+    if(!fort||fort.hp<=0||!fort.active){u.post=0;u.garrison=0;this.arrive(u)}
+    else if(u.garrison||edge(u,fort)<38){
+     u.cmd='hold';u.garrison=fort.id;range+=74
+    }
+   }
    let focus=byId.get(u.focus)
    if(u.focus&&(!focus||focus.hp<=0)){
     u.focus=0;u.aim=0
@@ -470,6 +483,7 @@ class Realm{
   }
  }
  arrive(u){
+  if(u.facing)u.face=Math.sign(u.facing)
   if(u.jobs.length)this.assign(u,u.jobs.shift())
   else if(u.patrol){let p=u.patrol.shift();u.patrol.push(p);this.assign(u,{...p,cmd:'advance'})}
   else {u.cmd='guard';u.home={x:u.x,y:u.y};u.plan=null;u.path=[];u.focus=0;u.scan=0}
@@ -487,10 +501,11 @@ class Realm{
  tick(dt){
   if(this.end||this.pending)return
   let prev=this.t;this.t+=dt
-  this.produce(dt)
+  this.produce(dt);advanceFreight(this,dt)
+  if(Math.floor(prev*3)!==Math.floor(this.t*3))reveal(this)
   if(Math.floor(prev/6)!==Math.floor(this.t/6))this.harvest()
   if(this.foe&&this.t>=this.thinkAt){this.thinkAt=this.t+(this.config?[8,6,4,3,2][this.difficulty]:(this.mode===1?3:5));this.think()}
-  this.capture(dt);this.fight(dt)
+  this.capture(dt);if(!(this.truce>this.t))this.fight(dt)
   if(Math.floor(prev)!==Math.floor(this.t))support(this)
   if(this.config)checkBattle(this,dt)
   for(let f of this.fx)f.life-=dt

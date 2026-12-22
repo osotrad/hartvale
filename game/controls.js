@@ -1,6 +1,20 @@
 'use strict'
 let picked=new Set(),box=null,boxTool=false,formation=0,advance=false,additive=false,queuing=false
-let patrol=false
+let patrol=false,deployLine=false,linePreview=null
+function dragOrder(v,x,y){
+ let a=point(v.sx,v.sy),b=point(x,y)
+ return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,width:clamp(Math.round(dist(a,b)/32)+1,1,picked.size),angle:Math.atan2(b.y-a.y,b.x-a.x)-Math.PI/2}
+}
+function garrisonAt(fort){
+ let archers=chosen().filter(u=>[1,7,8].includes(u.kind))
+ let seats=4-g.u.filter(u=>u.post===fort.id).length
+ if(!archers.length||seats<=0){notice(L('Needs archers and an empty post','يلزم رماة وموقع شاغر'));return}
+ for(let u of archers.slice(0,seats)){
+  let p=at(free(nav(g,false),position(u,fort)))
+  g.issue(u,{...p,cmd:'move',post:fort.id})
+ }
+ notice(L('Archers moving to the parapet','يتقدّم الرماة نحو الشرفات'))
+}
 let previousTap=null,drag='',touches=new Map(),holdTimer,keys=new Set(),lastGroup={}
 function chosen(){return g.soldiers.filter(u=>picked.has(u.id))}
 function withinBox(u){
@@ -14,7 +28,7 @@ function selectUnits(units,add=false){
   if(add&&units.length===1&&next.has(u.id))next.delete(u.id)
   else next.add(u.id)
  }
- picked=next;boxTool=false;advance=false;patrol=false
+ picked=next;deployLine=false;linePreview=null;boxTool=false;advance=false;patrol=false
  if(!picked.size){additive=false;queuing=false}
  if(mode)cancel()
  updateSquad()
@@ -31,7 +45,7 @@ function updateSquad(){
  let button=(t,a,on=false)=>'<button data-a="'+a+'" class="'+(on?'lit':'')+'">'+t+'</button>'
  let content=button(icon(13,32)+us.length,'center')+
   button(formations[formation],'form')+button('Attack move','advance',advance)+button('Hold','hold',us.every(u=>u.cmd==='hold'))+
-  button('Patrol','patrol',patrol)+button('Stop','stop')+button('Shift','shift',queuing)+button('×','clear')
+  button('Patrol','patrol',patrol)+button('Stop','stop')+button('Shift','shift',queuing)+button('↔','face',deployLine)+button('↩','retreat')+button('×','clear')
  content+='<small>'+counts.map((v,i)=>v?v+' '+(['swords','bows','siege'][i]||tr(troopNames[i])):'').filter(Boolean).join(' · ')+
  (patrol?' &nbsp; | &nbsp; Choose patrol end':queuing?' &nbsp; | &nbsp; Queue orders':advance?' &nbsp; | &nbsp; Choose attack path':' &nbsp; | &nbsp; Tap ground to march')+'</small>'
  if(el.dataset.state!==content){el.innerHTML=content;el.dataset.state=content;localize(el)}
@@ -49,6 +63,8 @@ function controls(a){
   case 'advance':advance=!advance;patrol=false;break
   case 'patrol':patrol=!patrol;advance=false;break
   case 'shift':queuing=additive=!queuing;break
+  case 'face':deployLine=!deployLine;notice(L('Drag the front rank across open ground','اسحب الصف الأمامي فوق أرض خالية'));break
+  case 'retreat':g.order(chosen(),{x:g.keep.x+145,y:g.keep.y},'move',1);break
   case 'clear':selectUnits([]);break
   case 'stop':case 'hold':
    for(let u of chosen())g.issue(u,{x:u.x,y:u.y,cmd:a==='stop'?'guard':'hold'})
@@ -61,13 +77,13 @@ function controls(a){
 function hitObject(p,redOnly=false){
  let best=Infinity,object=null
  for(let u of g.u){
-  if(redOnly&&!u.red)continue
+  if(!visible(u)||redOnly&&!u.red)continue
   let d=dist(p,{x:u.x,y:u.y-16})/Math.max(25,14/Z)
   if(d<=1.18&&d<best){best=d;object=u}
  }
  if(object)return object
  for(let b of g.b){
-  if(redOnly&&!b.red)continue
+  if(!visible(b)||redOnly&&!b.red)continue
   let w=sizes[b.k]
   let d=b.k===16?dist({x:p.x,y:p.y+17},position({x:p.x,y:p.y+17},b))/22:dist(p,{x:b.x,y:b.y-w*.25})/(w*.52)
   if(d<=1.1&&d<best){best=d;object=b}
@@ -75,6 +91,10 @@ function hitObject(p,redOnly=false){
  return object
 }
 function orderAt(p,append=false){
+ let fort=hitObject(p)
+ if(fort&&!fort.red&&fort.active&&[9,15,16,29,30].includes(fort.k)&&chosen().some(u=>[1,7,8].includes(u.kind))){
+  garrisonAt(fort);return
+ }
  let target=hitObject(p,true)
  if(!target&&(overWater(p.x,p.y)||wild(p.x,p.y))){
   let q=at(free(nav(g,false),p))
@@ -149,9 +169,9 @@ function bindInput(){
   let x=e.clientX,y=e.clientY
   touches.set(e.pointerId,{x,y,sx:x,sy:y})
   clearTimeout(holdTimer)
-  if(touches.size>1){drag='pinch';box=null;return}
+  if(touches.size>1){drag='pinch';box=null;linePreview=null;return}
   drag=''
-  if(!mode&&e.pointerType!=='mouse')holdTimer=setTimeout(()=>{
+  if(!mode&&!deployLine&&e.pointerType!=='mouse')holdTimer=setTimeout(()=>{
    if(!drag&&touches.size===1){drag='box';box={x,y,X:x,Y:y};notice('Drag to select')}
   },320)
  }
@@ -166,8 +186,9 @@ function bindInput(){
   }else{
    if(!drag&&Math.hypot(x-v.sx,y-v.sy)>6){
     clearTimeout(holdTimer)
-    drag=!mode&&(boxTool||e.pointerType==='mouse'&&e.buttons===1&&!keys.has('Space'))?'box':'pan'
+    drag=picked.size&&!mode&&(deployLine||e.pointerType==='mouse'&&e.buttons===2)?'deploy':!mode&&(boxTool||e.pointerType==='mouse'&&e.buttons===1&&!keys.has('Space'))?'box':'pan'
    }
+   if(drag==='deploy')linePreview=dragOrder(v,x,y)
    if(drag==='box')box={x:v.sx,y:v.sy,X:x,Y:y}
    if(drag==='pan'){cam.x-=(x-v.x)/Z;cam.y-=(y-v.y)/Z;constrain()}
   }
@@ -176,13 +197,16 @@ function bindInput(){
  canvas.onpointerup=e=>{
   clearTimeout(holdTimer)
   if(!touches.delete(e.pointerId))return
-  if(drag==='box'){
+  if(drag==='deploy'&&linePreview){
+   g.order(chosen(),linePreview,advance?'advance':'move',0,queuing||e.shiftKey)
+   linePreview=null;deployLine=false;advance=false;updateSquad();save()
+  }else if(drag==='box'){
    selectUnits(g.soldiers.filter(withinBox),e.shiftKey||additive)
    box=null;notice(picked.size?picked.size+' selected':'No soldiers in selection')
   }else if(!drag&&!dialog){fieldTap(e);save()}
   ghost=null
  }
- canvas.onpointercancel=e=>{touches.delete(e.pointerId);clearTimeout(holdTimer);box=null;drag='pinch'}
+ canvas.onpointercancel=e=>{touches.delete(e.pointerId);clearTimeout(holdTimer);box=null;linePreview=null;drag='pinch'}
  canvas.onwheel=e=>{e.preventDefault();zoom(e.clientX,e.clientY,Math.exp(-e.deltaY*.001))}
  let mini=$('mini')
  function mapPoint(e){

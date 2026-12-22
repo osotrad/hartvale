@@ -137,6 +137,13 @@ function structure(b){
 }
 function person(u){
  let {kind,x,y,red,walk,face}=u
+ if(u.garrison){
+  let wall=g.b.find(b=>b.id===u.garrison)
+  if(wall){
+   let anchor=position(u,wall)
+   x=anchor.x+((u.id%4)-1.5)*13;y=anchor.y-(wall.k===16?32:62)
+  }
+ }
  let step=Math.floor(u.stride/6)%4,act=u.swing>.08,selected=picked.has(u.id)
  shadow(x,y,kind===2?49:25)
  if(selected||withinBox(u)){
@@ -177,6 +184,12 @@ function render(){
  c.setTransform(Z*D,0,0,Z*D,(W/2-cam.x*Z)*D,(H/2-cam.y*Z)*D)
  let list=[]
  scenery(list)
+ if(linePreview){
+  for(let p of slots(chosen(),linePreview,0))oval(p.x,p.y,10,6,nav(g,false)[cell(p.x,p.y)]?'#f47757':'#beff86','#29412a',1)
+  let {x,y,angle}=linePreview
+  line(x,y,x+Math.cos(angle)*73,y+Math.sin(angle)*73,'#f9ffac',4)
+  for(let a of [-.55,.55])line(x+Math.cos(angle)*73,y+Math.sin(angle)*73,x+Math.cos(angle)*73-23*Math.cos(angle+a),y+Math.sin(angle)*73-23*Math.sin(angle+a),'#f9ffac',4)
+ }
  if(picked.size&&ghost&&!mode&&!box&&inView(ghost,0)){
   let aim=hitObject(ghost,true)
   if(aim)oval(aim.x,aim.y,32,15,'#ff684d',2/Z)
@@ -196,7 +209,7 @@ function render(){
   c.restore()
  }
  for(let b of g.b){
-  if(!inView(b,245))continue
+  if(!visible(b)||!inView(b,245))continue
   if(mode==='place'&&[9,15].includes(pick)&&[9,0,15,12].includes(b.k)){
    let r=fortRange(b);oval(b.x,b.y,r,r,b.red?'#df463130':'#ffcf6030');oval(b.x,b.y,r,r,'#ffe4a7a0',2)
   }
@@ -211,12 +224,20 @@ function render(){
    }
   }
  }
- for(let u of g.u)if(inView(u))list.push({y:u.y,draw:()=>person(u)})
+ for(let u of g.u)if(visible(u)&&inView(u))list.push({y:u.y+(u.garrison?130:0),draw:()=>person(u)})
+ for(let cart of g.carts||[])if(inView(cart)&&(!g.config?.fog||!cart.red||g.soldiers.some(u=>dist(u,cart)<400))){
+  let {x,y,face,cargo}=cart
+  list.push({y,draw:()=>{
+   shadow(x,y,22);stamp(sheets.people[12],x,y,27,31,face||1)
+   stamp(sheets.icons[cargo],x,y-32,18,18)
+  }})
+ }
  if(g.wagon){
   let w=g.wagon
   list.push({y:w.y,draw:()=>{oval(w.x,w.y,215,215,'#f9df8825','#ffdf77',2);stamp(sheets.guild[8],w.x,w.y,59,52);bar(w.x,w.y-54,w.hp,160,false,54)}})
  }
  list.sort((a,b)=>a.y-b.y).forEach(e=>e.draw())
+ fogLayer()
  if(g.rally)banner(g.rally.x,g.rally.y,'#1445ad',46)
  for(let f of g.fx)drawEffect(f)
  for(let i=0;i<5;i++){

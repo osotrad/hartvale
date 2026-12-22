@@ -33,6 +33,12 @@ function hud(){
  $('raid').innerHTML=icon(9,38)+'<div><strong>'+(g.mode===3?'Free build':g.raid?'On the march':'Redspire')+'</strong><span>'+(g.mode===3?'Peace':g.raid?g.raiders.length+' troops':g.b.filter(b=>b.red&&!b.left).length+' sites')+'</span></div>'
  if(g.config){
   $('task').innerHTML=icon(11,42)+'<div><strong>'+titleOf(g)+'</strong><small>'+ (g.goal?goalText(g.goal):label(regions[regionId]))+'</small></div>'
+  if(g.config.fog&&g.foe){
+   $('raid').querySelector('span').textContent=g.u.filter(u=>u.red&&visible(u)).length+' '+L('spotted','مرصود')
+   $('raid').querySelector('strong').textContent=label(lords[g.lord])
+  }
+  if(g.truce>g.t)$('raid').querySelector('span').textContent=clock(g.truce-g.t)
+  if(!g.foe&&g.goal)$('raid').querySelector('strong').textContent=L('Settlement','المستوطنة')
   if(g.foe&&!g.raid)$('raid').querySelector('strong').textContent=label(lords[g.lord])
  }
  $('training').hidden=!g.queue.length
@@ -55,8 +61,10 @@ function chart(el,mini){
   }
  }
  for(let o of [...g.b,...g.u]){
+  if(!visible(o)&&!(o.discovered&&o.k!=null))continue
   let unit=o.kind!=null,r=(unit?26:isSeat(o)?83:36)*(mini?1.25:1)
   ctx.fillStyle=o.red?unit?'#ff7052':'#cf3622':picked.has(o.id)?'#adff7a':isSeat(o)?'#fff1b4':unit?'#60d8ff':'#266fdd'
+  if(!visible(o))ctx.fillStyle='#b8a794'
   ctx.strokeStyle='#160f0b';ctx.lineWidth=mini?10:6
   if(o.k===16){ctx.beginPath();ctx.moveTo(o.a.x,o.a.y);ctx.lineTo(o.b.x,o.b.y);ctx.stroke();continue}
   ctx.fillRect(o.x-r,o.y-r,2*r,2*r);ctx.strokeRect(o.x-r,o.y-r,2*r,2*r)
@@ -128,6 +136,11 @@ function show(d){
   body=grid(resources.map((r,i)=>row(icon(i,42),r+' <b>'+s[i]+'</b>'+(g.delta?'<span class="'+(g.delta[i]<0?'bad':'good')+'">'+(g.delta[i]>0?'+':'')+g.delta[i]+'</span>':''))))+para('Flour · '+g.flour+' &nbsp; / &nbsp; Idle workers · '+g.idle)+
    para('Green and red numbers show the change at the last harvest. Every six seconds, fields yield wheat, windmills grind flour and bakeries make bread. The hall supplies 2 timber. Smithies turn timber into steel.')+
    para('Tap buildings to upgrade, repair or suspend work. New villagers fill open jobs automatically.')+actions(btn('Council','council'),btn('Trade','trade'),btn('Build','build'))
+  if(g.crafts){
+   let v=g.crafts
+   body+=lineRow(L('Livestock · hops · ale · bows · armour','ماشية · جنجل · شراب · أقواس · دروع'),[v.animals,v.hops,v.ale,v.bows,v.armor].join(' · '))+
+    para(L('Lost taxes','ضرائب مفقودة')+' · '+v.crime+'   '+L('Deliveries in transit','شحنات في الطريق')+' · '+(g.carts||[]).filter(x=>!x.red).length)
+  }
  }else if(d==='quests'){
   title='Royal decrees'
   body=para(modes[g.mode][1])+rules.map((q,i)=>lineRow('<span class="'+(i<g.tasks?'good':'')+'">'+(i+1)+'. '+q+'</span>',i<g.tasks?'Complete':i===g.tasks?'<b class="good">Current</b>':'')).join('')+
@@ -142,6 +155,10 @@ function show(d){
    actions(btn('View rival','rival','primary'),g.raid?btn('Find column','find'):btn('Orders','orders'),btn('Estates','estates'))+
    para('Raids repelled · '+(g.wave-Number(g.raid))+' &nbsp; / &nbsp; Raiders defeated · '+g.kills)+
    g.report.map(r=>lineRow(clock(r.at),r.text)).join(''):'')
+  if(g.config?.fog&&g.foe)body=para(L('Send a scout to reveal enemy forces. Grey markers show previously sighted buildings.','أرسل كشّافًا لكشف قوات العدو. تشير العلامات الرمادية إلى مبانٍ شوهدت سابقًا.'))+actions(btn('Estates','estates'),btn('Orders','orders'))
+  if(g.foe&&g.config)body+=para(L('Diplomacy','الدبلوماسية'))+actions(
+   g.truce>g.t?btn(L('Declare war','إعلان الحرب'),'warNow'):btn(L('Truce 60s · 75 gold','هدنة 60 ثانية · 75 ذهبًا'),'cease'),
+   btn(L('Buy 20 food for 25 gold','شراء 20 طعامًا مقابل 25 ذهبًا'),'treaty'))
  }else if(d==='estates'){
   title='River estates'
   body=para('Send a swordsman or archer to the flag and hold the circle uncontested. A captured estate supplies goods every six seconds and lets you build within 470 paces.')+
@@ -156,6 +173,8 @@ function show(d){
   if(b.red)body+=actions(btn('Intelligence','raid'),btn('Attack with all','strike','danger'))
   else if(b.left)body+=para('Return to the field to finish construction.')
   else {
+   if(b.k===15)body+=actions(btn(b.closed?L('Open gate','فتح البوابة'):L('Close gate','إغلاق البوابة'),'gate'))
+   if([9,15,16,29,30].includes(b.k))body+=para(L('Order archers here for cover and range. Posts','أرسل الرماة إلى هنا لزيادة الحماية والمدى. المواقع')+' · '+g.u.filter(u=>u.post===b.id).length+' / 4')
    if(b.hp<b.max)body+=actions(btn('Repair','repair'),price(fixCost(b)))
    if(b.lv<3&&b.k!==16)body+=actions(btn(isSeat(b)?'Raise '+ranks[b.lv]:'Upgrade','upgrade','primary'),price(upgradeCost(b)))+para('Upgrades raise durability and increase output, capacity or firepower.')
    body+=actions(b.k===8?btn('Train','army'):b.k===7?btn('Trade','trade'):b.k===0?btn('Council','council'):'',labor[b.k]&&!b.small?btn(b.off?'Resume work':'Suspend','suspend'):'',b.k!==0?btn('Dismantle','remove','danger'):'')
@@ -171,6 +190,7 @@ function show(d){
    '<h3>Touch</h3>'+para('Drag to pan. Pinch to zoom. Tap a soldier to select, double tap for its type, or hold and drag a box. Tap ground to march or an enemy to attack. Shift adds troops and queues orders. Tap a numbered + to save a squad, hold to replace it. Tap the minimap to travel.')+
    '<h3>Mouse & keyboard</h3>'+para('Left drag selects. Right click moves or attacks. Shift queues moves or adds soldiers. Drag with the middle or right button to pan. Use WASD or arrows and the wheel. Ctrl + 1–9 saves a squad. Press its number to recall. Ctrl + A selects all.')+
    para('Q attack move · T patrol · F formation · X stop · H hold · Space center · Home hall · P pause · B build · R recruit')+
+   para(L('Use ↔ then drag a front line, or right-drag with troops selected. Reverse the drag to face the opposite way. ↩ retreats. Order archers to a friendly wall, tower or gate to garrison it.','اضغط ↔ واسحب خط الجبهة أو اسحب بزر الفأرة الأيمن بعد تحديد الجنود. اعكس اتجاه السحب لتغيير وجهتهم. زر ↩ للانسحاب. أرسل الرماة إلى سور أو برج أو بوابة لحراستها.'))+
    actions(btn('Estates','estates'),btn('Return to field','close','primary'))
  }else if(d==='classic'){
   title='Choose a campaign';close=!g.end
@@ -244,6 +264,22 @@ function action(a){
   if(act==='repair'&&g.spend(fixCost(b)))b.hp=b.max
   if(act==='suspend')b.off=!b.off
   g.staff();show('building');return
+ }
+ if(act==='cease'||act==='treaty'){
+  let cease=act==='cease'
+  if(cease&&(g.raid||g.soldiers.some(u=>dist(u,g.foe)<670))){notice(L('Withdraw and wait for the raid to end','انسحب وانتظر انتهاء الغارة'));return}
+  if(!cease&&g.enemy.stock[3]<45){notice(L('The rival refuses to sell','يرفض الخصم البيع'));return}
+  let price=cease?75:25
+  if(!g.spend([price]))return
+  g.enemy.stock[0]+=price
+  if(cease){g.truce=g.t+60;g.next=Math.max(g.next,g.truce+5)}
+  else{g.enemy.stock[3]-=20;g.stock[3]+=20}
+  show('raid');return
+ }
+ if(act==='warNow'){g.truce=0;show('raid');return}
+ if(act==='gate'){
+  if(!b.closed&&g.u.some(u=>dist(u,b)<77)){notice(L('Clear the gate first','أخلِ البوابة أولًا'));return}
+  b.closed=!b.closed;g.rev++;show('building');return
  }
  if(act==='demolish'){
   g.b.splice(g.b.indexOf(b),1);g.rev++;g.earn((b.paid||costs[b.k]).map(n=>Math.floor(n/2)));g.stock[6]=Math.min(g.stock[6],g.capacity);g.staff();closePanel();return

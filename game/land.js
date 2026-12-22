@@ -58,7 +58,7 @@ function nav(g,red){
  if(cache[red])return cache[red]
  let m=Int32Array.from(baseGrid)
  for(let b of g.b){
-  if(b.k===15&&b.red===red)continue
+  if(b.k===15&&b.red===red&&!b.closed)continue
   let r=radius(b)+(b.k===16?7:5),a=b.a||b,e=b.b||b
   for(let y=Math.floor((Math.min(a.y,e.y)-r)/C);y<=Math.ceil((Math.max(a.y,e.y)+r)/C);y++)
    for(let x=Math.floor((Math.min(a.x,e.x)-r)/C);x<=Math.ceil((Math.max(a.x,e.x)+r)/C);x++){

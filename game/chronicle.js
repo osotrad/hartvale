@@ -83,7 +83,7 @@ function setupBattle(config){
   }
  }
  if(mode===6)r.earn(config.tribute)
- r.staff()
+ r.staff();reveal(r)
  return r
 }
 function checkBattle(g,dt){
