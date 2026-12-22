@@ -21,7 +21,7 @@ const estateNames=['Pinewatch','King’s Ford','Amber Fields'],estateRes=[1,0,3]
 const marchSpeeds=[72,75,49]
 armory()
 const formations=['Line','Block','Wedge']
-const fortRange=b=>(isSeat(b)?182:b.k===9?215:b.k===15?150:b.k===29?265:b.k===30?154:0)+(b.lv-1)*15
+const fortRange=b=>(isSeat(b)?182:b.k===9?215:b.k===15?150:b.k===29?265:b.k===30?154:b.k===41?290:b.k===46?110:0)+(b.lv-1)*15
 function household(){return {stock:[108,145,32,76,0,0,8,15],loyalty:82,flour:0,tax:1,ration:1,feast:0,busy:0,queue:[],rally:null}}
 function slots(units,p,form=0){
  let us=[...units].sort((a,b)=>a.kind-b.kind||a.id-b.id)
@@ -63,7 +63,7 @@ class Realm{
  get capacity(){return this.beds(false)}
  beds(red){return 8+6*this.count(1,red)}
  get limit(){return this.slotsFor(false)}
- slotsFor(red){return Math.min(110,6+10*this.count(8,red))}
+ slotsFor(red){return Math.min(110,6+10*this.count(8,red)+8*this.count(41,red))}
  get idle(){return this.stock[6]-this.busy}
  side(red){return red?this.enemy:this}
  count(k,red=false){let n=0;for(let b of this.b)if(b.red===red&&b.k===k&&b.active)n+=b.lv;return n}
@@ -222,7 +222,8 @@ class Realm{
   for(let red of [false,true]){
    let h=this.side(red),n=this.count(8,red)
    if(!h.queue.length||!n)continue
-   let q=h.queue[0];q.left-=dt*n
+   let q=h.queue[0];let school=[9,10,11,13].includes(q.kind)?33:[1,7,8].includes(q.kind)?34:q.kind===2||q.kind>=17?36:0
+   q.left-=dt*(n+(school?this.count(school,red):0))
    if(q.left>0)continue
    let b=this.b.find(b=>b.k===8&&b.active&&b.red===red)
    let m=nav(this,red),p=at(free(m,{x:b.x,y:b.y+55})),u=this.unit(q.kind,p.x,p.y,red)
@@ -332,12 +333,13 @@ class Realm{
   }
  }
  hit(a,b,damage,kind,wait){
+  if(this.truce>this.t)return
   a.wait=wait;a.swing=.28
   if(typeof combatSound==='function')combatSound(kind)
   let target=position(a,b)
   if(kind)this.effect(kind===2?'rock':'arrow',{x:a.x,y:a.y-(a.k!=null?53:17)},kind===2?.66:.24,{x:target.x,y:target.y-12})
   else this.effect('cut',target,.24)
-  b.hp-=b.garrison?damage*.5:damage
+  b.hp-=damage*(b.garrison?.5:1)*(b.cover>this.t&&kind===1?.5:1)*(b.climbed>this.t?2:1)
   if(b.k!=null&&a.kind!=null){
    for(let u of this.u)if(u.red===b.red&&u.cmd==='guard'&&dist(u,b)<315&&dist(u,a)<450){
     u.retaliate=a.id;u.alertUntil=this.t+5
@@ -390,7 +392,7 @@ class Realm{
   let wasRaid=this.raid,armies=[this.soldiers,this.u.filter(u=>u.red)]
   let byId=new Map([...this.u,...this.b].map(b=>[b.id,b]))
   for(let b of this.b){
-   if(!b.active||b.hp<=0||![0,9,12,15,29,30].includes(b.k))continue
+   if(!b.active||b.hp<=0||![0,9,12,15,29,30,41,46].includes(b.k))continue
    b.wait-=dt
    if(b.wait>0)continue
    let nearest=fortRange(b),target
@@ -448,7 +450,7 @@ class Realm{
     if(Math.abs(dest.x-u.x)>1)u.face=dest.x>u.x?1:-1
     if(u.wait<=0){
      let damage=damageFor(u,target)*(red?1:this.boons.includes(1)?1.3:1)
-     this.hit(u,target,damage,kind===2?2:range>75?1:0,types[kind][3])
+     this.hit(u,target,damage,kind===2||kind===19?2:range>75?1:0,types[kind][3])
     }
    }else if(u.cmd!=='hold'){
     if(!target&&(dist(u,dest)<10||u.plan&&u.plan.rev===this.rev&&u.plan.goal===cell(dest.x,dest.y)&&!u.path.length&&dist(u,dest)<85)){
@@ -505,7 +507,7 @@ class Realm{
   if(Math.floor(prev*3)!==Math.floor(this.t*3))reveal(this)
   if(Math.floor(prev/6)!==Math.floor(this.t/6))this.harvest()
   if(this.foe&&this.t>=this.thinkAt){this.thinkAt=this.t+(this.config?[8,6,4,3,2][this.difficulty]:(this.mode===1?3:5));this.think()}
-  this.capture(dt);if(!(this.truce>this.t))this.fight(dt)
+  this.capture(dt);this.fight(dt)
   if(Math.floor(prev)!==Math.floor(this.t))support(this)
   if(this.config)checkBattle(this,dt)
   for(let f of this.fx)f.life-=dt

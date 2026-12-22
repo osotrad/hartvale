@@ -18,7 +18,7 @@ function advanceFreight(g,dt){
   if(!hall){cart.done=true;continue}
   if(cart.rev!==g.rev){
    let m=nav(g,red)
-   const sinks=[hall,...g.b.filter(b=>b.red===red&&b.active&&b.k===(cargo===3?26:25))]
+   const sinks=[hall,...g.b.filter(b=>b.red===red&&b.active&&(b.k===(cargo===3?26:25)||b.k===45))]
    let sink=sinks.sort((a,b)=>dist(cart,a)-dist(cart,b))[0]
    if(m[cell(cart.x,cart.y)])Object.assign(cart,at(free(m,cart)))
    let end=at(free(m,sink))
@@ -29,12 +29,12 @@ function advanceFreight(g,dt){
   if(cart.stuck)continue
   let p=cart.route[0]
   if(!p){g.side(red).stock[cargo]+=cart.amount;cart.done=true;continue}
-  let d=dist(cart,p),speed=Math.abs(cart.y-center)<55?105:75
+  let d=dist(cart,p),speed=(Math.abs(cart.y-center)<55?105:75)*(1+Math.min(.75,g.count(37,red)*.25))
   let a=Math.min(1,dt*speed/Math.max(.01,d))
   cart.face=p.x>cart.x?1:-1
   cart.x+=(p.x-cart.x)*a;cart.y+=(p.y-cart.y)*a
   if(a===1)cart.route.shift()
-  if(g.u.some(u=>u.red!==red&&dist(cart,u)<50)){
+  if(!(g.truce>g.t)&&g.u.some(u=>u.red!==red&&dist(cart,u)<50)){
    g.side(!red).stock[cargo]+=cart.amount
    cart.done=true;g.effect('dust',cart,.8)
   }

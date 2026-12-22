@@ -109,11 +109,18 @@ square.width=480;square.height=290
   p.fillStyle='hsl(35 25% '+(45+Math.random()*17)+'%)';p.fillRect(x,y,7.2,7.2)
  }
 }
+function spriteFor(k){
+ if(k>=45)return [[8,13,11][k-45],'guild']
+ if(k>=33)return [k-29,'citadel']
+ if(k>=17)return [k-17,'guild']
+ return [k,'village']
+}
+function buildingSheet(k){const [i,bank]=spriteFor(k);return sheets[bank][i]}
 function structure(b){
  let {k,x,y,lv}=b,w=sizes[k]*(1+.09*(lv-1)),h=w,base=y+.18*w
  if(k===16)stone(b)
  else{
-  let sprite=isSeat(b)&&lv<3?sheets.frontier[(lv-1)*2+Number(b.red)]:b.red&&k===9?sheets.frontier[13]:k>=17?sheets.guild[k-17]:sheets.village[k]
+  let sprite=isSeat(b)&&lv<3?sheets.frontier[(lv-1)*2+Number(b.red)]:b.red&&k===9?sheets.frontier[13]:buildingSheet(k)
   if(b.left)sprite=sheets.frontier[11]
   if(selection===b)oval(x,y,w*.63,w*.32,'#ffe793',3)
   if(b.red&&!isSeat(b)&&k!==9&&!b.left&&[8,15,11].includes(k)){c.save();c.filter='saturate(.6)';stamp(sprite,x,base,w,h);c.restore()}
@@ -156,7 +163,7 @@ function person(u){
   let size=kind>=17?76:kind>=9&&kind<=13&&kind!==12?62:45
   c.save()
   if(red)c.filter='hue-rotate(135deg)'
-  stamp(sheets.army[kind-3],x+(act?4*face:0),y+2+(walk?Math.sin(u.stride*.5)*2:0),size,size,face)
+  stamp(kind>=19?sheets.citadel[kind-19]:sheets.army[kind-3],x+(act?4*face:0),y+2+(walk?Math.sin(u.stride*.5)*2:0),size,size,face)
   c.restore()
   oval(x,y-size+5,6,3,red?'#e33821':'#248bfc','#251805',1)
  }else if(walk&&!act){
@@ -255,7 +262,7 @@ function render(){
    oval(x,y,w*.62,w*.34,color,4);c.globalAlpha=.77
    if(start)line(start.x,start.y,x,y,color,13)
    if(pick===9||pick===15)oval(x,y,pick===9?215:150,pick===9?215:150,color,2)
-   if(pick!==16)stamp(pick>=17?sheets.guild[pick-17]:sheets.village[pick],x,y+w*.18,w)
+   if(pick!==16)stamp(buildingSheet(pick),x,y+w*.18,w)
    c.globalAlpha=1
   }
  }

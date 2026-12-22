@@ -16,7 +16,7 @@ html=html.replace(/<script src="(.+?)"><\/script>/g,(_,file)=>{
  .replace("background-image:url(assets/'+bank+'.webp)","background-image:var(--'+bank+')")
  return '<script>'+code+'</script>'
 })
-const load='<script>const bundle='+data+';for(let b of ["icons","village","frontier","army","guild"]) document.documentElement.style.setProperty("--"+b,"url("+bundle["assets/"+b+".webp"]+")")</script>'
+const load='<script>const bundle='+data+';for(let b of ["icons","village","frontier","army","guild","citadel"]) document.documentElement.style.setProperty("--"+b,"url("+bundle["assets/"+b+".webp"]+")")</script>'
 html=html.replace('</head>',()=>load+'</head>')
 html=html.replace('</body>',()=>'<!-- '+(read('assets/OFL.txt')+read('assets/NOTO.txt')).replaceAll('--','—')+' -->\n</body>')
 fs.writeFileSync('dist/Hartvale.html',html)

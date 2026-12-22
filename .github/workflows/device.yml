@@ -18,8 +18,15 @@ jobs:
       - run: |
           sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
           BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0" ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar" bash build.sh
+      - name: Grant this ephemeral runner access to its emulator
+        run: |
+          if [ -e /dev/kvm ] && [ ! -w /dev/kvm ]; then
+            sudo setfacl -m "u:$USER:rw" /dev/kvm
+          fi
+          test -w /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
+          emulator-boot-timeout: 240
           api-level: 33
           arch: x86_64
           profile: pixel_5

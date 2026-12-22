@@ -29,7 +29,7 @@ const assert=require('node:assert/strict')
   for(let d of ['help','menu','new','classic','army','orders','store','council','quests','raid','estates','trade','world','saves','perks','war','maps','boon','setup','story','brief']){
    show(d);audit()
   }
-  for(tab=0;tab<=4;tab++){show('build');audit();recruitPage=tab;show('army');audit()}
+  for(tab=0;tab<=6;tab++){show('build');audit();recruitPage=tab%5;show('army');audit()}
   for(let k=0;k<names.length;k++){
     if(k===13)continue
     selection={red:false,k,hp:50,max:100,lv:1,active:true}

@@ -11,8 +11,8 @@ function actions(...items){return '<div class="actions">'+items.join('')+'</div>
 function lineRow(...items){return '<div class="line">'+items.join('')+'</div>'}
 function para(txt){return '<p>'+txt+'</p>'}
 function card(i,name,desc,action,c,bank='village'){
- if(i>=17&&bank==='village'){bank='guild';i-=17}
- if(bank==='army')i-=3
+ if(i>=17&&bank==='village'){[i,bank]=spriteFor(i)}
+ if(bank==='army'){if(i>=19){bank='citadel';i-=19}else i-=3}
  name=tr(name);desc=tr(desc)
  return '<button class="card" data-a="'+action+'">'+icon(i===16&&bank==='village'?2:i,76,i===16&&bank==='village'?'icons':bank)+'<h3>'+name+'</h3>'+(c?price(c):'')+'<small>'+desc+'</small></button>'
 }
@@ -79,7 +79,7 @@ function closePanel(){
 function cancel(){mode='';ghost=start=null;selection=null;$('command').hidden=true;document.body.classList.remove('target')}
 function recruitment(orders){
  let pages=[['Core','الأساس'],['Infantry','المشاة'],['Mounted','الفرسان'],['Support','الدعم'],['Siege','الحصار']]
- let ids=[[0,1,2],[3,4,5,6,7,8],[9,10,11,13],[12,14,15,16],[2,17,18]][recruitPage]
+ let ids=[[0,1,2],[3,4,5,6,7,8],[9,10,11,13],[12,14,15,16],[2,17,18,19,20,21,22]][recruitPage]
  return actions(...pages.map((p,i)=>chip(label(p),'page:'+i,i===recruitPage)))+
  grid(ids.map(i=>{
   let t=types[i]
@@ -106,8 +106,8 @@ function show(d){
   body='<div class="subtitle">Wars of the Broken Crown</div><div class="ribbon">◆</div><nav>'+btn(g.started&&!g.end?'Resume':'Play now',g.end?'start:0':'close','primary')+btn('Story campaign','story')+btn('More modes','new')+'</nav>'+actions(languageButton(),btn('How to play','help'))
  }else if(d==='build'){
   title='Construction'
-  body=actions(...['Village','Food','Military',L('Industry','الصناعة'),L('Town','البلدة')].map((t,i)=>btn(t,'tab:'+i,tab===i?'active':'')))+
-    grid([[1,2,3,7,11],[14,4,5,6],[8,9,10,15,16,29,30],[17,18,19,20,21,22,23,24],[25,26,27,28,31,32]][tab].map(i=>card(i,names[i],i>=17?L(trades[i-17][2],trades[i-17][3])+(labor[i]?' · '+labor[i]+' '+tr('workers'):''):descriptions[i]+(labor[i]?' · '+labor[i]+' worker'+(labor[i]===1?'':'s'):''),'pick:'+i,costs[i])))+
+  body=actions(...['Village','Food','Military',L('Industry','الصناعة'),L('Town','البلدة'),L('Guilds','النقابات'),L('Royal','ملكي')].map((t,i)=>btn(t,'tab:'+i,tab===i?'active':'')))+
+    grid([[1,2,3,7,11],[14,4,5,6],[8,9,10,15,16,29,30],[17,18,19,20,21,22,23,24],[25,26,27,28,31,32,45,46,47],[33,34,35,36,37,42,43,44],[38,39,40,41]][tab].map(i=>card(i,names[i],i>=17?L(trades[i-17][2],trades[i-17][3])+(labor[i]?' · '+labor[i]+' '+tr('workers'):''):descriptions[i]+(labor[i]?' · '+labor[i]+' worker'+(labor[i]===1?'':'s'):''),'pick:'+i,costs[i])))+
     para('Idle workers  '+g.idle+' / '+s[6]+' &nbsp; · &nbsp; Tap open land near your hall or a captured estate.')
  }else if(d==='army'){
   title='Muster troops'
@@ -138,7 +138,7 @@ function show(d){
    para('Tap buildings to upgrade, repair or suspend work. New villagers fill open jobs automatically.')+actions(btn('Council','council'),btn('Trade','trade'),btn('Build','build'))
   if(g.crafts){
    let v=g.crafts
-   body+=lineRow(L('Livestock · hops · ale · bows · armour','ماشية · جنجل · شراب · أقواس · دروع'),[v.animals,v.hops,v.ale,v.bows,v.armor].join(' · '))+
+   body+=lineRow(L('Wool · cloth','صوف · قماش'),[v.wool||0,v.cloth||0].join(' · '))+lineRow(L('Livestock · hops · ale · bows · armour','ماشية · جنجل · شراب · أقواس · دروع'),[v.animals,v.hops,v.ale,v.bows,v.armor].join(' · '))+
     para(L('Lost taxes','ضرائب مفقودة')+' · '+v.crime+'   '+L('Deliveries in transit','شحنات في الطريق')+' · '+(g.carts||[]).filter(x=>!x.red).length)
   }
  }else if(d==='quests'){
@@ -168,7 +168,7 @@ function show(d){
   body='<canvas id="overview" width="1008" height="576"></canvas>'+para('Tap to travel. Amber flags mark unclaimed estates.')+actions(btn('Home','home'),g.foe?btn('Redspire','rival'):'',btn('Estates','estates'),btn('Zoom in','in'),btn('Zoom out','out'))
  }else if(d==='building'){
   title=(b.red?'Redspire · ':'')+(isSeat(b)?ranks[b.lv-1]:names[b.k])
-  body=row(isSeat(b)&&b.lv<3?icon((b.lv-1)*2+Number(b.red),100,'frontier'):b.k===16?icon(10,80):b.k>=17?icon(b.k-17,100,'guild'):icon(b.k,100,'village'),'<div>'+para('Level '+b.lv+' &nbsp; · &nbsp; '+Math.ceil(b.hp)+' / '+b.max+' health')+para(b.left?'Under construction · '+Math.ceil(b.left)+'s':b.k>=17?L(trades[b.k-17][2],trades[b.k-17][3]):descriptions[b.k])+'</div>')+
+  body=row(isSeat(b)&&b.lv<3?icon((b.lv-1)*2+Number(b.red),100,'frontier'):b.k===16?icon(10,80):b.k>=17?icon(spriteFor(b.k)[0],100,spriteFor(b.k)[1]):icon(b.k,100,'village'),'<div>'+para('Level '+b.lv+' &nbsp; · &nbsp; '+Math.ceil(b.hp)+' / '+b.max+' health')+para(b.left?'Under construction · '+Math.ceil(b.left)+'s':b.k>=17?L(trades[b.k-17][2],trades[b.k-17][3]):descriptions[b.k])+'</div>')+
    (labor[b.k]&&!b.left?para(b.off?'Work suspended':b.active?labor[b.k]+' working':'Needs '+labor[b.k]+' workers'):'')
   if(b.red)body+=actions(btn('Intelligence','raid'),btn('Attack with all','strike','danger'))
   else if(b.left)body+=para('Return to the field to finish construction.')
@@ -350,7 +350,7 @@ function drawDock(){
  $('map').querySelector('b').textContent=tr('Map')
  $('dock').innerHTML=['Build','Army','Orders','Trade','Council'].map((t,i)=>'<button data-a="'+['build','army','orders','trade','council'][i]+'">'+icon([10,13,9,7,7][i],56,i===3?'village':'icons')+t+'</button>').join('')
 }
-Promise.all(['village','people','valley','icons','grass','frontier','march','army','guild'].map(getPic)).then(()=>{
+Promise.all(['village','people','valley','icons','grass','frontier','march','army','guild','citadel'].map(getPic)).then(()=>{
  landscape();layout()
  drawDock()
  ready=true;hud();render();$('loading').hidden=true
