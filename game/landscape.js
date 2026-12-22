@@ -3,11 +3,11 @@
 // forest is submitted to the field renderer, even at maximum zoom.
 let groves=[],surface,atlas
 function landscape(){
- let seed=591
+ groves=[];let seed=591+regionId*491
  const rnd=()=>((seed=seed*16807%2147483647)/2147483647)
  const pick=(a,b)=>a+rnd()*(b-a)
  surface=document.createElement('canvas')
- const res=.91
+ const res=innerWidth<950?.61:.86
  surface.width=Math.ceil(MW*res);surface.height=Math.ceil(MH*res)
  let p=surface.getContext('2d')
  p.scale(res,res)
@@ -101,6 +101,10 @@ function landscape(){
    p.fillStyle='#482c16';p.fillRect(-145,j-15,290,6);p.fillStyle='#e7c38b';p.fillRect(-145,j-16,290,3)
   }
   p.restore()
+ }
+ if(regionId){
+  p.fillStyle=['transparent','#ecb25324','#1233083d','#23566840','#77544433','#d3bc5842','#81787158','#51a5c136','#e2edf9a1'][regions[regionId][5]]
+  p.fillRect(0,0,MW,MH)
  }
  groves.sort((a,b)=>a.y-b.y)
  atlas=document.createElement('canvas');atlas.width=672;atlas.height=384

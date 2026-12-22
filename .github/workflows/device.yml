@@ -1,0 +1,29 @@
+name: Android device smoke
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: |
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0" ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar" bash build.sh
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          profile: pixel_5
+          target: google_apis
+          script: bash tests/device.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: device
+          path: dist/*.png

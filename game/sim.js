@@ -19,8 +19,9 @@ const buildTime=k=>k===16?3:[8,9,11,15].includes(k)?10:6
 const isSeat=b=>b.k===0||b.k===12
 const estateNames=['Pinewatch','King’s Ford','Amber Fields'],estateRes=[1,0,3]
 const marchSpeeds=[72,75,49]
+armory()
 const formations=['Line','Block','Wedge']
-const fortRange=b=>(isSeat(b)?182:b.k===9?215:b.k===15?150:0)+(b.lv-1)*15
+const fortRange=b=>(isSeat(b)?182:b.k===9?215:b.k===15?150:b.k===29?265:b.k===30?154:0)+(b.lv-1)*15
 function household(){return {stock:[108,145,32,76,0,0,8,15],loyalty:82,flour:0,tax:1,ration:1,feast:0,busy:0,queue:[],rally:null}}
 function slots(units,p,form=0){
  let us=[...units].sort((a,b)=>a.kind-b.kind||a.id-b.id)
@@ -62,7 +63,7 @@ class Realm{
  get capacity(){return this.beds(false)}
  beds(red){return 8+6*this.count(1,red)}
  get limit(){return this.slotsFor(false)}
- slotsFor(red){return Math.min(60,6+10*this.count(8,red))}
+ slotsFor(red){return Math.min(110,6+10*this.count(8,red))}
  get idle(){return this.stock[6]-this.busy}
  side(red){return red?this.enemy:this}
  count(k,red=false){let n=0;for(let b of this.b)if(b.red===red&&b.k===k&&b.active)n+=b.lv;return n}
@@ -77,7 +78,7 @@ class Realm{
   for(let red of [false,true]){
    let h=this.side(red),n=h.stock[6]
    for(let b of this.b)if(b.red===red){
-    b.active=!b.left&&!b.off&&n>=labor[b.k]
+    b.active=b.hp>0&&!b.left&&!b.off&&n>=labor[b.k]
     if(b.active)n-=labor[b.k]
    }
    h.busy=h.stock[6]-n
@@ -135,7 +136,7 @@ class Realm{
   return true
  }
  unit(kind,x,y,red=false){
-  let max=[120,70,145][kind]
+  let max=types[kind][0]
   let u={kind,x,y,red,id:this.uid++,max,hp:max,wait:0,home:{x,y},face:red?-1:1,
    cmd:'guard',jobs:[],path:[],stride:0,scan:0,dir:0,walk:false}
   this.u.push(u);return u
@@ -145,7 +146,7 @@ class Realm{
   if(!this.count(8,red)){if(!red)this.msg='Finish and staff a barracks first';return false}
   if(this.u.filter(u=>u.red===red).length+h.queue.length>=this.slotsFor(red)){if(!red)this.msg='Build or upgrade a barracks for more troops';return false}
   if(h.queue.length>=8){if(!red)this.msg='Training queue full';return false}
-  if(this.spend(trainCost[kind],red)){h.queue.push({kind,left:[4,5,9][kind]});return true}
+  if(this.spend(trainCost[kind],red)){h.queue.push({kind,left:types[kind][8]});return true}
   return false
  }
  issue(u,job,append=false){
@@ -184,13 +185,15 @@ class Realm{
    s[4]+=4*tally(4)
    let amount=Math.min(s[4],4*tally(5));h.flour+=amount;s[4]-=amount
    amount=Math.min(h.flour,4*tally(6));h.flour-=amount
-   s[3]+=Math.floor(amount*4.5)+6*tally(14)
+   if(!red)this.baked=(this.baked||0)+Math.floor(amount*4.5)
+   s[3]+=Math.floor((Math.floor(amount*4.5)+6*tally(14))*(this.config?.mission===11?.5:1))
+   let morale=produceGoods(this,red,h,s,tally)
    amount=Math.min(Math.floor(s[1]/2),tally(10));s[1]-=amount*2;s[5]+=amount*2
    s[0]+=Math.floor(s[6]*[0,.32,.59][h.tax])+4*tally(7)
    s[7]+=tally(11)+(h.loyalty>=85?1:0)
    let hunger=Math.ceil((s[6]+this.u.filter(u=>u.red===red).length*.42)*[.24,.48,.75][h.ration])
-   s[3]=Math.max(0,s[3]-hunger)
-   let want=s[3]?83+[13,0,-29][h.tax]+[-24,0,15][h.ration]+tally(11)*12+(h.feast>this.t?25:0):8
+   s[3]=Math.max(0,s[3]-Math.max(1,hunger-2*tally(26)))
+   let want=s[3]?83+morale+[13,0,-29][h.tax]+[-24,0,15][h.ration]+tally(11)*12+(h.feast>this.t?25:0):8
    h.loyalty=clamp(h.loyalty+clamp(want-h.loyalty,-8,5),0,100)
    if(!red&&!s[3])this.msg='Food exhausted · Plant an orchard or buy food'
    if(h.loyalty>=65&&s[3])s[6]++
@@ -217,6 +220,8 @@ class Realm{
    if(q.left>0)continue
    let b=this.b.find(b=>b.k===8&&b.active&&b.red===red)
    let m=nav(this,red),p=at(free(m,{x:b.x,y:b.y+55})),u=this.unit(q.kind,p.x,p.y,red)
+   if(h.crafts?.bows&&[1,7,8,10].includes(q.kind)){h.crafts.bows--;u.max+=20;u.hp+=20}
+   if(h.crafts?.armor&&types[q.kind][1]<70){h.crafts.armor--;u.armor=true}
    let dir=red?-1:1,post=h.rally||{x:b.x+dir*96,y:b.y+42}
    this.issue(u,{x:post.x+dir*((u.id%4)-1.5)*30,y:post.y+((u.id%5)-2)*26,cmd:'move'})
    h.queue.shift()
@@ -233,6 +238,7 @@ class Realm{
   let threat=this.soldiers.filter(u=>dist(u,home)<620).sort((a,b)=>dist(a,home)-dist(b,home))[0]
   let plan=[14,3,7,8,14,1,2,9,4,5,6,10,1,11,8,9,15,7,3,1,9,8,9,7]
   if(threat&&have(8))plan=[14,3,8,9,2,...plan.filter(k=>k!==9),9,9,9]
+  plan=rivalPlan(this,plan)
   let k=plan.find((v,i)=>have(v)<=plan.slice(0,i).filter(a=>a===v).length)
   if(!have(2))k=2
   if(!s[3]&&have(14)<4)k=14
@@ -254,7 +260,7 @@ class Realm{
    }
   }
   if(this.count(8,true)&&h.queue.length<2&&(this.t<78||home.lv>1||s[0]>60||threat)){
-   let kind=this.draft%5===4&&this.count(10,true)?2:this.draft%2
+   let kind=this.config?rivalDrafts[this.lord][this.draft%5]:this.draft%5===4&&this.count(10,true)?2:this.draft%2
    if(this.train(kind,true)||this.train(0,true))this.draft++
   }
   if(!threat&&home.hp<home.max-60&&s[2]>36){s[2]-=5;home.hp=Math.min(home.max,home.hp+80)}
@@ -285,7 +291,7 @@ class Realm{
     let n=Math.min(reserve.length,6+this.wave*4+(this.mode===1?4:0))
     let siege=reserve.filter(u=>u.kind===2).slice(0,Math.floor((1+this.wave)/2))
     let troops=siege.concat(reserve.filter(u=>u.kind!==2),reserve.filter(u=>u.kind===2&&!siege.includes(u))).slice(0,n)
-    this.wave++;this.next=this.t+(this.mode===1?96:130)
+    this.wave++;this.next=this.t+(this.config?[173,140,110,90,74][this.difficulty]:(this.mode===1?96:130))
     let i=this.lane
     for(let [j,u] of troops.entries()){
      let lane=this.wave>=3&&j%3===1?(i+1)%3:i
@@ -337,7 +343,10 @@ class Realm{
    this.effect('dust',target,.65)
    if(b.red&&b.kind!=null){this.kills++;this.stock[0]+=3}
    if(b.k===0)this.end='Fallen'
-   if(b.k===12)this.end='Victory'
+   if(b.k===12){
+    if(!this.config||this.goal==='endless')this.end='Victory'
+    else this.conquered=true
+   }
    if(b.k!=null)this.msg=(b.red?'Enemy ':'Your ')+names[b.k].toLowerCase()+' destroyed'
   }
  }
@@ -363,7 +372,7 @@ class Realm{
   if(obstacle&&!m[cell(u.x,u.y)]){
    if(obstacle>1){
     let wall=this.b.find(b=>b.id===obstacle-1)
-    if(wall&&wall.hp>0&&u.wait<=0)this.hit(u,wall,[16,8,91][u.kind],u.kind,[.92,1.2,2.7][u.kind])
+    if(wall&&wall.hp>0&&u.wait<=0)this.hit(u,wall,damageFor(u,wall),u.kind===2?2:types[u.kind][1]>70?1:0,types[u.kind][3])
    }else u.plan=null
    return
   }
@@ -375,7 +384,7 @@ class Realm{
   let wasRaid=this.raid,armies=[this.soldiers,this.u.filter(u=>u.red)]
   let byId=new Map([...this.u,...this.b].map(b=>[b.id,b]))
   for(let b of this.b){
-   if(!b.active||b.hp<=0||![0,9,12,15].includes(b.k))continue
+   if(!b.active||b.hp<=0||![0,9,12,15,29,30].includes(b.k))continue
    b.wait-=dt
    if(b.wait>0)continue
    let nearest=fortRange(b),target
@@ -389,7 +398,7 @@ class Realm{
    if(u.hp<=0)continue
    if(!u.walk)u.speed=0
    u.wait-=dt;u.swing=(u.swing||0)-dt;u.walk=false;u.scan-=dt
-   let {red,kind}=u,range=[31,177,278][kind],m=nav(this,red)
+   let {red,kind}=u,range=types[kind][1],m=nav(this,red)
    let focus=byId.get(u.focus)
    if(u.focus&&(!focus||focus.hp<=0)){
     u.focus=0;u.aim=0
@@ -399,12 +408,12 @@ class Realm{
    let target=byId.get(u.aim)
    if(u.scan<=0||target&&target.hp<=0){
     u.scan=.21+u.id%5*.017;target=null
-    let best=u.cmd==='move'?0:u.cmd==='hold'?range:kind===0?149:range+32
+    let best=u.cmd==='move'?0:u.cmd==='hold'?range:range<75?149:range+32
     if(u.cmd!=='attack'){
      for(let v of armies[+!red]){
       if(v.hp<=0)continue
       let d=dist(u,v)
-      if(d<=best&&(kind!==0||clearLine(m,u,v))){best=d;target=v}
+      if(d<=best&&(range>=75||clearLine(m,u,v))){best=d;target=v}
      }
      if((!target||kind===2)&&['advance','guard','hold'].includes(u.cmd)){
       let near=u.cmd==='advance'?range+30:range
@@ -425,8 +434,8 @@ class Realm{
    if(target&&reach<=range&&target.hp>0){
     if(Math.abs(dest.x-u.x)>1)u.face=dest.x>u.x?1:-1
     if(u.wait<=0){
-     let damage=[16,11,target.k!=null?92:20][kind]*(red?1:this.boons.includes(1)?1.3:1)
-     this.hit(u,target,damage,kind,[.92,1.18,2.65][kind])
+     let damage=damageFor(u,target)*(red?1:this.boons.includes(1)?1.3:1)
+     this.hit(u,target,damage,kind===2?2:range>75?1:0,types[kind][3])
     }
    }else if(u.cmd!=='hold'){
     if(!target&&(dist(u,dest)<10||u.plan&&u.plan.rev===this.rev&&u.plan.goal===cell(dest.x,dest.y)&&!u.path.length&&dist(u,dest)<85)){
@@ -480,8 +489,10 @@ class Realm{
   let prev=this.t;this.t+=dt
   this.produce(dt)
   if(Math.floor(prev/6)!==Math.floor(this.t/6))this.harvest()
-  if(this.foe&&this.t>=this.thinkAt){this.thinkAt=this.t+(this.mode===1?3:5);this.think()}
+  if(this.foe&&this.t>=this.thinkAt){this.thinkAt=this.t+(this.config?[8,6,4,3,2][this.difficulty]:(this.mode===1?3:5));this.think()}
   this.capture(dt);this.fight(dt)
+  if(Math.floor(prev)!==Math.floor(this.t))support(this)
+  if(this.config)checkBattle(this,dt)
   for(let f of this.fx)f.life-=dt
   this.fx=this.fx.filter(f=>f.life>0)
  }

@@ -32,7 +32,7 @@ function updateSquad(){
  let content=button(icon(13,32)+us.length,'center')+
   button(formations[formation],'form')+button('Attack move','advance',advance)+button('Hold','hold',us.every(u=>u.cmd==='hold'))+
   button('Patrol','patrol',patrol)+button('Stop','stop')+button('Shift','shift',queuing)+button('×','clear')
- content+='<small>'+counts.map((v,i)=>v?v+' '+['swords','bows','siege'][i]:'').filter(Boolean).join(' · ')+
+ content+='<small>'+counts.map((v,i)=>v?v+' '+(['swords','bows','siege'][i]||tr(troopNames[i])):'').filter(Boolean).join(' · ')+
  (patrol?' &nbsp; | &nbsp; Choose patrol end':queuing?' &nbsp; | &nbsp; Queue orders':advance?' &nbsp; | &nbsp; Choose attack path':' &nbsp; | &nbsp; Tap ground to march')+'</small>'
  if(el.dataset.state!==content){el.innerHTML=content;el.dataset.state=content;localize(el)}
 }
@@ -193,7 +193,7 @@ function bindInput(){
  mini.onpointermove=e=>{if(e.buttons===1)centerOn(mapPoint(e))}
  mini.onclick=e=>e.stopPropagation();mini.oncontextmenu=e=>e.preventDefault()
  window.back=()=>{
-  if(dialog)closePanel()
+  if(dialog==='title'){if(g.started&&!g.end)closePanel()}else if(dialog)closePanel()
   else if(mode)cancel()
   else if(picked.size||boxTool)selectUnits([])
   else {save();show('menu')}

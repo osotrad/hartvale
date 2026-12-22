@@ -113,7 +113,7 @@ function structure(b){
  let {k,x,y,lv}=b,w=sizes[k]*(1+.09*(lv-1)),h=w,base=y+.18*w
  if(k===16)stone(b)
  else{
-  let sprite=isSeat(b)&&lv<3?sheets.frontier[(lv-1)*2+Number(b.red)]:b.red&&k===9?sheets.frontier[13]:sheets.village[k]
+  let sprite=isSeat(b)&&lv<3?sheets.frontier[(lv-1)*2+Number(b.red)]:b.red&&k===9?sheets.frontier[13]:k>=17?sheets.guild[k-17]:sheets.village[k]
   if(b.left)sprite=sheets.frontier[11]
   if(selection===b)oval(x,y,w*.63,w*.32,'#ffe793',3)
   if(b.red&&!isSeat(b)&&k!==9&&!b.left&&[8,15,11].includes(k)){c.save();c.filter='saturate(.6)';stamp(sprite,x,base,w,h);c.restore()}
@@ -145,6 +145,13 @@ function person(u){
  if(kind===2){
   oval(x,y,24,9,red?'#ae3016ad':'#0369a4bc')
   stamp(sheets.village[13],x,y+6,55,49,face)
+ }else if(kind>=3){
+  let size=kind>=17?76:kind>=9&&kind<=13&&kind!==12?62:45
+  c.save()
+  if(red)c.filter='hue-rotate(135deg)'
+  stamp(sheets.army[kind-3],x+(act?4*face:0),y+2+(walk?Math.sin(u.stride*.5)*2:0),size,size,face)
+  c.restore()
+  oval(x,y-size+5,6,3,red?'#e33821':'#248bfc','#251805',1)
  }else if(walk&&!act){
   stamp(sheets.march[(red?8:0)+kind*4+step],x,y+2-(step%2)*1.7,42,43,face)
  }else{
@@ -196,6 +203,7 @@ function render(){
   list.push({y:b.k===16?b.y-24:b.y,draw:()=>structure(b)})
   if(b.active&&labor[b.k]&&![9,15].includes(b.k)&&Z>.38){
    let hall=b.red?g.foe:g.keep
+   if(!hall)continue
    for(let i=0;i<labor[b.k];i++){
     let f=(time/(dist(hall,b)/36+3)+b.id*.56+i*.73)%2,t=Math.abs(f-1)
     let x=hall.x+(b.x-hall.x)*t,y=hall.y+38+(b.y-hall.y-17)*t+Math.sin(t*5+i)*10
@@ -204,6 +212,10 @@ function render(){
   }
  }
  for(let u of g.u)if(inView(u))list.push({y:u.y,draw:()=>person(u)})
+ if(g.wagon){
+  let w=g.wagon
+  list.push({y:w.y,draw:()=>{oval(w.x,w.y,215,215,'#f9df8825','#ffdf77',2);stamp(sheets.guild[8],w.x,w.y,59,52);bar(w.x,w.y-54,w.hp,160,false,54)}})
+ }
  list.sort((a,b)=>a.y-b.y).forEach(e=>e.draw())
  if(g.rally)banner(g.rally.x,g.rally.y,'#1445ad',46)
  for(let f of g.fx)drawEffect(f)
@@ -222,9 +234,18 @@ function render(){
    oval(x,y,w*.62,w*.34,color,4);c.globalAlpha=.77
    if(start)line(start.x,start.y,x,y,color,13)
    if(pick===9||pick===15)oval(x,y,pick===9?215:150,pick===9?215:150,color,2)
-   if(pick!==16)stamp(sheets.village[pick],x,y+w*.18,w)
+   if(pick!==16)stamp(pick>=17?sheets.guild[pick-17]:sheets.village[pick],x,y+w*.18,w)
    c.globalAlpha=1
   }
+ }
+ if(regions[regionId][5]===8||regionId===9){
+  let snow=regionId!==9
+  c.save();c.setTransform(D,0,0,D,0,0)
+  for(let i=0;i<100;i++){
+   let x=(i*319+time*27)%W,y=(i*179+time*(snow?35:320))%H
+   line(x,y,x+(snow?1:3),y+(snow?1:10),'#e9f4ff99',snow?2:1)
+  }
+  c.restore()
  }
  if(box){
   c.setTransform(D,0,0,D,0,0)

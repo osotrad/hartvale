@@ -172,3 +172,17 @@ html[dir=rtl] body :is(h1,h2,h3,#brand,#dock button,.action,#task strong,#raid s
 .titlepage .actions button{padding:3rem 12rem;font-size:16rem;min-height:40rem;background:#0b1625ce}
 :lang(ar) #panel{direction:rtl}
 @media(orientation:portrait){#overlay.titlepage{justify-content:center;background-position:66% center}.titlepage #panel{margin:0;width:95%;background:#041221bf;padding:38rem 9rem}}
+#task{max-width:39vw;text-align:start}
+#task small{font-size:16rem}
+#task strong{font-size:16rem}
+#squad small{max-width:620rem;white-space:normal}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12rem;padding:6rem}
+.choices button{display:flex;align-items:center;gap:15rem;text-align:start;font-size:18rem;min-height:75rem}
+.choices button:first-child,.mission:first-child{background:linear-gradient(110deg,#2b5880,#203752);border-color:var(--gold)}
+.choices.provinces{grid-template-columns:repeat(3,1fr)}
+.provinces button{min-height:46rem;justify-content:center;text-align:center}
+.mission{display:flex;align-items:center;gap:19rem;width:100%;padding:12rem 25rem;background:linear-gradient(100deg,#263e54,#17273b);border:1rem solid #997b54;border-radius:4rem;margin:8rem auto;font:19rem var(--font);text-align:start}
+.mission b{color:var(--gold);font-size:24rem}
+.mission em{height:auto;margin-inline-start:auto;background:none;border:0;color:var(--gold);font-style:normal;white-space:nowrap}
+.vista{height:105rem;background:linear-gradient(transparent 20%,#050e1cde),url(assets/crown.webp) center 38%/cover;display:flex;align-items:end;justify-content:center;padding:10rem;color:var(--gold);font:22rem var(--font);border:1rem solid #be9455}
+@media (orientation:portrait){.choices.provinces{grid-template-columns:repeat(2,1fr)}#task{max-width:52vw}}

@@ -1,0 +1,102 @@
+'use strict'
+const chapters=[
+ ['Ashes of the Crown','رماد التاج'],['Lords of the Valley','أسياد الوادي'],['The Winter Rebellion','ثورة الشتاء'],['War of the Five Houses','حرب البيوت الخمسة'],['The Last Crown','التاج الأخير']]
+const chapterOf=n=>Math.min(4,Math.floor((n-1)/5))
+// title, translated title, briefing, translated briefing, battlefield, primary objective, optional objectives
+const missions=[null,
+ ['The Empty Throne','العرش الخالي','The king is dead. Thirty refugees wait outside your timber hall. Plant orchards, build cottages and keep loyalty above 64.','مات الملك. ينتظر ثلاثون لاجئًا أمام دارك الخشبية. ازرع البساتين وابنِ الأكواخ وأبقِ الولاء فوق 64.',0,'population30','loyalty80','food90'],
+ ['Bread and Timber','الخبز والخشب','The miller has kept a handful of grain. Give her a field, a windmill and a bakery. Our last wagon must leave before the frost.','خبّأت الطحّانة حفنة من القمح. وفّر لها حقلًا وطاحونة ومخبزًا. لا بد أن تنطلق آخر عربة قبل الصقيع.',1,'bread72','wood100','loyalty90'],
+ ['Wolves at the Gate','ذئاب عند البوابة','A rider brings an arrow stamped with the royal seal. Raise a barracks and repel the first assault. Who pays these raiders?','جاء فارس بسهم يحمل ختم الملك. ابنِ ثكنة وصدّ الهجوم الأول. من يدفع لهؤلاء الغزاة؟',2,'raid1','army6','intact'],
+ ['The First Wall','السور الأول','Our sentries saw torches beyond the marsh. Raise a gate and two stretches of wall. Keep them standing through two attacks.','لمح الحرّاس مشاعل خلف المستنقع. شيّد بوابة وقطعتين من السور وحافظ عليها حتى تصدّ هجومين.',3,'wall','tower2','intact'],
+ ['The Broken Bridge','الجسر المكسور','The raiders answer to Garran. Secure King’s Ford and destroy his hall before he can burn the ledgers.','يأتمر الغزاة بأوامر غاران. سيطر على مخاضة الملك ودمّر مقرّه قبل أن يحرق السجلات.',4,'ford','army8','intact'],
+ ['Two Banners','رايتان','Elara offers recognition to whichever house can shelter the most families. Outgrow her town while protecting your own.','تبايع إيلارا من يؤوي أكبر عدد من العائلات. اجعل قريتك تفوق بلدتها سكانًا واحمِ أهلها.',5,'rival','loyalty85','tower2'],
+ ['The Iron Hills','تلال الحديد','Occupy Pinewatch and keep the smithies running. The court has ordered thirty bars of steel.','استولِ على مرصد الصنوبر وأبقِ ورش الحدادة عاملة. طلب البلاط ثلاثين سبيكة فولاذ.',6,'steel','gold130','army10'],
+ ['The Merchant’s Bargain','صفقة التاجر','Our convoy departs when a market opens. Clear the central road and keep an escort beside the wagon until it reaches the ford.','تنطلق قافلتنا حين يفتح السوق. أمّن الطريق الأوسط ورافق العربة بجنودك حتى المخاضة.',7,'escort','intact','food120'],
+ ['A Crown of Thorns','تاج الشوك','Cedric is held at Amber Fields. Take the estate. Free him for an alliance or seize his treasury. Your decree will stand.','سيدريك أسير في حقول الكهرمان. استولِ عليها ثم أطلق سراحه لقاء تحالف أو صادر خزانته. لن يُنقض مرسومك.',8,'amber','loyalty85','army9'],
+ ['Siege of Blackwater','حصار بلاكووتر','The river lord guards the royal accounts behind a double wall. Protect your siege crews and bring down the fortress.','يحرس سيد النهر حسابات الملك وراء سور مزدوج. احمِ طواقم الحصار وأسقط القلعة.',9,'siege','intact','army12'],
+ ['The Long Winter','الشتاء الطويل','Snow covers half the crop. Store food for the passes and survive until the thaw.','غطّى الثلج نصف المحصول. خزّن الطعام لسكان الممرات واصمد حتى ذوبان الثلج.',10,'winter','population30','loyalty80'],
+ ['The People’s Revolt','ثورة الشعب','The regent taxed the valley twice. Lower taxes, call a feast and rebuild trust before another levy arrives.','جبى الوصي الضريبة مرتين. خفّض الضرائب وأقم وليمة واستعد الثقة قبل وصول الجباة.',11,'peace','gold100','food150'],
+ ['Poisoned Wells','آبار مسمومة','The old wells have turned bitter. Build two fresh wells and a healer’s hut, then restore the population.','فسدت مياه الآبار القديمة. شيّد بئرين ودار علاج ثم أعد السكان إلى القرية.',12,'water','loyalty90','wood120'],
+ ['The Traitor Within','الخائن بيننا','A court clerk is selling patrol routes. Occupy two estates, then hold them through the second raid to trap his messenger.','يبيع كاتب البلاط مسارات الدوريات. سيطر على إقطاعيتين واحتفظ بهما حتى نهاية الغارة الثانية لإيقاف رسوله.',13,'spy','intact','army10'],
+ ['The Burning North','الشمال المشتعل','Two northern banners march together. Break their garrison, then take their shared fortress.','تزحف رايتان شماليتان معًا. اهزم الحامية ثم أسقط حصنهما المشترك.',14,'burn','intact','army15'],
+ ['Fields of Steel','حقول الفولاذ','Fight on the open plain. Draw the cavalry onto your pikes and protect the archers.','قاتل في السهل المفتوح. استدرج الفرسان نحو رماحك واحمِ الرماة.',5,'kills18','army12','intact'],
+ ['The Silent Road','الطريق الصامت','Every crossing carries grain to the regent. Hold all three at once to cut his supply line.','عبر كل معبر يصل القمح إلى الوصي. سيطر على المعابر الثلاثة معًا لقطع الإمداد.',3,'all','army14','gold180'],
+ ['The Mountain Fortress','حصن الجبل','Aldric has sealed the pass. Breach the ramparts and destroy his seat above the valley.','أغلق ألدريك الممر. اخترق الأسوار ودمّر مقرّه المطلّ على الوادي.',6,'siege','tower3','army16'],
+ ['The Price of Honour','ثمن الشرف','Your ally’s village is surrounded. End three raids and choose whether to send relief or claim the land.','حوصرت قرية حليفك. صدّ ثلاث غارات واختر بين إرسال الإغاثة وضمّ الأرض.',1,'raid3','loyalty85','intact'],
+ ['The Red Alliance','التحالف الأحمر','The three houses share a war chest. Capture two crossings and strike their capital while the armies are divided.','تتقاسم البيوت الثلاثة خزينة حرب واحدة. استولِ على معبرين واضرب عاصمتها حين تتفرق الجيوش.',15,'alliance','intact','army18'],
+ ['Return to Hartvale','العودة إلى هارتفيل','The old city is ash. Raise a royal keep and bring forty citizens home.','صارت المدينة القديمة رمادًا. شيّد قلعة ملكية وأعد أربعين مواطنًا إلى الديار.',0,'capital','loyalty95','gold200'],
+ ['The King’s Secret','سر الملك','Three archives reveal the king was murdered by Malrec. Search every estate and carry the evidence to a chapel.','تكشف ثلاثة سجلات أن مالريك قتل الملك. فتّش كل إقطاعية وانقل الأدلة إلى كنيسة.',12,'archives','intact','army14'],
+ ['The Great Siege','الحصار الكبير','Malrec has called every banner to the river. Survive five assaults. Your people must see the dawn.','استدعى مالريك كل الرايات إلى النهر. اصمد أمام خمس هجمات حتى يرى أهلك الفجر.',9,'raid5','intact','population35'],
+ ['The Broken Crown','التاج المكسور','The regent waits behind the palace gates. Break his seat of power and choose who shall rule the valley.','ينتظر الوصي وراء أبواب القصر. حطّم عرشه واختر من سيحكم الوادي.',15,'siege','intact','army20']
+]
+const objectiveLabels={
+ population:['Residents','السكان'],wood:['Timber','الخشب'],army:['Serving soldiers','الجنود في الخدمة'],food:['Stored food','مخزون الطعام'],tower:['Tower levels','مستويات الأبراج'],gold:['Gold','الذهب'],loyalty:['Loyalty','الولاء'],kills:['Enemies defeated','الأعداء المهزومون'],bread:['Bake food','إنتاج الخبز'],raid:['Repel attacks','صدّ الهجمات'],
+ intact:['Hall at full health','المقر بكامل صحته'],wall:['Gate, two walls and two raids','بوابة وسوران وصدّ غارتين'],ford:['Hold the ford and destroy the rival hall','امتلك المخاضة ودمّر مقر الخصم'],rival:['Reach 30 people and lead by 5','بلغ 30 نسمة وتفوّق بخمسة'],steel:['Hold Pinewatch with 30 steel','امتلك مرصد الصنوبر و30 فولاذًا'],escort:['Escort the wagon to the ford','رافق العربة إلى المخاضة'],amber:['Capture Amber Fields','استولِ على حقول الكهرمان'],siege:['Destroy the enemy hall','دمّر مقر العدو'],winter:['Survive 3 min with 120 food in reserve','اصمد 3 دقائق وادّخر 120 طعامًا'],peace:['Reach 95 loyalty and 24 residents','بلغ 95 ولاءً و24 ساكنًا'],water:['Two wells, healer and 26 residents','بئران ودار علاج و26 ساكنًا'],spy:['Hold 2 estates after 2 raids','امتلك إقطاعيتين بعد غارتين'],burn:['Kill 10 and destroy the hall','اهزم 10 جنود ودمّر المقر'],all:['Hold all three estates','امتلك الإقطاعيات الثلاث'],alliance:['Hold 2 estates and destroy the hall','امتلك إقطاعيتين ودمّر المقر'],capital:['Royal keep and 40 residents','قلعة ملكية و40 ساكنًا'],archives:['Visit all flags and staff a chapel','سيطر على كل علم مرة وشغّل كنيسة'],wealth:['Store 450 gold and 350 food in 12 min','ادّخر 450 ذهبًا و350 طعامًا خلال 12 دقيقة'],skirmish:['Hold 3 flags for 60s or raze the rival hall','احتفظ بالأعلام 60 ثانية أو دمّر المقر'],endless:['Survive the waves','اصمد أمام الموجات']
+}
+function progress(g,id){
+ const {stock:s,estates:e}=g,has=i=>e[i].owner===1,held=e.filter(x=>x.owner===1).length
+ let key=id.replace(/\d+$/,''),need=Number(id.slice(key.length))||1
+ const raids=g.conquered?Math.max(5,g.wave):g.wave-Number(g.raid),fallen=!g.foe||g.foe.hp<=0
+ let v=({population:s[6],wood:s[1],food:s[3],gold:s[0],army:g.soldiers.length,loyalty:g.loyalty,tower:g.count(9),kills:g.kills,bread:g.baked||0,raid:raids,
+ intact:g.keep.hp===g.keep.max,wall:g.count(15)&&g.count(16)>=2&&raids>=2,ford:has(1)&&fallen,rival:s[6]>=30&&s[6]>=g.enemy.stock[6]+5,steel:has(0)&&s[5]>=30,escort:g.wagon?.done,amber:has(2),siege:fallen,winter:g.t>=180&&s[3]>=120,peace:g.loyalty>=95&&s[6]>=24,water:g.b.filter(b=>!b.red&&b.k===27&&b.active).length>=2&&g.count(28)&&s[6]>=26,spy:held>=2&&raids>=2,burn:g.kills>=10&&fallen,all:held===3,alliance:held>=2&&fallen,capital:g.keep.lv===3&&s[6]>=40,archives:e.every(x=>x.visited)&&g.count(11)>0,wealth:s[0]>=450&&s[3]>=350,skirmish:fallen||g.domination>=60,endless:false})[key]
+ return {v:Number(v||0),need,key,done:v>=need}
+}
+const lords=[['Aldric','ألدريك'],['Elara','إيلارا'],['Garran','غاران'],['Veyron','فيرون'],['Isolde','إيزولد'],['Oswin','أوزوين'],['Cedric','سيدريك'],['Malrec','مالريك']]
+const levels=[['Story','قصصي'],['Easy','سهل'],['Normal','عادي'],['Hard','صعب'],['Brutal','وحشي']]
+const games=[['Skirmish','مناوشة'],['Conquest','فتح'],['Survival','بقاء'],['Peaceful kingdom','مملكة آمنة'],['Siege master','سيد الحصار'],['Economic challenge','تحدّي الاقتصاد'],['Kingdom wars','حروب الممالك']]
+const regions=[
+ ['Hartvale','هارتفيل',510,1280,2050,0],['Millbrook','جدول الطاحونة',430,1050,1910,1],['Wolfwood','غابة الذئاب',670,1470,2110,2],['Fenwatch','مرصد الأهوار',390,1360,1880,3],
+ ['King’s Reach','أرض الملك',540,1200,2190,4],['Roseplain','سهل الورد',350,1110,1730,5],['Iron Pass','ممر الحديد',800,1290,1780,6],['Salt Harbour','ميناء الملح',470,980,2150,7],
+ ['Amber Fields','حقول الكهرمان',490,1520,1980,1],['Blackwater','بلاكووتر',420,1280,2180,3],['Frostmere','بحيرة الجليد',690,1130,1800,8],['Oakmarket','سوق السنديان',650,1510,2190,2],
+ ['White Abbey','الدير الأبيض',390,970,1670,8],['Hidden Road','الطريق الخفي',730,1340,2070,6],['Northwatch','مرصد الشمال',410,1210,1750,7],['Crownfall','سقوط التاج',780,1370,2120,4]]
+function setupBattle(config){
+ const {mode,mission:n,map,difficulty:d,lord,perks=[],choices={}}=config
+ selectRegion(map)
+ const safe=[1,2,11,12,13,21].includes(n)||[3,5].includes(mode)
+ const r=new Realm(safe?3:mode===2?2:1)
+ r.config=config
+ r.goal=n?missions[n][5]:['skirmish','siege','endless',null,'siege','wealth','siege'][mode]
+ r.difficulty=d;r.lord=lord;r.domination=0;r.baked=0
+ if(n||mode===5)r.stock=household().stock
+ if(n===12)r.loyalty=33
+ if(n===13)r.loyalty=48
+ if(n===8)r.wagon={x:930,y:center,hp:160,done:false}
+ r.next=(n&&n<=5?165:115)*[1.9,1.35,1,.8,.66][d]
+ if(!n&&mode===4||[10,18,24].includes(n)){
+  const x=r.foe.x-495
+  r.enemy.stock[2]+=60
+  r.add(15,x,center,true)
+  for(let sign of [-1,1]){
+   r.add(9,x,center+sign*320,true)
+   r.build(16,{x,y:center+sign*312},{x,y:center+sign*43},true)
+  }
+  r.earn([160,140,60,100,0,14])
+  if(!n){r.add(8,990,1150,false);r.add(10,680,1110,false)}
+ }
+ if(n){
+  if(perks.includes(0))r.earn([30,40,0,50])
+  if(perks.includes(1))r.unit(1,995,1280)
+  if(perks.includes(2))r.earn([0,0,55,0,0,6])
+  for(let j of [9,19])if(n>j&&choices[j]!==undefined){
+   if(choices[j])r.earn([85,30,0,10])
+   else for(let k=0;k<2;k++)r.unit(k,1020+(j-9)*6,1240+55*k)
+  }
+ }
+ if(mode===6)r.earn(config.tribute)
+ r.staff()
+ return r
+}
+function checkBattle(g,dt){
+ if(!g.config||!g.goal||g.end==='Fallen')return
+ for(let e of g.estates)if(e.owner===1)e.visited=true
+ g.domination=g.estates.every(e=>e.owner===1)?g.domination+dt:0
+ let w=g.wagon
+ if(w&&!w.done&&g.count(7)){
+  if(g.soldiers.some(u=>dist(w,u)<215))w.x+=dt*37
+  if(g.u.some(u=>u.red&&dist(w,u)<130))w.hp-=dt*7
+  if(w.hp<=0){g.end='Fallen';return}
+  w.done=w.x>=g.estates[1].x-16
+ }
+ if(g.goal==='wealth'&&g.t>720){g.end='Fallen';return}
+ if(g.conquered&&['burn','kills18'].includes(g.goal)||progress(g,g.goal).done){g.end='Victory';g.pending=false}
+}

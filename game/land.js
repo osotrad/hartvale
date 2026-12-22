@@ -1,6 +1,7 @@
 'use strict'
 const MW=4480,MH=2560,center=1280, crossings=[510,1280,2050]
-const river=y=>MW/2+117*Math.sin((y-center)*.0049)+35*Math.sin((y-center)*.009)
+let regionId=0
+const river=y=>MW/2+(117+regionId%5*13)*Math.sin((y-center)*.0049)+35*Math.sin((y-center)*.009)
 const overWater=(x,y)=>Math.abs(x-river(y))<87&&!crossings.some(a=>Math.abs(y-a)<54)
 const terrain=[]
 // Equal lanes around the two settlements, with a different timber line in each pass.
@@ -35,7 +36,22 @@ for(let i=0;i<total;i++){
 // Static terrain plus a cheap, invalidated overlay for the two factions.
 // Enemy defenses are expensive but traversable in the planner. Troops must
 // destroy the obstruction before passing it in the actual simulation.
-const maps=new WeakMap()
+let maps=new WeakMap()
+const originalGroves=terrain.map(t=>({...t}))
+function selectRegion(id=0){
+ if(id===regionId)return
+ regionId=id
+ crossings.splice(0,3,...regions[id].slice(2,5))
+ terrain.length=0
+ for(let [i,t] of originalGroves.entries()){
+  let f=i>>1,dx=id?Math.sin(f*7+id*11)*160:0,dy=id?Math.cos(f*5+id*3)*170:0
+  let x=t.x+(i%2?-dx:dx),y=t.y+(i%2?-dy:dy)
+  if(id&&(Math.abs(x-MW/2)<440||Math.abs(y-center)<420&&Math.min(Math.abs(x-760),Math.abs(x-MW+760))<530))continue
+  terrain.push({...t,x,y})
+ }
+ for(let i=0;i<total;i++){let {x,y}=at(i);baseGrid[i]=+(wild(x,y,5)||overWater(x,y))}
+ maps=new WeakMap()
+}
 function nav(g,red){
  let cache=maps.get(g)
  if(!cache||cache.rev!==g.rev){cache={rev:g.rev};maps.set(g,cache)}
