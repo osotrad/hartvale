@@ -1,5 +1,5 @@
 'use strict'
-let chapter=chapterOf(Math.min(24,Object.keys(book.stars).length+1)),selectedMission=1,warMap=0
+let chapter=chapterOf(Math.min(24,Object.keys(book.stars).length+1)),selectedMission=1
 let setup={mode:0,difficulty:2,map:0,lord:0,fog:false,rivals:1},recruitPage=0,slotId=0
 const totalStars=()=>Object.values(book.stars).reduce((a,b)=>a+b,0)
 function changeRealm(state){
@@ -12,9 +12,13 @@ function startConfig(cfg){
  changeRealm(state)
 }
 const chip=(name,act,active=false)=>btn(name,act,active?'active':'')
+function panorama(n,title){
+ const offset=[1.2,25,48,71,97][chapterOf(n)]
+ return '<div class="vista chapter" style="--band:'+offset+'%"><strong>'+title+'</strong></div>'
+}
 function dossier(n){
  let a=missions[n]
- return '<div class="vista"><strong>'+label(regions[a[4]])+'</strong></div>'+para(L(a[2],a[3]))+
+ return panorama(n,label(regions[a[4]]))+para(L(a[2],a[3]))+
  a.slice(5).map((id,i)=>{
   let k=id.replace(/\d+$/,''),q=id.slice(k.length)
   return lineRow(i?'☆':'◆',label(objectiveLabels[k])+' '+q)
@@ -38,12 +42,12 @@ function gamePanel(d){
  }
  case 'story':{
   let count=Object.keys(book.stars).length
-  let body=actions(...chapters.map((c,j)=>chip(j+1,'chapter:'+j,j===chapter)),btn(L('Doctrines','المذاهب'),'perks'),btn(L('Profiles','الملفات'),'saves'))+'<h2>'+label(chapters[chapter])+' · '+totalStars()+' / 72 ★</h2>'
+  let body=panorama(1+chapter*5,label(chapters[chapter]))+actions(...chapters.map((c,j)=>chip(j+1,'chapter:'+j,j===chapter)),btn(L('Doctrines','المذاهب'),'perks'),btn(L('Profiles','الملفات'),'saves'))
   body+='<div class="missions">'+missions.map((m,i)=>!i||chapterOf(i)!==chapter?'':'<button class="mission" '+(isLocked(i)?'disabled':'')+' data-a="mission:'+i+'"><b>'+String(i).padStart(2,'0')+'</b><span>'+label(m)+'</span><em>'+(isLocked(i)?'—':'★'.repeat(book.stars[i]||0)+'☆'.repeat(3-(book.stars[i]||0)))+'</em></button>').join('')+'</div>'
   const pending=[9,19].find(i=>book.stars[i]&&book.choices[i]===undefined)
   if(pending)body+=decision(pending)
   if(count===24)body+=actions(btn(L('Coronation','التتويج'),'ending','primary'),btn(L('New Game +','لعبة جديدة +'),'cycle'))
-  return [L('Wars of the Broken Crown','حروب التاج المكسور'),body+actions(btn(L('Hall of honour','قاعة الشرف'),'honours'),btn('Main menu','title'))]
+  return [L('Wars of the Broken Crown','حروب التاج المكسور')+' · '+totalStars()+' / 72 ★',body+actions(btn(L('Hall of honour','قاعة الشرف'),'honours'),btn('Main menu','title'))]
  }
  case 'brief':return [select+' · '+label(missions[select]),dossier(select)+
    (book.times[select]?para(L('Best time','أفضل وقت')+' · '+clock(book.times[select])):'')+
@@ -57,7 +61,7 @@ function gamePanel(d){
  case 'ending':return [L('Coronation','التتويج'),endings().map(i=>lineRow(label(coronation[i]),btn('Choose','crown:'+i))).join('')+actions(btn('Back','story'))]
  case 'epilogue':{
   let a=coronation[book.lastCrown]
-  return [label(a),'<div class="vista"></div>'+para(L(a[2],a[3]))+actions(btn('Story campaign','story'),btn('Main menu','title'))]
+  return [label(a),panorama(24,label(a))+para(L(a[2],a[3]))+actions(btn('Story campaign','story'),btn('Main menu','title'))]
  }
  case 'new':return [L('Play','العب'),'<div class="choices">'+[['Story campaign','حملة القصة'],...games].map((a,i)=>'<button class="action" data-a="'+(i===0?'story':i===7?'war':'setup:'+(i-1))+'">'+icon([11,13,9,15,1,10,0,7][i],52)+label(a)+'</button>').join('')+'</div>'+actions(btn(L('Saved games','الألعاب المحفوظة'),'saves'),btn(L('Classic rules','القواعد الأصلية'),'classic'),btn('Main menu','title'))]
  case 'war':return [label(games[6]),para(L('Each province supplies your next battle. Defeat costs the most recent province.','تمدّك كل مقاطعة بمؤن للمعركة التالية. تخسر آخر مقاطعة عند الهزيمة.'))+
@@ -88,7 +92,7 @@ function gamePanel(d){
  case 'end':if(g.config){
   result()
   let won=g.end==='Victory'
-  let body='<div class="vista"><strong>'+titleOf(g)+'</strong></div>'+
+  let body=(n?panorama(n,titleOf(g)):'<div class="vista"><strong>'+titleOf(g)+'</strong></div>')+
   para((g.stars?'★'.repeat(g.stars)+'☆'.repeat(3-g.stars)+' · ':'')+clock(g.t)+' · '+g.kills+' '+L('enemies defeated','عدو مهزوم')+' · '+g.wave+' '+L('waves','موجات'))+
   (n?missions[n].slice(5).map(id=>lineRow(progress(g,id).done?'✓':'◇',goalText(id))).join(''):'')
   if(won&&[9,19].includes(n)&&book.choices[n]===undefined)body+=decision(n)

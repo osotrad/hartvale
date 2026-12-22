@@ -108,7 +108,7 @@ function openCoalition(g,count){
  g.allies={}
  for(let id=2;id<=count;id++){
   let y=id===2?450:2110,x=MW-760
-  let h=g.allies[id]={...household(),lord:(g.lord+id-1)%8,draft:0,think:2+id,next:g.next+28*(id-1)}
+  g.allies[id]={...household(),lord:(g.lord+id-1)%8,draft:0,think:2+id,next:g.next+28*(id-1)}
   g.add(12,x,y,id)
   g.add(1,x+134,y+99,id);g.add(2,x+210,y-82,id)
   for(let k=0;k<3;k++)g.unit(k===2?1:0,x-156+11*k,y+35+k*33,id)

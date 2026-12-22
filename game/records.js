@@ -5,7 +5,7 @@ function readData(k,def){try{return JSON.parse(readPref(k,'null'))??def}catch{re
 function progressBook(){
  return Object.assign({stars:{},times:{},choices:{},land:[],perks:[],crowns:[],records:{},cycle:0},readData(profileKey()+'book',{}))
 }
-let book=progressBook(),manualIndex=0,lastArchive=0
+let book=progressBook(),lastArchive=0
 function saveBook(){
  if(!storePref(profileKey()+'book',JSON.stringify(book)))notice('Local save unavailable')
 }
@@ -16,7 +16,14 @@ function decodeState(s){
 }
 function restore(){
  const state=readData(profileKey()+'current',null)
- return decodeState(state)||(!state&&profile===1&&decodeState(readData('hart.frontier.1',null)))||new Realm()
+ let restored=decodeState(state)
+ if(!restored&&state)for(let j=0;j<3&&!restored;j++){
+  let k=(Number(readPref(profileKey()+'rotation','0'))+2-j)%3
+  restored=decodeState(readData(profileKey()+'slot'+(10+k),null))
+ }
+ if(!restored&&profile===1)restored=decodeState(readData('hart.frontier.1',null))
+ if(restored)return restored
+ selectRegion(0);return new Realm()
 }
 function save(){
  if(!g||!g.started)return

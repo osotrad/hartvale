@@ -6,7 +6,7 @@ const costs=[[],[0,18],[0,25],[0,30],[0,16],[0,28,8],[0,26,10],[15,30],[0,45,18]
 const sizes=[164,85,104,110,108,103,96,110,121,76,101,94,164,62,102,113,0]
 const health=[1100,150,175,195,95,160,155,175,320,370,220,190,1100,0,105,440,245]
 const labor=[0,0,2,2,1,1,1,1,2,1,2,1,0,0,1,1,0]
-const descriptions=['Fires on raiders and shelters 8 villagers. Losing it ends your reign.','Room for 6 more villagers.','Cuts 6 timber per harvest.','Extracts 4 stone per harvest.','Grows 4 wheat per harvest.','Grinds 4 wheat into 4 flour per harvest.','Bakes 4 flour into 18 food per harvest.','Unlocks trade and earns 3 gold each harvest.','Trains troops. Each hall adds 8 army slots.','Fires arrows at enemies within 215 paces.','Turns 2 timber into 2 steel per harvest.','Adds 12 loyalty and earns 1 honour per harvest.','Destroy this stronghold to conquer the valley.','','Produces 6 food per harvest.','Stops raiders and shoots through arrow slits.','Tap two endpoints to raise a barrier. Costs 6 stone per 60 paces.']
+const descriptions=['Fires on raiders and shelters 8 villagers. Losing it ends your reign.','Room for 6 more villagers.','Cuts 6 timber per harvest.','Extracts 4 stone per harvest.','Grows 4 wheat per harvest.','Grinds 4 wheat into 4 flour per harvest.','Bakes 4 flour into 18 food per harvest.','Unlocks trade and earns 4 gold each harvest.','Trains troops. Adds 10 army slots per level.','Fires arrows at enemies within 215 paces.','Turns 2 timber into 2 steel per harvest.','Adds 12 loyalty and earns 1 honour per harvest.','Destroy this stronghold to conquer the valley.','','Produces 6 food per harvest.','Stops raiders and shoots through arrow slits.','Tap two endpoints to raise a barrier. Costs 6 stone per 60 paces.']
 const modes=[
  ['Border war','Survive four raids or destroy Redspire.'],
  ['Conquest','Raze Redspire under relentless attacks.'],
@@ -506,7 +506,7 @@ class Realm{
   else {u.cmd='guard';u.home={x:u.x,y:u.y};u.plan=null;u.path=[];u.focus=0;u.scan=0}
  }
  barrage(p){
-  if(this.volley>this.t||!this.spend([0,0,0,0,0,0,0,15]))return false
+  if(this.truce>this.t||this.volley>this.t||!this.spend([0,0,0,0,0,0,0,15]))return false
   this.volley=this.t+35;this.effect('volley',p,1.2)
   for(let i=0;i<26;i++){
    let x=p.x+Math.sin(i*7)*i*4,y=p.y+Math.cos(i*7)*i*4

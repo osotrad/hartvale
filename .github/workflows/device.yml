@@ -26,10 +26,10 @@ jobs:
           test -w /dev/kvm
       - name: Install Android 13 device
         run: |
-          timeout 180 sdkmanager 'emulator' 'system-images;android-33;google_apis;x86_64'
-          echo no | avdmanager create avd -n hartvale --package 'system-images;android-33;google_apis;x86_64' --device pixel_5
-          sed -i "/^disk.dataPartition.size/d" "$HOME/.android/avd/hartvale.avd/config.ini"
-          echo "disk.dataPartition.size=1400M" >> "$HOME/.android/avd/hartvale.avd/config.ini"
+          timeout 280 sdkmanager 'emulator' 'system-images;android-33;google_apis;x86_64'
+          echo no | avdmanager create avd -p "$RUNNER_TEMP/hartvale.avd" -n hartvale --package 'system-images;android-33;google_apis;x86_64' --device pixel_5
+          sed -i "/^disk.dataPartition.size/d" "$RUNNER_TEMP/hartvale.avd/config.ini"
+          echo "disk.dataPartition.size=1400M" >> "$RUNNER_TEMP/hartvale.avd/config.ini"
           df -h "$HOME"
       - name: Boot Android and play
         run: |

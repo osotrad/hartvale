@@ -188,3 +188,7 @@ html[dir=rtl] body :is(h1,h2,h3,#brand,#dock button,.action,#task strong,#raid s
 @media (orientation:portrait){.choices.provinces{grid-template-columns:repeat(2,1fr)}#task{max-width:52vw}}
 #squad button{padding-inline:7rem}
 @media(max-aspect-ratio:1.6){#squad{max-width:92vw;white-space:normal}}
+.vista.chapter{height:auto;aspect-ratio:7.7;background:linear-gradient(transparent 38%,#030d1cea),url(assets/chapters.webp) center var(--band) / 100% 560%;border-radius:4rem;padding:6rem}
+.vista.chapter strong{color:#fff3c6;font:19rem var(--font);text-shadow:0 2rem 3rem #000}
+.vista.chapter:lang(ar) strong{font:21rem naskh!important}
+@media(max-width:600px){.vista.chapter{height:94rem;aspect-ratio:auto}}

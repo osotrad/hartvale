@@ -10,7 +10,7 @@ python3 - <<'PY'
 import xml.etree.ElementTree as ET, re, subprocess
 root=ET.parse('work/ui.xml')
 for node in root.iter('node'):
- if 'play now' in node.get('text','').lower():
+ if "play now" in (node.get("text","")+" "+node.get("content-desc","")).lower():
   a,b,c,d=map(int,re.findall(r'\d+',node.attrib['bounds']))
   subprocess.check_call(['adb','shell','input','tap',str((a+c)//2),str((b+d)//2)])
   break
