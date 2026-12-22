@@ -16,6 +16,8 @@ jobs:
           mkdir -p work
           node tests/simulation.cjs
           node tests/campaign.cjs
+          node tests/blackwater.cjs
+          node tests/story.cjs
           node pack.cjs
           npm install --no-save playwright@1.56.1
           npx playwright install --with-deps chromium

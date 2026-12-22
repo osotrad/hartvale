@@ -24,14 +24,24 @@ jobs:
             sudo setfacl -m "u:$USER:rw" /dev/kvm
           fi
           test -w /dev/kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          emulator-boot-timeout: 240
-          api-level: 33
-          arch: x86_64
-          profile: pixel_5
-          target: google_apis
-          script: bash tests/device.sh
+      - name: Install Android 13 device
+        run: |
+          timeout 180 sdkmanager 'emulator' 'system-images;android-33;google_apis;x86_64'
+          echo no | avdmanager create avd -n hartvale --package 'system-images;android-33;google_apis;x86_64' --device pixel_5
+          sed -i "/^disk.dataPartition.size/d" "$HOME/.android/avd/hartvale.avd/config.ini"
+          echo "disk.dataPartition.size=1400M" >> "$HOME/.android/avd/hartvale.avd/config.ini"
+          df -h "$HOME"
+      - name: Boot Android and play
+        run: |
+          "$ANDROID_HOME/emulator/emulator" @hartvale -no-window -gpu swiftshader_indirect -accel on -no-snapshot -noaudio -no-boot-anim -partition-size 1400 -memory 2048 -cores 2 >work/emulator.log 2>&1 &
+          pid=$!
+          trap 'tail -40 work/emulator.log; kill "$pid" || true' EXIT
+          timeout 90 adb wait-for-device
+          timeout 160 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
+          adb shell input keyevent 82
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          timeout 155 bash tests/device.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:

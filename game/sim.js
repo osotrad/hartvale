@@ -65,7 +65,13 @@ class Realm{
  get capacity(){return this.beds(false)}
  beds(red){return 8+6*this.count(1,red)}
  get limit(){return this.slotsFor(false)}
- slotsFor(red){return Math.min(110,6+10*this.count(8,red)+8*this.count(41,red))}
+ slotsFor(red){
+  let limit=Math.min(110,6+10*this.count(8,red)+8*this.count(41,red))
+  if(!red||!this.config?.mission)return limit
+  let n=this.config.mission,allied=red!==true
+  let reserve=allied?5:n<=5?8:n<=10?14:18
+  return Math.min(limit,reserve+[0,4,12,24,48][this.difficulty])
+ }
  get idle(){return this.stock[6]-this.busy}
  side(red){return red===true?this.enemy:red?this.allies[red]:this}
  count(k,red=false){let n=0;for(let b of this.b)if(b.red===red&&b.k===k&&b.active)n+=b.lv;return n}
@@ -274,7 +280,7 @@ class Realm{
    if(this.train(kind,true)||this.train(0,true))this.draft++
   }
   if(!threat&&home.hp<home.max-60&&s[2]>36){s[2]-=5;home.hp=Math.min(home.max,home.hp+80)}
-  if(this.t>100&&home.lv<3&&this.upgrade(home))this.record('Raised a '+ranks[home.lv-1].toLowerCase())
+  if(this.t>100&&home.lv<3&&!(this.config?.mission&&this.difficulty===0)&&this.upgrade(home))this.record('Raised a '+ranks[home.lv-1].toLowerCase())
   if(home.lv===3&&this.t>162&&s[1]>42&&s[2]>27&&s[7]>12){
    let tower=roster.find(b=>b.k===9&&b.lv<3&&!b.left)
    if(tower)this.upgrade(tower)
