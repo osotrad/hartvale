@@ -33,6 +33,9 @@ jobs:
           df -h "$HOME"
       - name: Boot Android and play
         run: |
+          export ANDROID_AVD_HOME="$RUNNER_TEMP"
+          printf 'avd.ini.encoding=UTF-8\npath=%s/hartvale.avd\ntarget=android-33\n' "$RUNNER_TEMP" > "$ANDROID_AVD_HOME/hartvale.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -x hartvale
           "$ANDROID_HOME/emulator/emulator" @hartvale -no-window -gpu swiftshader_indirect -accel on -no-snapshot -noaudio -no-boot-anim -partition-size 1400 -memory 2048 -cores 2 >work/emulator.log 2>&1 &
           pid=$!
           trap 'tail -40 work/emulator.log; kill "$pid" || true' EXIT
@@ -46,4 +49,7 @@ jobs:
         if: always()
         with:
           name: device
-          path: dist/*.png
+          path: |
+            dist/*.png
+            work/ui.xml
+            work/emulator.log

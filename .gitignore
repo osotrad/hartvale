@@ -3,3 +3,11 @@ dist/
 generated_images/
 node_modules/
 *.p12
+# Workspace mounts and local credentials
+shared/
+library-files/
+scratch/
+*.keystore
+*.jks
+.env
+.env.*

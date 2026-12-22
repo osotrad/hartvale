@@ -8,8 +8,8 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 ## Roadmap and release gates
 
 - [x] v0.2 • Private repository, reviewed source, original assets, tag and simulation baseline.
-- [ ] Foundation • Build automation, issue templates, milestones and release downloads. Track local signing separately from Play signing.
-- [ ] Languages • Switch Arabic and English without resetting progress. Localize menus, story, map labels, notifications, orders, settings, accessibility and Android recovery. Test RTL, Arabic shaping, keyboard shortcuts and offline fonts.
+- [x] Foundation • Build automation, issue templates, milestones and release downloads. Track local signing separately from Play signing.
+- [x] Languages • Switch Arabic and English without resetting progress. Localize menus, story, map labels, notifications, orders, settings, accessibility and Android recovery. Test RTL, Arabic shaping, keyboard shortcuts and offline fonts.
 - [ ] Engine • Versioned saves, three profiles, ten manual and three rotating automatic snapshots, legacy import. Seeded maps, fixed ticks, data-driven objectives. Test Android cold starts and recovery.
 - [ ] Field command • Formation facing, width, guard, retreat, regroup, shared routes, animation states and 200-soldier performance.
 - [ ] Village • Physical deliveries, roads, market, workshops, grain, meat, beer, iron, bows, armour and luxuries. Add crime, sanitation and fire. Target 45 buildings.
@@ -40,3 +40,22 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 14. Completed a scripted victory in each of 24 missions, including a separate standard Blackwater siege. Levels 5, 15 and 20 use Story difficulty in the suite. Other levels use Normal. Tuned campaign muster ceilings and strategy. Adjusted the emulator data partition after its disk requirement exceeded the hosted worker capacity. Remaining work includes playtest pacing and device validation.
 15. Added five original illustrated chapter strips, an English and Arabic guide, recovery from an unreadable current snapshot, corrected production descriptions and left-to-right isolation for Arabic numeric ratios. Local signed APK and validated development AAB are available. Tested offline relaunch in Chromium.
 16. Full campaign CI run 51160676101 passed. Configured the emulator directory explicitly after avdmanager used an unexpected default. The local APK asset tests passed on Chromium touch and desktop with offline reloading.
+
+## Version 0.3.0 verification
+
+**Playable preview.** The release tag points to a003d3d. The implementation log above records each step and the roadmap keeps broader goals open until their acceptance criteria are met.
+
+| Delivered and exercised | Remaining work |
+| --- | --- |
+| English and Arabic interface, story, original illustrations, offline fonts, locale switching, device labels | Independent Arabic editorial review and physical-device accessibility testing |
+| Five chapters, 24 winnable scenarios, 72 stars, two choices, all ending combinations and three coronations | Human pacing and replay testing. The scripted route took about 110 simulation minutes. The campaign length target is still open. |
+| Three profiles, 10 manual slots, three rotating checkpoints, legacy key retention, offline web launch | Storage quota stress and a transactional save database |
+| 45 build options, deliveries, worker assignment, 16 soldier roles, seven siege types, archer posts, gates and formation controls | Real wall traversal, moats, drawbridges, fire propagation, combat morale, detailed animation cycles and road building |
+| Four households, eight rival priorities, fog, trades, temporary truces and eight modes | Flexible diplomacy, better counter-strategies, full visibility parity, more varied battlefields and a large-scale balance sweep |
+| 16 variations on one valley with different crossings, woods, tints and weather | Distinct geographic layouts with coastline, elevations and several map sizes |
+| 200 units in a Chromium simulation smoke test | Android frame rate, memory and thermal tests, WebGL2 batching and external playtesting |
+| Two adaptive music layers, original effects and volume controls | Additional score, recorded voices and localized narration |
+
+The 0.3.0 preview is a development build. Production signing, store submission, multiplayer and a 3D edition are outside this release.
+
+17. Verified v0.3.0 APK, HTML and AAB on the private GitHub prerelease. Verified all four choice combinations, touch drag facing and 200 simulated units in Chromium. Added explicit AVD registration and diagnostics after the emulator could not resolve its new storage path.
