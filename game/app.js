@@ -35,11 +35,11 @@ function hud(){
   $('task').innerHTML=icon(11,42)+'<div><strong>'+titleOf(g)+'</strong><small>'+ (g.goal?goalText(g.goal):label(regions[regionId]))+'</small></div>'
   if(g.config.fog&&g.foe){
    $('raid').querySelector('span').textContent=g.u.filter(u=>u.red&&visible(u)).length+' '+L('spotted','مرصود')
-   $('raid').querySelector('strong').textContent=label(lords[g.lord])
+   $('raid').querySelector('strong').textContent=label(lords[g.foe.red===true?g.lord:g.side(g.foe.red).lord])
   }
   if(g.truce>g.t)$('raid').querySelector('span').textContent=clock(g.truce-g.t)
   if(!g.foe&&g.goal)$('raid').querySelector('strong').textContent=L('Settlement','المستوطنة')
-  if(g.foe&&!g.raid)$('raid').querySelector('strong').textContent=label(lords[g.lord])
+  if(g.foe&&!g.raid)$('raid').querySelector('strong').textContent=label(lords[g.foe.red===true?g.lord:g.side(g.foe.red).lord])
  }
  $('training').hidden=!g.queue.length
  if(g.queue.length)$('training').innerHTML=troopNames[g.queue[0].kind]+' · '+(g.count(8)?Math.ceil(g.queue[0].left/g.count(8))+'s':'Waiting')+' · '+g.queue.length+' queued'
@@ -184,7 +184,7 @@ function show(d){
   title='Dismantle '+names[b.k]+'?';body=para('Recover half the base materials. This cannot be undone.')+actions(btn('Keep','building'),btn('Dismantle','demolish','danger'))
  }else if(d==='menu'){
   title='Hartvale'
-  body=actions(btn('Main menu','title'),languageButton(),btn(L('Saved games','الألعاب المحفوظة'),'saves'))+'<h2>'+titleOf(g)+'</h2>'+para(g.goal?goalText(g.goal):modes[g.mode][1])+actions(btn('Resume','close','primary'),btn('How to play','help'),btn(sound?'Sound on':'Sound off','audio'),btn('New game','new'))+para('Paused · Saved on this device')
+  body=actions(btn('Main menu','title'),languageButton(),btn(L('Saved games','الألعاب المحفوظة'),'saves'),btn(L('Audio','الصوت'),'volume'))+'<h2>'+titleOf(g)+'</h2>'+para(g.goal?goalText(g.goal):modes[g.mode][1])+actions(btn('Resume','close','primary'),btn('How to play','help'),btn(sound?'Sound on':'Sound off','audio'),btn('New game','new'))+para('Paused · Saved on this device')
  }else if(d==='help'){
   title='The steward’s guide'
   body=para('Build an orchard, then a quarry and a barracks. The first tap starts the clock. Panels pause it. Tap your hall to upgrade. Tap Redspire for rival reports.')+

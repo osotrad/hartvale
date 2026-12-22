@@ -27,6 +27,15 @@ function decision(n){
 function gamePanel(d){
  let n=g.config?.mission||0,select=selectedMission
  switch(d){
+ case 'volume':return [L('Audio','الصوت'),
+  lineRow(L('Music','الموسيقى'),actions(btn('−','music:0'),musicVol+'%',btn('+','music:1')))+
+  lineRow(L('Effects','المؤثرات'),actions(btn('−','effects:0'),effectVol+'%',btn('+','effects:1')))+actions(btn('Back','menu'))]
+ case 'honours':{
+  const badges=achievements(),earned=badges.filter(a=>a[1]).length
+  return [L('Hall of honour','قاعة الشرف'),para(earned+' / 60')+actions(...banners.map((color,i)=>'<button class="action" data-a="banner:'+i+'" '+(earned<i*5?'disabled':'')+' style="background:'+color+'">'+((book.banner||0)===i?'✓':i*5+' ★')+'</button>'))+
+  para(L('Unlock a banner every five medals.','تُفتح راية جديدة كل خمسة أوسمة.'))+actions(btn('Back','story'))+
+  badges.map(([t,done])=>lineRow(t,done?'<b class="good">◆</b>':'◇')).join('')]
+ }
  case 'story':{
   let count=Object.keys(book.stars).length
   let body=actions(...chapters.map((c,j)=>chip(j+1,'chapter:'+j,j===chapter)),btn(L('Doctrines','المذاهب'),'perks'),btn(L('Profiles','الملفات'),'saves'))+'<h2>'+label(chapters[chapter])+' · '+totalStars()+' / 72 ★</h2>'
@@ -34,7 +43,7 @@ function gamePanel(d){
   const pending=[9,19].find(i=>book.stars[i]&&book.choices[i]===undefined)
   if(pending)body+=decision(pending)
   if(count===24)body+=actions(btn(L('Coronation','التتويج'),'ending','primary'),btn(L('New Game +','لعبة جديدة +'),'cycle'))
-  return [L('Wars of the Broken Crown','حروب التاج المكسور'),body+actions(btn('Main menu','title'))]
+  return [L('Wars of the Broken Crown','حروب التاج المكسور'),body+actions(btn(L('Hall of honour','قاعة الشرف'),'honours'),btn('Main menu','title'))]
  }
  case 'brief':return [select+' · '+label(missions[select]),dossier(select)+
    (book.times[select]?para(L('Best time','أفضل وقت')+' · '+clock(book.times[select])):'')+
@@ -68,7 +77,7 @@ function gamePanel(d){
    let data=readData(profileKey()+'slot'+i,null)
    body+=lineRow((i<10?i+1:L('Auto ','تلقائي ')+(i-9))+' · '+(data?titleOf(data)+' · '+clock(data.t):L('Empty','فارغ')),actions(data?btn(L('Load','تحميل'),'loadslot:'+i):'',i<10&&g.started?btn(L('Save','حفظ'),'writeslot:'+i):''))
   }
-  return [L('Saved games','الألعاب المحفوظة'),body+actions(btn('Main menu','title'))]
+  return [L('Saved games','الألعاب المحفوظة'),body+actions(btn(L('Hall of honour','قاعة الشرف'),'honours'),btn('Main menu','title'))]
  }
  case 'write':return [L('Replace save?','استبدال الحفظ؟'),actions(btn('Back','saves'),btn(L('Replace','استبدال'),'overwrite:'+slotId,'danger'))]
  case 'quests':if(g.config){
@@ -94,6 +103,14 @@ function gamePanel(d){
 function replacement(){return para(L('Starting replaces the current match. Manual saves are kept.','تستبدل البداية المعركة الحالية. يبقى الحفظ اليدوي.'))}
 function hallAction(a,i){
  switch(a){
+  case 'music':case 'effects':{
+   let vol=clamp((a==='music'?musicVol:effectVol)+(i?10:-10),0,100)
+   if(a==='music')musicVol=vol;else effectVol=vol
+   let gain=a==='music'?musicGain:effectGain
+   if(gain)gain.gain.value=vol/100
+   storePref('hart.'+a,vol);show('volume');break
+  }
+  case 'banner':if(achievements().filter(a=>a[1]).length>=5*i){book.banner=i;saveBook();render();show('honours')}break
   case 'chapter':chapter=i;show('story');break
   case 'mission':if(!isLocked(i)){selectedMission=i;chapter=chapterOf(i);show('brief')}break
   case 'deploy':{

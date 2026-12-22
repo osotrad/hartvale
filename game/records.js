@@ -39,10 +39,13 @@ function result(){
  if(!n&&won)book.records[cfg.mode]=(book.records[cfg.mode]||0)+1
  if(cfg.mode===6){
   if(won&&!book.land.includes(cfg.map))book.land.push(cfg.map)
+  book.claims=[...new Set([...(book.claims||[]),...book.land])]
   if(!won)book.land.pop()
  }
  if(won&&n){
   g.stars=1+missions[n].slice(6).filter(id=>progress(g,id).done).length
+  book.honours??={}
+  book.honours[n]=Math.max(book.honours[n]||0,g.stars)
   book.stars[n]=Math.max(book.stars[n]||0,g.stars)
   book.times[n]=Math.min(book.times[n]||Infinity,Math.ceil(g.t))
  }
@@ -72,3 +75,15 @@ function goalText(id,state=g){
  if(id==='endless')t+=' · '+g.wave
  return (done?'✓ ':'')+t
 }
+const banners=['#3189de','#078474','#9533cc','#da9220']
+function achievements(){
+ let all=[]
+ for(let n=1;n<=24;n++){
+  let entry=label(missions[n]),stars=Math.max(book.stars[n]||0,book.honours?.[n]||0)
+  all.push([entry+' · '+L('Victory','النصر'),stars>=1])
+  all.push([entry+' · ★★★',stars===3])
+ }
+ for(let i=0;i<12;i++)all.push([label(regions[i])+' · '+L('Governor','الحاكم'),book.land.includes(i)||book.claims?.includes(i)])
+ return all
+}
+function bannerColor(){return banners[book.banner||0]}

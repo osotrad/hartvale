@@ -125,6 +125,7 @@ function structure(b){
   if(selection===b)oval(x,y,w*.63,w*.32,'#ffe793',3)
   if(b.red&&!isSeat(b)&&k!==9&&!b.left&&[8,15,11].includes(k)){c.save();c.filter='saturate(.6)';stamp(sprite,x,base,w,h);c.restore()}
   else stamp(sprite,x,base,w,h)
+  if(b.k===0&&book.banner)banner(x+w*.32,y-w*.19,bannerColor(),w*.55)
   if(b.red>1)banner(x,y-w*.32,b.red===2?'#8f3ec4':'#e4620c',w*.7)
   else if(b.red&&!isSeat(b)&&k!==9)banner(x+w*.31,y,'#a62115',w*.61)
   if(b.active&&[1,6,10].includes(k))smoke(x-w*.16,y-w*.61)
@@ -246,7 +247,7 @@ function render(){
  }
  list.sort((a,b)=>a.y-b.y).forEach(e=>e.draw())
  fogLayer()
- if(g.rally)banner(g.rally.x,g.rally.y,'#1445ad',46)
+ if(g.rally)banner(g.rally.x,g.rally.y,bannerColor(),46)
  for(let f of g.fx)drawEffect(f)
  for(let i=0;i<5;i++){
   let x=(time*42+i*43+320)%MW,y=1060+Math.sin(time*.3+i)*32+i*11,d=5*Math.sin(time*5+i)
@@ -266,6 +267,11 @@ function render(){
    if(pick!==16)stamp(buildingSheet(pick),x,y+w*.18,w)
    c.globalAlpha=1
   }
+ }
+ if(g.config&&g.started){
+  c.save();c.setTransform(D,0,0,D,0,0)
+  let phase=(1-Math.cos(g.t*Math.PI/90))*.5
+  c.fillStyle='rgba(9,20,64,'+phase*.21+')';c.fillRect(0,0,W,H);c.restore()
  }
  if(regions[regionId][5]===8||regionId===9){
   let snow=regionId!==9

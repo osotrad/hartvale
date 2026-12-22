@@ -132,7 +132,7 @@ function scenery(list){
  }
  for(let [i,e] of g.estates.entries()){
   if(!inView(e,210))continue
-  let col=e.owner>0?'#3189de':e.owner<0?'#bd3427':'#dfc488'
+  let col=e.owner>0?bannerColor():e.owner<0?'#bd3427':'#dfc488'
   oval(e.x,e.y,118,118,col+'23');oval(e.x,e.y,118,118,col+'b9',2)
   list.push({y:e.y,draw:()=>{
    shadow(e.x,e.y,70);stamp(sheets.icons[estateRes[i]],e.x,e.y+5,46)

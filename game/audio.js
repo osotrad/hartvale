@@ -1,10 +1,13 @@
 'use strict'
+let musicGain,effectGain,musicVol=+readPref('hart.music','60'),effectVol=+readPref('hart.effects','80')
 let audio,mix,sound=readPref('hart.sound')!=='off'
 function wake(){
  if(!sound||!window.AudioContext)return
  if(!audio){
   audio=new AudioContext()
-  mix=audio.createGain();mix.gain.value=.38;mix.connect(audio.destination);score()
+  mix=audio.createGain();mix.gain.value=.38;mix.connect(audio.destination)
+  musicGain=audio.createGain();musicGain.connect(mix);musicGain.gain.value=musicVol/100
+  effectGain=audio.createGain();effectGain.connect(mix);effectGain.gain.value=effectVol/100;score()
  }
  if(audio.state==='suspended')audio.resume()
 }
@@ -13,7 +16,7 @@ function play(hz,duration,volume,wave='sine',after=0,end=hz){
  let t=audio.currentTime+after,os=audio.createOscillator(),env=audio.createGain()
  os.type=wave;os.frequency.value=hz;os.frequency.exponentialRampToValueAtTime(end,t+duration)
  env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(volume,t+Math.min(.05,duration*.15));env.gain.exponentialRampToValueAtTime(.0001,t+duration)
- os.connect(env);env.connect(mix);os.start(t);os.stop(t+duration)
+ os.connect(env);env.connect(effectGain);os.start(t);os.stop(t+duration)
 }
 function cue(kind){
  if(kind==='attack'){for(let i=0;i<3;i++){play(146.83,1.7,.21,'triangle',.45*i);play(220,1.3,.1,'sawtooth',.45*i)}}
@@ -29,7 +32,7 @@ async function score(){
    const data=await audio.decodeAudioData(await response.arrayBuffer())
    const source=audio.createBufferSource(),level=audio.createGain()
    source.buffer=data;source.loop=true;level.gain.value=0
-   source.connect(level);level.connect(mix);source.start()
+   source.connect(level);level.connect(musicGain);source.start()
    layers.push(level)
   }
   let current
