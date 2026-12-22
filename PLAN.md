@@ -59,3 +59,6 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 The 0.3.0 preview is a development build. Production signing, store submission, multiplayer and a 3D edition are outside this release.
 
 17. Verified v0.3.0 APK, HTML and AAB on the private GitHub prerelease. Verified all four choice combinations, touch drag facing and 200 simulated units in Chromium. Added explicit AVD registration and diagnostics after the emulator could not resolve its new storage path.
+
+18. Covered all 640 combinations of 16 regions, 5 difficulties and 8 lords against an idle player. Every rival established barracks and launched a successful attack before the ten-minute cutoff. Mean first attacks by tier were 221, 161, 118, 93 and 78 simulation seconds. This is a deterministic opening and pathfinding check. The full randomized balance and human testing goals remain open. Reproduce the sweep with node tests/matrix.cjs followed by an offset from 0 through 7, once per offset.
+19. The Android 13 image enforces its 7.2 GB userdata minimum despite the smaller partition request. Free unused SDK space on GitHub-hosted smoke-test VMs before checkout. Capture structured title, gameplay and resume evidence in CI.
