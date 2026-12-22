@@ -1,0 +1,37 @@
+name: Hartvale
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          mkdir -p work
+          node tests/simulation.cjs
+          node pack.cjs
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+          echo "CHROMIUM=$(node -p "require('playwright').chromium.executablePath()")" >> "$GITHUB_ENV"
+      - run: BUNDLE=1 node tests/play.cjs
+      - run: |
+          python3 -m http.server 3000 --directory dist/site &
+          sleep 1
+          node tests/offline.cjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: |
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0" ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar" bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hartvale-development
+          path: |
+            dist/Hartvale.apk
+            dist/Hartvale.html

@@ -1,0 +1,28 @@
+# Hartvale • Wars of the Broken Crown
+## خطة تطوير هارتفيل • حروب التاج المكسور
+
+Build a medieval strategy game for Android and the web. Every milestone must update this ledger in the same commit as the change. A shipped feature requires working player controls, English and Arabic text, offline assets and verification. Partial work stays open. Use feature branches and test the same commit before merging.
+
+تعمل اللعبة دون اتصال بالإنترنت. يدعم كل إصدار اللغتين العربية والإنجليزية، مع خطوط مضمّنة واتجاه صحيح للنص وأزرار واضحة على الهاتف. يُحدّث هذا السجل عند إنجاز كل مرحلة، وتبقى الميزات غير المكتملة قيد التطوير.
+
+## Roadmap and release gates
+
+- [x] v0.2 • Private repository, reviewed source, original assets, tag and simulation baseline.
+- [ ] Foundation • Build automation, issue templates, milestones and release downloads. Track local signing separately from Play signing.
+- [ ] Languages • Switch Arabic and English without resetting progress. Localize menus, story, map labels, notifications, orders, settings, accessibility and Android recovery. Test RTL, Arabic shaping, keyboard shortcuts and offline fonts.
+- [ ] Engine • Versioned saves, three profiles, ten manual and three rotating automatic snapshots, legacy import. Seeded maps, fixed ticks, data-driven objectives. Test Android cold starts and recovery.
+- [ ] Field command • Formation facing, width, guard, retreat, regroup, shared routes, animation states and 200-soldier performance.
+- [ ] Village • Physical deliveries, roads, market, workshops, grain, meat, beer, iron, bows, armour and luxuries. Add crime, sanitation and fire. Target 45 buildings.
+- [ ] Siege • Occupied walls, towers, gates, stairs, moat, drawbridge, destruction, 16 soldier classes, morale and seven siege tools.
+- [ ] Rivals • Eight lords, scouting, fog, diplomacy, equal budgets, coordinated attacks, four independent kingdoms.
+- [ ] Blackwater • Demonstrate a complete battle from two equally funded halls to siege and surrender, with sustainable provisioning, recovery and narrative on Android.
+- [ ] Campaign • Five chapters, 24 scenarios, two decisions, three endings, doctrines, optional stars and replay. Aim for 15–25 minutes per standard mission and 10–15 hours with side goals.
+- [ ] Modes • Story, skirmish, conquest, survival, peaceful building, siege, economy, twelve-province war. Five difficulty levels, 16 handcrafted maps in eight environments, 60 achievements, cosmetics and New Game Plus.
+- [ ] Presentation • Painted original assets, portraits, seasonal lighting, weather, layered score, localized narration, volume settings and WebGL2 batching with Canvas fallback.
+- [ ] Release • 100 seeded matches per map and difficulty, both languages, all endings, no blockers, external playtests, two-hour hardware runs, 30/60 FPS device tiers, under 10 s startup and under 100 ms input feedback. Signed APK and AAB, offline web edition, guide, credits and changelog.
+- [ ] Later • Multiplayer and 3D research after the offline release.
+
+## Implementation log
+
+1. Verified private osotrad/hartvale and main commit 77bff43. Pushed v0.2.0. Original simulation suite passed.
+2. Added this ledger, bug reporting template and CI workflow. Remote checks and releases require a successful GitHub run.
