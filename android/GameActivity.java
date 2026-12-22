@@ -42,12 +42,13 @@ public final class GameActivity extends Activity {
                 if (game != view) return true;
                 game = null;
                 if (!isFinishing() && !isDestroyed()) {
+                    boolean ar = "ar".equals(Locale.getDefault().getLanguage());
                     new AlertDialog.Builder(GameActivity.this)
-                        .setTitle("The game display stopped")
-                        .setMessage("Retry from the last autosave. If the problem persists, update Android System WebView and restart your device.")
+                        .setTitle(ar ? "توقّف عرض اللعبة" : "The game display stopped")
+                        .setMessage(ar ? "أعد المحاولة من آخر حفظ تلقائي. إذا استمرت المشكلة، حدّث Android System WebView وأعد تشغيل الجهاز." : "Retry from the last autosave. If the problem persists, update Android System WebView and restart your device.")
                         .setCancelable(false)
-                        .setPositiveButton("Retry", (d, which) -> launch())
-                        .setNegativeButton("Exit", (d, which) -> finish()).show();
+                        .setPositiveButton(ar ? "إعادة المحاولة" : "Retry", (d, which) -> launch())
+                        .setNegativeButton(ar ? "خروج" : "Exit", (d, which) -> finish()).show();
                 }
                 return true;
             }

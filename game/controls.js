@@ -34,7 +34,7 @@ function updateSquad(){
   button('Patrol','patrol',patrol)+button('Stop','stop')+button('Shift','shift',queuing)+button('×','clear')
  content+='<small>'+counts.map((v,i)=>v?v+' '+['swords','bows','siege'][i]:'').filter(Boolean).join(' · ')+
  (patrol?' &nbsp; | &nbsp; Choose patrol end':queuing?' &nbsp; | &nbsp; Queue orders':advance?' &nbsp; | &nbsp; Choose attack path':' &nbsp; | &nbsp; Tap ground to march')+'</small>'
- if(el.dataset.state!==content){el.innerHTML=content;el.dataset.state=content}
+ if(el.dataset.state!==content){el.innerHTML=content;el.dataset.state=content;localize(el)}
 }
 function centerOn(p){if(p){cam.x=p.x;cam.y=p.y;constrain();chart($('mini'),true)}}
 function focusGroup(){

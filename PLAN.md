@@ -26,3 +26,4 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 1. Verified private osotrad/hartvale and main commit 77bff43. Pushed v0.2.0. Original simulation suite passed.
 2. Added this ledger, bug reporting template and CI workflow. Remote checks and releases require a successful GitHub run.
+3. Created ten GitHub milestones. Added original title illustration, in-game language switch, bundled Cinzel, Noto Naskh Arabic and Noto Sans Arabic, Android labels, recovery messages and an offline asset manifest. Arabic QA follows game integration.

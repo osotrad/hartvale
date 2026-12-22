@@ -139,3 +139,36 @@ body.target #dock,body.target #map,body.target #lord,body.target #task,body.targ
 @media(max-aspect-ratio:1/1){
  #quick{bottom:280rem}#squad small{white-space:normal}
 }
+@font-face{font-family:naskh;src:url(assets/naskh.ttf)}
+@font-face{font-family:arabic;src:url(assets/arabic.ttf)}
+.lang{font:20rem naskh,cin,serif!important;letter-spacing:0}
+:lang(ar){--font:naskh,serif}
+html[dir=rtl] body :is(button,small,strong,p,span,h1,h2,h3,.note,.row,.line,#command,#toast,#training){font-family:arabic,sans-serif!important;letter-spacing:0!important;line-height:1.5}
+html[dir=rtl] body :is(h1,h2,h3,#brand,#dock button,.action,#task strong,#raid strong){font-family:naskh!important;font-size:1.18em}
+[dir=rtl] #brand{justify-content:center;padding:0 18rem 0 55rem}
+[dir=rtl] #lord{direction:ltr}
+[dir=rtl] #lord span{direction:rtl;text-align:right}
+[dir=rtl] #task{text-align:right}
+[dir=rtl] header button{left:0;right:auto}
+[dir=rtl] #stock span,[dir=rtl] #controls,[dir=rtl] #teams{direction:ltr}
+[dir=rtl] .line h3{text-align:right!important}
+[dir=rtl] #squad button{font-size:14rem}
+[dir=rtl] #dock button{gap:0}
+[dir=rtl] #map b{letter-spacing:0}
+#overlay.titlepage{background:linear-gradient(90deg,#020a12eb,#06101bc2 27%,#08162544 52%,#1110 75%),url(assets/crown.webp) center/cover;justify-content:flex-start;direction:ltr}
+.titlepage #panel{background:none;border:none;box-shadow:none;margin-left:5vw;width:min(480rem,49vw);padding:8rem;scrollbar-width:none}
+.titlepage header{height:auto;background:none;border:none;position:static;margin:0}
+.titlepage h1,.titlepage:lang(ar) #panel h1{font:76rem/1.2 cin;color:#ffe3a5;text-shadow:0 4rem 6rem #000;text-transform:uppercase}
+.titlepage:lang(ar) #panel h1{font:87rem/1.2 naskh}
+.titlepage h1:before,.titlepage h1:after{display:none}
+.subtitle{font:19rem cin;letter-spacing:3rem;text-transform:uppercase;text-align:center;text-shadow:1rem 2rem 2rem #000}
+:lang(ar) .subtitle{font:25rem naskh;letter-spacing:0}
+.ribbon{display:flex;align-items:center;justify-content:center;color:#ffd98d;gap:10rem;margin:9rem auto 18rem}
+.ribbon:before,.ribbon:after{content:'';width:29%;height:1rem;background:#e4bf7e}
+.titlepage nav{display:grid;gap:11rem;width:77%;margin:auto}
+.titlepage nav button{font:19rem cin;letter-spacing:1rem;border-radius:2rem;background:linear-gradient(#15293ce8,#08131ef0);border-color:#cca35a;min-height:60rem}
+.titlepage nav .primary{background:linear-gradient(#346e9b,#163959);box-shadow:inset 0 0 0 3rem #18334c,inset 0 0 0 4rem #d2b47666,0 4rem 12rem #0007}
+.titlepage .actions{margin-top:14rem}
+.titlepage .actions button{padding:3rem 12rem;font-size:16rem;min-height:40rem;background:#0b1625ce}
+:lang(ar) #panel{direction:rtl}
+@media(orientation:portrait){#overlay.titlepage{justify-content:center;background-position:66% center}.titlepage #panel{margin:0;width:95%;background:#041221bf;padding:38rem 9rem}}

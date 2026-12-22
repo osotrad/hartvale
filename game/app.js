@@ -19,7 +19,7 @@ function card(i,name,desc,action,c,bank='village'){
  return '<button class="card" data-a="'+action+'">'+icon(i===16?2:i,76,i===16?'icons':bank)+'<h3>'+name+'</h3>'+(c?price(c):'')+'<small>'+desc+'</small></button>'
 }
 function grid(items){return '<div class="grid">'+items.join('')+'</div>'}
-function notice(msg){$('toast').textContent=msg;$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,2350)}
+function notice(msg){$('toast').textContent=tr(msg);$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,2350)}
 function announce(){if(g.msg){notice(g.msg);g.msg=''}}
 function clock(sec){sec=Math.max(0,Math.ceil(sec));return Math.floor(sec/60)+':'+('0'+sec%60).slice(-2)}
 function layout(){
@@ -35,7 +35,7 @@ function hud(){
  $('raid').innerHTML=icon(9,38)+'<div><strong>'+(g.mode===3?'Free build':g.raid?'On the march':'Redspire')+'</strong><span>'+(g.mode===3?'Peace':g.raid?g.raiders.length+' troops':g.b.filter(b=>b.red&&!b.left).length+' sites')+'</span></div>'
  $('training').hidden=!g.queue.length
  if(g.queue.length)$('training').innerHTML=troopNames[g.queue[0].kind]+' · '+(g.count(8)?Math.ceil(g.queue[0].left/g.count(8))+'s':'Waiting')+' · '+g.queue.length+' queued'
- chart($('mini'),true);updateSquad()
+ chart($('mini'),true);updateSquad();localize($('hud'))
 }
 function chart(el,mini){
  if(!atlas)return
@@ -48,8 +48,8 @@ function chart(el,mini){
   ctx.beginPath();ctx.arc(e.x,e.y,mini?65:43,0,Math.PI*2);ctx.fill()
   if(!mini){
    ctx.fillStyle='#112031df';ctx.fillRect(e.x-400,e.y-191,800,124)
-   ctx.font='bold 88px Georgia';ctx.textAlign='center';ctx.fillStyle='#ffecbf'
-   ctx.fillText(estateNames[i],e.x,e.y-101)
+   ctx.font='bold 88px '+L('Georgia','naskh');ctx.textAlign='center';ctx.fillStyle='#ffecbf'
+   ctx.fillText(tr(estateNames[i]),e.x,e.y-101)
   }
  }
  for(let o of [...g.b,...g.u]){
@@ -69,7 +69,7 @@ function closePanel(){
 function cancel(){mode='';ghost=start=null;selection=null;$('command').hidden=true;document.body.classList.remove('target')}
 function command(){
  document.body.classList.add('target');$('command').hidden=false
- $('command').innerHTML=(mode==='volley'?'Tap to fire a volley':mode==='rally'?'Set the barracks rally point':(pick===16?'Tap '+(start?'wall end':'wall start'):'Tap to build '+names[pick].toLowerCase())+price(costs[pick]))+btn('Cancel','cancel')
+ $('command').innerHTML=(mode==='volley'?'Tap to fire a volley':mode==='rally'?'Set the barracks rally point':(pick===16?'Tap '+(start?'wall end':'wall start'):'Tap to build '+names[pick].toLowerCase())+price(costs[pick]))+btn('Cancel','cancel');localize($('command'))
 }
 const edicts=['Guild charters','Tempered blades','Crown levy']
 const fixCost=b=>[0,0,Math.ceil((b.max-b.hp)/16)]
@@ -78,7 +78,11 @@ function show(d){
  $('panel').classList.toggle('construction',d==='build')
  let same=dialog===d,scroll=same?$('panel').scrollTop:0
  dialog=d
- if(d==='build'){
+ $('overlay').classList.toggle('titlepage',d==='title')
+ if(d==='title'){
+  title='Hartvale';close=false
+  body='<div class="subtitle">Wars of the Broken Crown</div><div class="ribbon">◆</div><nav>'+btn(g.started&&!g.end?'Resume':'Play now',g.end?'start:0':'close','primary')+btn('Story campaign','story')+btn('More modes','new')+'</nav>'+actions(languageButton(),btn('How to play','help'))
+ }else if(d==='build'){
   title='Construction'
   body=actions(...['Village','Food','Military'].map((t,i)=>btn(t,'tab:'+i,tab===i?'active':'')))+
     grid([[1,2,3,7,11],[14,4,5,6],[8,9,10,15,16]][tab].map(i=>card(i,names[i],descriptions[i]+(labor[i]?' · '+labor[i]+' worker'+(labor[i]===1?'':'s'):''),'pick:'+i,costs[i])))+
@@ -146,7 +150,7 @@ function show(d){
   title='Dismantle '+names[b.k]+'?';body=para('Recover half the base materials. This cannot be undone.')+actions(btn('Keep','building'),btn('Dismantle','demolish','danger'))
  }else if(d==='menu'){
   title='Hartvale'
-  body=row(icon(8,94))+'<h2>'+modes[g.mode][0]+'</h2>'+para(modes[g.mode][1])+actions(btn('Resume','close','primary'),btn('How to play','help'),btn(sound?'Sound on':'Sound off','audio'),btn('New game','new'))+para('Paused · Saved on this device')
+  body=actions(btn('Main menu','title'),languageButton())+'<h2>'+modes[g.mode][0]+'</h2>'+para(modes[g.mode][1])+actions(btn('Resume','close','primary'),btn('How to play','help'),btn(sound?'Sound on':'Sound off','audio'),btn('New game','new'))+para('Paused · Saved on this device')
  }else if(d==='help'){
   title='The steward’s guide'
   body=para('Build an orchard, then a quarry and a barracks. The first tap starts the clock. Panels pause it. Tap your hall to upgrade. Tap Redspire for rival reports.')+
@@ -169,17 +173,27 @@ function show(d){
  }
  $('overlay').hidden=false
  $('panel').innerHTML='<header><h1>'+title+'</h1>'+(close?'<button aria-label="Close" data-a="close">×</button>':'')+'</header>'+body
+ localize($('panel'))
  $('panel').scrollTop=scroll
  if(d==='world')chart($('overview'),false)
 }
+function languageButton(){return btn(arabic?'English':'العربية','language','lang')}
 function action(a){
  let [act,v]=a.split(':'),i=+v,b=selection
+ if(act==='language'){
+  arabic=!arabic;storePref('hart.lang',L('en','ar'));direction()
+  for(let [id,html] of hudTemplate)$(id).innerHTML=html
+  for(let e of document.querySelectorAll('[data-alt]'))e.setAttribute('aria-label',tr(e.dataset.alt))
+  $('squad').dataset.state=''
+  $('toast').style.opacity=0
+  drawDock();hud();render();show(dialog);return
+ }
  if(controls(act))return
  if(act==='close'){closePanel();return}
  if(act==='cancel'){cancel();return}
  if(act==='speed'){speed=({1:2,2:3,3:.5,.5:1})[speed];hud();return}
  if(act==='menu')save()
- if(act==='audio'){sound=!sound;localStorage.setItem('hart.sound',sound?'on':'off');if(sound)wake();else audio?.suspend();show('menu');return}
+ if(act==='audio'){sound=!sound;storePref('hart.sound',sound?'on':'off');if(sound)wake();else audio?.suspend();show('menu');return}
  if(act==='start'){
   g=new Realm(i);speed=1;cancel();selectUnits([]);formation=0;acc=0;closePanel();resetView();save();hud();return
  }
@@ -252,6 +266,8 @@ document.addEventListener('click',e=>{
  if(!a)return
  engage();cue();action(a);announce();hud();save()
 })
+const hudTemplate=['brand','lord'].map(id=>[id,$(id).innerHTML])
+for(let e of document.querySelectorAll('[aria-label]'))e.dataset.alt=e.getAttribute('aria-label')
 bindInput()
 window.onresize=layout
 document.onvisibilitychange=()=>{
@@ -277,12 +293,16 @@ function frame(ms){
  }
  requestAnimationFrame(frame)
 }
+function drawDock(){
+ $('map').querySelector('b').textContent=tr('Map')
+ $('dock').innerHTML=['Build','Army','Orders','Trade','Council'].map((t,i)=>'<button data-a="'+['build','army','orders','trade','council'][i]+'">'+icon([10,13,9,7,7][i],56,i===3?'village':'icons')+t+'</button>').join('')
+}
 Promise.all(['village','people','valley','icons','grass','frontier','march'].map(getPic)).then(()=>{
  landscape();layout()
- $('dock').innerHTML=['Build','Army','Orders','Trade','Council'].map((t,i)=>'<button data-a="'+['build','army','orders','trade','council'][i]+'">'+icon([10,13,9,7,7][i],56,i===3?'village':'icons')+t+'</button>').join('')
+ drawDock()
  ready=true;hud();render();$('loading').hidden=true
  if(g.end||g.pending)closePanel()
- else if(g.started)show('menu')
+ else show(g.started?'menu':'title')
  setInterval(()=>{if(!dialog)hud()},350);setInterval(save,4000)
  requestAnimationFrame(frame)
-}).catch(err=>{$('loading').innerText=String(err)})
+}).catch(err=>{$('loading').innerText=tr('Loading failed. Reopen the game.');console.error(err)})

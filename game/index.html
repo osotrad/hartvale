@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Hartvale • Siege of Redspire</title>
+<title>Hartvale • Wars of the Broken Crown</title>
+<script src="locale.js"></script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -30,6 +31,7 @@
 <div id="overlay" hidden><section id="panel" class="plate"></section></div>
 <div id="toast"></div>
 <div id="loading"><i class="crest"></i>Hartvale<small>Gathering the banners</small></div>
+<script>localize(document.getElementById("loading"))</script>
 <script src="land.js"></script>
 <script src="sim.js"></script>
 <script src="render.js"></script>

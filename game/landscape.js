@@ -133,9 +133,9 @@ function scenery(list){
   list.push({y:e.y,draw:()=>{
    shadow(e.x,e.y,70);stamp(sheets.icons[estateRes[i]],e.x,e.y+5,46)
    banner(e.x-29,e.y,col,84)
-   c.font='bold 17px Georgia';c.textAlign='center'
+   c.font='bold 17px '+L('Georgia','naskh');c.textAlign='center'
    c.fillStyle='#112031df';c.fillRect(e.x-77,e.y+16,154,29)
-   c.fillStyle='#fff1c2';c.fillText(estateNames[i],e.x,e.y+36)
+   c.fillStyle='#fff1c2';c.fillText(tr(estateNames[i]),e.x,e.y+36)
    if(e.meter)bar(e.x,e.y+44,Math.abs(e.meter),1,e.meter<0,138)
   }})
  }

@@ -1,5 +1,5 @@
 'use strict'
-let audio,mix,sound=localStorage.getItem('hart.sound')!=='off'
+let audio,mix,sound=readPref('hart.sound')!=='off'
 function wake(){
  if(!sound||!window.AudioContext)return
  if(!audio){

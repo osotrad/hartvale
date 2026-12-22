@@ -18,7 +18,7 @@ html=html.replace(/<script src="(.+?)"><\/script>/g,(_,file)=>{
 })
 const load='<script>const bundle='+data+';for(let b of ["icons","village","frontier"]) document.documentElement.style.setProperty("--"+b,"url("+bundle["assets/"+b+".webp"]+")")</script>'
 html=html.replace('</head>',()=>load+'</head>')
-html=html.replace('</body>',()=>'<!-- '+read('assets/OFL.txt').replaceAll('--','—')+' -->\n</body>')
+html=html.replace('</body>',()=>'<!-- '+(read('assets/OFL.txt')+read('assets/NOTO.txt')).replaceAll('--','—')+' -->\n</body>')
 fs.writeFileSync('dist/Hartvale.html',html)
 fs.cpSync('game','dist/site',{recursive:true})
 fs.cpSync('web','dist/site',{recursive:true})
@@ -28,3 +28,5 @@ fs.writeFileSync('dist/site/index.html',read('index.html').replace('</head>',`
 <link rel="icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.warn)</script>
 </head>`))
+const cacheFiles=['./',...fs.readdirSync('dist/site',{recursive:true}).filter(f=>!['sw.js','assets'].includes(f)&&!f.endsWith('.txt')).map(f=>'./'+f)]
+fs.writeFileSync('dist/site/sw.js',fs.readFileSync('web/sw.js','utf8').replace('/*MANIFEST*/[]',JSON.stringify(cacheFiles)))
