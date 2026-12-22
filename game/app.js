@@ -1,0 +1,288 @@
+'use strict'
+const key='hart.frontier.1',rules=['Plant an orchard','Open a quarry','Raise a barracks','Field seven troops','Build a watchtower','Upgrade your hall','Capture an estate','Build a smithy','Train a catapult']
+let g=restore(),speed=1,dialog='',tab=0,pick=0,last=0,acc=0,toastTimer,ready=false
+function restore(){
+ try{let data=JSON.parse(localStorage.getItem(key));if(data?.b?.length)return Object.assign(new Realm(),data)}catch{}
+ return new Realm()
+}
+function save(){try{localStorage.setItem(key,JSON.stringify(g))}catch{notice('Local save unavailable')}}
+function icon(i,w=36,bank='icons'){
+ return '<i class="sprite" style="width:'+w+'rem;height:'+w+'rem;background-image:url(assets/'+bank+'.webp);background-position:'+((i%4)*100/3)+'% '+(Math.floor(i/4)*100/3)+'%"></i>'
+}
+function btn(label,act,cls=''){return '<button class="action '+cls+'" data-a="'+act+'">'+label+'</button>'}
+function price(c){return '<span class="price">'+c.map((v,i)=>v?icon(i,23)+'<span class="'+(g.stock[i]<v?'bad':'')+'">'+v+'</span>':'').join('')+'</span>'}
+function row(...items){return '<div class="row">'+items.join('')+'</div>'}
+function actions(...items){return '<div class="actions">'+items.join('')+'</div>'}
+function lineRow(...items){return '<div class="line">'+items.join('')+'</div>'}
+function para(txt){return '<p>'+txt+'</p>'}
+function card(i,name,desc,action,c,bank='village'){
+ return '<button class="card" data-a="'+action+'">'+icon(i===16?2:i,76,i===16?'icons':bank)+'<h3>'+name+'</h3>'+(c?price(c):'')+'<small>'+desc+'</small></button>'
+}
+function grid(items){return '<div class="grid">'+items.join('')+'</div>'}
+function notice(msg){$('toast').textContent=msg;$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,2350)}
+function announce(){if(g.msg){notice(g.msg);g.msg=''}}
+function clock(sec){sec=Math.max(0,Math.ceil(sec));return Math.floor(sec/60)+':'+('0'+sec%60).slice(-2)}
+function layout(){
+ document.documentElement.style.fontSize=Math.min(1.34,innerWidth/(innerWidth<innerHeight?620:innerWidth/innerHeight<=1.3?950:1210),innerHeight/510)+'px'
+ resize()
+}
+function hud(){
+ let s=g.stock
+ $('stock').innerHTML=goods.map(i=>'<span title="'+resources[i]+'">'+icon(i,37)+(i===6?s[i]+'/'+g.capacity:s[i]>999?Math.floor(s[i]/100)/10+'k':s[i])+'</span>').join('')
+ $('happy').textContent=g.loyalty+'%';$('bar').style.width=g.loyalty+'%'
+ $('day').textContent='Day '+(1+Math.floor(g.t/60));$('speed').textContent=speed+'×'
+ $('task').innerHTML=icon(11,48)+'<div><strong>'+(g.tasks<rules.length?'Royal Decree':'Final decree')+'</strong><small>'+(rules[g.tasks]||['Defend the keep','Raze Redspire','Hold the valley','Grow your realm'][g.mode])+'  ›</small></div>'
+ $('raid').innerHTML=icon(9,38)+'<div><strong>'+(g.mode===3?'Free build':g.raid?'On the march':'Redspire')+'</strong><span>'+(g.mode===3?'Peace':g.raid?g.raiders.length+' troops':g.b.filter(b=>b.red&&!b.left).length+' sites')+'</span></div>'
+ $('training').hidden=!g.queue.length
+ if(g.queue.length)$('training').innerHTML=troopNames[g.queue[0].kind]+' · '+(g.count(8)?Math.ceil(g.queue[0].left/g.count(8))+'s':'Waiting')+' · '+g.queue.length+' queued'
+ chart($('mini'),true);updateSquad()
+}
+function chart(el,mini){
+ if(!atlas)return
+ let ctx=el.getContext('2d'),w=el.width,h=el.height
+ ctx.setTransform(w/MW,0,0,h/MH,0,0)
+ ctx.drawImage(atlas,0,0,MW,MH)
+ ctx.fillStyle='#0d192a59';ctx.fillRect(0,0,MW,MH)
+ for(let [i,e] of g.estates.entries()){
+  ctx.fillStyle=e.owner===1?'#72bcff':e.owner<0?'#fc6142':'#ffdc77'
+  ctx.beginPath();ctx.arc(e.x,e.y,mini?65:43,0,Math.PI*2);ctx.fill()
+  if(!mini){
+   ctx.fillStyle='#112031df';ctx.fillRect(e.x-400,e.y-191,800,124)
+   ctx.font='bold 88px Georgia';ctx.textAlign='center';ctx.fillStyle='#ffecbf'
+   ctx.fillText(estateNames[i],e.x,e.y-101)
+  }
+ }
+ for(let o of [...g.b,...g.u]){
+  let unit=o.kind!=null,r=(unit?26:isSeat(o)?83:36)*(mini?1.25:1)
+  ctx.fillStyle=o.red?unit?'#ff7052':'#cf3622':picked.has(o.id)?'#adff7a':isSeat(o)?'#fff1b4':unit?'#60d8ff':'#266fdd'
+  ctx.strokeStyle='#160f0b';ctx.lineWidth=mini?10:6
+  if(o.k===16){ctx.beginPath();ctx.moveTo(o.a.x,o.a.y);ctx.lineTo(o.b.x,o.b.y);ctx.stroke();continue}
+  ctx.fillRect(o.x-r,o.y-r,2*r,2*r);ctx.strokeRect(o.x-r,o.y-r,2*r,2*r)
+ }
+ ctx.strokeStyle='#fff5c6';ctx.lineWidth=mini?18:7;ctx.strokeRect(cam.x-W/(2*Z),cam.y-H/(2*Z),W/Z,H/Z)
+}
+function closePanel(){
+ dialog='';$('overlay').hidden=true;selection=null
+ if(g.end)show('end')
+ else if(g.pending)show('boon')
+}
+function cancel(){mode='';ghost=start=null;selection=null;$('command').hidden=true;document.body.classList.remove('target')}
+function command(){
+ document.body.classList.add('target');$('command').hidden=false
+ $('command').innerHTML=(mode==='volley'?'Tap to fire a volley':mode==='rally'?'Set the barracks rally point':(pick===16?'Tap '+(start?'wall end':'wall start'):'Tap to build '+names[pick].toLowerCase())+price(costs[pick]))+btn('Cancel','cancel')
+}
+const edicts=['Guild charters','Tempered blades','Crown levy']
+const fixCost=b=>[0,0,Math.ceil((b.max-b.hp)/16)]
+function show(d){
+ let s=g.stock,body='',title='',b=selection,close=true
+ $('panel').classList.toggle('construction',d==='build')
+ let same=dialog===d,scroll=same?$('panel').scrollTop:0
+ dialog=d
+ if(d==='build'){
+  title='Construction'
+  body=actions(...['Village','Food','Military'].map((t,i)=>btn(t,'tab:'+i,tab===i?'active':'')))+
+    grid([[1,2,3,7,11],[14,4,5,6],[8,9,10,15,16]][tab].map(i=>card(i,names[i],descriptions[i]+(labor[i]?' · '+labor[i]+' worker'+(labor[i]===1?'':'s'):''),'pick:'+i,costs[i])))+
+    para('Idle workers  '+g.idle+' / '+s[6]+' &nbsp; · &nbsp; Tap open land near your hall or a captured estate.')
+ }else if(d==='army'){
+  title='Muster troops'
+  body=para(g.count(8)?'Army '+g.soldiers.length+' / '+g.limit+' &nbsp; · &nbsp; '+g.queue.length+' in training':'Build a barracks and assign two workers to train troops.')+
+   grid(troopNames.map((t,i)=>card([13,14,13][i],t,['Holds the front line. 4s','Ranged support. 5s','Breaks walls from afar. Requires steel. 9s'][i],'train:'+i,trainCost[i],i===2?'village':'icons')))+
+   (g.queue.length?para('Training &nbsp; '+g.queue.map(q=>troopNames[q.kind]).join(' · ')):'')+
+   actions(g.queue.length?btn('Cancel last','refund'):btn('Build barracks','pick:8'),btn('Rally point','rally'),btn('Give orders','orders','primary'))+para('Training continues on the field. Each staffed barracks speeds it up.')
+ }else if(d==='orders'){
+  title='Battle orders'
+  body=para('Select a company or drag a box around soldiers. Use the command bar for formations and stances.')+
+    grid(troopNames.map((t,i)=>card([13,14,13][i],t,g.soldiers.filter(u=>u.kind===i).length+' ready','group:'+i,null,i===2?'village':'icons')))+
+    actions(btn('Select all · '+g.soldiers.length,'group:3','primary'),btn('Recall all','recall'),g.foe?btn('Assault Redspire','assault','danger'):'')+
+    actions(btn(g.volley>g.t?'Volley · '+clock(g.volley-g.t):'Arrow volley · 15 honour','volley'),btn('Controls','help'))+
+    para('Attack move engages targets along the way. Hold blocks pursuit. A direct attack focuses on a single target.')
+ }else if(d==='trade'){
+  title='Market'
+  body=g.count(7)?[1,2,3,4,5].map((i,j)=>lineRow(row(icon(i,38),resources[i]+' · '+s[i]),row(btn('Buy 10 · '+[14,22,9,6,35][j]+' gold','buy:'+i),btn('Sell 10 · '+[8,13,5,3,22][j]+' gold','sell:'+i)))).join('')+para('Treasury · '+s[0]+' gold'):
+   row(icon(7,123,'village'))+para('A staffed market lets you buy and sell supplies for gold.')+actions(btn('Place market','pick:7','primary'),price(costs[7]))
+ }else if(d==='council'){
+  title='Royal council'
+  body=row(icon(12,87),'<div><h2>'+g.loyalty+'% loyalty</h2>'+para(g.idle+' idle villagers · '+s[7]+' honour')+'</div>')+
+    ['Taxes','Rations'].map((t,j)=>lineRow('<h3>'+t+'</h3>',actions(...(j?['Half','Full','Extra']:['None','Fair','Heavy']).map((v,i)=>btn(v,(j?'ration:':'tax:')+i,i===g[j?'ration':'tax']?'active':''))))).join('')+
+    para('Loyalty above 64 draws settlers. Below 45, people leave. Heavy taxes and scarce food lower loyalty.')+actions(btn(g.feast>g.t?'Feast · '+clock(g.feast-g.t):'Host feast','feast','primary'),price([15,0,0,35]),btn('Stores','store'))+para('A feast boosts loyalty for 60 seconds and earns 15 honour.')
+ }else if(d==='store'){
+  title='Royal stores'
+  body=grid(resources.map((r,i)=>row(icon(i,42),r+' <b>'+s[i]+'</b>'+(g.delta?'<span class="'+(g.delta[i]<0?'bad':'good')+'">'+(g.delta[i]>0?'+':'')+g.delta[i]+'</span>':''))))+para('Flour · '+g.flour+' &nbsp; / &nbsp; Idle workers · '+g.idle)+
+   para('Green and red numbers show the change at the last harvest. Every six seconds, fields yield wheat, windmills grind flour and bakeries make bread. The hall supplies 2 timber. Smithies turn timber into steel.')+
+   para('Tap buildings to upgrade, repair or suspend work. New villagers fill open jobs automatically.')+actions(btn('Council','council'),btn('Trade','trade'),btn('Build','build'))
+ }else if(d==='quests'){
+  title='Royal decrees'
+  body=para(modes[g.mode][1])+rules.map((q,i)=>lineRow('<span class="'+(i<g.tasks?'good':'')+'">'+(i+1)+'. '+q+'</span>',i<g.tasks?'Complete':i===g.tasks?'<b class="good">Current</b>':'')).join('')+
+   para('Each completed decree earns 20 gold, 12 timber, 8 stone and 5 honour at harvest.')+actions(btn('Construction','build','primary'),btn('How to play','help'))
+ }else if(d==='raid'){
+  title=g.foe?'Redspire intelligence':'Peaceful valley'
+  let h=g.enemy
+  body=para(modes[g.mode][1])+(g.foe?
+   row(icon(15,85),'<div><h2>'+ranks[g.foe.lv-1]+'</h2>'+para(g.u.filter(u=>u.red).length+' soldiers · '+h.stock[6]+' villagers · '+g.count(8,true)+' active barracks')+'</div>')+
+   row(...[0,1,2,3].map(i=>icon(i,32)+h.stock[i]))+
+   para(g.raid?'Marching on Hartvale · '+g.raiders.length+' troops':'Next muster in '+clock(g.next-g.t)+' · '+estateNames[g.lane])+
+   actions(btn('View rival','rival','primary'),g.raid?btn('Find column','find'):btn('Orders','orders'),btn('Estates','estates'))+
+   para('Raids repelled · '+(g.wave-Number(g.raid))+' &nbsp; / &nbsp; Raiders defeated · '+g.kills)+
+   g.report.map(r=>lineRow(clock(r.at),r.text)).join(''):'')
+ }else if(d==='estates'){
+  title='River estates'
+  body=para('Send a swordsman or archer to the flag and hold the circle uncontested. A captured estate supplies goods every six seconds and lets you build within 470 paces.')+
+   g.estates.map((e,i)=>lineRow(row(icon(estateRes[i],42),estateNames[i]),(e.owner>0?'Hartvale':e.owner<0?'Redspire':'Neutral')+' · +'+(i===1?4:7)+' '+resources[estateRes[i]],btn('Travel','estate:'+i))).join('')+actions(btn('Full map','world'))
+ }else if(d==='world'){
+  title='The Hartvale Marches'
+  body='<canvas id="overview" width="1008" height="576"></canvas>'+para('Tap to travel. Amber flags mark unclaimed estates.')+actions(btn('Home','home'),g.foe?btn('Redspire','rival'):'',btn('Estates','estates'),btn('Zoom in','in'),btn('Zoom out','out'))
+ }else if(d==='building'){
+  title=(b.red?'Redspire · ':'')+(isSeat(b)?ranks[b.lv-1]:names[b.k])
+  body=row(isSeat(b)&&b.lv<3?icon((b.lv-1)*2+Number(b.red),100,'frontier'):b.k===16?icon(10,80):icon(b.k,100,'village'),'<div>'+para('Level '+b.lv+' &nbsp; · &nbsp; '+Math.ceil(b.hp)+' / '+b.max+' health')+para(b.left?'Under construction · '+Math.ceil(b.left)+'s':descriptions[b.k])+'</div>')+
+   (labor[b.k]&&!b.left?para(b.off?'Work suspended':b.active?labor[b.k]+' working':'Needs '+labor[b.k]+' workers'):'')
+  if(b.red)body+=actions(btn('Intelligence','raid'),btn('Attack with all','strike','danger'))
+  else if(b.left)body+=para('Return to the field to finish construction.')
+  else {
+   if(b.hp<b.max)body+=actions(btn('Repair','repair'),price(fixCost(b)))
+   if(b.lv<3&&b.k!==16)body+=actions(btn(isSeat(b)?'Raise '+ranks[b.lv]:'Upgrade','upgrade','primary'),price(upgradeCost(b)))+para('Upgrades raise durability and increase output, capacity or firepower.')
+   body+=actions(b.k===8?btn('Train','army'):b.k===7?btn('Trade','trade'):b.k===0?btn('Council','council'):'',labor[b.k]&&!b.small?btn(b.off?'Resume work':'Suspend','suspend'):'',b.k!==0?btn('Dismantle','remove','danger'):'')
+  }
+ }else if(d==='remove'){
+  title='Dismantle '+names[b.k]+'?';body=para('Recover half the base materials. This cannot be undone.')+actions(btn('Keep','building'),btn('Dismantle','demolish','danger'))
+ }else if(d==='menu'){
+  title='Hartvale'
+  body=row(icon(8,94))+'<h2>'+modes[g.mode][0]+'</h2>'+para(modes[g.mode][1])+actions(btn('Resume','close','primary'),btn('How to play','help'),btn(sound?'Sound on':'Sound off','audio'),btn('New game','new'))+para('Paused · Saved on this device')
+ }else if(d==='help'){
+  title='The steward’s guide'
+  body=para('Build an orchard, then a quarry and a barracks. The first tap starts the clock. Panels pause it. Tap your hall to upgrade. Tap Redspire for rival reports.')+
+   '<h3>Touch</h3>'+para('Drag to pan. Pinch to zoom. Tap a soldier to select, double tap for its type, or hold and drag a box. Tap ground to march or an enemy to attack. Shift adds troops and queues orders. Tap a numbered + to save a squad, hold to replace it. Tap the minimap to travel.')+
+   '<h3>Mouse & keyboard</h3>'+para('Left drag selects. Right click moves or attacks. Shift queues moves or adds soldiers. Drag with the middle or right button to pan. Use WASD or arrows and the wheel. Ctrl + 1–9 saves a squad. Press its number to recall. Ctrl + A selects all.')+
+   para('Q attack move · T patrol · F formation · X stop · H hold · Space center · Home hall · P pause · B build · R recruit')+
+   actions(btn('Estates','estates'),btn('Return to field','close','primary'))
+ }else if(d==='new'){
+  title='Choose a campaign';close=!g.end
+  body=modes.map(([t,desc],i)=>lineRow('<div><h3 style="text-align:left">'+t+'</h3><span class="note">'+desc+'</span></div>',btn('Choose','choose:'+i))).join('')+para('Starting a campaign replaces the current save.')
+ }else if(d==='confirm'){
+  title=modes[tab][0];close=false
+  body=para('Replace your saved game and begin a new campaign?')+actions(btn('Back','new'),btn('Begin','start:'+tab,'primary'))
+ }else if(d==='boon'){
+  title='Victory spoils';close=false
+  body=para('The raid has broken. Choose a reward.')+grid(edicts.map((e,i)=>g.boons.includes(i)?'':card([1,9,0][i],e,['50% more timber and stone','40% more troop damage','Receive 180 gold and 50 honour'][i],'boon:'+i,null,'icons')))
+ }else if(d==='end'){
+  title=g.end==='Victory'?'The valley is yours':'Your keep has fallen';close=false
+  body=row(icon(g.end==='Victory'?7:15,133))+para('Day '+(1+Math.floor(g.t/60))+' &nbsp; · &nbsp; '+g.kills+' raiders defeated &nbsp; · &nbsp; '+g.stock[7]+' honour')+actions(btn('Play again','start:'+g.mode,'primary'),btn('Campaigns','new'))
+ }
+ $('overlay').hidden=false
+ $('panel').innerHTML='<header><h1>'+title+'</h1>'+(close?'<button aria-label="Close" data-a="close">×</button>':'')+'</header>'+body
+ $('panel').scrollTop=scroll
+ if(d==='world')chart($('overview'),false)
+}
+function action(a){
+ let [act,v]=a.split(':'),i=+v,b=selection
+ if(controls(act))return
+ if(act==='close'){closePanel();return}
+ if(act==='cancel'){cancel();return}
+ if(act==='speed'){speed=({1:2,2:3,3:.5,.5:1})[speed];hud();return}
+ if(act==='menu')save()
+ if(act==='audio'){sound=!sound;localStorage.setItem('hart.sound',sound?'on':'off');if(sound)wake();else audio?.suspend();show('menu');return}
+ if(act==='start'){
+  g=new Realm(i);speed=1;cancel();selectUnits([]);formation=0;acc=0;closePanel();resetView();save();hud();return
+ }
+ if(act==='choose'){tab=i;show('confirm');return}
+ if(act==='boon'){g.boons.push(i);if(i===2)g.earn([180,0,0,0,0,0,0,50]);g.pending=false;closePanel();return}
+ if(act==='home'){resetView();closePanel();return}
+ if(act==='in'||act==='out'){zoom(W/2,H/2,act==='in'?1.3:.77);closePanel();return}
+ if(act==='tab'){tab=i;show('build');return}
+ if(act==='build')tab=[1,0,2,2,2][g.tasks]??0
+ if(act==='pick'||act==='group'){
+  if(act==='group'&&!g.soldiers.some(u=>i===3||u.kind===i)){notice('No troops ready in this company');return}
+  if(act==='pick'&&!g.can(costs[i])){g.spend(costs[i]);announce();return}
+  closePanel();cancel();if(act==='group'){selectUnits(g.soldiers.filter(u=>i===3||u.kind===i));return}selectUnits([]);mode='place';pick=i;command();return
+ }
+ if(act==='volley'){if(g.volley>g.t||g.stock[7]<15){notice('Needs 15 honour and 35s between volleys');return}closePanel();cancel();selectUnits([]);mode='volley';command();return}
+ if(act==='refund'){if(g.queue.length)g.earn(trainCost[g.queue.pop().kind]);show('army');return}
+ if(act==='train'){if(g.train(i)){show('army');notice(troopNames[i]+' added to training')}else announce();return}
+ if(act==='buy'||act==='sell'){
+  let amt=[0,14,22,9,6,35][i],val=[0,8,13,5,3,22][i]
+  let c=Array(6).fill(0);c[i]=10
+  if(act==='buy'){if(g.spend([amt]))g.earn(c)}else if(g.spend(c))g.earn([val])
+  show('trade');return
+ }
+ if(act==='ration'||act==='tax'){g[act]=i;show('council');return}
+ if(act==='feast'){
+  if(g.t>=g.feast&&g.spend([15,0,0,35])){g.feast=g.t+60;g.stock[7]+=15;show('council');notice('The feast begins')}
+  return
+ }
+ if(act==='upgrade'||act==='repair'||act==='suspend'){
+  if(act==='upgrade'&&g.upgrade(b))cue('build')
+  if(act==='repair'&&g.spend(fixCost(b)))b.hp=b.max
+  if(act==='suspend')b.off=!b.off
+  g.staff();show('building');return
+ }
+ if(act==='demolish'){
+  g.b.splice(g.b.indexOf(b),1);g.rev++;g.earn((b.paid||costs[b.k]).map(n=>Math.floor(n/2)));g.stock[6]=Math.min(g.stock[6],g.capacity);g.staff();closePanel();return
+ }
+ if(act==='find'||act==='rival'||act==='estate'){
+  let where=act==='rival'?g.foe:act==='find'?g.raiders.sort((a,b)=>dist(g.keep,a)-dist(g.keep,b))[0]:g.estates[i]
+  centerOn(where);closePanel();return
+ }
+ if(['recall','assault','strike'].includes(act)){
+  if(!g.soldiers.length){notice('Train troops first');return}
+  let t=act==='strike'?b:act==='assault'?g.foe:null
+  closePanel();selectUnits(g.soldiers)
+  g.order(chosen(),t||{x:931,y:1300},t?'advance':'move',formation,false,t?.id);return
+ }
+ show(act)
+}
+function resetView(){Object.assign(cam,{x:804,y:1280,z:1});constrain()}
+function tap(p){
+ if(mode==='volley'){if(g.barrage(p)){cue('build');cancel()}else{cancel();notice('Volley unavailable')}return}
+ if(mode==='place'){
+  if(pick===16&&!start){
+   if(g.valid(16,p)){start=p;command()}else notice('Start on open ground')
+  }else if(g.build(pick,p,start)){cue('build');cancel()}
+  announce();hud();return
+ }
+ }
+function engage(){wake();g.started=true}
+document.addEventListener('click',e=>{
+ if(!ready)return
+ let a=e.target.closest('[data-a]')?.dataset.a
+ if(e.target===$('overlay')&&$('panel').querySelector('header button'))a='close'
+ if(e.target.id==='overview'){
+  let r=e.target.getBoundingClientRect()
+  cam.x=(e.clientX-r.left)/r.width*MW;cam.y=(e.clientY-r.top)/r.height*MH
+  cam.z=Math.max(cam.z,.85);constrain();closePanel();return
+ }
+ if(!a)return
+ engage();cue();action(a);announce();hud();save()
+})
+bindInput()
+window.onresize=layout
+document.onvisibilitychange=()=>{
+ if(document.hidden){save();audio?.suspend();if(ready&&!dialog&&g.started)show('menu')}
+ else {last=0;if(sound)audio?.resume()}
+}
+function frame(ms){
+ let dt=last?Math.min((ms-last)/1000,.15):0;last=ms
+ if(!dialog){
+  keyboardPan(dt)
+  time+=dt*(g.started?speed:1)
+  if(g.started){
+   let wave=g.wave
+   acc+=dt*speed
+   while(acc>=.05){g.tick(.05);acc-=.05}
+   if(g.wave!==wave)cue('attack')
+   if(g.pending||g.end){
+    cancel();cue(g.end==='Fallen'?'lost':'win');show(g.end?'end':'boon');save()
+   }
+   announce()
+  }
+  render()
+ }
+ requestAnimationFrame(frame)
+}
+Promise.all(['village','people','valley','icons','grass','frontier','march'].map(getPic)).then(()=>{
+ landscape();layout()
+ $('dock').innerHTML=['Build','Army','Orders','Trade','Council'].map((t,i)=>'<button data-a="'+['build','army','orders','trade','council'][i]+'">'+icon([10,13,9,7,7][i],56,i===3?'village':'icons')+t+'</button>').join('')
+ ready=true;hud();render();$('loading').hidden=true
+ if(g.end||g.pending)closePanel()
+ else if(g.started)show('menu')
+ setInterval(()=>{if(!dialog)hud()},350);setInterval(save,4000)
+ requestAnimationFrame(frame)
+}).catch(err=>{$('loading').innerText=String(err)})

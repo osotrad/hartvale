@@ -1,0 +1,5 @@
+work/
+dist/
+generated_images/
+node_modules/
+*.p12

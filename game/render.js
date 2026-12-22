@@ -1,0 +1,234 @@
+'use strict'
+const $=id=>document.getElementById(id), canvas=$('field'), c=canvas.getContext('2d')
+const sheets={},cam={x:804,y:1280,z:1},tau=Math.PI*2
+let W,H,Z,D,time=0,selection=null,mode='',start=null,ghost=null
+const getPic=async name=>{
+ let img=new Image()
+ img.src='assets/'+name+'.webp';await img.decode()
+ if(name==='valley'||name==='grass'){sheets[name]=img;return}
+ // The hand-painted cells have slightly irregular gutters.
+ let xs=name==='village'?[0,318,625,934,1254]:[0,313,624,939,1254]
+ let ys=name==='icons'?[0,315,619,935,1247]:name==='people'||name==='march'?[0,311,621,940,1254]:name==='frontier'?[0,311,625,929,1254]:[0,311,616,933,1254]
+ sheets[name]=Array.from({length:16},(_,i)=>{
+  let m=i%4,n=i>>2,x=xs[m],y=ys[n]
+  let tile=document.createElement('canvas')
+  tile.width=xs[m+1]-x;tile.height=ys[n+1]-y
+  tile.getContext('2d').drawImage(img,-x,-y)
+  return tile
+ })
+}
+function resize(){
+ W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio,2)
+ canvas.width=W*D;canvas.height=H*D;constrain()
+}
+function constrain(){
+ cam.z=clamp(cam.z,.24,2.7);Z=Math.max(W/MW,H/MH,cam.z*W/1100,cam.z*H/690)
+ cam.x=clamp(cam.x,W/2/Z,MW-W/2/Z);cam.y=clamp(cam.y,H/2/Z,MH-H/2/Z)
+}
+function point(x,y){return {x:cam.x+(x-W/2)/Z,y:cam.y+(y-H/2)/Z}}
+function zoom(x,y,r){
+ let p=point(x,y);cam.z*=r;constrain()
+ cam.x=p.x-(x-W/2)/Z;cam.y=p.y-(y-H/2)/Z;constrain()
+}
+function oval(x,y,w,h,color,stroke=0){
+ c.beginPath();c.ellipse(x,y,w,h,0,0,tau)
+ if(stroke){c.lineWidth=stroke;c.strokeStyle=color;c.stroke()}
+ else {c.fillStyle=color;c.fill()}
+}
+function line(x,y,X,Y,col,w){
+ c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=col;c.lineWidth=w;c.stroke()
+}
+function stamp(src,x,y,w,h=w,flip=1){
+ if(flip<0){c.save();c.translate(x,y);c.scale(-1,1);c.drawImage(src,-w/2,-h,w,h);c.restore()}
+ else c.drawImage(src,x-w/2,y-h,w,h)
+}
+const shade=document.createElement('canvas')
+shade.width=160;shade.height=160
+let sc=shade.getContext('2d'),grad=sc.createRadialGradient(80,80,3,80,80,80)
+grad.addColorStop(0,'#180e06b0');grad.addColorStop(.55,'#1e15095c');grad.addColorStop(1,'#160f0900')
+sc.fillStyle=grad;sc.fillRect(0,0,160,160)
+function shadow(x,y,w){c.drawImage(shade,x-w*.55,y-w*.24,w*1.35,w*.58)}
+function bar(x,y,hp,max,red,w){
+ c.fillStyle='#171416';c.fillRect(x-w/2-1,y-1,w+2,6)
+ c.fillStyle=red?'#ef5038':'#92cf62';c.fillRect(x-w/2,y,w*clamp(hp/max,0,1),4)
+}
+function smoke(x,y){
+ for(let i=0;i<9;i++){
+  let n=(time*.25+i/9)%1
+  oval(x+n*n*32+Math.sin(n*8+time)*5*n,y-n*74,4+n*13,6+n*11,'rgba(240,237,219,'+(.24*(1-n))+')')
+ }
+}
+const masonry=new WeakMap()
+function stone(b){
+ let {a,b:end}=b,cache=masonry.get(b)
+ if(!cache){
+  let el=document.createElement('canvas'),cx=el.getContext('2d')
+  let X=Math.min(a.x,end.x)-20,Y=Math.min(a.y,end.y)-60
+  el.width=(Math.abs(a.x-end.x)+58)*2;el.height=(Math.abs(a.y-end.y)+94)*2
+  cx.scale(2,2);cx.translate(a.x-X,a.y-Y)
+  let dx=end.x-a.x,dy=end.y-a.y,L=Math.hypot(dx,dy),n=Math.ceil(L/12),w=L/n
+  // The wall faces follow the segment while the masonry courses stay vertical.
+  let sx=dx/L,sy=dy/L
+  if(Math.abs(sx)<.19)sx=.19*Math.sign(sx||1)
+  let light=dx*dy>0
+  let seed=37
+  function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+  cx.strokeStyle='#21120363';cx.lineWidth=20
+  cx.beginPath();cx.moveTo(9,4);cx.lineTo(dx+9,dy+4);cx.stroke()
+  cx.save();cx.transform(sx,sy,0,1,0,0)
+  cx.fillStyle='#4d3f34';cx.fillRect(0,-35,L,36)
+  for(let j=0;j<7;j++)for(let i=0;i<n+(j%2);i++){
+   let x=Math.max(0,(i-j%2*.5)*w),y=-35+j*5,wide=Math.min(L-x,i===0&&j%2?w*.5:w)-.7
+   cx.fillStyle='hsl('+(28+rand()*12)+' 15% '+((light?54:42)+rand()*18-j*1.55)+'%)'
+   cx.fillRect(x,y,wide,4.6)
+   cx.fillStyle='#ffefd962';cx.fillRect(x,y,wide,.75)
+   for(let l=0;l<6;l++){cx.fillStyle=rand()>.5?'#fffac82a':'#23160039';cx.fillRect(x+rand()*wide,y+rand()*4,1.3,1.1)}
+  }
+  cx.restore()
+  function stroke(y,width,color){
+   cx.beginPath();cx.moveTo(0,y);cx.lineTo(dx,dy+y);cx.strokeStyle=color;cx.lineWidth=width;cx.stroke()
+  }
+  stroke(-31,12,'#554737');stroke(-33,11,'#cab797');stroke(-34,8,'#80756b')
+  for(let j=0;j<n;j++){
+   let x=j*dx/n,y=j*dy/n-35
+   for(let [v,col] of [[0,'#564436'],[-2,'#978575'],[-5,'#b7a68d'],[-8,'#f3dfc2']]){
+    cx.beginPath();cx.moveTo(x,y+v);cx.lineTo(x+dx/n*.56,y+v+dy/n*.56);cx.strokeStyle=col;cx.lineWidth=7;cx.stroke()
+   }
+  }
+  cache={el,X,Y};masonry.set(b,cache)
+ }
+ c.drawImage(cache.el,cache.X,cache.Y,cache.el.width/2,cache.el.height/2)
+}
+const square=document.createElement('canvas')
+square.width=480;square.height=290
+{
+ const p=square.getContext('2d')
+ p.translate(233,145);p.scale(1,.55);p.rotate(Math.PI*.25)
+ p.fillStyle='#705036';p.fillRect(-139,-139,278,278)
+ for(let x=-139;x<139;x+=8)for(let y=-139;y<139;y+=8){
+  p.fillStyle='hsl(35 25% '+(45+Math.random()*17)+'%)';p.fillRect(x,y,7.2,7.2)
+ }
+}
+function structure(b){
+ let {k,x,y,lv}=b,w=sizes[k]*(1+.09*(lv-1)),h=w,base=y+.18*w
+ if(k===16)stone(b)
+ else{
+  let sprite=isSeat(b)&&lv<3?sheets.frontier[(lv-1)*2+Number(b.red)]:b.red&&k===9?sheets.frontier[13]:sheets.village[k]
+  if(b.left)sprite=sheets.frontier[11]
+  if(selection===b)oval(x,y,w*.63,w*.32,'#ffe793',3)
+  if(b.red&&!isSeat(b)&&k!==9&&!b.left&&[8,15,11].includes(k)){c.save();c.filter='saturate(.6)';stamp(sprite,x,base,w,h);c.restore()}
+  else stamp(sprite,x,base,w,h)
+  if(b.red&&!isSeat(b)&&k!==9)banner(x+w*.31,y,'#a62115',w*.61)
+  if(b.active&&[1,6,10].includes(k))smoke(x-w*.16,y-w*.61)
+  if(b.left)bar(x,y+18,buildTime(k)-b.left,buildTime(k),false,62)
+  else if(!b.active||b.lv>1){
+   oval(x+26,y-40,12,12,'#102133')
+   c.fillStyle='#ffde93';c.font='bold 16px serif';c.textAlign='center';c.fillText(b.active?['','I','II','III'][lv]:'!',x+26,y-34)
+  }
+ }
+ if(b.hp<b.max)bar(x,y-(h*.84||50),b.hp,b.max,b.red,Math.max(w*.46,42))
+ if(b.hp<b.max*.45){
+  for(let j=0;j<14;j++){
+   let t=(time*1.7+j/14)%1
+   oval(x+Math.sin(j*5)*18+t*9,y-22-t*36,6-5*t,11-8*t,j%2?'#ff9424c0':'#fff25bdf')
+  }
+  smoke(x,y-48)
+ }
+}
+function person(u){
+ let {kind,x,y,red,walk,face}=u
+ let step=Math.floor(u.stride/6)%4,act=u.swing>.08,selected=picked.has(u.id)
+ shadow(x,y,kind===2?49:25)
+ if(selected||withinBox(u)){
+  oval(x,y,19,10,'#93ef903f');oval(x,y,19,10,'#162f18',4);oval(x,y,19,10,'#c3ff8d',2.3)
+ }
+ if(kind===2){
+  oval(x,y,24,9,red?'#ae3016ad':'#0369a4bc')
+  stamp(sheets.village[13],x,y+6,55,49,face)
+ }else if(walk&&!act){
+  stamp(sheets.march[(red?8:0)+kind*4+step],x,y+2-(step%2)*1.7,42,43,face)
+ }else{
+  let i=red?8+kind*2+Number(act):kind*4+(act?3:0)
+  stamp(sheets.people[i],x+face*(act?4:0),y+2+Math.sin(time*2+u.id)*.6,42,43,face*(red?-1:1))
+ }
+ if(u.hp<u.max||red||selected)bar(x,y-48,u.hp,u.max,red,28)
+}
+function drawEffect(f){
+ let t=1-f.life/f.total,x=f.x,y=f.y
+ if(f.type==='arrow'||f.type==='rock'){
+  x+=(f.X-x)*t;y+=(f.Y-y)*t-50*Math.sin(Math.PI*t)
+  if(f.type==='rock')oval(x,y,8,8,'#332d28')
+  else {line(x,y,x+(f.x-f.X)*.1,y+(f.y-f.Y)*.1+15*Math.cos(Math.PI*t),'#fff1b2',2.3);oval(x,y,2,2,'#281603')}
+ }else if(f.type==='dust'){
+  for(let i=0;i<12;i++)oval(x+Math.sin(i*7)*t*50,y+Math.cos(i*7)*t*30,5+t*11,5+t*10,'rgba(233,207,161,'+(.7*(1-t))+')')
+ }else if(f.type==='volley'){oval(x,y,110,110,'rgba(241,92,23,'+(.35*(1-t))+')');oval(x,y,110,110,'#ffe7a4',2)}else if(f.type==='strike'){oval(x,y,32-12*t,18-8*t,'#ff684d',4)}else if(f.type==='flag'){
+  oval(x,y,22+10*t,10+6*t,'#fff398',3)
+  line(x,y,x,y-72,'#3c1c0d',4);line(x,y-62,x+29,y-55,'#1360c1',16)
+ }else line(x-17+t*20,y-34,x+19,y-7,'#ffdf8d',4*(1-t))
+}
+function render(){
+ c.setTransform(Z*D,0,0,Z*D,(W/2-cam.x*Z)*D,(H/2-cam.y*Z)*D)
+ let list=[]
+ scenery(list)
+ if(picked.size&&ghost&&!mode&&!box&&inView(ghost,0)){
+  let aim=hitObject(ghost,true)
+  if(aim)oval(aim.x,aim.y,32,15,'#ff684d',2/Z)
+  else if(!overWater(ghost.x,ghost.y))for(let p of slots(chosen(),ghost,formation)){
+   if(!nav(g,false)[cell(p.x,p.y)])oval(p.x,p.y,9,5,advance?'#ffbf66':'#e0ffbabb',1.6/Z)
+  }
+ }
+ if(picked.size){
+  c.save();c.setLineDash([7/Z,6/Z])
+  let first=chosen()[0]
+  if(first){
+   c.beginPath();c.moveTo(first.x,first.y)
+   for(let p of [...first.path,...first.jobs,...(first.patrol||[])])c.lineTo(p.x,p.y)
+   c.lineWidth=1.8/Z;c.strokeStyle='#ffefafd4';c.stroke()
+   for(let u of chosen())if(u.cmd==='move'||u.cmd==='advance')oval(u.home.x,u.home.y,9,5,'#ffe6a3',1.6/Z)
+  }
+  c.restore()
+ }
+ for(let b of g.b){
+  if(!inView(b,245))continue
+  if(mode==='place'&&[9,15].includes(pick)&&[9,0,15,12].includes(b.k)){
+   let r=fortRange(b);oval(b.x,b.y,r,r,b.red?'#df463130':'#ffcf6030');oval(b.x,b.y,r,r,'#ffe4a7a0',2)
+  }
+  list.push({y:b.k===16?b.y-24:b.y,draw:()=>structure(b)})
+  if(b.active&&labor[b.k]&&![9,15].includes(b.k)&&Z>.38){
+   let hall=b.red?g.foe:g.keep
+   for(let i=0;i<labor[b.k];i++){
+    let f=(time/(dist(hall,b)/36+3)+b.id*.56+i*.73)%2,t=Math.abs(f-1)
+    let x=hall.x+(b.x-hall.x)*t,y=hall.y+38+(b.y-hall.y-17)*t+Math.sin(t*5+i)*10
+    list.push({y,draw:()=>{shadow(x,y,15);stamp(sheets.people[12+(b.id+i)%4],x,y+1+Math.sin(time*10+i),25,27,Math.sign((b.x-hall.x)*(f-1)))}})
+   }
+  }
+ }
+ for(let u of g.u)if(inView(u))list.push({y:u.y,draw:()=>person(u)})
+ list.sort((a,b)=>a.y-b.y).forEach(e=>e.draw())
+ if(g.rally)banner(g.rally.x,g.rally.y,'#1445ad',46)
+ for(let f of g.fx)drawEffect(f)
+ for(let i=0;i<5;i++){
+  let x=(time*42+i*43+320)%MW,y=1060+Math.sin(time*.3+i)*32+i*11,d=5*Math.sin(time*5+i)
+  line(x-7,y+d,x,y,'#232016b8',2);line(x,y,x+8,y+d,'#232016b8',2)
+ }
+ if(mode==='volley'&&ghost)oval(ghost.x,ghost.y,110,110,'#f8da8666')
+ if(mode==='place'){
+  for(let x=Math.floor((cam.x-W/Z/2)/48)*48;x<cam.x+W/Z/2;x+=48)
+   for(let y=Math.floor((cam.y-H/Z/2)/48)*48;y<cam.y+H/Z/2;y+=48)
+    if(ground({x,y})&&g.owns({x,y}))oval(x,y,2,2,'#ffeda9ac')
+  if(start)oval(start.x,start.y,10,10,'#ffe289')
+  if(ghost){
+   let {x,y}=ghost,w=sizes[pick]||42,color=g.valid(pick,ghost,start)?'#b0fa78':'#ff5950'
+   oval(x,y,w*.62,w*.34,color,4);c.globalAlpha=.77
+   if(start)line(start.x,start.y,x,y,color,13)
+   if(pick===9||pick===15)oval(x,y,pick===9?215:150,pick===9?215:150,color,2)
+   if(pick!==16)stamp(sheets.village[pick],x,y+w*.18,w)
+   c.globalAlpha=1
+  }
+ }
+ if(box){
+  c.setTransform(D,0,0,D,0,0)
+  c.fillStyle='#8ceb8940';c.strokeStyle='#d8ffae';c.lineWidth=1.6
+  for(let f of ['fillRect','strokeRect'])c[f](box.x,box.y,box.X-box.x,box.Y-box.y)
+ }
+}

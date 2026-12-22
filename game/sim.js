@@ -1,0 +1,489 @@
+'use strict'
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+const resources=['Gold','Timber','Stone','Food','Wheat','Steel','People','Honour']
+const goods=[0,1,2,3,6,7], names=['Keep','Cottage','Sawmill','Quarry','Wheat field','Windmill','Bakery','Market','Barracks','Watchtower','Smithy','Chapel','Redspire','Catapult','Orchard','Gatehouse','Stone wall']
+const costs=[[],[0,18],[0,25],[0,30],[0,16],[0,28,8],[0,26,10],[15,30],[0,45,18],[0,10,24],[10,30,15],[30,25,30],[],[],[0,22],[0,14,18],[0,0,6]]
+const sizes=[164,85,104,110,108,103,96,110,121,76,101,94,164,62,102,113,0]
+const health=[1100,150,175,195,95,160,155,175,320,370,220,190,1100,0,105,440,245]
+const labor=[0,0,2,2,1,1,1,1,2,1,2,1,0,0,1,1,0]
+const descriptions=['Fires on raiders and shelters 8 villagers. Losing it ends your reign.','Room for 6 more villagers.','Cuts 6 timber per harvest.','Extracts 4 stone per harvest.','Grows 4 wheat per harvest.','Grinds 4 wheat into 4 flour per harvest.','Bakes 4 flour into 18 food per harvest.','Unlocks trade and earns 3 gold each harvest.','Trains troops. Each hall adds 8 army slots.','Fires arrows at enemies within 215 paces.','Turns 2 timber into 2 steel per harvest.','Adds 12 loyalty and earns 1 honour per harvest.','Destroy this stronghold to conquer the valley.','','Produces 6 food per harvest.','Stops raiders and shoots through arrow slits.','Tap two endpoints to raise a barrier. Costs 6 stone per 60 paces.']
+const modes=[
+ ['Border war','Survive four raids or destroy Redspire.'],
+ ['Conquest','Raze Redspire under relentless attacks.'],
+ ['Last stand','Endure increasingly powerful raids.'],
+ ['Peaceful valley','Build freely with ample supplies and no raids.']]
+const troopNames=['Swordsman','Longbow','Catapult']
+const trainCost=[[18,0,0,4],[22,6,0,3],[46,26,10,0,0,6]]
+const ranks=['Timber hall','Stone manor','Royal keep']
+const buildTime=k=>k===16?3:[8,9,11,15].includes(k)?10:6
+const isSeat=b=>b.k===0||b.k===12
+const estateNames=['Pinewatch','King’s Ford','Amber Fields'],estateRes=[1,0,3]
+const marchSpeeds=[72,75,49]
+const formations=['Line','Block','Wedge']
+const fortRange=b=>(isSeat(b)?182:b.k===9?215:b.k===15?150:0)+(b.lv-1)*15
+function household(){return {stock:[108,145,32,76,0,0,8,15],loyalty:82,flour:0,tax:1,ration:1,feast:0,busy:0,queue:[],rally:null}}
+function slots(units,p,form=0){
+ let us=[...units].sort((a,b)=>a.kind-b.kind||a.id-b.id)
+ let x=0,y=0
+ for(let u of us){x+=u.x;y+=u.y}
+ let angle=Math.atan2(p.y-y/us.length,p.x-x/us.length)
+ let dx=Math.cos(angle),dy=Math.sin(angle)
+ if(form!==2)us.sort((a,b)=>a.kind-b.kind||((a.y-b.y)*dx-(a.x-b.x)*dy))
+ let width=form===0?Math.min(10,us.length):Math.ceil(Math.sqrt(us.length))
+ return us.map((u,i)=>{
+  let lateral=(i%width-(Math.min(width,us.length-Math.floor(i/width)*width)-1)/2)*32
+  let depth=Math.floor(i/width)*35
+  if(form===2){lateral=Math.ceil(i/2)*(i%2?-1:1)*27;depth=Math.ceil(i/2)*24}
+  return {u,x:clamp(p.x-depth*dx-lateral*dy,100,MW-100),y:clamp(p.y-depth*dy+lateral*dx,110,MH-110)}
+ })
+}
+class Realm{
+ constructor(mode=0){
+  Object.assign(this,household())
+  this.enemy=household();this.mode=mode;this.t=0;this.next=mode===1?94:132;this.wave=0;this.kills=0;this.rev=0
+  if(mode===3)this.stock=[1200,1500,1500,800,50,60,14,200]
+  this.boons=[];this.uid=1;this.b=[];this.u=[];this.volley=0;this.fx=[];this.msg='';this.end='';this.tasks=0;this.pending=false;this.started=false
+  this.estates=crossings.map((y,i)=>({x:river(y)+(i===1?-184:184),y:y-84,owner:0,meter:0}))
+  this.groups={};this.thinkAt=4;this.draft=0;this.lane=1;this.report=[];this.scout=45
+  for(let red of mode===3?[false]:[false,true]){
+   let x=red?MW-760:760,d=red?-1:1
+   this.add(red?12:0,x,center,red)
+   this.add(1,x-134*d,center+99,red)
+   this.add(2,x-210*d,center-82,red)
+   for(let i=0;i<3;i++)this.unit(i===2?1:0,x+d*(156-i*11),center+35+i*33,red)
+  }
+  this.staff()
+ }
+ get keep(){return this.b.find(b=>b.k===0)}
+ get foe(){return this.b.find(b=>b.k===12)}
+ get raiders(){return this.u.filter(u=>u.red&&u.raid)}
+ get raid(){return this.u.some(u=>u.red&&u.raid)}
+ get soldiers(){return this.u.filter(u=>!u.red)}
+ get capacity(){return this.beds(false)}
+ beds(red){return 8+6*this.count(1,red)}
+ get limit(){return this.slotsFor(false)}
+ slotsFor(red){return Math.min(60,6+10*this.count(8,red))}
+ get idle(){return this.stock[6]-this.busy}
+ side(red){return red?this.enemy:this}
+ count(k,red=false){let n=0;for(let b of this.b)if(b.red===red&&b.k===k&&b.active)n+=b.lv;return n}
+ can(c,red=false){let s=this.side(red).stock;return c.every((v,i)=>s[i]>=v)}
+ spend(c,red=false){
+  let s=this.side(red).stock
+  if(!this.can(c,red)){if(!red)this.msg='Need more '+resources[c.findIndex((v,i)=>s[i]<v)].toLowerCase();return false}
+  c.forEach((v,i)=>s[i]-=v);return true
+ }
+ earn(c){c.forEach((v,i)=>this.stock[i]+=v)}
+ staff(){
+  for(let red of [false,true]){
+   let h=this.side(red),n=h.stock[6]
+   for(let b of this.b)if(b.red===red){
+    b.active=!b.left&&!b.off&&n>=labor[b.k]
+    if(b.active)n-=labor[b.k]
+   }
+   h.busy=h.stock[6]-n
+  }
+ }
+ add(k,x,y,red=false){
+  let max=health[k],b={k,x,y,red,max,hp:max,id:this.uid++,lv:1,wait:0,active:true}
+  this.b.push(b);this.rev++;return b
+ }
+ owns(p,red=false){
+  return dist(p,red?this.foe:this.keep)<980||this.estates.some(e=>e.owner===(red?-1:1)&&dist(p,e)<470)
+ }
+ valid(k,p,start,red=false){
+  if(!ground(p,sizes[k]*.33)||!this.owns(p,red)||this.estates.some(e=>dist(e,p)<70))return false
+  if(start){
+   let l=dist(p,start)
+   if(l<32||l>380)return false
+   for(let i=0;i<l;i+=18){
+    let q={x:start.x+(p.x-start.x)*i/l,y:start.y+(p.y-start.y)*i/l}
+    if(!ground(q)||!this.owns(q,red)||this.estates.some(e=>dist(e,q)<60))return false
+   }
+  }
+  for(let b of this.b){
+   if(k===16&&(b.k===16||b.k===9||b.k===15)&&red===b.red)continue
+   let a=start?nearby(b,start,p):p
+   if(edge(a,b)<sizes[k]*.42+12)return false
+  }
+  return !this.u.some(u=>u.red!==red&&dist(u,p)<145)
+ }
+ build(k,p,start=null,red=false){
+  if((k===16&&!start)||!this.valid(k,p,start,red)){if(!red)this.msg='Build on clear land near your hall or a held estate';return false}
+  let c=k===16?[0,0,6*Math.ceil(dist(p,start)/60)]:costs[k]
+  if(!this.spend(c,red))return false
+  let b=this.add(k,p.x,p.y,red)
+  if(start){
+   b.a={...start};b.b={...p};b.x=(start.x+p.x)/2;b.y=(start.y+p.y)/2
+   b.max=b.hp=Math.ceil(130+dist(start,p)*1.45)
+  }
+  b.paid=c;b.left=buildTime(k);b.active=false
+  let grid=nav(this,red)
+  for(let u of this.u)if(u.red===red&&grid[cell(u.x,u.y)]){
+   let p=at(free(grid,u))
+   u.x=p.x;u.y=p.y;u.plan=null
+   if(['hold','guard'].includes(u.cmd))u.home=p
+  }
+  this.effect('dust',b,1)
+  if(!red)this.msg=names[k]+' · Building for '+b.left+'s'
+  return true
+ }
+ upgrade(b){
+  if(b.lv>=3||b.left||b.k===16)return false
+  if(!this.spend(upgradeCost(b),b.red))return false
+  b.lv++;let gain=isSeat(b)?550:120;b.max+=gain;b.hp+=gain;this.staff()
+  this.effect('dust',b,1)
+  return true
+ }
+ unit(kind,x,y,red=false){
+  let max=[120,70,145][kind]
+  let u={kind,x,y,red,id:this.uid++,max,hp:max,wait:0,home:{x,y},face:red?-1:1,
+   cmd:'guard',jobs:[],path:[],stride:0,scan:0,dir:0,walk:false}
+  this.u.push(u);return u
+ }
+ train(kind,red=false){
+  let h=this.side(red)
+  if(!this.count(8,red)){if(!red)this.msg='Finish and staff a barracks first';return false}
+  if(this.u.filter(u=>u.red===red).length+h.queue.length>=this.slotsFor(red)){if(!red)this.msg='Build or upgrade a barracks for more troops';return false}
+  if(h.queue.length>=8){if(!red)this.msg='Training queue full';return false}
+  if(this.spend(trainCost[kind],red)){h.queue.push({kind,left:[4,5,9][kind]});return true}
+  return false
+ }
+ issue(u,job,append=false){
+  if(append)u.patrol=null
+  if(append&&u.cmd!=='guard'&&u.cmd!=='hold'){
+   if(u.jobs.length<16)u.jobs.push(job)
+   return
+  }
+  u.jobs=[];u.patrol=null;this.assign(u,job)
+ }
+ assign(u,job){
+  u.home={x:job.x,y:job.y};u.cmd=job.cmd;u.focus=job.focus||0;u.pace=job.pace||marchSpeeds[u.kind]
+  u.path=[];u.aim=0;u.scan=0;u.plan=null;u.walk=false;u.waitPath=0
+ }
+ order(us,p,cmd='move',formation=0,append=false,focus=0){
+  if(!us.length)return
+  let pace=Math.min(...us.map(u=>marchSpeeds[u.kind]))
+  for(let {u,x,y} of slots(us,p,formation)){
+   let m=nav(this,u.red)
+   if(m[cell(x,y)])({x,y}=at(free(m,{x,y})))
+   this.issue(u,{x,y,cmd,focus,pace},append)
+  }
+  if(!us[0].red){
+   this.effect(cmd==='attack'?'strike':'flag',p,1.25)
+   this.msg=(append?'Queued · ':'')+({move:'March',advance:'Attack move',attack:'Focus fire'}[cmd]||'Orders')+' · '+us.length
+  }
+ }
+ effect(type,p,life,target){this.fx.push({type,x:p.x,y:p.y,life,total:life,X:target?.x,Y:target?.y})}
+ harvest(){
+  this.staff()
+  for(let red of this.foe?[false,true]:[false]){
+   let h=this.side(red),s=h.stock,old=s.slice(),tally=k=>this.count(k,red)
+   let bonus=!red&&this.boons.includes(0)?1.5:1
+   s[1]+=2+Math.round(6*bonus*tally(2));s[2]+=Math.round(4*bonus*tally(3))
+   for(let [i,e] of this.estates.entries())if(e.owner===(red?-1:1))s[estateRes[i]]+=i===1?4:7
+   s[4]+=4*tally(4)
+   let amount=Math.min(s[4],4*tally(5));h.flour+=amount;s[4]-=amount
+   amount=Math.min(h.flour,4*tally(6));h.flour-=amount
+   s[3]+=Math.floor(amount*4.5)+6*tally(14)
+   amount=Math.min(Math.floor(s[1]/2),tally(10));s[1]-=amount*2;s[5]+=amount*2
+   s[0]+=Math.floor(s[6]*[0,.32,.59][h.tax])+4*tally(7)
+   s[7]+=tally(11)+(h.loyalty>=85?1:0)
+   let hunger=Math.ceil((s[6]+this.u.filter(u=>u.red===red).length*.42)*[.24,.48,.75][h.ration])
+   s[3]=Math.max(0,s[3]-hunger)
+   let want=s[3]?83+[13,0,-29][h.tax]+[-24,0,15][h.ration]+tally(11)*12+(h.feast>this.t?25:0):8
+   h.loyalty=clamp(h.loyalty+clamp(want-h.loyalty,-8,5),0,100)
+   if(!red&&!s[3])this.msg='Food exhausted · Plant an orchard or buy food'
+   if(h.loyalty>=65&&s[3])s[6]++
+   if(h.loyalty<45)s[6]--
+   s[6]=clamp(s[6],4,this.beds(red))
+   h.delta=s.map((n,i)=>n-old[i])
+  }
+  this.staff()
+  let goals=[this.count(14),this.count(3),this.count(8),this.soldiers.length>=7,this.count(9),this.keep.lv>1,this.estates.some(e=>e.owner===1),this.count(10),this.soldiers.some(u=>u.kind===2)]
+  if(goals[this.tasks]){this.tasks++;this.earn([20,12,8,0,0,0,0,5]);this.msg='Decree fulfilled · +20 gold  +12 timber  +8 stone'}
+ }
+ produce(dt){
+  for(let b of this.b)if(b.left){
+   b.left=Math.max(0,b.left-dt)
+   if(!b.left){
+    this.staff();this.effect('dust',b,.66)
+    if(!b.red)this.msg=names[b.k]+(b.active?' complete':' needs workers')
+   }
+  }
+  for(let red of [false,true]){
+   let h=this.side(red),n=this.count(8,red)
+   if(!h.queue.length||!n)continue
+   let q=h.queue[0];q.left-=dt*n
+   if(q.left>0)continue
+   let b=this.b.find(b=>b.k===8&&b.active&&b.red===red)
+   let m=nav(this,red),p=at(free(m,{x:b.x,y:b.y+55})),u=this.unit(q.kind,p.x,p.y,red)
+   let dir=red?-1:1,post=h.rally||{x:b.x+dir*96,y:b.y+42}
+   this.issue(u,{x:post.x+dir*((u.id%4)-1.5)*30,y:post.y+((u.id%5)-2)*26,cmd:'move'})
+   h.queue.shift()
+   if(!red)this.msg=troopNames[u.kind]+' ready'
+  }
+ }
+ record(text){
+  this.report.unshift({at:Math.floor(this.t),text});this.report.length=Math.min(7,this.report.length)
+ }
+ think(){
+  let h=this.enemy,s=h.stock,home=this.foe
+  let roster=this.b.filter(b=>b.red),reserve=this.u.filter(u=>u.red&&!u.raid&&!u.scout)
+  let have=k=>roster.filter(b=>b.k===k).length
+  let threat=this.soldiers.filter(u=>dist(u,home)<620).sort((a,b)=>dist(a,home)-dist(b,home))[0]
+  let plan=[14,3,7,8,14,1,2,9,4,5,6,10,1,11,8,9,15,7,3,1,9,8,9,7]
+  if(threat&&have(8))plan=[14,3,8,9,2,...plan.filter(k=>k!==9),9,9,9]
+  let k=plan.find((v,i)=>have(v)<=plan.slice(0,i).filter(a=>a===v).length)
+  if(!have(2))k=2
+  if(!s[3]&&have(14)<4)k=14
+  h.ration=s[3]<18?0:1;h.tax=h.loyalty>83&&s[0]<55?2:1
+  let hasMarket=this.count(7,true)
+  if(hasMarket&&s[3]>135){s[3]-=10;s[0]+=5}
+  if(hasMarket&&s[1]>145){s[1]-=10;s[0]+=8}
+  if(hasMarket&&s[2]>95){s[2]-=10;s[0]+=13}
+  if(hasMarket&&s[1]<25&&s[0]>70){s[0]-=14;s[1]+=10}
+  if(home.lv<3&&s[0]>75&&s[2]<56&&hasMarket){s[0]-=22;s[2]+=10}
+  if(k!=null&&this.can(costs[k],true)){
+   let sites={14:[[150,190],[-80,265]],3:[[223,-327]],7:[[-156,-150]],8:[[-267,112]],9:[[-378,-94],[-392,173],[-200,355]],15:[[-355,39]],2:[[305,-89]],1:[[23,-216]],4:[[319,240]],5:[[261,127]],6:[[139,310]],10:[[-240,-246]],11:[[95,-165]]}
+   let options=sites[k]||[]
+   for(let i=0;i<55;i++)options.push([Math.cos(i*2.4)*Math.sqrt(i+8)*69,Math.sin(i*2.4)*Math.sqrt(i+8)*63])
+   let land=this.estates.find(e=>e.owner===-1)
+   if(land&&k===9&&have(9)>0)options.unshift([land.x+141-home.x,land.y-home.y])
+   for(let [dx,dy] of options)if(this.build(k,{x:home.x+dx,y:home.y+dy},null,true)){
+    this.record('Building '+names[k].toLowerCase());break
+   }
+  }
+  if(this.count(8,true)&&h.queue.length<2&&(this.t<78||home.lv>1||s[0]>60||threat)){
+   let kind=this.draft%5===4&&this.count(10,true)?2:this.draft%2
+   if(this.train(kind,true)||this.train(0,true))this.draft++
+  }
+  if(!threat&&home.hp<home.max-60&&s[2]>36){s[2]-=5;home.hp=Math.min(home.max,home.hp+80)}
+  if(this.t>100&&home.lv<3&&this.upgrade(home))this.record('Raised a '+ranks[home.lv-1].toLowerCase())
+  if(home.lv===3&&this.t>162&&s[1]>42&&s[2]>27&&s[7]>12){
+   let tower=roster.find(b=>b.k===9&&b.lv<3&&!b.left)
+   if(tower)this.upgrade(tower)
+  }
+  if(this.count(9,true)>=2&&have(15)&&s[2]>28&&have(16)<2){
+   let y=have(16)?1:-1
+   this.build(16,{x:home.x-367,y:home.y+40+y*205},{x:home.x-356,y:home.y+40+y*50},true)
+  }
+  if(threat){
+   for(let u of reserve)if(dist(u,threat)>145)this.issue(u,{x:threat.x,y:threat.y,cmd:'advance'})
+  }else if(this.t>=this.scout&&reserve.length>=4){
+   let i=this.estates.findIndex(e=>e.owner!==-1)
+   if(i>=0){
+    let e=this.estates[i]
+    for(let u of reserve.slice(0,2)){
+     u.scout=true;this.issue(u,{x:e.x,y:e.y+35,cmd:'advance'})
+    }
+    this.record('Sent scouts to '+estateNames[i])
+   }
+   this.scout=this.t+115
+  }
+  if(!this.raid&&this.t>=this.next){
+   if(reserve.length>=2){
+    let n=Math.min(reserve.length,6+this.wave*4+(this.mode===1?4:0))
+    let siege=reserve.filter(u=>u.kind===2).slice(0,Math.floor((1+this.wave)/2))
+    let troops=siege.concat(reserve.filter(u=>u.kind!==2),reserve.filter(u=>u.kind===2&&!siege.includes(u))).slice(0,n)
+    this.wave++;this.next=this.t+(this.mode===1?96:130)
+    let i=this.lane
+    for(let [j,u] of troops.entries()){
+     let lane=this.wave>=3&&j%3===1?(i+1)%3:i
+     let y=crossings[lane],x=river(y)
+     u.raid=true;u.scout=false
+     this.issue(u,{x:x+145,y:y+(j%3-1)*26,cmd:'advance'})
+     this.issue(u,{x:x-157,y:y+(j%3-1)*26,cmd:'advance'},true)
+     this.issue(u,{x:this.keep.x,y:this.keep.y,cmd:'advance',focus:this.keep.id},true)
+    }
+    this.msg='Redspire marches · '+n+' troops via '+estateNames[i]
+    this.record(this.msg)
+    this.lane=[0,1,2].filter(l=>l!==i).sort((a,b)=>this.danger(a)-this.danger(b))[0]
+   }else this.next=this.t+12
+  }
+ }
+ danger(i){
+  let e=this.estates[i]
+  return this.soldiers.filter(u=>dist(u,e)<410).length+3*this.b.filter(b=>!b.red&&b.k===9&&dist(b,e)<480).length
+ }
+ capture(dt){
+  for(let [i,e] of this.estates.entries()){
+   let blue=0,red=0
+   for(let u of this.u)if(u.kind!==2&&dist(u,e)<118)u.red?red++:blue++
+   let sign=blue&&!red?1:red&&!blue?-1:0
+   if(!sign)continue
+   e.meter=clamp(e.meter+sign*dt*(.15+.045*Math.min(4,blue+red)),-1,1)
+   if(e.owner*e.meter<0)e.owner=0
+   if(Math.abs(e.meter)===1&&e.owner!==sign){
+    e.owner=sign;this.msg=estateNames[i]+(sign===1?' secured':' taken by Redspire')
+    this.record(this.msg)
+   }
+  }
+ }
+ hit(a,b,damage,kind,wait){
+  a.wait=wait;a.swing=.28
+  if(typeof combatSound==='function')combatSound(kind)
+  let target=position(a,b)
+  if(kind)this.effect(kind===2?'rock':'arrow',{x:a.x,y:a.y-(a.k!=null?53:17)},kind===2?.66:.24,{x:target.x,y:target.y-12})
+  else this.effect('cut',target,.24)
+  b.hp-=damage
+  if(b.k!=null&&a.kind!=null){
+   for(let u of this.u)if(u.red===b.red&&u.cmd==='guard'&&dist(u,b)<315&&dist(u,a)<450){
+    u.retaliate=a.id;u.alertUntil=this.t+5
+   }
+  }else if(b.kind!=null&&b.cmd==='guard'){
+   b.retaliate=a.id;b.alertUntil=this.t+5
+  }
+  if(b.hp<=0){
+   this.effect('dust',target,.65)
+   if(b.red&&b.kind!=null){this.kills++;this.stock[0]+=3}
+   if(b.k===0)this.end='Fallen'
+   if(b.k===12)this.end='Victory'
+   if(b.k!=null)this.msg=(b.red?'Enemy ':'Your ')+names[b.k].toLowerCase()+' destroyed'
+  }
+ }
+ walkTo(u,dest,m,dt){
+  let goal=cell(dest.x,dest.y)
+  if(!u.plan||u.plan.rev!==this.rev||u.plan.goal!==goal&&this.t>=u.plan.after){
+   u.plan={rev:this.rev,goal,after:this.t+.45}
+   u.path=path(m,u,dest)
+  }
+  let p=u.path[0]
+  if(!p){
+   // A garrison may have been walled in after the march was ordered.
+   if(u.raid&&dist(u,dest)>80){u.raid=false;u.jobs=[];this.arrive(u)}
+   return
+  }
+  let theta=Math.atan2(p.y-u.y,p.x-u.x)
+  let pace=u.aim||u.cmd==='guard'?marchSpeeds[u.kind]:u.pace
+  let speed=Math.min(pace||marchSpeeds[u.kind],(u.speed||0)+dt*320)
+  let step=Math.min(dist(u,p),dt*speed)
+  u.speed=speed
+  let x=u.x+Math.cos(theta)*step,y=u.y+Math.sin(theta)*step
+  let obstacle=m[cell(x,y)]
+  if(obstacle&&!m[cell(u.x,u.y)]){
+   if(obstacle>1){
+    let wall=this.b.find(b=>b.id===obstacle-1)
+    if(wall&&wall.hp>0&&u.wait<=0)this.hit(u,wall,[16,8,91][u.kind],u.kind,[.92,1.2,2.7][u.kind])
+   }else u.plan=null
+   return
+  }
+  if(Math.abs(x-u.x)>.1)u.face=x>u.x?1:-1
+  u.dir=theta;u.walk=true;u.stride+=step;u.x=x;u.y=y
+  if(dist(u,p)<1)u.path.shift()
+ }
+ fight(dt){
+  let wasRaid=this.raid,armies=[this.soldiers,this.u.filter(u=>u.red)]
+  let byId=new Map([...this.u,...this.b].map(b=>[b.id,b]))
+  for(let b of this.b){
+   if(!b.active||b.hp<=0||![0,9,12,15].includes(b.k))continue
+   b.wait-=dt
+   if(b.wait>0)continue
+   let nearest=fortRange(b),target
+   for(let v of armies[+!b.red]){
+    let d=dist(b,v)
+    if(d<nearest&&v.hp>0){target=v;nearest=d}
+   }
+   if(target)this.hit(b,target,14+6*(b.lv-1),1,1.05)
+  }
+  for(let u of this.u){
+   if(u.hp<=0)continue
+   if(!u.walk)u.speed=0
+   u.wait-=dt;u.swing=(u.swing||0)-dt;u.walk=false;u.scan-=dt
+   let {red,kind}=u,range=[31,177,278][kind],m=nav(this,red)
+   let focus=byId.get(u.focus)
+   if(u.focus&&(!focus||focus.hp<=0)){
+    u.focus=0;u.aim=0
+    if(u.cmd==='attack')this.arrive(u)
+    focus=null
+   }
+   let target=byId.get(u.aim)
+   if(u.scan<=0||target&&target.hp<=0){
+    u.scan=.21+u.id%5*.017;target=null
+    let best=u.cmd==='move'?0:u.cmd==='hold'?range:kind===0?149:range+32
+    if(u.cmd!=='attack'){
+     for(let v of armies[+!red]){
+      if(v.hp<=0)continue
+      let d=dist(u,v)
+      if(d<=best&&(kind!==0||clearLine(m,u,v))){best=d;target=v}
+     }
+     if((!target||kind===2)&&['advance','guard','hold'].includes(u.cmd)){
+      let near=u.cmd==='advance'?range+30:range
+      for(let b of this.b)if(b.red!==red&&b.hp>0){
+       let d=edge(u,b)
+       if(d<=near){target=b;near=d}
+      }
+     }
+    }
+    if(!target&&u.cmd==='guard'&&u.alertUntil>this.t)target=byId.get(u.retaliate)
+    if(!target&&focus&&u.jobs.length===0)target=focus
+    u.aim=target?.id||0
+   }
+   if(u.cmd==='attack')target=focus
+   if(target&&target.hp<=0)target=null
+   let dest=target?position(u,target):u.home
+   let reach=target?edge(u,target):Infinity
+   if(target&&reach<=range&&target.hp>0){
+    if(Math.abs(dest.x-u.x)>1)u.face=dest.x>u.x?1:-1
+    if(u.wait<=0){
+     let damage=[16,11,target.k!=null?92:20][kind]*(red?1:this.boons.includes(1)?1.3:1)
+     this.hit(u,target,damage,kind,[.92,1.18,2.65][kind])
+    }
+   }else if(u.cmd!=='hold'){
+    if(!target&&(dist(u,dest)<10||u.plan&&u.plan.rev===this.rev&&u.plan.goal===cell(dest.x,dest.y)&&!u.path.length&&dist(u,dest)<85)){
+     if(u.cmd!=='guard')this.arrive(u)
+    }else if(dist(u,dest)>6)this.walkTo(u,dest,m,dt)
+   }
+  }
+  for(let army of armies)for(let i=0;i<army.length;i++){
+   let u=army[i],m=nav(this,u.red)
+   for(let j=0;j<i;j++){
+    let v=army[j],dx=u.x-v.x,dy=u.y-v.y,r=dx*dx+dy*dy
+    if(r>=529)continue
+    if(!r){dx=1;r=1}
+    let f=Math.min(2,(23/Math.sqrt(r)-1)*dt*4)
+    for(let [a,s] of [[u,1],[v,-1]]){
+     let x=a.x+dx*f*s,y=a.y+dy*f*s
+     if(!m[cell(x,y)]){a.x=x;a.y=y}
+    }
+   }
+  }
+  this.u=this.u.filter(u=>u.hp>0)
+  if(!this.end&&this.b.some(b=>b.hp<=0)){
+   this.b=this.b.filter(b=>b.hp>0);this.rev++
+   for(let red of [false,true])this.side(red).stock[6]=Math.min(this.side(red).stock[6],this.beds(red))
+   this.staff()
+  }
+  if(wasRaid&&!this.raid&&!this.end){
+   this.next=Math.max(this.next,this.t+35)
+   this.earn([35,25,15,15,0,0,0,12]);this.msg='Raid repelled · Supplies recovered'
+   if(this.mode===0&&this.wave===4)this.end='Victory'
+   else if(this.boons.length<3)this.pending=true
+  }
+ }
+ arrive(u){
+  if(u.jobs.length)this.assign(u,u.jobs.shift())
+  else if(u.patrol){let p=u.patrol.shift();u.patrol.push(p);this.assign(u,{...p,cmd:'advance'})}
+  else {u.cmd='guard';u.home={x:u.x,y:u.y};u.plan=null;u.path=[];u.focus=0;u.scan=0}
+ }
+ barrage(p){
+  if(this.volley>this.t||!this.spend([0,0,0,0,0,0,0,15]))return false
+  this.volley=this.t+35;this.effect('volley',p,1.2)
+  for(let i=0;i<26;i++){
+   let x=p.x+Math.sin(i*7)*i*4,y=p.y+Math.cos(i*7)*i*4
+   this.effect('arrow',{x:x-180,y:y-300},.4+i*.022,{x,y})
+  }
+  for(let u of this.u)if(u.red&&dist(u,p)<=110)u.hp=Math.max(1,u.hp-70)
+  return true
+ }
+ tick(dt){
+  if(this.end||this.pending)return
+  let prev=this.t;this.t+=dt
+  this.produce(dt)
+  if(Math.floor(prev/6)!==Math.floor(this.t/6))this.harvest()
+  if(this.foe&&this.t>=this.thinkAt){this.thinkAt=this.t+(this.mode===1?3:5);this.think()}
+  this.capture(dt);this.fight(dt)
+  for(let f of this.fx)f.life-=dt
+  this.fx=this.fx.filter(f=>f.life>0)
+ }
+}
+const upgradeCost=b=>isSeat(b)?[32*b.lv,38*b.lv,28*b.lv,0,0,0,0,10*b.lv]:[25*b.lv,22*b.lv,14*b.lv,0,0,0,0,8*b.lv]

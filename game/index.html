@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Hartvale • Siege of Redspire</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="field"></canvas>
+<div id="shade"></div>
+<div id="hud">
+<button id="brand" class="plate" data-a="menu"><i class="crest"></i><span>Hartvale<small id="day">Day 1</small></span></button>
+<button id="stock" class="plate" data-a="store"></button>
+<div id="controls" class="plate">
+<button id="speed" data-a="speed">1×</button>
+<button id="pause" aria-label="Pause and settings" data-a="menu"><svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
+</div>
+<button id="task" data-a="quests"></button>
+<button id="raid" data-a="raid"></button>
+<button id="lord" data-a="council"><i class="portrait"></i><span><small>Loyalty</small><strong id="happy"></strong><em><b id="bar"></b></em></span></button>
+<div id="dock" class="plate"></div>
+<button id="map" aria-label="Map and camera" data-a="world"><canvas id="mini" width="448" height="256"></canvas><b>Map</b></button>
+<div id="command" class="plate" hidden></div>
+<div id="squad" class="plate" hidden></div>
+<div id="teams" hidden></div>
+<div id="quick"><button class="plate" data-a="select" aria-label="Box select"><svg viewBox="0 0 24 24"><path d="M3 3h7v2H5v5H3zm11 0h7v7h-2V5h-5zM3 14h2v5h5v2H3zm16 0h2v7h-7v-2h5zM9 9l9 4-4 1-1 4z"/></svg></button><button class="plate" data-a="home" aria-label="Go home"><svg viewBox="0 0 24 24"><path d="M2 4h3v3h2V4h3v7h4V4h3v3h2V4h3v7l-2 2v8h-6v-5a2 2 0 00-4 0v5H4v-8l-2-2Z"/></svg></button></div>
+<div id="training" class="plate" hidden></div>
+</div>
+<div id="overlay" hidden><section id="panel" class="plate"></section></div>
+<div id="toast"></div>
+<div id="loading"><i class="crest"></i>Hartvale<small>Gathering the banners</small></div>
+<script src="land.js"></script>
+<script src="sim.js"></script>
+<script src="render.js"></script>
+<script src="landscape.js"></script>
+<script src="controls.js"></script>
+<script src="audio.js"></script>
+<script src="app.js"></script>
+</body></html>

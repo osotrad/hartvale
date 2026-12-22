@@ -1,0 +1,33 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const browser=await chromium.launchPersistentContext('',{viewport:{width:800,height:400},deviceScaleFactor:1.25,hasTouch:true,isMobile:true,executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox']})
+ try{
+  const page=browser.pages()[0]
+  page.setDefaultTimeout(12000)
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e));page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')errors.push(m.text())})
+  await page.goto('http://127.0.0.1:3000/')
+  await page.waitForFunction(()=>navigator.serviceWorker.controller!==null)
+  const manifest=await page.evaluate(async()=>await (await fetch('manifest.webmanifest')).json())
+  assert.equal(manifest.orientation,'landscape')
+  const client=await page.context().newCDPSession(page)
+  await client.send('Page.enable')
+  const check=await client.send('Page.getInstallabilityErrors')
+  console.log('Installability',check)
+  assert.deepEqual(check.installabilityErrors,[])
+  await page.context().setOffline(true)
+  await page.reload()
+  await page.waitForFunction(()=>document.getElementById('loading').hidden)
+  await page.tap('[data-a=build]');await page.tap('[data-a="tab:2"]');await page.tap('[data-a="pick:8"]')
+  await page.touchscreen.tap(570,227)
+  assert.equal(await page.evaluate('g.b.filter(b=>b.k===8&&!b.red).length'),1)
+  await page.waitForTimeout(500)
+  await page.reload()
+  await page.waitForFunction(()=>document.getElementById('loading').hidden)
+  await page.tap('[data-a=close]')
+  assert.equal(await page.evaluate('g.b.filter(b=>b.k===8&&!b.red).length'),1)
+  assert.deepEqual(errors,[])
+  console.log('Offline relaunch, touch placement and saved barracks passed')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
