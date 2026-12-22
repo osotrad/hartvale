@@ -38,8 +38,10 @@ for(let i=0;i<total;i++){
 // destroy the obstruction before passing it in the actual simulation.
 let maps=new WeakMap()
 const originalGroves=terrain.map(t=>({...t}))
-function selectRegion(id=0){
- if(id===regionId)return
+let campCount=1
+function selectRegion(id=0,camps=1){
+ if(id===regionId&&camps===campCount)return
+ campCount=camps
  regionId=id
  crossings.splice(0,3,...regions[id].slice(2,5))
  terrain.length=0
@@ -47,6 +49,7 @@ function selectRegion(id=0){
   let f=i>>1,dx=id?Math.sin(f*7+id*11)*160:0,dy=id?Math.cos(f*5+id*3)*170:0
   let x=t.x+(i%2?-dx:dx),y=t.y+(i%2?-dy:dy)
   if(id&&(Math.abs(x-MW/2)<440||Math.abs(y-center)<420&&Math.min(Math.abs(x-760),Math.abs(x-MW+760))<530))continue
+  if(camps>1&&x>MW-1380&&(Math.abs(y-450)<510||Math.abs(y-2110)<510))continue
   terrain.push({...t,x,y})
  }
  for(let i=0;i<total;i++){let {x,y}=at(i);baseGrid[i]=+(wild(x,y,5)||overWater(x,y))}
@@ -58,12 +61,12 @@ function nav(g,red){
  if(cache[red])return cache[red]
  let m=Int32Array.from(baseGrid)
  for(let b of g.b){
-  if(b.k===15&&b.red===red&&!b.closed)continue
+  if(b.k===15&&!!b.red===!!red&&!b.closed)continue
   let r=radius(b)+(b.k===16?7:5),a=b.a||b,e=b.b||b
   for(let y=Math.floor((Math.min(a.y,e.y)-r)/C);y<=Math.ceil((Math.max(a.y,e.y)+r)/C);y++)
    for(let x=Math.floor((Math.min(a.x,e.x)-r)/C);x<=Math.ceil((Math.max(a.x,e.x)+r)/C);x++){
     let i=y*NX+x,p=at(i)
-    if(!baseGrid[i]&&dist(p,position(p,b))<=r)m[i]=b.red===red?1:b.id+1
+    if(!baseGrid[i]&&dist(p,position(p,b))<=r)m[i]=!!b.red===!!red?1:b.id+1
    }
  }
  // Reject little pockets trapped between the edge of a forest and a new wall.

@@ -147,7 +147,7 @@ function show(d){
    para('Each completed decree earns 20 gold, 12 timber, 8 stone and 5 honour at harvest.')+actions(btn('Construction','build','primary'),btn('How to play','help'))
  }else if(d==='raid'){
   title=g.foe?g.config?label(lords[g.lord]):'Redspire intelligence':'Peaceful valley'
-  let h=g.enemy
+  let h=g.foe?g.side(g.foe.red):g.enemy
   body=para(g.config&&g.goal?goalText(g.goal):modes[g.mode][1])+(g.foe?
    row(icon(15,85),'<div><h2>'+ranks[g.foe.lv-1]+'</h2>'+para(g.u.filter(u=>u.red).length+' soldiers · '+h.stock[6]+' villagers · '+g.count(8,true)+' active barracks')+'</div>')+
    row(...[0,1,2,3].map(i=>icon(i,32)+h.stock[i]))+
@@ -155,6 +155,7 @@ function show(d){
    actions(btn('View rival','rival','primary'),g.raid?btn('Find column','find'):btn('Orders','orders'),btn('Estates','estates'))+
    para('Raids repelled · '+(g.wave-Number(g.raid))+' &nbsp; / &nbsp; Raiders defeated · '+g.kills)+
    g.report.map(r=>lineRow(clock(r.at),r.text)).join(''):'')
+  if(g.allies&&!g.config?.fog)body+=g.b.filter(b=>b.k===12).map(b=>lineRow(label(lords[b.red===true?g.lord:g.side(b.red).lord]),g.side(b.red).stock[6]+' '+tr('villagers'),btn('Travel','visit:'+b.id))).join('')
   if(g.config?.fog&&g.foe)body=para(L('Send a scout to reveal enemy forces. Grey markers show previously sighted buildings.','أرسل كشّافًا لكشف قوات العدو. تشير العلامات الرمادية إلى مبانٍ شوهدت سابقًا.'))+actions(btn('Estates','estates'),btn('Orders','orders'))
   if(g.foe&&g.config)body+=para(L('Diplomacy','الدبلوماسية'))+actions(
    g.truce>g.t?btn(L('Declare war','إعلان الحرب'),'warNow'):btn(L('Truce 60s · 75 gold','هدنة 60 ثانية · 75 ذهبًا'),'cease'),
@@ -168,7 +169,7 @@ function show(d){
   body='<canvas id="overview" width="1008" height="576"></canvas>'+para('Tap to travel. Amber flags mark unclaimed estates.')+actions(btn('Home','home'),g.foe?btn('Redspire','rival'):'',btn('Estates','estates'),btn('Zoom in','in'),btn('Zoom out','out'))
  }else if(d==='building'){
   title=(b.red?'Redspire · ':'')+(isSeat(b)?ranks[b.lv-1]:names[b.k])
-  body=row(isSeat(b)&&b.lv<3?icon((b.lv-1)*2+Number(b.red),100,'frontier'):b.k===16?icon(10,80):b.k>=17?icon(spriteFor(b.k)[0],100,spriteFor(b.k)[1]):icon(b.k,100,'village'),'<div>'+para('Level '+b.lv+' &nbsp; · &nbsp; '+Math.ceil(b.hp)+' / '+b.max+' health')+para(b.left?'Under construction · '+Math.ceil(b.left)+'s':b.k>=17?L(trades[b.k-17][2],trades[b.k-17][3]):descriptions[b.k])+'</div>')+
+  body=row(isSeat(b)&&b.lv<3?icon((b.lv-1)*2+Number(!!b.red),100,'frontier'):b.k===16?icon(10,80):b.k>=17?icon(spriteFor(b.k)[0],100,spriteFor(b.k)[1]):icon(b.k,100,'village'),'<div>'+para('Level '+b.lv+' &nbsp; · &nbsp; '+Math.ceil(b.hp)+' / '+b.max+' health')+para(b.left?'Under construction · '+Math.ceil(b.left)+'s':b.k>=17?L(trades[b.k-17][2],trades[b.k-17][3]):descriptions[b.k])+'</div>')+
    (labor[b.k]&&!b.left?para(b.off?'Work suspended':b.active?labor[b.k]+' working':'Needs '+labor[b.k]+' workers'):'')
   if(b.red)body+=actions(btn('Intelligence','raid'),btn('Attack with all','strike','danger'))
   else if(b.left)body+=para('Return to the field to finish construction.')
@@ -265,15 +266,16 @@ function action(a){
   if(act==='suspend')b.off=!b.off
   g.staff();show('building');return
  }
+ if(act==='visit'){centerOn(g.b.find(b=>b.id===i));closePanel();return}
  if(act==='cease'||act==='treaty'){
   let cease=act==='cease'
   if(cease&&(g.raid||g.soldiers.some(u=>dist(u,g.foe)<670))){notice(L('Withdraw and wait for the raid to end','انسحب وانتظر انتهاء الغارة'));return}
-  if(!cease&&g.enemy.stock[3]<45){notice(L('The rival refuses to sell','يرفض الخصم البيع'));return}
+  if(!cease&&g.side(g.foe.red).stock[3]<45){notice(L('The rival refuses to sell','يرفض الخصم البيع'));return}
   let price=cease?75:25
   if(!g.spend([price]))return
-  g.enemy.stock[0]+=price
+  g.side(g.foe.red).stock[0]+=price
   if(cease){g.truce=g.t+60;g.next=Math.max(g.next,g.truce+5)}
-  else{g.enemy.stock[3]-=20;g.stock[3]+=20}
+  else{g.side(g.foe.red).stock[3]-=20;g.stock[3]+=20}
   show('raid');return
  }
  if(act==='warNow'){g.truce=0;show('raid');return}

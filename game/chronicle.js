@@ -51,7 +51,7 @@ const regions=[
  ['White Abbey','الدير الأبيض',390,970,1670,8],['Hidden Road','الطريق الخفي',730,1340,2070,6],['Northwatch','مرصد الشمال',410,1210,1750,7],['Crownfall','سقوط التاج',780,1370,2120,4]]
 function setupBattle(config){
  const {mode,mission:n,map,difficulty:d,lord,perks=[],choices={}}=config
- selectRegion(map)
+ selectRegion(map,n===15?2:n===20?3:config.rivals||1)
  const safe=[1,2,11,12,13,21].includes(n)||[3,5].includes(mode)
  const r=new Realm(safe?3:mode===2?2:1)
  r.config=config
@@ -83,6 +83,7 @@ function setupBattle(config){
   }
  }
  if(mode===6)r.earn(config.tribute)
+ openCoalition(r,n===15?2:n===20?3:config.rivals||1)
  r.staff();reveal(r)
  return r
 }
@@ -99,4 +100,51 @@ function checkBattle(g,dt){
  }
  if(g.goal==='wealth'&&g.t>720){g.end='Fallen';return}
  if(g.conquered&&['burn','kills18'].includes(g.goal)||progress(g,g.goal).done){g.end='Victory';g.pending=false}
+}
+
+// Coalition members share scouting and front lines but have separate workforces, stores and recruitment.
+function openCoalition(g,count){
+ if(!g.foe||count<2)return
+ g.allies={}
+ for(let id=2;id<=count;id++){
+  let y=id===2?450:2110,x=MW-760
+  let h=g.allies[id]={...household(),lord:(g.lord+id-1)%8,draft:0,think:2+id,next:g.next+28*(id-1)}
+  g.add(12,x,y,id)
+  g.add(1,x+134,y+99,id);g.add(2,x+210,y-82,id)
+  for(let k=0;k<3;k++)g.unit(k===2?1:0,x-156+11*k,y+35+k*33,id)
+ }
+ g.staff()
+}
+function planAlly(g,id){
+ const h=g.side(id),home=g.seat(id)
+ if(!home||g.t<h.think)return
+ h.think=g.t+[9,7,5,4,3][g.difficulty]
+ const plan=[14,3,7,8,1,14,2,9,4,5,6,10,1,11,8,30]
+ const roster=g.b.filter(b=>b.red===id)
+ let have=k=>roster.filter(b=>b.k===k).length
+ let k=have(2)?plan.find((k,i)=>have(k)<=plan.slice(0,i).filter(z=>z===k).length):2
+ if(k&&g.can(costs[k],id))for(let i=0;i<55;i++){
+  let r=165+35*Math.sqrt(i*1.6),a=i*2.4
+  if(g.build(k,{x:home.x+Math.cos(a)*r,y:home.y+Math.sin(a)*r},null,id))break
+ }
+ let reserve=g.u.filter(u=>u.red===id&&!u.raid)
+ if(h.queue.length<2&&g.count(8,id)&&(!k||h.stock[0]>32||reserve.length<6)){
+  if(g.train(rivalDrafts[h.lord][h.draft%5],id)||g.train(0,id))h.draft++
+ }
+ if(home.lv<3&&h.stock[0]>100)g.upgrade(home)
+ if(g.truce>g.t)return
+ let threat=g.soldiers.find(u=>dist(home,u)<500)
+ if(threat){
+  for(let u of reserve)g.issue(u,{x:threat.x,y:threat.y,cmd:'advance'})
+ }else if(g.t>=h.next&&reserve.length>=4){
+  let y=crossings[id===2?0:2],x=river(y)
+  for(let u of reserve.slice(0,Math.ceil(reserve.length*.75))){
+   u.raid=true
+   g.issue(u,{x:x+144,y,cmd:'advance'})
+   g.issue(u,{x:x-145,y,cmd:'advance'},true)
+   g.issue(u,{x:g.keep.x,y:g.keep.y,cmd:'advance',focus:g.keep.id},true)
+  }
+  h.next=g.t+140
+  if(!g.seat(true))g.wave++
+ }
 }

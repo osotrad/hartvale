@@ -11,7 +11,7 @@ function saveBook(){
 }
 function decodeState(s){
  if(!s?.b?.some(b=>b.k===0)||!Array.isArray(s.u)||!s.stock||s.config&&!regions[s.config.map])return null
- selectRegion(s.config?.map||0)
+ selectRegion(s.config?.map||0,1+Object.keys(s.allies||{}).length)
  return Object.assign(new Realm(s.mode),s)
 }
 function restore(){

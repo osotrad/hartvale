@@ -120,12 +120,13 @@ function structure(b){
  let {k,x,y,lv}=b,w=sizes[k]*(1+.09*(lv-1)),h=w,base=y+.18*w
  if(k===16)stone(b)
  else{
-  let sprite=isSeat(b)&&lv<3?sheets.frontier[(lv-1)*2+Number(b.red)]:b.red&&k===9?sheets.frontier[13]:buildingSheet(k)
+  let sprite=isSeat(b)&&lv<3?sheets.frontier[(lv-1)*2+Number(!!b.red)]:b.red&&k===9?sheets.frontier[13]:buildingSheet(k)
   if(b.left)sprite=sheets.frontier[11]
   if(selection===b)oval(x,y,w*.63,w*.32,'#ffe793',3)
   if(b.red&&!isSeat(b)&&k!==9&&!b.left&&[8,15,11].includes(k)){c.save();c.filter='saturate(.6)';stamp(sprite,x,base,w,h);c.restore()}
   else stamp(sprite,x,base,w,h)
-  if(b.red&&!isSeat(b)&&k!==9)banner(x+w*.31,y,'#a62115',w*.61)
+  if(b.red>1)banner(x,y-w*.32,b.red===2?'#8f3ec4':'#e4620c',w*.7)
+  else if(b.red&&!isSeat(b)&&k!==9)banner(x+w*.31,y,'#a62115',w*.61)
   if(b.active&&[1,6,10].includes(k))smoke(x-w*.16,y-w*.61)
   if(b.left)bar(x,y+18,buildTime(k)-b.left,buildTime(k),false,62)
   else if(!b.active||b.lv>1){
@@ -162,7 +163,7 @@ function person(u){
  }else if(kind>=3){
   let size=kind>=17?76:kind>=9&&kind<=13&&kind!==12?62:45
   c.save()
-  if(red)c.filter='hue-rotate(135deg)'
+  if(red)c.filter='hue-rotate('+(red===2?65:red===3?160:135)+'deg)'
   stamp(kind>=19?sheets.citadel[kind-19]:sheets.army[kind-3],x+(act?4*face:0),y+2+(walk?Math.sin(u.stride*.5)*2:0),size,size,face)
   c.restore()
   oval(x,y-size+5,6,3,red?'#e33821':'#248bfc','#251805',1)
@@ -222,7 +223,7 @@ function render(){
   }
   list.push({y:b.k===16?b.y-24:b.y,draw:()=>structure(b)})
   if(b.active&&labor[b.k]&&![9,15].includes(b.k)&&Z>.38){
-   let hall=b.red?g.foe:g.keep
+   let hall=g.seat(b.red)
    if(!hall)continue
    for(let i=0;i<labor[b.k];i++){
     let f=(time/(dist(hall,b)/36+3)+b.id*.56+i*.73)%2,t=Math.abs(f-1)

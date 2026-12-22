@@ -14,7 +14,7 @@ function advanceFreight(g,dt){
  if(!g.carts?.length)return
  for(let cart of g.carts){
   const {red,cargo}=cart
-  let hall=red?g.foe:g.keep
+  let hall=g.seat(red)
   if(!hall){cart.done=true;continue}
   if(cart.rev!==g.rev){
    let m=nav(g,red)
@@ -34,7 +34,7 @@ function advanceFreight(g,dt){
   cart.face=p.x>cart.x?1:-1
   cart.x+=(p.x-cart.x)*a;cart.y+=(p.y-cart.y)*a
   if(a===1)cart.route.shift()
-  if(!(g.truce>g.t)&&g.u.some(u=>u.red!==red&&dist(cart,u)<50)){
+  if(!(g.truce>g.t)&&g.u.some(u=>!!u.red!==!!red&&dist(cart,u)<50)){
    g.side(!red).stock[cargo]+=cart.amount
    cart.done=true;g.effect('dust',cart,.8)
   }
@@ -44,8 +44,8 @@ function advanceFreight(g,dt){
 function reveal(g){
  if(!g.config?.fog)return
  for(let red of [false,true]){
-  let own=[...g.b,...g.u].filter(o=>o.red===red&&o.hp>0)
-  for(let o of [...g.b,...g.u])if(o.red!==red){
+  let own=[...g.b,...g.u].filter(o=>!!o.red===red&&o.hp>0)
+  for(let o of [...g.b,...g.u])if(!!o.red!==red){
    o.exposed=own.some(s=>dist(s,o)<(s.kind===9?660:s.k===0||s.k===12?640:s.k===9||s.k===29?565:415))
    if(o.exposed)o.discovered=true
   }

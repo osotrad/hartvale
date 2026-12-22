@@ -30,3 +30,31 @@ for(let i=0;i<regions.length;i++){
  assert(g.u.every(u=>Number.isFinite(u.hp+u.x+u.y)))
 }
 console.log('24 mission openings, first two victories, 16 regions, unit stats and siege works passed')
+{
+ const g=setupBattle({mode:1,map:0,lord:4,rivals:3,difficulty:2})
+ for(let id of g.factions())assert.deepEqual(g.side(id).stock,g.stock)
+ run(g,98)
+ for(let id of [true,2,3])assert(g.count(8,id)&&g.u.filter(u=>u.red===id).length>3)
+ const clone=Object.assign(Object.create(Object.getPrototypeOf(g)),JSON.parse(JSON.stringify(g)))
+ run(g,15);run(clone,15)
+ assert.equal(JSON.stringify(g),JSON.stringify(clone))
+ for(let i=0;i<3;i++){
+  g.hit(g.keep,g.foe,9999,0,1);run(g,.1)
+  assert.equal(g.b.filter(b=>b.k===12).length,2-i)
+  assert.equal(g.end,i===2?'Victory':'')
+ }
+ console.log('Four kingdoms, recruitment, saved orders and coalition defeat passed')
+}
+{
+ const g=setupBattle({mode:0,map:2,difficulty:2,lord:3,fog:true})
+ assert(!g.foe.exposed)
+ const scout=g.unit(9,g.foe.x-120,g.foe.y)
+ run(g,1);assert(g.foe.discovered)
+ let b=g.add(9,1150,1200,false),u=g.soldiers[2]
+ g.issue(u,{x:1095,y:1200,cmd:'move',post:b.id})
+ run(g,10);assert.equal(u.garrison,b.id)
+ g.issue(u,{x:940,y:1280,cmd:'move'})
+ assert(!u.garrison)
+ assert(g.carts.some(x=>!x.red)||g.stock[1]>147)
+ console.log('Scouting, garrison, withdrawal and freight passed')
+}
