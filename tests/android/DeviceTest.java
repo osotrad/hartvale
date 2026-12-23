@@ -1,0 +1,81 @@
+package games.hartvale.test;
+
+import android.app.Activity;
+import android.app.Instrumentation;
+import android.content.Intent;
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.view.MotionEvent;
+import android.view.ViewGroup;
+import android.webkit.WebView;
+import org.json.JSONArray;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.TimeUnit;
+
+// Installed separately on the emulator. The game has no test hooks or debug bridge.
+public final class DeviceTest extends Instrumentation {
+    private String phase;
+    private WebView game;
+    @Override public void onCreate(Bundle args) {
+        super.onCreate(args);
+        phase = args.getString("phase");
+        start();
+    }
+    private String read(String script) throws Exception {
+        ArrayBlockingQueue<String> value = new ArrayBlockingQueue<>(1);
+        game.post(() -> game.evaluateJavascript(script, result -> value.offer(result == null ? "null" : result)));
+        String result = value.poll(25, TimeUnit.SECONDS);
+        if (result == null) throw new AssertionError("WebView timed out");
+        return result;
+    }
+    private void expect(String test) throws Exception {
+        for (int n=0; n<80; n++) {
+            if ("true".equals(read("Boolean(" + test + ")"))) return;
+            SystemClock.sleep(500);
+        }
+        throw new AssertionError(test + " failed. Screen " + read("document.body.innerText.slice(-300)"));
+    }
+    private void tap(String selector) throws Exception {
+        String point = read("(()=>{const r=document.querySelector('" + selector +
+            "').getBoundingClientRect();return [(r.x+r.width/2)*devicePixelRatio,(r.y+r.height/2)*devicePixelRatio]})()");
+        JSONArray xy = new JSONArray(point);
+        int[] origin = new int[2];
+        runOnMainSync(() -> game.getLocationOnScreen(origin));
+        long t = SystemClock.uptimeMillis();
+        for (int action : new int[]{MotionEvent.ACTION_DOWN,MotionEvent.ACTION_UP}) {
+            MotionEvent event = MotionEvent.obtain(t,SystemClock.uptimeMillis(),action,
+                origin[0]+(float)xy.getDouble(0),origin[1]+(float)xy.getDouble(1),0);
+            event.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+            sendPointerSync(event);
+            event.recycle();
+            SystemClock.sleep(90);
+        }
+    }
+    @Override public void onStart() {
+        Bundle out = new Bundle();
+        try {
+            Intent launch = new Intent(Intent.ACTION_MAIN)
+                .setClassName("games.hartvale.siege","games.hartvale.siege.GameActivity")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            Activity activity = startActivitySync(launch);
+            runOnMainSync(() -> game = (WebView)((ViewGroup)activity.findViewById(android.R.id.content)).getChildAt(0));
+            expect("document.getElementById('loading')?.hidden && document.fonts.status==='loaded'");
+            if ("launch".equals(phase)) {
+                expect("dialog==='title' && $('panel').innerText.toLowerCase().includes('play now')");
+                tap("#panel [data-a=language]");
+                expect("arabic && document.documentElement.dir==='rtl' && $('panel').innerText.includes('العب الآن')");
+                tap("#panel [data-a=close]");
+                expect("!dialog && g.started && g.t>0 && g.soldiers.length===3 && localStorage.getItem(profileKey()+'current')");
+            } else {
+                expect("dialog==='menu' && g.started && arabic && $('panel').innerText.includes('متابعة')");
+                tap("#panel .primary[data-a=close]");
+                expect("!dialog && g.started && g.t>0 && g.soldiers.length===3");
+            }
+            out.putString("stream","PASS " + phase + " " + read("[document.documentElement.lang,g.t,g.soldiers.length]"));
+            finish(Activity.RESULT_OK,out);
+        } catch (Throwable ex) {
+            out.putString("stream","FAIL " + phase + " " + android.util.Log.getStackTraceString(ex));
+            finish(Activity.RESULT_CANCELED,out);
+        }
+    }
+}

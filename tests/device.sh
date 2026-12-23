@@ -1,41 +1,25 @@
 #!/usr/bin/env bash
-set -eu
-adb install dist/Hartvale.apk
-adb shell am start -W -n games.hartvale.siege/.GameActivity
-sleep 18
-adb exec-out screencap -p > dist/launch.png
-adb shell uiautomator dump /sdcard/ui.xml
-adb exec-out cat /sdcard/ui.xml > work/ui.xml
-python3 - <<'PY'
-import xml.etree.ElementTree as ET, re, subprocess
-root=ET.parse('work/ui.xml')
-print('Title:',[node.get('text') for node in root.iter('node') if node.get('text')][:18])
-for node in root.iter('node'):
- if "play now" in (node.get("text","")+" "+node.get("content-desc","")).lower():
-  a,b,c,d=map(int,re.findall(r'\d+',node.attrib['bounds']))
-  subprocess.check_call(['adb','shell','input','tap',str((a+c)//2),str((b+d)//2)])
-  break
-else:
- # Some Android WebViews only expose the root until accessibility is enabled.
- # Derive the first navigation button from the title layout on this Pixel profile.
- import struct
- with open('dist/launch.png','rb') as f: w,h=struct.unpack('>II',f.read(24)[16:24])
- assert w>h
- unit=min(1.34,w/1210,h/510)
- subprocess.check_call(['adb','shell','input','tap',str(round(w*.05+240*unit)),str(round(h*.5-10*unit))])
-PY
-sleep 4
-adb exec-out screencap -p > dist/match.png
-adb shell uiautomator dump /sdcard/ui.xml
-adb exec-out cat /sdcard/ui.xml > work/match.xml
-python3 -c 'import xml.etree.ElementTree as ET;print("In game:", [n.get("text") for n in ET.parse("work/match.xml").iter("node") if n.get("text")][:32])'
-adb shell input keyevent KEYCODE_HOME
-sleep 2
-adb shell am force-stop games.hartvale.siege
-adb shell am start -W -n games.hartvale.siege/.GameActivity
-sleep 9
-adb exec-out screencap -p > dist/resume.png
-adb shell uiautomator dump /sdcard/ui.xml
-adb exec-out cat /sdcard/ui.xml > work/resume.xml
-python3 -c 'import xml.etree.ElementTree as ET;print("After restart:", [n.get("text") for n in ET.parse("work/resume.xml").iter("node") if n.get("text")][-20:])'
-grep -qi resume work/resume.xml
+set -euo pipefail
+cd "$(dirname "$0")/.."
+BT=${BUILD_TOOLS:-$PWD/work/android-15}
+API=${ANDROID_JAR:-$PWD/work/android-35/android.jar}
+OUT=$PWD/work/device-test
+mkdir -p "$OUT/classes" "$OUT/dex"
+if [ -f work/ecj.jar ]; then
+  java -jar work/ecj.jar -proc:none -source 8 -target 8 -bootclasspath "$API:$BT/core-lambda-stubs.jar" -d "$OUT/classes" tests/android/DeviceTest.java
+else
+  javac -source 8 -target 8 -bootclasspath "$API:$BT/core-lambda-stubs.jar" -d "$OUT/classes" tests/android/DeviceTest.java
+fi
+"$BT/d8" --min-api 26 --lib "$API" --output "$OUT/dex" "$OUT"/classes/games/hartvale/test/*.class
+"$BT/aapt" package -f -M tests/android/AndroidManifest.xml -I "$API" -F "$OUT/test.apk"
+(cd "$OUT/dex" && "$BT/aapt" add "$OUT/test.apk" classes.dex)
+"$BT/apksigner" sign --ks work/local.p12 --ks-pass pass:android --out "$OUT/signed.apk" "$OUT/test.apk"
+"$BT/apksigner" verify "$OUT/signed.apk"
+if [ "${1:-}" = "--build-only" ]; then exit 0; fi
+adb install --no-incremental dist/Hartvale.apk
+adb install --no-incremental "$OUT/signed.apk"
+for phase in launch restart; do
+  adb shell am force-stop games.hartvale.siege
+  adb shell am instrument -w -e phase "$phase" games.hartvale.test/.DeviceTest | tee "$OUT/$phase.txt"
+  grep -q "PASS $phase " "$OUT/$phase.txt"
+done

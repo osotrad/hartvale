@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="games.hartvale.test">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+    <application android:label="Hartvale test"/>
+    <instrumentation android:name=".DeviceTest" android:targetPackage="games.hartvale.siege"/>
+</manifest>
