@@ -21,7 +21,7 @@ function siege(){
   }
   let raider=g.raiders.find(u=>dist(u,g.keep)<640)
   if(raider)g.barrage(raider)
-  if(i>3500&&i-last>2000&&g.soldiers.length>=17){
+  if(i>3200&&i-last>1800&&g.soldiers.length>=15){
    g.order(g.soldiers,g.foe,'advance',1,false,g.foe.id)
    last=i
   }

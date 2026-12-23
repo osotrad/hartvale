@@ -156,7 +156,8 @@ function person(u){
  let step=Math.floor(u.stride/6)%4,act=u.swing>.08,selected=picked.has(u.id)
  shadow(x,y,kind===2?49:25)
  if(selected||withinBox(u)){
-  oval(x,y,19,10,'#93ef903f');oval(x,y,19,10,'#162f18',4);oval(x,y,19,10,'#c3ff8d',2.3)
+  const w=u.via?14:19,h=u.via?7:10
+  oval(x,y,w,h,'#93ef903f');oval(x,y,w,h,'#162f18',4);oval(x,y,w,h,'#c3ff8d',2.3)
  }
  if(kind===2){
   oval(x,y,24,9,red?'#ae3016ad':'#0369a4bc')
@@ -174,7 +175,7 @@ function person(u){
   let i=red?8+kind*2+Number(act):kind*4+(act?3:0)
   stamp(sheets.people[i],x+face*(act?4:0),y+2+Math.sin(time*2+u.id)*.6,42,43,face*(red?-1:1))
  }
- if(u.hp<u.max||red||selected)bar(x,y-48,u.hp,u.max,red,28)
+ if(u.hp<u.max||red||selected&&!u.via)bar(x,y-48,u.hp,u.max,red,28)
 }
 function drawEffect(f){
  let t=1-f.life/f.total,x=f.x,y=f.y

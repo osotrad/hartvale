@@ -400,6 +400,13 @@ class Realm{
   let step=Math.min(dist(u,p),dt*speed)
   u.speed=speed
   let x=u.x+Math.cos(theta)*step,y=u.y+Math.sin(theta)*step
+  // Ease into the assigned lane while crossing a clear deck. Keep total
+  // distance per tick bounded by the shared pace, including sideways motion.
+  if(dest.entry!=null&&u.path.length===1&&Math.abs(dest.x-u.x)>40&&Math.abs(dest.y-u.y)<45){
+   let lateral=clamp((dest.y-u.y)*.22,-step*.55,step*.55)
+   let forward=Math.sqrt(Math.max(0,step*step-lateral*lateral))
+   x=u.x+Math.sign(dest.x-u.x)*forward;y=u.y+lateral
+  }
   let obstacle=m[cell(x,y)]
   if(obstacle&&!m[cell(u.x,u.y)]){
    if(obstacle>1){
@@ -480,11 +487,13 @@ class Realm{
    }else if(u.cmd!=='hold'){
     if(!target&&(dist(u,dest)<(marker?29:10)||u.plan&&u.plan.rev===this.rev&&u.plan.goal===cell(dest.x,dest.y)&&!u.path.length&&dist(u,dest)<85)){
      if(marker){
-      const ahead=byId.get(marker.leader)
-      // Keep a rank's clearance at the bridge entrance. A casualty, combat
-      // diversion or changed order must never permanently block the file.
-      if(ahead?.hp>0&&ahead.via&&ahead.via[0].direction===undefined&&dist(ahead,marker)<34&&!ahead.aim&&
-         (ahead.x-marker.x)*marker.direction>=-4)continue
+      // Admit the next soldier when this file is clear. Check actual position
+      // so changing orders or losing a unit cannot strand the rest of the file.
+      if(marker.direction&&armies[+!!red].some(v=>{
+       let deck=v.via?.[0]
+       return deck?.entry===marker.x&&deck.y===marker.y&&v.hp>0&&!v.aim&&
+        Math.abs(v.x-marker.x)<45&&Math.abs(v.y-marker.y)<36
+      }))continue
       u.via.shift();if(!u.via.length)u.via=null
       u.plan=null;u.path=[];u.scan=0
      }else if(u.cmd!=='guard')this.arrive(u)

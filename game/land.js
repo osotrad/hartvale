@@ -251,18 +251,17 @@ function crossingOrders(g,units,destination,append){
   }
   if(!bridge)continue
   const {x,y}=bridge
-  // Use the three middle files. In each file the nearest unit goes first.
+  // Sort by lateral position to avoid swapping sides on the approach.
   let incoming=units.filter(u=>(origin(u).x-field.stream(origin(u).y,j))*direction<0)
   incoming.sort((a,b)=>origin(a).y-origin(b).y||a.id-b.id)
   for(let k=0;k<3;k++){
    let file=incoming.filter((_,i)=>Math.floor(i*3/incoming.length)===k)
-   file.sort((a,b)=>dist(origin(a),bridge)-dist(origin(b),bridge)||a.id-b.id)
-   let v=y+(k-1)*28
-   for(let [index,u] of file.entries()){
+   let v=y+(k-1)*32
+   for(let u of file){
     let via=orders.get(u.id)||[]
     let start={x:x-direction*146,y:v},end={x:x+direction*146,y:v}
     if(m[cell(start.x,v)]||m[cell(end.x,v)])continue
-    via.push({...start,leader:file[index-1]?.id||0,direction},end)
+    via.push({...start,direction},{...end,entry:start.x})
     orders.set(u.id,via)
    }
   }

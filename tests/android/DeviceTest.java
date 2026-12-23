@@ -52,14 +52,16 @@ public final class DeviceTest extends Instrumentation {
             "').getBoundingClientRect();return [(r.x+r.width/2)*devicePixelRatio,(r.y+r.height/2)*devicePixelRatio]})()");
         android.util.Log.i("HartvaleCheck","Tap point " + point);
         JSONArray xy = new JSONArray(point);
-        int[] origin = new int[2];
-        runOnMainSync(() -> game.getLocationOnScreen(origin));
+        // Deliver Android touch events only to the game view. Host overlays can
+        // otherwise intercept or reject an instrumentation-wide pointer event.
+        float x=(float)xy.getDouble(0), y=(float)xy.getDouble(1);
+        if(x<0 || x>=game.getWidth() || y<0 || y>=game.getHeight()) throw new AssertionError("Offscreen " + selector);
         long t = SystemClock.uptimeMillis();
         for (int action : new int[]{MotionEvent.ACTION_DOWN,MotionEvent.ACTION_UP}) {
             MotionEvent event = MotionEvent.obtain(t,SystemClock.uptimeMillis(),action,
-                origin[0]+(float)xy.getDouble(0),origin[1]+(float)xy.getDouble(1),0);
+                x,y,0);
             event.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
-            sendPointerSync(event);
+            runOnMainSync(() -> game.dispatchTouchEvent(event));
             event.recycle();
             SystemClock.sleep(90);
         }
