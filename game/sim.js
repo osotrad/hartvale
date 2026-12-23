@@ -230,6 +230,12 @@ class Realm{
   let goals=[this.count(14),this.count(3),this.count(8),this.soldiers.length>=7,this.count(9),this.keep.lv>1,this.estates.some(e=>e.owner===1),this.count(10),this.soldiers.some(u=>u.kind===2)]
   if(goals[this.tasks]){this.tasks++;this.earn([20,12,8,0,0,0,0,5]);this.msg='Decree fulfilled · +20 gold  +12 timber  +8 stone'}
  }
+ trainingRate(kind,red=false){
+  const barracks=this.count(8,red)
+  if(!barracks)return 0
+  const school=[9,10,11,13].includes(kind)?33:[1,7,8].includes(kind)?34:kind===2||kind>=17?36:0
+  return barracks+(school?this.count(school,red):0)
+ }
  produce(dt){
   for(let b of this.b)if(b.left){
    b.left=Math.max(0,b.left-dt)
@@ -239,10 +245,11 @@ class Realm{
    }
   }
   for(let red of this.factions()){
-   let h=this.side(red),n=this.count(8,red)
-   if(!h.queue.length||!n||!this.seat(red))continue
-   let q=h.queue[0];let school=[9,10,11,13].includes(q.kind)?33:[1,7,8].includes(q.kind)?34:q.kind===2||q.kind>=17?36:0
-   q.left-=dt*(n+(school?this.count(school,red):0))
+   const h=this.side(red),q=h.queue[0]
+   if(!q||!this.seat(red))continue
+   const rate=this.trainingRate(q.kind,red)
+   if(!rate)continue
+   q.left-=dt*rate
    if(q.left>0)continue
    let b=this.b.find(b=>b.k===8&&b.active&&b.red===red)
    let m=nav(this,red),p=at(free(m,{x:b.x,y:b.y+55})),u=this.unit(q.kind,p.x,p.y,red)

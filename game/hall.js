@@ -33,13 +33,15 @@ function decision(n){
 function gamePanel(d){
  let n=g.config?.mission||0,select=selectedMission
  switch(d){
- case 'volume':return [L('Audio','الصوت'),
+ case 'volume':return [L('Settings','الإعدادات'),
+  lineRow(L('Language','اللغة'),languageButton())+lineRow(L('Audio','الصوت'),btn(sound?'Sound on':'Sound off','audio',sound?'active':''))+
   lineRow(L('Music','الموسيقى'),actions(btn('−','music:0'),musicVol+'%',btn('+','music:1')))+
-  lineRow(L('Effects','المؤثرات'),actions(btn('−','effects:0'),effectVol+'%',btn('+','effects:1')))+actions(btn('Back','menu'))]
+  lineRow(L('Effects','المؤثرات'),actions(btn('−','effects:0'),effectVol+'%',btn('+','effects:1')))+actions(btn('Back','back'))]
  case 'honours':{
   const badges=achievements(),earned=badges.filter(a=>a[1]).length
-  return [L('Hall of honour','قاعة الشرف'),para(earned+' / 60')+actions(...banners.map((color,i)=>'<button class="action" data-a="banner:'+i+'" '+(earned<i*5?'disabled':'')+' style="background:'+color+'">'+((book.banner||0)===i?'✓':i*5+' ★')+'</button>'))+
-  para(L('Unlock a banner every five medals.','تُفتح راية جديدة كل خمسة أوسمة.'))+actions(btn('Back','story'))+
+  return [L('Hall of honour','قاعة الشرف'),para(earned+' / 60')+actions(...banners.map((color,i)=>'<button class="action" data-a="banner:'+i+'" '+(earned<i*5?'disabled':'')+' style="background:'+color+'">'+((book.banner||0)===i?'✓':i*5+' ◆')+'</button>'))+
+  (book.crowns.length?'<h2>'+L('Coronations','التتويجات')+'</h2>'+para(book.crowns.map(i=>label(coronation[i])).join(' · ')):'')+
+  para(L('Unlock a banner every five medals.','تُفتح راية جديدة كل خمسة أوسمة.'))+actions(btn('Back','back'))+
   badges.map(([t,done])=>lineRow(t,done?'<b class="good">◆</b>':'◇')).join('')]
  }
  case 'story':{
@@ -49,19 +51,19 @@ function gamePanel(d){
   const pending=[9,19].find(i=>book.stars[i]&&book.choices[i]===undefined)
   if(pending)body+=decision(pending)
   if(count===24)body+=actions(btn(L('Coronation','التتويج'),'ending','primary'),btn(L('New Game +','لعبة جديدة +'),'cycle'))
-  return [L('Wars of the Broken Crown','حروب التاج المكسور')+' · '+totalStars()+' / 72 ★',body+actions(btn(L('Hall of honour','قاعة الشرف'),'honours'),btn('Main menu','title'))]
+  return [L('Story campaign','حملة القصة'),'<div class="storyCount">'+L('Chapter ','الفصل ')+(chapter+1)+' · '+totalStars()+' / 72 ★</div>'+body+actions(btn(L('Hall of honour','قاعة الشرف'),'honours'),btn('Main menu','title'))]
  }
  case 'brief':return [select+' · '+label(missions[select]),dossier(select)+
    (book.cycle?para(L('New Game +','لعبة جديدة +')+' '+book.cycle+' · '+L('Battle difficulty','صعوبة المعركة')+' · '+label(levels[effectiveLevel()])):'')+
    (book.times[select]?para(L('Best time','أفضل وقت')+' · '+clock(book.times[select])):'')+
-   actions(btn('Back','story'),btn(label(levels[setup.difficulty]),'difficulty:1'),btn(L('Deploy','انطلق'),'deploy','primary'))+replacement()]
+   actions(btn('Back','back'),btn(label(levels[setup.difficulty]),'difficulty:1'),btn(L('Deploy','انطلق'),'deploy','primary'))+replacement()]
  case 'perks':{
   let left=perkSlots()-book.perks.length
   return [L('Doctrines','المذاهب'),para(L('Win a new mission to earn a point. Equip up to three doctrines.','اربح مهمة جديدة لكسب نقطة. اختر ثلاثة مذاهب على الأكثر.'))+para(L('Available','المتاح')+' · '+Math.max(0,left))+
-   perks.map((p,i)=>lineRow('<div>'+label(p)+'<small>'+[L('30 gold, 40 timber, 50 food','٣٠ ذهبًا و٤٠ خشبًا و٥٠ طعامًا'),L('One extra longbow','رامٍ إضافي بقوس طويل'),L('55 stone, 6 steel','٥٥ حجرًا و٦ فولاذ')][i]+'</small></div>',chip(book.perks.includes(i)?'✓':'+','perk:'+i,book.perks.includes(i)))).join('')+actions(btn('Back','story'))]
+   perks.map((p,i)=>lineRow('<div>'+label(p)+'<small>'+[L('30 gold, 40 timber, 50 food','٣٠ ذهبًا و٤٠ خشبًا و٥٠ طعامًا'),L('One extra longbow','رامٍ إضافي بقوس طويل'),L('55 stone, 6 steel','٥٥ حجرًا و٦ فولاذ')][i]+'</small></div>',chip(book.perks.includes(i)?'✓':'+','perk:'+i,book.perks.includes(i)))).join('')+actions(btn('Back','back'))]
  }
- case 'cycle':return [L('New Game +','لعبة جديدة +'),para(L('Reset mission stars and decisions? Keep doctrines and endings. Difficulty rises.','هل تعيد النجوم والقرارات إلى البداية؟ تبقى المذاهب والنهايات وترتفع الصعوبة.'))+actions(btn('Back','story'),btn('Begin','newcycle','danger'))]
- case 'ending':return [L('Coronation','التتويج'),endings().map(i=>lineRow(label(coronation[i]),btn('Choose','crown:'+i))).join('')+actions(btn('Back','story'))]
+ case 'cycle':return [L('New Game +','لعبة جديدة +'),para(L('Reset mission stars and decisions? Keep doctrines and endings. Difficulty rises.','هل تعيد النجوم والقرارات إلى البداية؟ تبقى المذاهب والنهايات وترتفع الصعوبة.'))+actions(btn('Back','back'),btn('Begin','newcycle','danger'))]
+ case 'ending':return [L('Coronation','التتويج'),endings().map(i=>lineRow(label(coronation[i]),btn('Choose','crown:'+i))).join('')+actions(btn('Back','back'))]
  case 'epilogue':{
   let a=coronation[book.lastCrown]
   return [label(a),panorama(24,label(a))+para(L(a[2],a[3]))+actions(btn('Story campaign','story'),btn('Main menu','title'))]
@@ -90,15 +92,8 @@ function gamePanel(d){
    actions(btn('Back',mode===6?'war':'new'),btn('Begin','launch','primary'))+(g.started&&!g.end?replacement():'')+'</section></div>']
  }
  case 'maps':return [L('Battlefield','الميدان'),'<div class="territories">'+layoutNames.map((style,j)=>'<section><h2>'+label(style)+'</h2>'+regions.map((r,i)=>layouts[i]===j?chip(label(r),'region:'+i,i===setup.map):'').join('')+'</section>').join('')+'</div>'+actions(btn('Back','setup:'+setup.mode))]
- case 'saves':{
-  let body=actions(...[1,2,3].map(i=>chip(L('Profile ','ملف ')+i,'profile:'+i,i===profile)))
-  for(let i of [10,11,12,0,1,2,3,4,5,6,7,8,9]){
-   let data=readData(profileKey()+'slot'+i,null)
-   body+=lineRow((i<10?i+1:L('Auto ','تلقائي ')+(i-9))+' · '+(data?titleOf(data)+' · '+clock(data.t):L('Empty','فارغ')),actions(data?btn(L('Load','تحميل'),'loadslot:'+i):'',i<10&&g.started?btn(L('Save','حفظ'),'writeslot:'+i):''))
-  }
-  return [L('Saved games','الألعاب المحفوظة'),body+actions(btn(L('Hall of honour','قاعة الشرف'),'honours'),btn('Main menu','title'))]
- }
- case 'write':return [L('Replace save?','استبدال الحفظ؟'),actions(btn('Back','saves'),btn(L('Replace','استبدال'),'overwrite:'+slotId,'danger'))]
+ case 'saves':return [L('Saved games','الألعاب المحفوظة'),saveMenu()]
+ case 'write':return [L('Replace save?','استبدال الحفظ؟'),actions(btn('Back','back'),btn(L('Replace','استبدال'),'overwrite:'+slotId,'danger'))]
  case 'quests':if(g.config){
   let opt=n?missions[n].slice(6).map(id=>lineRow('☆',goalText(id))).join(''):''
   return [titleOf(g),para(g.goal?goalText(g.goal):tr(modes[3][1]))+opt+(n?para(L(missions[n][2],missions[n][3])):'')+

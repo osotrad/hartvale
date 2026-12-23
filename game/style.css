@@ -236,3 +236,92 @@ html[dir=rtl] body :is(h1,h2,h3,#brand,#dock button,.action,#task strong,#raid s
 @media(pointer:coarse){#stock *{pointer-events:none}}
 #saveStatus{position:fixed;inset-inline-end:6px;bottom:6px;z-index:12;display:flex;align-items:center;gap:12px;color:#fff6df;background:#682f25;padding:0 8px;font-size:15px;border:1px solid var(--gold)}
 #saveStatus button{color:var(--gold);min-height:44px;min-width:48px;text-decoration:underline}
+
+/* Navigation and title artwork */
+#panel:not([data-view=title]) header{min-height:max(50px,62rem);height:auto;padding:10rem max(46px,58rem);isolation:isolate}
+#panel:not([data-view=title]) h1{line-height:1.3;overflow-wrap:anywhere}
+header button{min-width:44px;min-height:44px}
+#panel .action,.mission{min-height:44px;min-width:44px}
+#panel[data-view=title]{width:min(525rem,52vw);margin-inline-start:4vw;max-height:100%;padding:8rem 14rem}
+.titlepage nav{width:93%;gap:9rem}
+.titlepage .tile{display:flex;align-items:center;gap:16rem;text-align:start;padding:7rem 19rem;min-height:max(44px,68rem);border-radius:6rem}
+.tile span{flex:1}
+.tile strong,.tile small{display:block;letter-spacing:.4rem}
+.tile small{color:#c7d3dd;margin-top:2rem;font-size:max(11px,15rem)}
+.tile b{font:32rem Georgia;color:#ebc37e}
+.homeLinks{margin:14rem auto 0;display:grid;grid-template-columns:1fr 1fr;width:93%;gap:7rem}
+.homeLinks .action{background:#061321b8;padding:4rem 6rem;min-height:max(44px,48rem);border-color:#987d4d}
+.homeLinks .lang{font-size:20rem!important}
+#panel[data-view=title] .ribbon{margin:5rem auto 12rem}
+.storyCount{text-align:center;color:var(--gold);font:17rem var(--font);margin:7rem}
+#panel[data-view=menu],#panel[data-view=saves]{width:min(895rem,95vw)}
+.pauseView{display:grid;grid-template-columns:1fr 1fr;gap:22rem;align-items:center;padding:10rem}
+.pauseView section{text-align:center}
+.pauseView .vista{aspect-ratio:4.3}
+.pauseView .primary{width:100%}
+.pauseGrid{display:grid;gap:12rem;grid-template-columns:1fr 1fr}
+.pauseGrid button{min-height:68rem}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8rem}
+.slots section{background:#0e1b2999;border:1rem solid #93774370;display:flex;align-items:center;gap:10rem;padding:8rem;border-radius:6rem}
+.slots section>b{font:21rem var(--font);color:var(--gold)}
+.slots section>div{flex:1;overflow-wrap:anywhere}
+.slots small{margin-top:5rem;color:#e0c89a}
+.slots .action{padding:6rem 10rem}
+#panel[data-view=saves] h2{margin:19rem 0 10rem}
+#panel[data-view=saves]>.actions:first-of-type{margin:0}
+#panel[data-view=new] .choices button{min-height:max(52px,72rem)}
+#panel[data-view=volume] .line{min-height:65rem}
+#panel[data-view=volume] button{min-width:max(44px,56rem)}
+@media(orientation:portrait){
+ #panel[data-view=title]{width:min(560rem,94vw);padding:28rem 10rem;margin:0;background:#071522db}
+ .pauseView,.slots{grid-template-columns:1fr}
+ #panel:not([data-view=title]) h1:before,#panel:not([data-view=title]) h1:after{display:none}
+ #panel .action{font-size:max(12px,16rem)}
+}
+@media(orientation:landscape) and (max-height:430px){
+ .titlepage h1,.titlepage:lang(ar) #panel h1{font-size:60rem;line-height:1.05}
+ #panel[data-view=title] .ribbon{margin:1rem auto 5rem}
+ .homeLinks{margin-top:9rem;gap:5rem}
+ .titlepage nav{gap:6rem}
+ .titlepage nav .tile{padding-block:3rem}
+ #panel .action{padding-block:5rem}
+}
+@media(orientation:landscape) and (max-height:345px){
+ #panel[data-view=title] .ribbon{display:none}
+ .subtitle{margin-bottom:5rem}
+ .tile small{display:none}
+}
+/* Reserve the command band's height instead of layering the map over it. */
+#map b{display:grid;place-items:center;min-height:44px;min-width:52px;top:calc(-1 * max(44px,34rem));line-height:1.1}
+#squad{width:min(765rem,calc(100vw - 502rem));max-width:none;white-space:normal;padding:5rem}
+.ordersRow{display:flex;justify-content:space-evenly;align-items:stretch}
+#squad .ordersRow button{flex:1 0 auto;min-width:max(44px,40rem);min-height:44px;padding-inline:5rem;line-height:1.1}
+#squad .ordersRow button[data-a=advance]{flex-shrink:1;flex-basis:75rem}
+#squad .roster{width:100%;padding-top:4rem;align-items:stretch}
+#squad .roster button{min-height:44px;min-width:44px}
+#squad .ranks{align-items:flex-start;touch-action:pan-x}
+#squad .ranks button{touch-action:pan-x}
+@media(max-aspect-ratio:13/10){
+ #squad{width:96vw}
+ .commanding #map,.commanding #lord{bottom:max(158px,184rem)}
+ .commanding #quick{bottom:calc(max(158px,184rem) + 127rem)}
+ .commanding #teams{bottom:calc(max(158px,184rem) + 190rem)}
+}
+@media(max-width:620px) and (orientation:portrait){
+ #squad .ordersRow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+ #squad .ordersRow button{font-size:11px;padding:1px}
+ #squad .ordersRow button:nth-child(-n+5){border-bottom:1px solid #bc9d5966}
+ #squad .ordersRow button .sprite{width:17px!important;height:17px!important}
+}
+@media(min-aspect-ratio:13/10) and (max-width:960px){
+ .commanding #lord{display:none}
+ #squad{left:12rem;transform:none;width:calc(100vw - 269rem)}
+ .commanding #quick{bottom:max(111px,138rem)}
+ .commanding #teams{bottom:calc(max(111px,138rem) + 60rem)}
+}
+@media(orientation:landscape) and (max-width:710px){
+ #squad .ordersRow button{font-size:10px;padding:1px}
+ #squad .ordersRow button:first-child .sprite{display:none}
+ #squad{width:calc(100vw - 235rem)}
+ .commanding #map{right:8rem;width:205rem}
+}

@@ -95,8 +95,14 @@ function saveBook(){
  saveIndicator()
  return !pendingBook
 }
+function validSnapshot(s){
+ if(!Array.isArray(s?.b)||!s.b.every(b=>b&&names[b.k])||!s.b.some(b=>b.k===0))return false
+ if(!Array.isArray(s.u)||!s.u.every(u=>u&&troopNames[u.kind])||!Array.isArray(s.stock)||s.stock.length<8||!modes[s.mode])return false
+ const cfg=s.config
+ return !cfg||!!(regions[cfg.map]&&games[cfg.mode]&&(!cfg.mission||missions[cfg.mission]))
+}
 function decodeState(s){
- if(!s?.b?.some(b=>b.k===0)||!Array.isArray(s.u)||!s.stock||s.config&&!regions[s.config.map])return null
+ if(!validSnapshot(s))return null
  // Profiles saved before the frontier release always used the original valley.
  if(s.config)s.config.layout??=0
  selectRegion(s.config?.map||0,s.config?.rivals||1+Object.keys(s.allies||{}).length,s.config?.layout||0,!!s.config?.fortified)

@@ -32,6 +32,7 @@ jobs:
           echo "CHROMIUM=$(node -p "require('playwright').chromium.executablePath()")" >> "$GITHUB_ENV"
       - run: BUNDLE=1 node tests/play.cjs
       - run: BUNDLE=1 node tests/languages.cjs
+      - run: BUNDLE=1 node tests/menus.cjs
       - run: BUNDLE=1 node tests/deployment.cjs
       - run: |
           python3 -m http.server 3000 --directory dist/site &

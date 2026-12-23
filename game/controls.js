@@ -35,7 +35,7 @@ function withinBox(u){
  return (x-box.x)*(x-box.X)<=0&&(y-box.y)*(y-box.Y)<=0
 }
 function selectUnits(units,add=false){
- let next=add?new Set(picked):new Set()
+ let next=add?new Set(company().map(u=>u.id)):new Set()
  for(let u of units){
   if(add&&units.length===1&&next.has(u.id))next.delete(u.id)
   else next.add(u.id)
@@ -49,6 +49,7 @@ function selectUnits(units,add=false){
 function updateSquad(){
  let us=chosen()
  if(us.length!==picked.size)picked=new Set(us.map(u=>u.id))
+ if(!us.length&&activeKind!==-1&&company().length){filterCompany(-1);return}
  let on=!!us.length,el=$('squad')
  document.body.classList.toggle('commanding',on)
  document.querySelector('[data-a=select]').classList.toggle('active',boxTool)
@@ -67,9 +68,9 @@ function updateSquad(){
   if(['advance','hold','patrol','shift','face'].includes(a))attrs+=' aria-pressed="'+on+'"'
   return '<button data-a="'+a+'" class="'+(on?'lit':'')+'"'+attrs+'>'+t+'</button>'
  }
- let content=button(icon(13,32)+us.length,'center')+
+ let content='<div class="ordersRow">'+button(icon(13,32)+us.length,'center')+
   button(formations[formation],'form')+button('Attack move','advance',advance)+button('Hold','hold',us.every(u=>u.cmd==='hold'))+
-  button('Patrol','patrol',patrol)+button('Stop','stop')+button('Shift','shift',queuing)+button('↔','face',deployLine)+button('↩','retreat')+button('×','clear')
+  button('Patrol','patrol',patrol)+button('Stop','stop')+button('Shift','shift',queuing)+button('↔','face',deployLine)+button('↩','retreat')+button('×','clear')+'</div>'
  let filter=(i,name,count)=>'<button data-a="filter:'+i+'" aria-pressed="'+(activeKind===i)+'">'+name+' <b>'+count+'</b></button>'
  let mixed=counts.filter(Boolean).length>1
  if(mixed)content+='<div class="roster">'+filter(-1,L('All','الكل'),members.length)+'<div class="ranks">'+
@@ -161,7 +162,7 @@ function fieldTap(e){
  }
  if(picked.size)selectUnits([])
  if(obj?.k!=null){selection=obj;show('building');return}
- if(obj?.red){notice('Redspire · '+troopNames[obj.kind]+' · '+Math.ceil(obj.hp)+' health');return}
+ if(obj?.red){notice(rivalLabel(obj.red)+' · '+troopNames[obj.kind]+' · '+Math.ceil(obj.hp)+' health');return}
  let post=g.estates.findIndex(q=>dist(q,p)<108)
  if(post>=0)show('estates')
 }
@@ -249,7 +250,7 @@ function bindInput(){
  mini.onpointermove=e=>{if(e.buttons===1)centerOn(mapPoint(e))}
  mini.onclick=e=>e.stopPropagation();mini.oncontextmenu=e=>e.preventDefault()
  window.back=()=>{
-  if(dialog==='title'){if(g.started&&!g.end)closePanel()}else if(dialog)closePanel()
+  if(dialog)goBack()
   else if(mode)cancel()
   else if(picked.size||boxTool)selectUnits([])
   else {save();show('menu')}

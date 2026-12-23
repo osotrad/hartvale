@@ -9,7 +9,7 @@
 
 ### How to manage this register
 
-- **State** · All rows start open. **Reproduced** means a focused test exposed at least the named behavior. **Code** means source inspection supports the concern. **Partial** means some behavior changed in 0.4.1. **Retest** means the scope or design needs confirmation. A row can contain several cases. Close each case separately.
+- **State** · The tables preserve the initial evidence. See validation notes below for current status. **Reproduced** means a focused test exposed at least the named behavior. **Code** means source inspection supports the concern. **Partial** means some behavior changed in 0.4.1. **Retest** means the scope or design needs confirmation. A row can contain several cases. Close each case separately.
 - **Ownership** · The lead area in each row owns the change. Before starting, record a named maintainer, issue or branch and failing case under its ID. Split independent fixes with suffixes such as 06a and 06b. Link duplicate reports to the same case. QA repeats the original scenario on the candidate build.
 - **Workflow** · Open → reproduced or design agreed → in progress → ready for retest → verified. Log the build, language, device or viewport, save fixture, expected and observed outcomes, evidence and regression test. Reopen a failure. Record a reason and next review point for a deferral. Update this register and PLAN.md in the same commit as each step.
 - **Release rule** · A–C cover all nine P0 findings. A preview may ship a subset with known issues disclosed. Hold a wider release until all P0 cases pass, P1 cases pass or have an explicit risk decision, and the hardware checks in PLAN.md pass. Version labels below describe order only. No dates or staff assignments are assumed.
@@ -21,6 +21,17 @@
 | C · Siege | 02, 05, 15, 16 and defense capabilities in 20 | A breach is necessary and sufficient. All story siege maps and 16 Siege Master openings pass. |
 | D · Systems and pacing | 14, 19, remaining 20 and section 4 | Re-run the campaign and economy comparisons against the corrected rules. |
 | E · Polish | Remaining menus, visual, audio and accessibility checks | Recheck each named screen and interaction with players in both languages. |
+
+## 0.4.2 validation notes
+
+Branch `feature/first-fixes` · Stage A remains open for hardware and usability checks.
+
+- **07, 08** · [Storage tests](../tests/storage.cjs) passed with a 200-unit game across 42 snapshots. One snapshot fell from 139,252 to 20,984 JavaScript characters and replayed identically. [Menu tests](../tests/menus.cjs) exercised actual Chromium quota exhaustion on an isolated origin. A first update used the campaign reserve, a second showed Retry and the restored stars and three doctrine slots survived reload. Invalid map slots have no Load action. Check near-full Android storage, interrupted writes and deployed campaign difficulty separately.
+- **09, M1–M3** · Five Chromium viewport sizes in both languages passed header, command, map size and save footer checks. All ten orders received touch input in Arabic. Help returned to Title, cancelling replacement returned to Saves and Back then returned to Pause. Filtered selection retained hidden members on add and recovered when the selected troop type died. Retest edge gestures, large rosters and unassisted navigation on phones.
+- **01, 23** · Cached sprites reduced the two short baseline intervals below to 31.9 and 40.2 ms on the same setup. The 210-unit result misses the 33.3 ms budget. Placement markers reuse static legality checks. Record sustained Android frame time, input and memory before closure.
+- **M4–M7** · Effective campaign difficulty and doctrine effects are visible. A populated Arabic building report passed. The training estimate shares the production rate and the boon states the actual 30% bonus. Further work includes plural forms, construction feedback, audio and review with players.
+
+اجتازت القوائم اختبارات المتصفح باللغتين، ونجح الحفظ بعد توفير مساحة وإعادة المحاولة. تحسّن أداء المعارك الكبيرة، لكن قياس الأداء على هاتف حقيقي ومراجعة الاستخدام مع اللاعبين ما زالا مطلوبين.
 
 ## First fixes and evidence
 

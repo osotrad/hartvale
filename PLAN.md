@@ -9,7 +9,7 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 [Playtest register and menu redesign](docs/PLAYTEST.md) · [Menu screens and acceptance tests](docs/PLAYTEST.md#menu-redesign)
 
-The independent 0.4.0 review changes the order of work after 0.4.1. Resolve the following issues before resuming expansion. The register tracks the evidence, owner area and retest for each finding. All fixes below are open.
+The independent 0.4.0 review changes the order of work after 0.4.1. Resolve the following issues before resuming expansion. The register tracks the evidence, owner area and retest for each finding. The first fixes are in testing. See entries 42–44 and the register for verified cases and remaining gates.
 
 1. **Protect progress and access.** Test storage exhaustion, New Game+ doctrines and crowded mobile controls first. Measure and remove the recurring canvas filter cost in large battles.
 2. **Redesign the menus.** Begin with Title, Continue, Back, Pause and Saves. Give mode selection, briefings, doctrines, settings, construction, battle orders and honours the same navigation rules. Test real taps, keyboard navigation and Arabic reading order on every affected screen. This starts alongside step 1.
@@ -169,3 +169,7 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 أضفنا ضغطًا للحفظ دون فقدان البيانات وتنبيهًا عند تعذّر الحفظ. تحتفظ اللعبة الجديدة الإضافية بخانات المذاهب الثلاث وتعرض الصعوبة الفعلية.
 
 43. Stage A, 01 and 23. Replaced per-frame canvas filters with cached cloth colors for each opposing faction. Corrected fill and stroke drawing and banner zero. Placement markers reuse legal static sites and check moving rivals. On Chromium 156 at 1280 × 800 with simulation paused, 12 warm intervals averaged 31.9 ms for 60 mixed units and 40.2 ms for 210, previously 60.9 and 378.6 ms. These short desktop checks do not qualify phone performance. Sustained physical-device runs remain open.
+
+44. Stage A, 09 and M1–M3. Rebuilt the title, pause, settings and save screens. Added parent navigation, restored focus and scroll, labelled damaged slots and separated company orders from the minimap. Added automated checks in English and Arabic at five sizes including 640 × 360. Tested all ten command taps, closing Help, cancelling overwrite, company selection after casualties, a populated Arabic report, New Game+ and real browser storage exhaustion through Retry and reload. M5 and M6 follow-up corrected training estimates, damage bonus text, signed numbers and rival labels. Physical phone usability and native language review remain open.
+
+44. أعدنا تصميم الشاشة الرئيسية والإيقاف المؤقت والإعدادات والحفظ. يعود زر الرجوع إلى الشاشة السابقة، وتبقى أوامر الفرقة بعيدة عن الخريطة المصغرة. اختبرنا اللغتين بخمسة أحجام للشاشة واختبرنا إعادة الحفظ بعد امتلاء مساحة المتصفح.
