@@ -89,16 +89,24 @@ public final class DeviceTest extends Instrumentation {
                 expect("dialog==='setup' && setup.map===6");
                 tap("#panel [data-a=launch]");
                 expect("!dialog && g.started && g.t>0 && g.soldiers.length===3 && field.layout===3 && MW===5880 && field.channels.length===2");
-                // The title tap saves at t=0. Require a later autosave and let
-                // Android WebView commit its asynchronous DOM storage writes.
+                // Wait for the first timed save before dispatching the patrol.
                 expect("JSON.parse(localStorage.getItem(profileKey()+'current'))?.t > 0");
+                tap("#stock");
+                expect("dialog==='store'");
+                tap("#panel [data-a=supplies]");
+                expect("dialog==='supplies' && $('panel').innerText.includes('خطوط الإمداد')");
+                tap("#panel [data-a^=\"escort:\"]");
+                expect("!dialog && g.showSupply && chosen().length===2 && chosen().every(u=>u.supplyPost && u.patrol)");
+                expect("JSON.parse(localStorage.getItem(profileKey()+'current')).u.filter(u=>u.supplyPost).length===2");
+                // Let Android WebView commit its asynchronous DOM storage writes.
                 SystemClock.sleep(8000);
             } else {
                 expect("dialog==='menu' && g.started && g.t>0 && arabic && $('panel').innerText.includes('متابعة')");
                 tap("#panel .primary[data-a=close]");
                 expect("!dialog && g.started && g.t>0 && g.soldiers.length===3 && field.layout===3 && MW===5880 && field.channels.length===2");
+                expect("g.showSupply && g.soldiers.filter(u=>u.supplyPost && u.patrol).length===2");
             }
-            out.putString("stream","PASS " + phase + " " + read("[document.documentElement.lang,g.t,g.soldiers.length,MW,MH,field.channels.length]"));
+            out.putString("stream","PASS " + phase + " " + read("[document.documentElement.lang,g.t,g.soldiers.length,MW,MH,field.channels.length,g.soldiers.filter(u=>u.supplyPost).length]"));
             finish(Activity.RESULT_OK,out);
         } catch (Throwable ex) {
             out.putString("stream","FAIL " + phase + " " + android.util.Log.getStackTraceString(ex));

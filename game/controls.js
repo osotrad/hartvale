@@ -282,6 +282,7 @@ function bindInput(){
   if(e.ctrlKey&&e.code==='KeyA'){e.preventDefault();keys.delete('KeyA');selectUnits(g.soldiers)}
   else if(e.code==='Home')resetView()
   else if(e.code==='Space'){e.preventDefault();focusGroup()}
+  else if(e.code==='KeyL'&&g.config&&!e.ctrlKey&&!e.metaKey)show('supplies')
   else if(e.code==='KeyP')show('menu')
   else if(e.code==='KeyB')action('build')
   else if(e.code==='KeyR')show('army')

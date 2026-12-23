@@ -16,6 +16,14 @@ An unstaffed building produces nothing. Tap a building to suspend work and free 
 
 Scenario deliveries of wood, stone, orchard food and bread travel along open ground. Stockpiles, granaries and warehouses shorten the trip. Enemies can intercept shipments and closed gates can stop them. The legacy modes use direct harvest accounting.
 
+### Protect the supply lines
+
+Tap the resource bar and open **Supply lines**, or press **L**. The ledger counts cargo units delivered, lost or seized since this match started tracking shipments. **Travel** revisits any of the last six ambushes. On the field, gold dashes show unguarded routes, green dashes show assigned patrols and red crosses mark losses during the last minute.
+
+Choose **Patrol** next to a producer. Selected field troops take the order. With no selection, up to two idle soldiers volunteer. Siege engines and garrisons stay behind. A patrol blocks theft while a guard is within 75 paces of that route’s cart. A distant patrol cannot protect a shipment. Select the guards and press **Stop** to end their patrol. A new destination replaces the patrol. Closing a route or suspending production releases its guards.
+
+Try raiding a rival sawmill in Skirmish and withdrawing before reinforcements arrive. Watch for an orchard or sawmill on the far side of the hall. Rivals use their own supplies and can buy food or timber from staffed markets. No side can steal cargo during a truce.
+
 ## Choosing a battlefield
 
 Open **More modes → Skirmish → Change battlefield**. The survey shows your hall in blue, rival halls in red and three neutral resource sites in gold. Pick **Allied opponents** to face up to three cooperating lords. Fog hides their movements after deployment.
@@ -64,6 +72,14 @@ On Android, give a new battle time to save. The game updates its current snapsho
 المبنى بلا عمّال لا ينتج شيئًا. علّق العمل في أحد المباني لتحرير العمّال. يحتاج الخبز إلى حقل قمح وطاحونة ومخبز. افتح سوقًا لشراء المواد وبيعها. تحوّل ورش الحدادة الخشب إلى فولاذ وتزيد المناجم إنتاجها. يشغّل الفولاذ ورشة الدروع. تتكامل حظيرة الخنازير مع الجزّار، وحقول الجنجل مع المخمرة والحانة، ومزرعة الأغنام مع النسّاج والبازار. تبيّن المخازن البضائع والضرائب المسروقة. خفّض السرقة ببناء دار للقضاء أو مقر للحرس.
 
 ينقل العمّال الخشب والحجر وثمار البساتين والخبز إلى المخازن في المهمات الجديدة. تختصر المستودعات والصوامع والمخازن التجارية طريقهم. يستطيع الأعداء اعتراض الشحنات وقد تعوق البوابات المغلقة وصولها. تُضاف الموارد مباشرة في الأنماط التقليدية.
+
+### حماية خطوط الإمداد
+
+المس شريط الموارد واختر **خطوط الإمداد** أو اضغط **L**. يعرض السجل كميات السلع التي وصلت أو فُقدت أو غنمتها منذ بدء تسجيل الشحنات في المعركة. يعيدك زر **انتقال** إلى موقع أيّ من الكمائن الستة الأخيرة. تبيّن الخطوط الذهبية الطرق التي لا تحرسها دوريات والخضراء طرق الدوريات. تشير العلامات الحمراء إلى خسائر الدقيقة الأخيرة.
+
+اختر **دورية** بجوار موقع الإنتاج لإرسال الجنود المحدّدين. إن لم تحدّد أحدًا، ينطلق جنديان متفرّغان على الأكثر. تبقى الحاميات وآلات الحصار في أماكنها. يحمي الحارس عربة طريقه من النهب ما دام على مسافة لا تتجاوز ٧٥ خطوة منها. حدّد الحرس واختر **توقف** أو أعطهم أمرًا جديدًا لإنهاء الدورية. يتحرّر الحرس من مهمتهم إذا انقطع الطريق أو علّقت العمل.
+
+جرّب مداهمة منشرة خصمك في المناوشة ثم انسحب قبل وصول التعزيزات. راقب الجهة المقابلة من المقرّ بحثًا عن بستان أو منشرة جديدة. يعيد الخصوم البناء من مواردهم، ويمكنهم شراء الطعام أو الخشب من سوق يعمل فيه العمّال. لا يمكن نهب الشحنات أثناء الهدنة.
 
 ## اختيار الميدان
 

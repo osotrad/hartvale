@@ -9,6 +9,12 @@ An original single-player medieval strategy game for Android and the web. Build 
 
 ![Hartvale](game/assets/crown.webp)
 
+## Supply lines • 0.4.1
+
+Tap the resource bar → **Supply lines** or press **L** to check losses and dispatch patrols. Raid a rival orchard in Skirmish and watch how the lord rebuilds. Classic games keep instant deliveries.
+
+المس شريط الموارد ثم **خطوط الإمداد** أو اضغط **L** لمراجعة الخسائر وإرسال الدوريات. جرّب مداهمة بستان خصمك في المناوشة وراقب كيف يعيد البناء. في الأنماط التقليدية تصل الموارد مباشرة.
+
 ## The Frontiers • 0.4.0
 
 For a large battlefield choose **More modes → Skirmish → King’s Reach**. Tap **Change battlefield** and choose **Iron Pass** to fight over the island. A company of four or more follows a shared bridge route. Select the **Map** label and tap **March** or **Attack move** to command it across the whole battlefield.
@@ -35,7 +41,7 @@ The language switch appears on the title screen and pause menu. The device local
 
 ## Verification
 
-Run Node 22 or later from this directory. Use the Playwright and Chromium setup in the GitHub workflow. Run node tests/frontiers.cjs, node tests/march.cjs and node tests/deployment.cjs for reachability, formation crossings and mobile map orders. The script tests/story.cjs simulates a winning path through each mission. Its fixture uses Story difficulty for missions 5, 15 and 20 and Normal for the rest. It does not estimate human playtime. The emulator workflow installs a separate test APK, checks the English title, taps the language switch, selects the Iron Pass skirmish in Arabic, force-stops the process and attempts to resume it in Arabic. See PLAN.md for results. Hardware performance, all difficulty combinations, exhaustive balance and store readiness remain unverified.
+Run Node 22 or later from this directory. Use the Playwright and Chromium setup in the GitHub workflow. Run node tests/frontiers.cjs, node tests/march.cjs and node tests/deployment.cjs for reachability, formation crossings and mobile map orders. Run `node tests/relief.cjs` for 24 recovery cases, theft, escort orders, routing and save continuity. The script tests/story.cjs simulates a winning path through each mission. Its fixture uses Story difficulty for missions 5, 15 and 20 and Normal for the rest. It does not estimate human playtime. The emulator workflow installs a separate test APK, checks the English title, taps the language switch, selects the Iron Pass skirmish in Arabic, dispatches two guards, force-stops the process and checks that both patrols resume in Arabic. See PLAN.md for results. Hardware performance, all difficulty combinations, exhaustive balance and store readiness remain unverified.
 
 ## Build and test
 

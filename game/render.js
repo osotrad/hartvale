@@ -190,10 +190,29 @@ function drawEffect(f){
   line(x,y,x,y-72,'#3c1c0d',4);line(x,y-62,x+29,y-55,'#1360c1',16)
  }else line(x-17+t*20,y-34,x+19,y-7,'#ffdf8d',4*(1-t))
 }
+function drawSupplies(){
+ c.save()
+ const guards=new Set(g.soldiers.map(u=>u.supplyPost))
+ for(const {b,start,route,stuck} of supplyLines(g)){
+  if(stuck){oval(start.x,start.y,23,15,'#f46e54',4);continue}
+  c.beginPath();c.moveTo(start.x,start.y)
+  for(const p of route)c.lineTo(p.x,p.y)
+  c.setLineDash([]);c.lineWidth=6/Z;c.strokeStyle='#1c1916b8';c.stroke()
+  c.setLineDash([10/Z,6/Z]);c.lineDashOffset=-time*18/Z
+  c.lineWidth=2.7/Z;c.strokeStyle=guards.has(b.id)?'#82ffdc':'#ffda79';c.stroke()
+ }
+ c.setLineDash([])
+ for(let e of g.freight?.events||[])if(e.key==='lost'&&g.t-e.at<60){
+  oval(e.x,e.y,22,14,'#ff795c',3)
+  for(let a of [-1,1])line(e.x-8,e.y+7*a,e.x+8,e.y-7*a,'#ffdd9f',3)
+ }
+ c.restore()
+}
 function render(){
  c.setTransform(Z*D,0,0,Z*D,(W/2-cam.x*Z)*D,(H/2-cam.y*Z)*D)
  let list=[]
  scenery(list)
+ if(g.showSupply)drawSupplies()
  if(linePreview){
   for(let p of slots(chosen(),linePreview,0))oval(p.x,p.y,10,6,nav(g,false)[cell(p.x,p.y)]?'#f47757':'#beff86','#29412a',1)
   let {x,y,angle}=linePreview

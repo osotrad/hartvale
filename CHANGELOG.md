@@ -1,5 +1,13 @@
 # Hartvale releases
 
+## 0.4.1 • Supply lines
+
+- Inspect shipments and the last six ambushes. Show routes on the field and send guards from the resource bar. Patrols follow depot changes and survive a save.
+- Rivals outside story and classic games can divert reserves and rebuild lost food and timber production with their own budgets.
+- A coalition member keeps the goods it intercepts. Truces prevent cargo theft. Existing matches start their ledger with the first tracked shipment.
+
+تابع الشحنات وآخر ستة كمائن وأرسل الدوريات من شريط الموارد. يستطيع الخصوم إعادة بناء البساتين والمناشر من مواردهم خارج الحملة والأنماط التقليدية. تحصل المملكة التي اعترضت الشحنة على غنائمها وتتوقف عمليات النهب أثناء الهدنة.
+
 ## 0.4.0 • The Frontiers
 
 - Survey 16 regions across four battlefield layouts. King’s Reach has 89% more playing area than Hartvale. Salt Harbour has an inlet, and Iron Pass has an island and six bridges.

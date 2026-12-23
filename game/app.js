@@ -106,6 +106,29 @@ function command(){
 }
 const edicts=['Guild charters','Tempered blades','Crown levy']
 const fixCost=b=>[0,0,Math.ceil((b.max-b.hp)/16)]
+function supplyPanel(){
+ const ledger=freightBook(g),carts=(g.carts||[]).filter(a=>!a.red),lines=supplyLines(g)
+ const labels=[L('Cargo','الحمولة'),L('Delivered','وصلت'),L('Lost','فُقدت'),L('Seized','غنائم')]
+ const totals='<table class="freight"><thead><tr>'+labels.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+
+  [1,2,3].map(i=>'<tr><td>'+icon(i,30)+tr(resources[i])+'</td><td>'+ledger.delivered[i]+'</td><td class="'+(ledger.lost[i]?'bad':'')+'">'+ledger.lost[i]+'</td><td class="'+(ledger.taken[i]?'good':'')+'">'+ledger.taken[i]+'</td></tr>').join('')+'</tbody></table>'
+ const blocked=carts.filter(a=>a.stuck).length
+ const status=L('In transit','في الطريق')+' · '+(carts.length-blocked)+'　'+L('Blocked','عالقة')+' · '+blocked
+ const routes=lines.map(l=>{
+  const guards=g.soldiers.filter(u=>u.supplyPost===l.b.id).length
+  const recent=ledger.events.some(e=>e.key==='lost'&&e.source===l.b.id&&g.t-e.at<60)
+  const state=l.stuck?L('Blocked','الطريق مغلق'):recent?L('Ambushed','تعرّضت لكمين'):L('Open','الطريق سالك')
+  return lineRow(row(icon(l.b.k,52,'village'),'<div><b>'+tr(names[l.b.k])+'</b><br><small class="'+(recent||l.stuck?'bad':'note')+'">'+state+'</small></div>'),
+   L('Guards','الحرس')+' · '+guards,row(btn('Travel','route:'+l.b.id),l.stuck?'':btn(L('Patrol','دورية'),'escort:'+l.b.id,'primary')))
+ }).join('')
+ const incidents=ledger.events.map((e,i)=>lineRow('<bdi>'+clock(e.at)+'</bdi>',row(icon(e.cargo,32),e.amount+' '+tr(resources[e.cargo])),
+  e.key==='lost'?'<b class="bad">'+labels[2]+'</b>':'<b class="good">'+labels[3]+'</b>',btn('Travel','incident:'+i))).join('')
+ return lineRow('<span>'+status+'</span>',btn(g.showSupply?L('Hide routes','إخفاء الطرق'):L('Show routes','إظهار الطرق'),'routes','primary'))+
+  totals+'<h2>'+L('Route patrols','دوريات الطرق')+'</h2>'+
+  (routes||para(L('Staff a sawmill, quarry, orchard or bakery to open a route.','عيّن عمّالًا في منشرة أو محجر أو بستان أو مخبز لفتح طريق.')))+
+  para(L('Patrol sends your selected field troops or up to two idle soldiers. A guard within 75 paces protects a cart on that route. Stop ends the patrol.',
+  'ترسل الدورية جنود الميدان المحدّدين أو جنديين متفرّغين على الأكثر. يحمي الحارس العربة على طريقه ضمن ٧٥ خطوة. لإنهاء الدورية اختر «توقف».'))+
+  (incidents?'<h2>'+L('Recent ambushes','الكمائن الأخيرة')+'</h2>'+incidents:'')+actions(btn('Stores','store'),btn('Return to field','close'))
+}
 function show(d){
  let s=g.stock,body='',title='',b=selection,close=true
  $('panel').classList.toggle('construction',d==='build')
@@ -147,9 +170,12 @@ function show(d){
   body=row(icon(12,87),'<div><h2>'+g.loyalty+'% loyalty</h2>'+para(g.idle+' idle villagers · '+s[7]+' honour')+'</div>')+
     ['Taxes','Rations'].map((t,j)=>lineRow('<h3>'+t+'</h3>',actions(...(j?['Half','Full','Extra']:['None','Fair','Heavy']).map((v,i)=>btn(v,(j?'ration:':'tax:')+i,i===g[j?'ration':'tax']?'active':''))))).join('')+
     para('Loyalty above 64 draws settlers. Below 45, people leave. Heavy taxes and scarce food lower loyalty.')+actions(btn(g.feast>g.t?'Feast · '+clock(g.feast-g.t):'Host feast','feast','primary'),price([15,0,0,35]),btn('Stores','store'))+para('A feast boosts loyalty for 60 seconds and earns 15 honour.')
+ }else if(d==='supplies'){
+  $('toast').style.opacity=0
+  title=L('Supply lines','خطوط الإمداد');body=supplyPanel()
  }else if(d==='store'){
   title='Royal stores'
-  body=grid(resources.map((r,i)=>row(icon(i,42),r+' <b>'+s[i]+'</b>'+(g.delta?'<span class="'+(g.delta[i]<0?'bad':'good')+'">'+(g.delta[i]>0?'+':'')+g.delta[i]+'</span>':''))))+para('Flour · '+g.flour+' &nbsp; / &nbsp; Idle workers · '+g.idle)+
+  body=(g.config?actions(btn(L('Supply lines','خطوط الإمداد'),'supplies','primary')):'')+grid(resources.map((r,i)=>row(icon(i,42),r+' <b>'+s[i]+'</b>'+(g.delta?'<span class="'+(g.delta[i]<0?'bad':'good')+'">'+(g.delta[i]>0?'+':'')+g.delta[i]+'</span>':''))))+para('Flour · '+g.flour+' &nbsp; / &nbsp; Idle workers · '+g.idle)+
    para('Green and red numbers show the change at the last harvest. Every six seconds, fields yield wheat, windmills grind flour and bakeries make bread. The hall supplies 2 timber. Smithies turn timber into steel.')+
    para('Tap buildings to upgrade, repair or suspend work. New villagers fill open jobs automatically.')+actions(btn('Council','council'),btn('Trade','trade'),btn('Build','build'))
   if(g.crafts){
@@ -171,6 +197,10 @@ function show(d){
    actions(btn('View rival','rival','primary'),g.raid?btn('Find column','find'):btn('Orders','orders'),btn('Estates','estates'))+
    para('Raids repelled · '+(g.wave-Number(g.raid))+' &nbsp; / &nbsp; Raiders defeated · '+g.kills)+
    g.report.map(r=>lineRow(clock(r.at),r.text)).join(''):'')
+  if(g.config&&!g.config.fog)for(let id of g.factions().filter(Boolean)){
+   const side=g.side(id)
+   if(g.seat(id)&&side.relief)body+=lineRow(label(lords[id===true?g.lord:side.lord]),L('Securing supplies','تأمين الإمدادات'),btn('Travel','visit:'+g.seat(id).id))
+  }
   if(g.allies&&!g.config?.fog)body+=g.b.filter(b=>b.k===12).map(b=>lineRow(label(lords[b.red===true?g.lord:g.side(b.red).lord]),g.side(b.red).stock[6]+' '+tr('villagers'),btn('Travel','visit:'+b.id))).join('')
   if(g.config?.fog&&g.foe)body=para(L('Send a scout to reveal enemy forces. Grey markers show previously sighted buildings.','أرسل كشّافًا لكشف قوات العدو. تشير العلامات الرمادية إلى مبانٍ شوهدت سابقًا.'))+actions(btn('Estates','estates'),btn('Orders','orders'))
   if(g.foe&&g.config)body+=para(L('Diplomacy','الدبلوماسية'))+actions(
@@ -210,6 +240,7 @@ function show(d){
    '<h3>Touch</h3>'+para('Drag to pan. Pinch to zoom. Tap a soldier to select, double tap for its type, or hold and drag a box. Tap ground to march or an enemy to attack. Shift adds troops and queues orders. Tap a numbered + to save a squad, hold to replace it. Tap the minimap to travel.')+
    '<h3>Mouse & keyboard</h3>'+para('Left drag selects. Right click moves or attacks. Shift queues moves or adds soldiers. Drag with the middle or right button to pan. Use WASD or arrows and the wheel. Ctrl + 1–9 saves a squad. Press its number to recall. Ctrl + A selects all.')+
    para('Q attack move · T patrol · F formation · X stop · H hold · Space center · Home hall · P pause · B build · R recruit')+
+   para(L('Open Stores → Supply lines or press L to check deliveries and patrol a route. Classic games deliver directly.','افتح المخازن ثم خطوط الإمداد أو اضغط L لمراجعة الشحنات وتعيين دورية. في النمط الكلاسيكي تصل الموارد مباشرة.'))+
    para(L('Select troops and tap the Map label. Choose March or Attack move and tap a destination. Groups of four or more narrow into files to cross bridges and regroup beyond them.','حدّد الجنود والمس كلمة الخريطة. اختر مسير أو تقدّم وهاجم، ثم المس الوجهة. تعبر الفرق من أربعة جنود فأكثر الجسور في أرتال ثم تستعيد تشكيلها.'))+
    para(L('Tap a troop type below the orders to command only those soldiers. All restores your selection. Use [ and ] to cycle types on a keyboard.','المس نوعًا من القوات أسفل الأوامر لقيادته وحده. اختر «الكل» لاستعادة التحديد الأصلي. استخدم مفتاحي القوسين المربّعين للتنقل بين الأنواع.'))+
    para(L('Use ↔ then drag a front line, or right-drag with troops selected. Reverse the drag to face the opposite way. ↩ retreats. Order archers to a friendly wall, tower or gate to garrison it.','اضغط ↔ واسحب خط الجبهة أو اسحب بزر الفأرة الأيمن بعد تحديد الجنود. اعكس اتجاه السحب لتغيير وجهتهم. زر ↩ للانسحاب. أرسل الرماة إلى سور أو برج أو بوابة لحراستها.'))+
@@ -249,6 +280,27 @@ function action(a){
   drawDock();hud();render();show(dialog);return
  }
  if(hallAction(act,i))return
+ if(act==='routes'){g.showSupply=!g.showSupply;closePanel();return}
+ if(act==='incident'){
+  const raid=freightBook(g).events[i]
+  closePanel();cam.z=Math.max(1.15,cam.z);centerOn(raid);g.effect('flag',raid,2);return
+ }
+ if(act==='route'||act==='escort'){
+  const line=supplyLines(g).find(l=>l.b.id===i)
+  if(!line)return
+  if(act==='escort'){
+   const guards=patrolLine(g,line,chosen())
+   if(!guards.length){notice(L('Select available field troops first','حدّد جنودًا متاحين في الميدان أولًا'));return}
+   selectUnits(guards);notice('Patrol route set')
+  }
+  g.showSupply=true;closePanel()
+  const points=[line.start,...line.route],xs=points.map(p=>p.x),ys=points.map(p=>p.y)
+  const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys)
+  // Leave room for the resource bar and selected company at either end of the screen.
+  cam.z*=Math.min(1,.72*W/(right-left+130)/Z,.57*H/(bottom-top+130)/Z)
+  constrain();centerOn({x:(left+right)/2,y:(top+bottom)/2+H*.045/Z})
+  g.effect('flag',line.start,1.6);return
+ }
  if(act==='maporder'){mapOrder=v==='view'?'':v;show('world');return}
  if(act==='filter'){filterCompany(i);return}
  if(act==='page'){recruitPage=i;show(dialog);return}
