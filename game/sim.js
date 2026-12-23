@@ -104,7 +104,7 @@ class Realm{
  owns(p,red=false){
   return dist(p,this.seat(red))<980||this.estates.some(e=>e.owner===(red?-1:1)&&dist(p,e)<470)
  }
- valid(k,p,start,red=false){
+ valid(k,p,start,red=false,staticOnly=false){
   if(!ground(p,sizes[k]*.33)||!this.owns(p,red)||this.estates.some(e=>dist(e,p)<70))return false
   if(start){
    let l=dist(p,start)
@@ -119,7 +119,7 @@ class Realm{
    let a=start?nearby(b,start,p):p
    if(edge(a,b)<sizes[k]*.42+12)return false
   }
-  return !this.u.some(u=>!!u.red!==!!red&&dist(u,p)<145)
+  return staticOnly||!this.u.some(u=>!!u.red!==!!red&&dist(u,p)<145)
  }
  build(k,p,start=null,red=false){
   if((k===16&&!start)||!this.valid(k,p,start,red)){if(!red)this.msg='Build on clear land near your hall or a held estate';return false}

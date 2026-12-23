@@ -30,9 +30,11 @@ function zoom(x,y,r){
  let p=point(x,y);cam.z*=r;constrain()
  cam.x=p.x-(x-W/2)/Z;cam.y=p.y-(y-H/2)/Z;constrain()
 }
-function oval(x,y,w,h,color,stroke=0){
+function oval(x,y,w,h,color,stroke=0,width=1){
  c.beginPath();c.ellipse(x,y,w,h,0,0,tau)
- if(stroke){c.lineWidth=stroke;c.strokeStyle=color;c.stroke()}
+ if(typeof stroke==='string'){
+  c.fillStyle=color;c.fill();c.lineWidth=width;c.strokeStyle=stroke;c.stroke()
+ }else if(stroke){c.lineWidth=stroke;c.strokeStyle=color;c.stroke()}
  else {c.fillStyle=color;c.fill()}
 }
 function line(x,y,X,Y,col,w){
@@ -116,6 +118,47 @@ function spriteFor(k){
  return [k,'village']
 }
 function buildingSheet(k){const [i,bank]=spriteFor(k);return sheets[bank][i]}
+// Tint cloth only, preserving skin, armour and wood. Keep the derived art
+// outside the simulation so snapshots and replays never contain canvases.
+const uniforms=new WeakMap()
+function factionSprite(src,side,building=false){
+ if(!side)return src
+ let variants=uniforms.get(src)
+ if(!variants){variants=new Map();uniforms.set(src,variants)}
+ if(variants.has(side))return variants.get(side)
+ const el=document.createElement('canvas')
+ el.width=el.height=building?256:160
+ const ctx=el.getContext('2d',{willReadFrequently:true})
+ ctx.drawImage(src,0,0,el.width,el.height)
+ const image=ctx.getImageData(0,0,el.width,el.height),p=image.data
+ const dye=side===2?[.78,.27,1]:side===3?[1,.54,.09]:[1,.16,.12]
+ for(let i=0;i<p.length;i+=4){
+  const r=p[i],green=p[i+1],blue=p[i+2]
+  if(p[i+3]&&blue-r>15&&blue-green>6){
+   let strength=Math.min(1,(blue-r)/40)
+   for(let j=0;j<3;j++)p[i+j]+=(r+(blue-r)*dye[j]-p[i+j])*strength
+  }
+ }
+ ctx.putImageData(image,0,0)
+ variants.set(side,el)
+ return el
+}
+const sitesByRealm=new WeakMap()
+function drawBuildSites(){
+ const key=[g.rev,pick,...g.estates.map(e=>e.owner)].join('/')
+ let data=sitesByRealm.get(g)
+ if(data?.key!==key){
+  const points=[]
+  // Limit static tests to owned land. Troops can still move between frames.
+  for(let x=96;x<MW;x+=48)for(let y=96;y<MH;y+=48){
+   const p={x,y}
+   if(g.owns(p)&&g.valid(pick,p,null,false,true))points.push(p)
+  }
+  data={key,points};sitesByRealm.set(g,data)
+ }
+ const rivals=g.u.filter(u=>u.red&&visible(u))
+ for(let p of data.points)if(inView(p,0)&&!rivals.some(u=>dist(u,p)<145))oval(p.x,p.y,2,2,'#ffeda9ac')
+}
 function structure(b){
  let {k,x,y,lv}=b,w=sizes[k]*(1+.09*(lv-1)),h=w,base=y+.18*w
  if(k===16)stone(b)
@@ -123,9 +166,9 @@ function structure(b){
   let sprite=isSeat(b)&&lv<3?sheets.frontier[(lv-1)*2+Number(!!b.red)]:b.red&&k===9?sheets.frontier[13]:buildingSheet(k)
   if(b.left)sprite=sheets.frontier[11]
   if(selection===b)oval(x,y,w*.63,w*.32,'#ffe793',3)
-  if(b.red&&!isSeat(b)&&k!==9&&!b.left&&[8,15,11].includes(k)){c.save();c.filter='saturate(.6)';stamp(sprite,x,base,w,h);c.restore()}
-  else stamp(sprite,x,base,w,h)
-  if(b.k===0&&book.banner)banner(x+w*.32,y-w*.19,bannerColor(),w*.55)
+  if(b.red&&!b.left&&[8,15,11].includes(k))sprite=factionSprite(sprite,b.red,true)
+  stamp(sprite,x,base,w,h)
+  if(b.k===0)banner(x+w*.32,y-w*.19,bannerColor(),w*.55)
   if(b.red>1)banner(x,y-w*.32,b.red===2?'#8f3ec4':'#e4620c',w*.7)
   else if(b.red&&!isSeat(b)&&k!==9)banner(x+w*.31,y,'#a62115',w*.61)
   if(b.active&&[1,6,10].includes(k))smoke(x-w*.16,y-w*.61)
@@ -164,11 +207,10 @@ function person(u){
   stamp(sheets.village[13],x,y+6,55,49,face)
  }else if(kind>=3){
   let size=kind>=17?76:kind>=9&&kind<=13&&kind!==12?62:45
-  c.save()
-  if(red)c.filter='hue-rotate('+(red===2?65:red===3?160:135)+'deg)'
-  stamp(kind>=19?sheets.citadel[kind-19]:sheets.army[kind-3],x+(act?4*face:0),y+2+(walk?Math.sin(u.stride*.5)*2:0),size,size,face)
-  c.restore()
-  oval(x,y-size+5,6,3,red?'#e33821':'#248bfc','#251805',1)
+  const sprite=kind>=19?sheets.citadel[kind-19]:sheets.army[kind-3]
+  stamp(factionSprite(sprite,red),x+(act?4*face:0),y+2+(walk?Math.sin(u.stride*.5)*2:0),size,size,face)
+  const color=red===2?'#c773ff':red===3?'#ffab48':red?'#ff543c':'#389fff'
+  oval(x,y-size+5,6,3,color,'#251805',1)
  }else if(walk&&!act){
   stamp(sheets.march[(red?8:0)+kind*4+step],x,y+2-(step%2)*1.7,42,43,face)
  }else{
@@ -278,9 +320,7 @@ function render(){
  }
  if(mode==='volley'&&ghost)oval(ghost.x,ghost.y,110,110,'#f8da8666')
  if(mode==='place'){
-  for(let x=Math.floor((cam.x-W/Z/2)/48)*48;x<cam.x+W/Z/2;x+=48)
-   for(let y=Math.floor((cam.y-H/Z/2)/48)*48;y<cam.y+H/Z/2;y+=48)
-    if(ground({x,y})&&g.owns({x,y}))oval(x,y,2,2,'#ffeda9ac')
+  drawBuildSites()
   if(start)oval(start.x,start.y,10,10,'#ffe289')
   if(ghost){
    let {x,y}=ghost,w=sizes[pick]||42,color=g.valid(pick,ghost,start)?'#b0fa78':'#ff5950'
