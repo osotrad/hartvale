@@ -34,6 +34,8 @@ In Skirmish hold all three flags for one minute or eliminate every rival hall. C
 
 Start a fresh match only after saving a battle you want to revisit. Pause and select Saved games. Choose one of three profiles, ten manual slots or three automatic checkpoints. A separate current game resumes on launch. They are local to the device and edition. Clearing application data removes local progress.
 
+On Android, give a new battle time to save. The game updates its current snapshot every four seconds during play. Android may need several more seconds to finish writing. Pause and use the Home button when leaving. Force-stopping immediately after a save may lose recent progress.
+
 # دليل هارتفيل
 
 ## البداية
@@ -67,3 +69,5 @@ Start a fresh match only after saving a battle you want to revisit. Pause and se
 في المناوشة امتلك الأعلام الثلاثة لدقيقة أو دمّر كل مقرات الخصوم. يقتضي الفتح تدمير المقرات. يسجّل البقاء عدد الموجات. تتيح المملكة الآمنة البناء بلا أعداء. تواجه في سيد الحصار قلعة محصّنة بمعدات إضافية. ادّخر في التحدي الاقتصادي 450 ذهبًا و350 طعامًا خلال 12 دقيقة. تكسب في حروب الممالك مقاطعة عند كل انتصار وتخسر آخر مقاطعة عند الهزيمة. تضيف المقاطعات موارد للمعركة القادمة. يمكنك تفعيل ضباب الحرب وعقد صفقات مع الخصم، ومنها هدنة مدفوعة خارج القتال.
 
 احفظ معركتك قبل بدء أخرى عبر الإيقاف المؤقت ثم الألعاب المحفوظة. توجد ثلاثة ملفات لكل منها عشر خانات يدوية وثلاث تلقائية وحفظ مستقل للمعركة الحالية. يخصّ الحفظ الجهاز والنسخة الحالية ويؤدي مسح بيانات التطبيق إلى حذفه.
+
+على أندرويد، امنح اللعبة وقتًا لحفظ المعركة الجديدة. تُحدّث اللعبة الحفظ الحالي كل أربع ثوانٍ أثناء اللعب، وقد يستغرق إتمام الكتابة بضع ثوانٍ إضافية. عند المغادرة، أوقف اللعب مؤقتًا ثم انتقل إلى الشاشة الرئيسية للهاتف. قد تفقد آخر تقدّم إذا أوقفت التطبيق قسريًا فور الحفظ.

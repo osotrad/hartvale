@@ -38,8 +38,19 @@ public final class DeviceTest extends Instrumentation {
     }
     private void tap(String selector) throws Exception {
         android.util.Log.i("HartvaleCheck","Touch " + selector);
+        String button = "document.querySelector('" + selector + "')";
+        read(button + ".scrollIntoView({block:'nearest'})");
+        expect("document.fonts.status==='loaded' && " + button + ".offsetWidth>0");
+        // DOM updates can precede the composited frame by several seconds on the emulator.
+        ArrayBlockingQueue<Boolean> presented = new ArrayBlockingQueue<>(1);
+        game.post(() -> game.postVisualStateCallback(1, new WebView.VisualStateCallback() {
+            @Override public void onComplete(long requestId) { presented.offer(true); }
+        }));
+        if (presented.poll(25, TimeUnit.SECONDS) == null) throw new AssertionError("No frame");
+        SystemClock.sleep(1500);
         String point = read("(()=>{const r=document.querySelector('" + selector +
             "').getBoundingClientRect();return [(r.x+r.width/2)*devicePixelRatio,(r.y+r.height/2)*devicePixelRatio]})()");
+        android.util.Log.i("HartvaleCheck","Tap point " + point);
         JSONArray xy = new JSONArray(point);
         int[] origin = new int[2];
         runOnMainSync(() -> game.getLocationOnScreen(origin));
