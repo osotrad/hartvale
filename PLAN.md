@@ -22,6 +22,21 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 - [ ] Release • 100 seeded matches per map and difficulty, both languages, all endings, no blockers, external playtests, two-hour hardware runs, 30/60 FPS device tiers, under 10 s startup and under 100 ms input feedback. Signed APK and AAB, offline web edition, guide, credits and changelog.
 - [ ] Later • Multiplayer and 3D research after the offline release.
 
+## Next playable milestones • المراحل القادمة
+
+Keep existing profiles playable. Set the map rules in the save when a match starts, preserve the old valley rules for existing saves and rerun the bilingual and offline checks after each change.
+
+| Order | Player experience | How to verify |
+| --- | --- | --- |
+| 1 • Maps / الخرائط | Choose a larger frontier, a coastal pass or a valley split by two rivers. Show starts, resources and crossings before deployment. | Check reachability for every start, flag and supply route. Verify touch panning, zoom, the minimap and restoration at each size. Run the 640 opening cases again. |
+| 2 • March / المسير | Give the formation one route, narrow it to cross gates and bridges, then reform on open ground. Separate walk, turn, fire, reload and fall animations. | March a mixed force through two bottlenecks, reverse it, save mid-crossing and resume. Compare casualties, paths and arrival times at each game speed. |
+| 3 • Rivals / الخصوم | Rivals use the same starting resources and scouting rules. They can rebuild lost industry, intercept supplies and protect siege trains. | Record budgets, scouting and construction. Cut timber and food deliveries, then verify recovery without free resources or knowledge of hidden targets. |
+| 4 • Siege / الحصار | Add stairs, walkable ramparts, breach paths and bridge controls. Add civilian roads, fire crews and repair priorities. | Win and lose a Blackwater siege from both sides. Break a gate while a column is inside and inspect every displaced unit. |
+| 5 • Story / القصة | Refine the 24 missions with independent English and Arabic playtesters. Adjust pacing and teach company orders in the opening chapter. | Log time to first order, retries, unused systems and where players leave. Review both choices and all three endings with native speakers. Keep any future narration optional and subtitled. |
+| 6 • Android / أندرويد | Stabilize long sessions on entry-level and mid-range phones. Keep all game assets available offline. | Measure cold start, memory, frame pacing and battery use for two hours. Test interruption, low storage, update and recovery with real saves before production signing. |
+
+الأولوية لتوسيع ساحات القتال، وتنظيم عبور التشكيلات للجسور والبوابات، ثم تحسين قرارات الخصوم والحصار. نختبر كل مرحلة بالعربية والإنجليزية مع الحفاظ على ملفات الحفظ القديمة. تسبق تجربة اللعبة على هواتف فعلية أي إصدار نهائي.
+
 ## Implementation log
 
 1. Verified private osotrad/hartvale and main commit 77bff43. Pushed v0.2.0. Original simulation suite passed.
@@ -70,3 +85,5 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 يمكن الآن اختيار نوع واحد من الجنود داخل الفرقة وإصدار أوامر له وحده. يعيد زر «الكل» تحديد الناجين من الفرقة الأصلية، ولا يضمّ المجنّدين الجدد.
 
 21. Android 13 run 51251649366 installed the app and launched its activity, then the emulator lost its connection during screen capture. Replaced screenshot-based navigation with a separate Android instrumentation APK. It checks the English title, injects touchscreen events to switch to Arabic and start a battle, then force-stops the game and checks the saved Arabic match after a cold launch. The harness builds and verifies locally with bash tests/device.sh --build-only. It is excluded from game builds.
+
+22. GitHub verified the company controls, full campaign, languages, offline run and both Android packages in 51252890513. The v0.3.1 private prerelease was published by 51253308153. All 34 game files match between the local APK, AAB and source. Android 13 run 51252888996 installed both APKs before the emulator process crashed with an invalid color buffer. Disable host GPU emulation for the next check and log each input and assertion from the device. Added a prioritized map, movement, rival, siege, story and hardware checklist.

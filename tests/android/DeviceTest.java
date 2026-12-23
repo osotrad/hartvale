@@ -29,6 +29,7 @@ public final class DeviceTest extends Instrumentation {
         return result;
     }
     private void expect(String test) throws Exception {
+        android.util.Log.i("HartvaleCheck","Checking " + test);
         for (int n=0; n<80; n++) {
             if ("true".equals(read("Boolean(" + test + ")"))) return;
             SystemClock.sleep(500);
@@ -36,6 +37,7 @@ public final class DeviceTest extends Instrumentation {
         throw new AssertionError(test + " failed. Screen " + read("document.body.innerText.slice(-300)"));
     }
     private void tap(String selector) throws Exception {
+        android.util.Log.i("HartvaleCheck","Touch " + selector);
         String point = read("(()=>{const r=document.querySelector('" + selector +
             "').getBoundingClientRect();return [(r.x+r.width/2)*devicePixelRatio,(r.y+r.height/2)*devicePixelRatio]})()");
         JSONArray xy = new JSONArray(point);

@@ -39,9 +39,10 @@ jobs:
       - name: Boot Android and play
         run: |
           export ANDROID_AVD_HOME="$RUNNER_TEMP"
+          ulimit -c 0
           printf 'avd.ini.encoding=UTF-8\npath=%s/hartvale.avd\ntarget=android-33\n' "$RUNNER_TEMP" > "$ANDROID_AVD_HOME/hartvale.ini"
           "$ANDROID_HOME/emulator/emulator" -list-avds | grep -x hartvale
-          "$ANDROID_HOME/emulator/emulator" @hartvale -no-window -gpu swiftshader -feature -Vulkan -accel on -no-snapshot -noaudio -no-boot-anim  -memory 3072 -cores 2 >work/emulator.log 2>&1 &
+          "$ANDROID_HOME/emulator/emulator" @hartvale -no-window -gpu off -feature -Vulkan -accel on -no-snapshot -noaudio -no-boot-anim  -memory 3072 -cores 2 >work/emulator.log 2>&1 &
           pid=$!
           trap 'timeout 12 adb logcat -d -t 500 | grep -iE "ANR in|FATAL EXCEPTION|chromium.*ERROR|Process: games.hartvale" | tail -15 || true; tail -10 work/emulator.log; kill "$pid" || true' EXIT
           timeout 90 adb wait-for-device
@@ -51,7 +52,8 @@ jobs:
           adb shell settings put global transition_animation_scale 0
           export BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
           export ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
-          timeout 270 bash tests/device.sh
+          adb logcat -s HartvaleCheck:I AndroidRuntime:E chromium:E ActivityManager:E >work/device.log 2>&1 &
+          timeout 270 bash tests/device.sh || { tail -35 work/device.log; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
