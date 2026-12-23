@@ -1,5 +1,15 @@
 # Hartvale releases
 
+## 0.4.2 • The Royal Court
+
+- Start, continue, change language and manage profiles from the redesigned menus. Check the objective and last save while paused. Back returns to the parent screen.
+- Select mixed companies and issue orders with larger touch targets. Adding a soldier keeps hidden company members. When a selected type falls, the surviving company becomes active.
+- Keep three doctrine slots in New Game+. Large snapshots use lossless compression. Retry failed saves after freeing space. Old JSON saves still load. Earlier releases cannot read compressed saves.
+- Rival households can attack concurrently. One household collects the estate yield. Truces freeze capture, domination and damage to the Mission 8 wagon. Scouts must spot a keep before it appears as a map destination. Raiders can loot stalled carts.
+- Reused faction colors and construction markers reduce rendering work. Phone performance remains unverified.
+
+أعدنا تصميم القوائم وسهّلنا تحديد الجنود وإصدار الأوامر. تحتفظ اللعبة الجديدة الإضافية بخانات المذاهب الثلاث. يدعم الحفظ المضغوط الملفات القديمة، لكن الإصدارات السابقة لا تقرأ الملفات المضغوطة. يشنّ كل خصم غاراته بشكل مستقل، وتدفع الإقطاعية عائدها مرة واحدة. تتوقف السيطرة على الأعلام وإصابة عربة المهمة الثامنة أثناء الهدنة.
+
 ## 0.4.1 • Supply lines
 
 - Inspect shipments and the last six ambushes. Show routes on the field and send guards from the resource bar. Patrols follow depot changes and survive a save.

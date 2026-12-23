@@ -123,8 +123,36 @@ After stabilization, evaluate shared entity definitions and modules, walkable ra
 
 | Case | Observed in simulation | Retest still needed |
 | --- | --- | --- |
-| 03 | A ready leader marched while another lord was attacking. Two staggered defeats after reload paid two supply awards. | Twenty-minute defended 1v3, simultaneous outcomes, withdrawal and balance. |
+| 03 | A ready leader marched while another lord was attacking. Two staggered defeats after reload paid two supply awards. | See sustained defense below. Check simultaneous outcomes, withdrawal and balance. |
 | 04 | Each estate yielded once across 1–3 rivals. Closest soldier at capture wins the grant, with unit ID breaking ties. Dead or unknown owners pass it to the first surviving lord. Building rights stay shared. M15 and M20 won. | Replay with players. |
 | 06, 13 | Enemies near any hall blocked a treaty. During peace, flags and domination froze, and the M8 wagon retained 160 HP. After peace the same attack dealt 14 damage. The negotiating lord receives the fee. All lords wait until at least five seconds after scheduled expiry to muster. | Approach restrictions during peace, early cancellation, actual wagon route and five difficulties. |
 | 17 | A tower at 510 paces granted sight only when finished. Leaving sight retained discovery. Fog suppressed the exact raid report. Map travel needs discovery and direct Assault needs live sight. | Check AI focus, audio and stale intelligence after reload. |
 | 18 | A blocked shipment stayed safe with a guard or truce. After reload an unguarded cart transferred six timber once to lord three. | Test a real gate closure and reopening with multiple carts. |
+
+### Sustained three-lord defense · 0.4.2
+
+For finding 03, ran 24,000 simulation ticks at 0.05 s on Iron Pass with three rivals, Normal difficulty, fog and Garran as lead. To keep the target alive, the fixture gave the player's hall 1,000,000 HP, added six level-three watchtowers at x = 1090, y = 1380 + 118i for i = 0…5 and set food to 20,000 and population to 14. Rewards were taken in order. Count a launch when a household first has raiders on the field and a resolution when the last one leaves. Only count strikes that reduce hall HP.
+
+| Household | Launch times in seconds | Resolved | Last strike in seconds |
+| --- | --- | ---: | ---: |
+| Lead | 117, 229 | 1 | 1199.60 |
+| Second | 144, 285, 525, 898 | 3 | 1199.85 |
+| Third | 171, 311, 521, 864 | 3 | 1199.15 |
+
+At least two forces were active for 949.7 of the 1,200 simulated seconds. Seven raids resolved. Three were still dealing damage in the last second, explaining the long active period. The artificial health pool rules out using these numbers to estimate a player's survival time. Remaining checks include the reasons for each delayed muster, leader loss and withdrawal with a blocked crossing.
+
+في اختبار مدته عشرون دقيقة من وقت المحاكاة، شنّ ثلاثة خصوم عشر غارات. انتهت سبع غارات، وظلت القوات الثلاث الأخرى تُصيب المقر حتى الثانية الأخيرة. رفعنا متانة المقر عمدًا لمراقبة الغارات، فلا تقيس هذه التجربة صعوبة اللعب الفعلية.
+
+### Android and offline recovery · 0.4.2
+
+The [Android 13 emulator test](https://github.com/osotrad/hartvale/actions/runs/51314495944) on commit `8ef77a5` switched to Arabic, deployed to Iron Pass and assigned two guards. After a forced stop, it restored Arabic, the map and both guards. The last observed time fell from 10.15 to 8.05 simulated seconds, a 2.1-second difference consistent with periodic saves. Retest on a physical device. In Chromium the 0.4.1 → 0.4.2 service worker update preserved the Arabic twin-river match, manual slot and squad offline. The web test covers a single browser origin. It cannot verify Android updates across signing keys.
+
+### Active simulation benchmark · 01
+
+The packaged 0.4.2 assets ran in headless Chromium 156 at 1280 × 800 and device scale 1. Start a classic match with two groups of 105 mixed units holding position, camera at (1450, center), zoom 1 and normal game speed. Warm up for four seconds. Sample animation frame callbacks for 60 seconds with simulation, UI and autosaves active. This fixture measures a crowded field with holding orders. Repeat with moving units and active combat on real devices.
+
+| Wall time | Frames | Mean FPS | Median interval | 95th percentile | Simulation time | Visible at finish |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 60.01 s | 1346 | 22.43 | 39.8 ms | 76.9 ms | 60.05 s | 208 / 210 |
+
+This misses the 30 FPS target in this environment. The earlier 12-interval comparison isolates renderer costs with simulation paused. Use the same fixture and device for future comparisons. Inspect frame spikes during HUD, visibility, simulation and storage updates separately before trading detail for speed.

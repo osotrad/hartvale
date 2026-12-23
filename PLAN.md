@@ -9,7 +9,7 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 [Playtest register and menu redesign](docs/PLAYTEST.md) · [Menu screens and acceptance tests](docs/PLAYTEST.md#menu-redesign)
 
-The independent 0.4.0 review changes the order of work after 0.4.1. Resolve the following issues before resuming expansion. The register tracks the evidence, owner area and retest for each finding. The first fixes are in testing. See entries 42–44 and the register for verified cases and remaining gates.
+The independent 0.4.0 review changes the order of work after 0.4.1. Resolve the following issues before resuming expansion. The register tracks the evidence, owner area and retest for each finding. The first fixes are in testing. See entries 42–48 and the register for verified cases and remaining gates.
 
 1. **Protect progress and access.** Test storage exhaustion, New Game+ doctrines and crowded mobile controls first. Measure and remove the recurring canvas filter cost in large battles.
 2. **Redesign the menus.** Begin with Title, Continue, Back, Pause and Saves. Give mode selection, briefings, doctrines, settings, construction, battle orders and honours the same navigation rules. Test real taps, keyboard navigation and Arabic reading order on every affected screen. This starts alongside step 1.
@@ -155,14 +155,7 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 
 راجعنا تقرير سبعة مختبرين وأعدنا اختبار عدد من المشكلات على الإصدار 0.4.1. أضفنا مسارًا مستقلًا لتحسين القوائم. لم تتغيّر ملفات اللعبة في هذه الخطوة.
 
-### Next field test • اختبار الميدان المقبل
-
-- March a mixed company through a gate and two bridges, turn it around, then block or destroy the gate during transit. Preserve queued orders, separate troops from carts at the opening and check recovery from a save. Record any stragglers and compare arrival times across speeds.
-- Add distinct turn, walk, charge, strike, reload and fall animations. Check facing and foot contact at normal speed on a phone. Recheck the frame budget with 200 soldiers before adding more effects.
-- Let a lord scout a supply route and organize an interception or siege escort. Test that a broken supply line changes decisions without revealing hidden enemies. Keep campaign scripting stable until battle outcomes are reviewed.
-- Before a wider Android test, provide a way to move saves between development builds and use a stable, protected release signing identity. Do not uninstall an existing build containing valuable progress. Refresh deprecated GitHub workflow actions in a separate verified tooling change.
-
-الخطوة المقبلة هي تنظيم المرور عبر البوابات مع العربات، وتحسين حركة الجندي أثناء الانعطاف والهجوم وإعادة التلقيم، وتطوير استطلاع طرق الإمداد وحراسة آلات الحصار. نختبر حفظ الأوامر والأداء عند ازدحام الميدان.
+### The Royal Court • البلاط الملكي
 
 42. Stage A, 07 and 08. Added lossless compression for large snapshots with a legacy JSON reader, a campaign storage reserve, failed-write status and retry. Fixed recovery from an unreadable current save and retained all three doctrine slots in New Game+. Briefings show the actual capped difficulty. Added doctrine descriptions in both languages. A 200-unit match across 42 simulated slots replayed identically, including queued movement and patrols. Device storage checks remain open.
 
@@ -172,8 +165,31 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 
 44. Stage A, 09 and M1–M3. Rebuilt the title, pause, settings and save screens. Added parent navigation, restored focus and scroll, labelled damaged slots and separated company orders from the minimap. Added automated checks in English and Arabic at five sizes including 640 × 360. Tested all ten command taps, closing Help, cancelling overwrite, company selection after casualties, a populated Arabic report, New Game+ and real browser storage exhaustion through Retry and reload. M5 and M6 follow-up corrected training estimates, damage bonus text, signed numbers and rival labels. Physical phone usability and native language review remain open.
 
-44. أعدنا تصميم الشاشة الرئيسية والإيقاف المؤقت والإعدادات والحفظ. يعود زر الرجوع إلى الشاشة السابقة، وتبقى أوامر الفرقة بعيدة عن الخريطة المصغرة. اختبرنا اللغتين بخمسة أحجام للشاشة واختبرنا إعادة الحفظ بعد امتلاء مساحة المتصفح.
+أعدنا تصميم الشاشة الرئيسية والإيقاف المؤقت والإعدادات والحفظ. يعود زر الرجوع إلى الشاشة السابقة، وتبقى أوامر الفرقة بعيدة عن الخريطة المصغرة. اختبرنا اللغتين بخمسة أحجام للشاشة واختبرنا إعادة الحفظ بعد امتلاء مساحة المتصفح.
 
 45. Stage B, first battle corrections. Coalition lords can launch independently. Overlapping attacks award supplies once per defeated force. Each captured estate pays one household and succession goes to the first surviving lord. Peace freezes capture, domination and wagon damage. Ceasefire checks include every hall and the restart delay applies to allies. Foundations grant no sight. Undiscovered keeps have no map shortcut or Assault, and stalled shipments can be looted. Added tests/fairness.cjs. All 24 scripted campaign paths won, including missions 15 and 20. Continue with sustained 1v3, movement near keeps during truces, the Mission 8 convoy route and siege perimeters.
 
-45. يخطّط كل خصم لغارته بشكل مستقل. تذهب عوائد الإقطاعية إلى حاكم واحد، وتتوقف السيطرة وإصابة عربة المهمة أثناء الهدنة. لا تكشف أساسات الأبراج أرض العدو، ويمكن اعتراض العربات العالقة. نجحت المسارات الآلية للمهمات الأربع والعشرين.
+يخطّط كل خصم لغارته بشكل مستقل. تذهب عوائد الإقطاعية إلى حاكم واحد، وتتوقف السيطرة وإصابة عربة المهمة أثناء الهدنة. لا تكشف أساسات الأبراج أرض العدو، ويمكن اعتراض العربات العالقة. نجحت المسارات الآلية للمهمات الأربع والعشرين.
+
+46. [Game verification](https://github.com/osotrad/hartvale/actions/runs/51314497704) and [Android 13 emulator](https://github.com/osotrad/hartvale/actions/runs/51314495944) passed on `8ef77a5`. An Arabic Iron Pass restart restored both guards at 8.05 s after a 10.15 s observation. The offline update from 0.4.1 preserved the match, manual save and squad in Chromium. A 20-minute artificial defense recorded ten launches, seven resolved and three still dealing damage in the final second. See the [playtest register](docs/PLAYTEST.md) for test conditions and remaining checks.
+
+نجح اختبار المحاكي بالعربية واستُعيد الحارسان بعد إيقاف التطبيق قسريًا. عادت المعركة إلى آخر حفظ قبل ٢٫١ ثانية من آخر قراءة. كما احتفظ تحديث المتصفح دون اتصال بالمعركة وخانة الحفظ والفرقة.
+
+47. Timed 60.01 s of active simulation with 210 units holding orders in headless Chromium 156. Recorded 22.43 FPS, median frame interval 39.8 ms and 95th percentile 76.9 ms. At the end 208 of 210 units were in view. Target remains 30 FPS on the baseline phone. Profile the spikes and retest on physical Android hardware.
+
+بلغ متوسط الأداء في المتصفح ٢٢٫٤٣ إطارًا في الثانية مع ٢١٠ جنود في المحاكاة. يبقى الهدف ٣٠ إطارًا في الثانية على هاتف أندرويد فعلي.
+
+48. [Release verification](https://github.com/osotrad/hartvale/actions/runs/51364334930) passed and [0.4.2](https://github.com/osotrad/hartvale/releases/tag/v0.4.2) is available as an Android APK, AAB and standalone HTML preview. All 34 local game files matched the signed APK and bundle. The local and automated builds have different development signatures. Keep important saves on their original installation.
+
+نشرنا النسخة التجريبية 0.4.2 لأندرويد والمتصفح. احتفظ بالتثبيت الذي يحوي تقدّمك، لأن اختلاف توقيع نسخ التطوير قد يمنع التحديث المباشر.
+
+### Next field test • اختبار الميدان المقبل
+
+- Complete the outstanding battle and menu cases in the [playtest register](docs/PLAYTEST.md). Prioritize withdrawal during truces, the Mission 8 convoy, and breach tests on all 16 siege regions and missions 10, 18 and 24. Keep phone performance and save continuity as release gates.
+
+- March a mixed company through a gate and two bridges, turn it around, then block or destroy the gate during transit. Preserve queued orders, separate troops from carts at the opening and check recovery from a save. Record any stragglers and compare arrival times across speeds.
+- Add distinct turn, walk, charge, strike, reload and fall animations. Check facing and foot contact at normal speed on a phone. Recheck the frame budget with 200 soldiers before adding more effects.
+- Let a lord scout a supply route and organize an interception or siege escort. Test that a broken supply line changes decisions without revealing hidden enemies. Keep campaign scripting stable until battle outcomes are reviewed.
+- Before a wider Android test, provide a way to move saves between development builds and use a stable, protected release signing identity. Do not uninstall an existing build containing valuable progress. Refresh deprecated GitHub workflow actions in a separate verified tooling change.
+
+الخطوة المقبلة هي تنظيم المرور عبر البوابات مع العربات، وتحسين حركة الجندي أثناء الانعطاف والهجوم وإعادة التلقيم، وتطوير استطلاع طرق الإمداد وحراسة آلات الحصار. نختبر حفظ الأوامر والأداء عند ازدحام الميدان.

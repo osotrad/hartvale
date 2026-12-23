@@ -9,6 +9,12 @@ An original single-player medieval strategy game for Android and the web. Build 
 
 ![Hartvale](game/assets/crown.webp)
 
+## The Royal Court • 0.4.2 preview
+
+Start a classic game, choose the campaign or open **Saved games** from the title screen. Pause to see the current objective and return to the same menu after checking a save. A persistent **Retry** button warns when progress has not reached storage. This build also changes coalition raids, estate payments, fog and ceasefires. [Playtest progress and remaining work](docs/PLAYTEST.md#042-validation-notes).
+
+ابدأ حرب الحدود أو حملة القصة، أو اختر **الألعاب المحفوظة** من الشاشة الرئيسية. يعرض الإيقاف المؤقت هدف المعركة. إذا ظهر زر **إعادة المحاولة**، فوفّر مساحة للحفظ قبل مغادرة اللعبة. يشمل التحديث أيضًا غارات الحلفاء وعوائد الإقطاعيات والضباب والهدنة.
+
 ## Supply lines • 0.4.1
 
 Tap the resource bar → **Supply lines** or press **L** to check losses and dispatch patrols. Raid a rival orchard in Skirmish and watch how the lord rebuilds. Classic games keep instant deliveries.
@@ -40,6 +46,8 @@ Hartvale.apk requires Android 8.0 or later with a current WebView. The APK has n
 The language switch appears on the title screen and pause menu. The device locale is the initial default. Choose Story campaign to begin the chapters. Play now starts a classic match. Each profile stores the current game, up to ten manual snapshots, three rotating checkpoints and a separate book of campaign results. The first profile reads compatible 0.2 saves without modifying their old key. Storage is local, origin specific and quota limited. Clearing app data erases it.
 
 ## Verification
+
+Use `node tests/storage.cjs` for snapshot fidelity and `node tests/fairness.cjs` for overlapping raids, estates, truces, visibility and blocked carts. After packing, `BUNDLE=1 node tests/menus.cjs` exercises touch navigation, company controls and storage recovery in a disposable Chromium profile.
 
 Run Node 22 or later from this directory. Use the Playwright and Chromium setup in the GitHub workflow. Run node tests/frontiers.cjs, node tests/march.cjs and node tests/deployment.cjs for reachability, formation crossings and mobile map orders. Run `node tests/relief.cjs` for 24 recovery cases, theft, escort orders, routing and save continuity. The script tests/story.cjs simulates a winning path through each mission. Its fixture uses Story difficulty for missions 5, 15 and 20 and Normal for the rest. It does not estimate human playtime. The emulator workflow installs a separate test APK, checks the English title, taps the language switch, selects the Iron Pass skirmish in Arabic, dispatches two guards, force-stops the process and checks that both patrols resume in Arabic. See PLAN.md for results. Hardware performance, all difficulty combinations, exhaustive balance and store readiness remain unverified.
 

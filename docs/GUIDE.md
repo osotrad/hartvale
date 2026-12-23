@@ -55,6 +55,10 @@ In Skirmish hold all three flags for one minute or eliminate every rival hall. C
 
 Start a fresh match only after saving a battle you want to revisit. Pause and select Saved games. Choose one of three profiles, ten manual slots or three automatic checkpoints. A separate current game resumes on launch. They are local to the device and edition. Clearing application data removes local progress.
 
+If a **Retry** warning appears, pause, free device space without clearing Hartvale data and tap **Retry**. Wait for the warning to disappear before closing. A slot marked **Damaged save** cannot be loaded. Try an automatic checkpoint before overwriting it. Large games saved in 0.4.2 use a format older builds cannot read.
+
+During a truce the three flags and the domination timer stay where they were. Keep troops away from every enemy hall to negotiate. Each enemy estate pays one household. Under fog, scout a keep before travelling to its last known location. **Assault** requires current sight. A cart stuck at a closed route still needs guards.
+
 On Android, give a new battle time to save. The game updates its current snapshot every four seconds during play. Android may need several more seconds to finish writing. Pause and use the Home button when leaving. Force-stopping immediately after a save may lose recent progress.
 
 # دليل هارتفيل
@@ -111,5 +115,9 @@ On Android, give a new battle time to save. The game updates its current snapsho
 في المناوشة امتلك الأعلام الثلاثة لدقيقة أو دمّر كل مقرات الخصوم. يقتضي الفتح تدمير المقرات. يسجّل البقاء عدد الموجات. تتيح المملكة الآمنة البناء بلا أعداء. تواجه في سيد الحصار قلعة محصّنة بمعدات إضافية. ادّخر في التحدي الاقتصادي 450 ذهبًا و350 طعامًا خلال 12 دقيقة. تكسب في حروب الممالك مقاطعة عند كل انتصار وتخسر آخر مقاطعة عند الهزيمة. تضيف المقاطعات موارد للمعركة القادمة. يمكنك تفعيل ضباب الحرب وعقد صفقات مع الخصم، ومنها هدنة مدفوعة خارج القتال.
 
 احفظ معركتك قبل بدء أخرى عبر الإيقاف المؤقت ثم الألعاب المحفوظة. توجد ثلاثة ملفات لكل منها عشر خانات يدوية وثلاث تلقائية وحفظ مستقل للمعركة الحالية. يخصّ الحفظ الجهاز والنسخة الحالية ويؤدي مسح بيانات التطبيق إلى حذفه.
+
+إذا ظهر زر **إعادة المحاولة** فأوقف اللعب مؤقتًا ووفّر مساحة على الجهاز من دون مسح بيانات هارتفيل ثم اضغط الزر. انتظر حتى يختفي التنبيه قبل الإغلاق. إذا ظهرت عبارة **حفظ تالف** فجرّب نقطة استعادة تلقائية قبل استبدال الخانة. لا تقرأ الإصدارات القديمة ملفات اللعب الكبيرة التي ضُغطت في إصدار 0.4.2.
+
+تتجمّد حالة الأعلام ومؤقّت السيطرة خلال الهدنة. أبعد جنودك عن كل مقرات الخصوم للتفاوض. تدفع الإقطاعية عائدها لحاكم واحد. في الضباب يجب استطلاع المقر قبل الانتقال إلى آخر موقع معروف له، ويتطلّب الاقتحام رؤية المقر حاليًا. احرس العربات العالقة أيضًا.
 
 على أندرويد، امنح اللعبة وقتًا لحفظ المعركة الجديدة. تُحدّث اللعبة الحفظ الحالي كل أربع ثوانٍ أثناء اللعب، وقد يستغرق إتمام الكتابة بضع ثوانٍ إضافية. عند المغادرة، أوقف اللعب مؤقتًا ثم انتقل إلى الشاشة الرئيسية للهاتف. قد تفقد آخر تقدّم إذا أوقفت التطبيق قسريًا فور الحفظ.
