@@ -123,24 +123,25 @@ function planAlly(g,id){
  const h=g.side(id),home=g.seat(id)
  if(!home||g.t<h.think)return
  h.think=g.t+[9,7,5,4,3][g.difficulty]
+ const recovering=manageSupplies(g,id)
  const plan=[14,3,7,8,1,14,2,9,4,5,6,10,1,11,8,30]
  const roster=g.b.filter(b=>b.red===id)
  let have=k=>roster.filter(b=>b.k===k).length
  let k=have(2)?plan.find((k,i)=>have(k)<=plan.slice(0,i).filter(z=>z===k).length):2
- if(k&&g.can(costs[k],id))for(let i=0;i<55;i++){
+ if(!recovering&&k&&g.can(costs[k],id))for(let i=0;i<55;i++){
   let r=165+35*Math.sqrt(i*1.6),a=i*2.4
   if(g.build(k,{x:home.x+Math.cos(a)*r,y:home.y+Math.sin(a)*r},null,id))break
  }
- let reserve=g.u.filter(u=>u.red===id&&!u.raid)
- if(h.queue.length<2&&g.count(8,id)&&(!k||h.stock[0]>32||reserve.length<6)){
+ let reserve=g.u.filter(u=>u.red===id&&!u.raid&&!(u.escortUntil>g.t))
+ if(!recovering&&h.queue.length<2&&g.count(8,id)&&(!k||h.stock[0]>32||reserve.length<6)){
   if(g.train(rivalDrafts[h.lord][h.draft%5],id)||g.train(0,id))h.draft++
  }
- if(home.lv<3&&h.stock[0]>100)g.upgrade(home)
+ if(!recovering&&home.lv<3&&h.stock[0]>100)g.upgrade(home)
  if(g.truce>g.t)return
- let threat=g.soldiers.find(u=>dist(home,u)<500)
+ let threat=g.soldiers.find(u=>(!g.config.fog||u.exposed)&&dist(home,u)<500)
  if(threat){
   for(let u of reserve)g.issue(u,{x:threat.x,y:threat.y,cmd:'advance'})
- }else if(g.t>=h.next&&reserve.length>=4){
+ }else if(!recovering&&g.t>=h.next&&reserve.length>=4){
   for(let u of reserve.slice(0,Math.ceil(reserve.length*.75))){
    g.sendRaid(u,id===2?0:2)
   }

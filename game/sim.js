@@ -85,8 +85,13 @@ class Realm{
  staff(){
   for(let red of this.factions()){
    let h=this.side(red),n=h.stock[6]
-   for(let b of this.b)if(b.red===red){
-    b.active=b.hp>0&&!b.left&&!b.off&&n>=labor[b.k]
+   const priority=k=>k===14?0:k===2?1:k===7?2:3
+   const jobs=h.relief?this.b.filter(b=>b.red===red).sort((a,b)=>priority(a.k)-priority(b.k)):this.b
+   for(let b of jobs)if(b.red===red){
+    const reserve=h.relief&&h.stock[1]<30&&[10,23,35].includes(b.k)
+    const was=b.active
+    b.active=b.hp>0&&!b.left&&!b.off&&!reserve&&n>=labor[b.k]
+    if(was!==b.active&&[25,26,45].includes(b.k))this.rev++
     if(b.active)n-=labor[b.k]
    }
    h.busy=h.stock[6]-n
@@ -158,6 +163,7 @@ class Realm{
   return false
  }
  issue(u,job,append=false){
+  if(u.supplyPost)delete u.supplyPost
   if(append)u.patrol=null
   if(append&&u.cmd!=='guard'&&u.cmd!=='hold'){
    if(u.jobs.length<16)u.jobs.push(job)
@@ -253,7 +259,8 @@ class Realm{
  }
  think(){
   let h=this.enemy,s=h.stock,home=this.foe
-  let roster=this.b.filter(b=>b.red===true),reserve=this.u.filter(u=>u.red===true&&!u.raid&&!u.scout)
+  const recovering=manageSupplies(this,true)
+  let roster=this.b.filter(b=>b.red===true),reserve=this.u.filter(u=>u.red===true&&!u.raid&&!u.scout&&!(u.escortUntil>this.t))
   let have=k=>roster.filter(b=>b.k===k).length
   let threat=this.soldiers.filter(u=>(!this.config?.fog||u.exposed)&&dist(u,home)<620).sort((a,b)=>dist(a,home)-dist(b,home))[0]
   let plan=[14,3,7,8,14,1,2,9,4,5,6,10,1,11,8,9,15,7,3,1,9,8,9,7]
@@ -262,40 +269,42 @@ class Realm{
   let k=plan.find((v,i)=>have(v)<=plan.slice(0,i).filter(a=>a===v).length)
   if(!have(2))k=2
   if(!s[3]&&have(14)<4)k=14
-  h.ration=s[3]<18?0:1;h.tax=h.loyalty>83&&s[0]<55?2:1
-  let hasMarket=this.count(7,true)
-  if(hasMarket&&s[3]>135){s[3]-=10;s[0]+=5}
-  if(hasMarket&&s[1]>145){s[1]-=10;s[0]+=8}
-  if(hasMarket&&s[2]>95){s[2]-=10;s[0]+=13}
-  if(hasMarket&&s[1]<25&&s[0]>70){s[0]-=14;s[1]+=10}
-  if(home.lv<3&&s[0]>75&&s[2]<56&&hasMarket){s[0]-=22;s[2]+=10}
-  if(k!=null&&this.can(costs[k],true)){
-   let sites={14:[[150,190],[-80,265]],3:[[223,-327]],7:[[-156,-150]],8:[[-267,112]],9:[[-378,-94],[-392,173],[-200,355]],15:[[-355,39]],2:[[305,-89]],1:[[23,-216]],4:[[319,240]],5:[[261,127]],6:[[139,310]],10:[[-240,-246]],11:[[95,-165]]}
-   let options=sites[k]||[]
-   for(let i=0;i<55;i++)options.push([Math.cos(i*2.4)*Math.sqrt(i+8)*69,Math.sin(i*2.4)*Math.sqrt(i+8)*63])
-   let land=this.estates.find(e=>e.owner===-1)
-   if(land&&k===9&&have(9)>0)options.unshift([land.x+141-home.x,land.y-home.y])
-   for(let [dx,dy] of options)if(this.build(k,{x:home.x+dx,y:home.y+dy},null,true)){
-    this.record('Building '+names[k].toLowerCase());break
+  if(!recovering){
+   h.ration=s[3]<18?0:1;h.tax=h.loyalty>83&&s[0]<55?2:1
+   let hasMarket=this.count(7,true)
+   if(hasMarket&&s[3]>135){s[3]-=10;s[0]+=marketSell[3]}
+   if(hasMarket&&s[1]>145){s[1]-=10;s[0]+=marketSell[1]}
+   if(hasMarket&&s[2]>95){s[2]-=10;s[0]+=marketSell[2]}
+   if(hasMarket&&s[1]<25&&s[0]>70){s[0]-=marketBuy[1];s[1]+=10}
+   if(home.lv<3&&s[0]>75&&s[2]<56&&hasMarket){s[0]-=marketBuy[2];s[2]+=10}
+   if(k!=null&&this.can(costs[k],true)){
+    let sites={14:[[150,190],[-80,265]],3:[[223,-327]],7:[[-156,-150]],8:[[-267,112]],9:[[-378,-94],[-392,173],[-200,355]],15:[[-355,39]],2:[[305,-89]],1:[[23,-216]],4:[[319,240]],5:[[261,127]],6:[[139,310]],10:[[-240,-246]],11:[[95,-165]]}
+    let options=sites[k]||[]
+    for(let i=0;i<55;i++)options.push([Math.cos(i*2.4)*Math.sqrt(i+8)*69,Math.sin(i*2.4)*Math.sqrt(i+8)*63])
+    let land=this.estates.find(e=>e.owner===-1)
+    if(land&&k===9&&have(9)>0)options.unshift([land.x+141-home.x,land.y-home.y])
+    for(let [dx,dy] of options)if(this.build(k,{x:home.x+dx,y:home.y+dy},null,true)){
+     this.record('Building '+names[k].toLowerCase());break
+    }
    }
-  }
-  if(this.count(8,true)&&h.queue.length<2&&(this.t<78||home.lv>1||s[0]>60||threat)){
-   let kind=this.config?rivalDrafts[this.lord][this.draft%5]:this.draft%5===4&&this.count(10,true)?2:this.draft%2
-   if(this.train(kind,true)||this.train(0,true))this.draft++
-  }
-  if(!threat&&home.hp<home.max-60&&s[2]>36){s[2]-=5;home.hp=Math.min(home.max,home.hp+80)}
-  if(this.t>100&&home.lv<3&&!(this.config?.mission&&this.difficulty===0)&&this.upgrade(home))this.record('Raised a '+ranks[home.lv-1].toLowerCase())
-  if(home.lv===3&&this.t>162&&s[1]>42&&s[2]>27&&s[7]>12){
-   let tower=roster.find(b=>b.k===9&&b.lv<3&&!b.left)
-   if(tower)this.upgrade(tower)
-  }
-  if(this.count(9,true)>=2&&have(15)&&s[2]>28&&have(16)<2){
-   let y=have(16)?1:-1
-   this.build(16,{x:home.x-367,y:home.y+40+y*205},{x:home.x-356,y:home.y+40+y*50},true)
+   if(this.count(8,true)&&h.queue.length<2&&(this.t<78||home.lv>1||s[0]>60||threat)){
+    let kind=this.config?rivalDrafts[this.lord][this.draft%5]:this.draft%5===4&&this.count(10,true)?2:this.draft%2
+    if(this.train(kind,true)||this.train(0,true))this.draft++
+   }
+   if(!threat&&home.hp<home.max-60&&s[2]>36){s[2]-=5;home.hp=Math.min(home.max,home.hp+80)}
+   if(this.t>100&&home.lv<3&&!(this.config?.mission&&this.difficulty===0)&&this.upgrade(home))this.record('Raised a '+ranks[home.lv-1].toLowerCase())
+   if(home.lv===3&&this.t>162&&s[1]>42&&s[2]>27&&s[7]>12){
+    let tower=roster.find(b=>b.k===9&&b.lv<3&&!b.left)
+    if(tower)this.upgrade(tower)
+   }
+   if(this.count(9,true)>=2&&have(15)&&s[2]>28&&have(16)<2){
+    let y=have(16)?1:-1
+    this.build(16,{x:home.x-367,y:home.y+40+y*205},{x:home.x-356,y:home.y+40+y*50},true)
+   }
   }
   if(threat){
    for(let u of reserve)if(dist(u,threat)>145)this.issue(u,{x:threat.x,y:threat.y,cmd:'advance'})
-  }else if(this.t>=this.scout&&reserve.length>=4){
+  }else if(!recovering&&this.t>=this.scout&&reserve.length>=4){
    let i=this.estates.findIndex(e=>e.owner!==-1)
    if(i>=0){
     let e=this.estates[i]
@@ -306,7 +315,7 @@ class Realm{
    }
    this.scout=this.t+115
   }
-  if(!this.raid&&this.t>=this.next&&!(this.truce>this.t)){
+  if(!recovering&&!this.raid&&this.t>=this.next&&!(this.truce>this.t)){
    if(reserve.length>=2){
     let n=Math.min(reserve.length,6+this.wave*4+(this.mode===1?4:0))
     let siege=reserve.filter(u=>u.kind===2).slice(0,Math.floor((1+this.wave)/2))
@@ -371,6 +380,7 @@ class Realm{
   if(b.hp<=0){
    this.effect('dust',target,.65)
    if(b.red&&b.kind!=null){this.kills++;this.stock[0]+=3}
+   if([2,6,14].includes(b.k))supplyAlarm(this,b.red,b,b.k===2?1:3)
    if(b.k===0)this.end='Fallen'
    if(b.k===12&&!this.b.some(o=>o!==b&&o.k===12&&o.hp>0)){
     if(!this.config||this.goal==='endless')this.end='Victory'
@@ -563,7 +573,7 @@ class Realm{
   if(this.allies)for(let id of Object.keys(this.allies))planAlly(this,+id)
   if(this.seat(true)&&this.t>=this.thinkAt){this.thinkAt=this.t+(this.config?[8,6,4,3,2][this.difficulty]:(this.mode===1?3:5));this.think()}
   this.capture(dt);this.fight(dt)
-  if(Math.floor(prev)!==Math.floor(this.t))support(this)
+  if(Math.floor(prev)!==Math.floor(this.t)){support(this);refreshPatrols(this)}
   if(this.config)checkBattle(this,dt)
   for(let f of this.fx)f.life-=dt
   this.fx=this.fx.filter(f=>f.life>0)

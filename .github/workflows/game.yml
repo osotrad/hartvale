@@ -22,6 +22,7 @@ jobs:
           node tests/campaign.cjs
           node tests/frontiers.cjs
           node tests/march.cjs
+          node tests/relief.cjs
           node tests/blackwater.cjs
           node tests/story.cjs
           node pack.cjs

@@ -140,7 +140,7 @@ function show(d){
     para('Attack move engages targets along the way. Hold blocks pursuit. A direct attack focuses on a single target.')
  }else if(d==='trade'){
   title='Market'
-  body=g.count(7)?[1,2,3,4,5].map((i,j)=>lineRow(row(icon(i,38),resources[i]+' · '+s[i]),row(btn('Buy 10 · '+[14,22,9,6,35][j]+' gold','buy:'+i),btn('Sell 10 · '+[8,13,5,3,22][j]+' gold','sell:'+i)))).join('')+para('Treasury · '+s[0]+' gold'):
+  body=g.count(7)?[1,2,3,4,5].map((i,j)=>lineRow(row(icon(i,38),resources[i]+' · '+s[i]),row(btn('Buy 10 · '+marketBuy[i]+' gold','buy:'+i),btn('Sell 10 · '+marketSell[i]+' gold','sell:'+i)))).join('')+para('Treasury · '+s[0]+' gold'):
    row(icon(7,123,'village'))+para('A staffed market lets you buy and sell supplies for gold.')+actions(btn('Place market','pick:7','primary'),price(costs[7]))
  }else if(d==='council'){
   title='Royal council'
@@ -277,7 +277,7 @@ function action(a){
  if(act==='refund'){if(g.queue.length)g.earn(trainCost[g.queue.pop().kind]);show('army');return}
  if(act==='train'){if(g.train(i)){show('army');notice(troopNames[i]+' added to training')}else announce();return}
  if(act==='buy'||act==='sell'){
-  let amt=[0,14,22,9,6,35][i],val=[0,8,13,5,3,22][i]
+  let amt=marketBuy[i],val=marketSell[i]
   let c=Array(6).fill(0);c[i]=10
   if(act==='buy'){if(g.spend([amt]))g.earn(c)}else if(g.spend(c))g.earn([val])
   show('trade');return
