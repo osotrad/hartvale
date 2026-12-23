@@ -67,9 +67,13 @@ public final class DeviceTest extends Instrumentation {
                 tap("#panel [data-a=language]");
                 expect("arabic && document.documentElement.dir==='rtl' && $('panel').innerText.includes('العب الآن')");
                 tap("#panel [data-a=close]");
-                expect("!dialog && g.started && g.t>0 && g.soldiers.length===3 && localStorage.getItem(profileKey()+'current')");
+                expect("!dialog && g.started && g.t>0 && g.soldiers.length===3");
+                // The title tap saves at t=0. Require a later autosave and let
+                // Android WebView commit its asynchronous DOM storage writes.
+                expect("JSON.parse(localStorage.getItem(profileKey()+'current'))?.t > 0");
+                SystemClock.sleep(8000);
             } else {
-                expect("dialog==='menu' && g.started && arabic && $('panel').innerText.includes('متابعة')");
+                expect("dialog==='menu' && g.started && g.t>0 && arabic && $('panel').innerText.includes('متابعة')");
                 tap("#panel .primary[data-a=close]");
                 expect("!dialog && g.started && g.t>0 && g.soldiers.length===3");
             }
