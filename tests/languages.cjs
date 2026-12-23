@@ -18,6 +18,15 @@ const assert=require('node:assert/strict')
  await tap('story');await shot('chapters-ar')
  await tap('mission:1');await shot('brief-ar');await tap('deploy')
  await shot('match-ar')
+ await page.keyboard.press('Control+a')
+ await tap('filter:1')
+ assert(await val('chosen().length>0&&chosen().every(u=>u.kind===1)'))
+ assert.equal(await val('document.querySelector("[data-a=retreat]").ariaLabel'),'الانسحاب إلى القلعة')
+ assert(!/[a-z]{2,}/i.test(await val('$("squad").innerText')))
+ await shot('company-ar')
+ await tap('filter:-1')
+ assert(await val('picked.size===g.soldiers.length'))
+ await tap('clear')
  await tap('build');await tap('tab:3');await shot('guild-ar')
  let missing=await val(`(()=>{
   let log=[]
@@ -59,6 +68,18 @@ const assert=require('node:assert/strict')
  await val("g.hit(g.soldiers[0],g.foe,5000,0,1)")
  await page.waitForFunction(()=>dialog==='end')
  assert.deepEqual(await val('book.land'),[9])
+ // A complete roster must scroll in both directions without changing membership.
+ await val('changeRealm(new Realm(3));for(let k=2;k<types.length;k++)g.unit(k,900+k*24,1180);selectUnits(g.soldiers)')
+ for(let ar of [false,true]){
+  if(ar){await tap('menu');await tap('language');await tap('close')}
+  assert(await val('document.querySelectorAll(".ranks button").length===types.length'))
+  await tap('filter:22')
+  assert(await val('picked.size===1&&chosen()[0].kind===22'))
+  await tap('filter:-1')
+  assert(await val('picked.size===g.soldiers.length'))
+ }
+ await val('g.unit(0,1050,1300);filterCompany(0)')
+ assert(await val('picked.size===2'))
  assert.deepEqual(err,[]);assert.deepEqual(missing,[])
  console.log('Both languages, campaign victory, profile isolation, manual save, progression and province capture passed')
  }finally{await browser.close()}

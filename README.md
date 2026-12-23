@@ -9,7 +9,11 @@ An original single-player medieval strategy game for Android and the web. Build 
 
 ![Hartvale](game/assets/crown.webp)
 
-## Campaign preview 0.3.0
+## Campaign preview 0.3.1
+
+Select several troop types and tap a name below the orders to command that type alone. Choose **All** to restore your selection. The bracket keys cycle types.
+
+حدّد أكثر من نوع من الجنود والمس اسم النوع أسفل الأوامر لقيادته وحده. اضغط **الكل** لاستعادة التحديد.
 
 - 24 scenarios in five chapters, 72 stars, choices in missions 9 and 19, three possible endings, doctrines and New Game Plus.
 - Eight modes including Story, Skirmish, Conquest, Survival, Peaceful Kingdom, Siege Master, Economic Challenge and Kingdom Wars. Classic rules available from More modes.

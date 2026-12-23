@@ -191,6 +191,7 @@ function show(d){
    '<h3>Touch</h3>'+para('Drag to pan. Pinch to zoom. Tap a soldier to select, double tap for its type, or hold and drag a box. Tap ground to march or an enemy to attack. Shift adds troops and queues orders. Tap a numbered + to save a squad, hold to replace it. Tap the minimap to travel.')+
    '<h3>Mouse & keyboard</h3>'+para('Left drag selects. Right click moves or attacks. Shift queues moves or adds soldiers. Drag with the middle or right button to pan. Use WASD or arrows and the wheel. Ctrl + 1–9 saves a squad. Press its number to recall. Ctrl + A selects all.')+
    para('Q attack move · T patrol · F formation · X stop · H hold · Space center · Home hall · P pause · B build · R recruit')+
+   para(L('Tap a troop type below the orders to command only those soldiers. All restores your selection. Use [ and ] to cycle types on a keyboard.','المس نوعًا من القوات أسفل الأوامر لقيادته وحده. اختر «الكل» لاستعادة التحديد الأصلي. استخدم مفتاحي القوسين المربّعين للتنقل بين الأنواع.'))+
    para(L('Use ↔ then drag a front line, or right-drag with troops selected. Reverse the drag to face the opposite way. ↩ retreats. Order archers to a friendly wall, tower or gate to garrison it.','اضغط ↔ واسحب خط الجبهة أو اسحب بزر الفأرة الأيمن بعد تحديد الجنود. اعكس اتجاه السحب لتغيير وجهتهم. زر ↩ للانسحاب. أرسل الرماة إلى سور أو برج أو بوابة لحراستها.'))+
    actions(btn('Estates','estates'),btn('Return to field','close','primary'))
  }else if(d==='classic'){
@@ -224,6 +225,7 @@ function action(a){
   drawDock();hud();render();show(dialog);return
  }
  if(hallAction(act,i))return
+ if(act==='filter'){filterCompany(i);return}
  if(act==='page'){recruitPage=i;show(dialog);return}
  if(act==='army'||act==='orders')recruitPage=0
  if(controls(act))return

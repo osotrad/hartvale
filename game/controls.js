@@ -1,6 +1,18 @@
 'use strict'
 let picked=new Set(),box=null,boxTool=false,formation=0,advance=false,additive=false,queuing=false
 let patrol=false,deployLine=false,linePreview=null
+// A filter only changes command recipients. Preserve the original selection,
+// without overwriting a saved group or admitting fresh recruits.
+let companyIds=new Set(),activeKind=-1
+function company(){return g.soldiers.filter(u=>companyIds.has(u.id))}
+function filterCompany(kind){
+ let members=company().filter(u=>kind===-1||u.kind===kind)
+ if(!members.length)return
+ activeKind=kind
+ picked=new Set(members.map(u=>u.id))
+ deployLine=advance=patrol=false;linePreview=null
+ updateSquad()
+}
 function dragOrder(v,x,y){
  let a=point(v.sx,v.sy),b=point(x,y)
  return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,width:clamp(Math.round(dist(a,b)/32)+1,1,picked.size),angle:Math.atan2(b.y-a.y,b.x-a.x)-Math.PI/2}
@@ -28,7 +40,8 @@ function selectUnits(units,add=false){
   if(add&&units.length===1&&next.has(u.id))next.delete(u.id)
   else next.add(u.id)
  }
- picked=next;deployLine=false;linePreview=null;boxTool=false;advance=false;patrol=false
+ picked=next;companyIds=new Set(next);activeKind=-1
+ deployLine=false;linePreview=null;boxTool=false;advance=false;patrol=false
  if(!picked.size){additive=false;queuing=false}
  if(mode)cancel()
  updateSquad()
@@ -41,14 +54,33 @@ function updateSquad(){
  document.querySelector('[data-a=select]').classList.toggle('active',boxTool)
  el.hidden=!on;updateTeams()
  if(!on)return
- let counts=troopNames.map((_,k)=>us.filter(u=>u.kind===k).length)
- let button=(t,a,on=false)=>'<button data-a="'+a+'" class="'+(on?'lit':'')+'">'+t+'</button>'
+ let members=company(),counts=troopNames.map(()=>0)
+ for(let u of members)counts[u.kind]++
+ const labels={
+  center:L('Center on selection','توسيط الكاميرا على القوات المحددة'),
+  face:L('Draw front rank','رسم الصف الأمامي'),
+  retreat:L('Retreat to the keep','الانسحاب إلى القلعة'),
+  clear:L('Clear selection','إلغاء التحديد')
+ }
+ let button=(t,a,on=false)=>{
+  let label=labels[a],attrs=label?' title="'+label+'" aria-label="'+label+'"':''
+  if(['advance','hold','patrol','shift','face'].includes(a))attrs+=' aria-pressed="'+on+'"'
+  return '<button data-a="'+a+'" class="'+(on?'lit':'')+'"'+attrs+'>'+t+'</button>'
+ }
  let content=button(icon(13,32)+us.length,'center')+
   button(formations[formation],'form')+button('Attack move','advance',advance)+button('Hold','hold',us.every(u=>u.cmd==='hold'))+
   button('Patrol','patrol',patrol)+button('Stop','stop')+button('Shift','shift',queuing)+button('↔','face',deployLine)+button('↩','retreat')+button('×','clear')
- content+='<small>'+counts.map((v,i)=>v?v+' '+(['swords','bows','siege'][i]||tr(troopNames[i])):'').filter(Boolean).join(' · ')+
- (patrol?' &nbsp; | &nbsp; Choose patrol end':queuing?' &nbsp; | &nbsp; Queue orders':advance?' &nbsp; | &nbsp; Choose attack path':' &nbsp; | &nbsp; Tap ground to march')+'</small>'
- if(el.dataset.state!==content){el.innerHTML=content;el.dataset.state=content;localize(el)}
+ let filter=(i,name,count)=>'<button data-a="filter:'+i+'" aria-pressed="'+(activeKind===i)+'">'+name+' <b>'+count+'</b></button>'
+ let mixed=counts.filter(Boolean).length>1
+ if(mixed)content+='<div class="roster">'+filter(-1,L('All','الكل'),members.length)+'<div class="ranks">'+
+  counts.map((n,i)=>n?filter(i,tr(troopNames[i]),n):'').join('')+'</div></div>'
+ let hint=deployLine?L('Drag to set facing','اسحب لتحديد الاتجاه'):patrol?'Choose patrol end':advance?'Choose attack path':queuing?'Queue orders':''
+ if(!mixed)content+='<small>'+tr(troopNames[us[0].kind])+' · '+(hint||'Tap ground to march')+'</small>'
+ if(el.dataset.state!==content){
+  let offset=el.querySelector('.ranks')?.scrollLeft||0
+  el.innerHTML=content;el.dataset.state=content;localize(el)
+  if(mixed)el.querySelector('.ranks').scrollLeft=offset
+ }
 }
 function centerOn(p){if(p){cam.x=p.x;cam.y=p.y;constrain();chart($('mini'),true)}}
 function focusGroup(){
@@ -60,9 +92,9 @@ function controls(a){
   case 'select':if(mode)cancel();boxTool=!boxTool;notice(boxTool?'Drag around your soldiers':'Drag to pan');break
   case 'center':focusGroup();break
   case 'form':formation=(formation+1)%formations.length;notice(formations[formation]+' on next march');break
-  case 'advance':advance=!advance;patrol=false;break
-  case 'patrol':patrol=!patrol;advance=false;break
-  case 'shift':queuing=additive=!queuing;break
+  case 'advance':advance=!advance;patrol=false;if(advance)notice('Choose attack path');break
+  case 'patrol':patrol=!patrol;advance=false;if(patrol)notice('Choose patrol end');break
+  case 'shift':queuing=additive=!queuing;if(queuing)notice('Queue orders');break
   case 'face':deployLine=!deployLine;notice(L('Drag the front rank across open ground','اسحب الصف الأمامي فوق أرض خالية'));break
   case 'retreat':g.order(chosen(),{x:g.keep.x+145,y:g.keep.y},'move',1);break
   case 'clear':selectUnits([]);break
@@ -229,6 +261,13 @@ function bindInput(){
   if(dialog)return
   keys.add(e.code)
   if(e.repeat)return
+  if(picked.size&&!e.ctrlKey&&!e.metaKey&&['BracketLeft','BracketRight'].includes(e.code)){
+   let kinds=[-1,...new Set(company().map(u=>u.kind).sort((a,b)=>a-b))]
+   let i=kinds.indexOf(activeKind)+(e.code==='BracketRight'?1:-1)
+   filterCompany(kinds[(i+kinds.length)%kinds.length])
+   $('squad').querySelector('.ranks [aria-pressed=true]')?.scrollIntoView({inline:'nearest',block:'nearest'})
+   return
+  }
   let n=e.key
   if(/^[1-9]$/.test(n)){
    e.preventDefault()

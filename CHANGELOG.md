@@ -1,5 +1,11 @@
 # Hartvale releases
 
+## 0.3.1 • Company orders
+
+Tap a troop type to give it separate orders, then choose **All** to regroup your selection. The bracket keys cycle through the same options. The troop list scrolls horizontally in either language. Icon-only command buttons have English and Arabic labels.
+
+المس نوعًا من القوات لإعطائه أوامر منفصلة، ثم اختر **الكل** لاستعادة التحديد. تنقّل بين الأنواع بمفتاحي القوسين المربّعين أو مرّر قائمة القوات أفقيًا. أضفنا تسميات باللغتين لأزرار الأوامر التي تعرض رموزًا فقط.
+
 ## 0.3.0 • Wars of the Broken Crown
 
 [Private prerelease](https://github.com/osotrad/hartvale/releases/tag/v0.3.0) · [Guide in English and Arabic](docs/GUIDE.md)

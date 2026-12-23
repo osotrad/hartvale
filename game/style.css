@@ -188,7 +188,17 @@ html[dir=rtl] body :is(h1,h2,h3,#brand,#dock button,.action,#task strong,#raid s
 @media (orientation:portrait){.choices.provinces{grid-template-columns:repeat(2,1fr)}#task{max-width:52vw}}
 #squad button{padding-inline:7rem}
 @media(max-aspect-ratio:1.6){#squad{max-width:92vw;white-space:normal}}
+#squad .roster{display:flex;align-items:center;justify-content:center;gap:5rem;border-top:1rem solid #c49c6066;padding-top:5rem;width:min(610rem,84vw);margin:auto}
+#squad .ranks{display:flex;gap:5rem;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#be975d #0b1420;overscroll-behavior-x:contain}
+#squad .roster button{font:17rem Georgia,serif;flex:none;height:47rem;white-space:nowrap;border:1rem solid #876e49;background:linear-gradient(#263749,#132231);border-radius:4rem;padding-inline:14rem}
+#squad .roster button[aria-pressed=true]{background:linear-gradient(#296294,#193e61);border-color:#ffda86;box-shadow:inset 0 -3rem #e4b968}
+#squad .roster b{color:var(--gold);margin-inline-start:5rem}
 .vista.chapter{height:auto;aspect-ratio:7.7;background:linear-gradient(transparent 38%,#030d1cea),url(assets/chapters.webp) center var(--band) / 100% 560%;border-radius:4rem;padding:6rem}
 .vista.chapter strong{color:#fff3c6;font:19rem var(--font);text-shadow:0 2rem 3rem #000}
 .vista.chapter:lang(ar) strong{font:21rem naskh!important}
 @media(max-width:600px){.vista.chapter{height:94rem;aspect-ratio:auto}}
+@media(orientation:landscape) and (max-height:540px){
+ #squad{padding-block:3rem;bottom:9rem}
+ #squad .roster{padding-top:1rem}
+ #squad>button{height:52rem}
+}
