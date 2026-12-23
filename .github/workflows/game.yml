@@ -20,6 +20,7 @@ jobs:
           mkdir -p work
           node tests/simulation.cjs
           node tests/campaign.cjs
+          node tests/frontiers.cjs
           node tests/blackwater.cjs
           node tests/story.cjs
           node pack.cjs
@@ -28,6 +29,7 @@ jobs:
           echo "CHROMIUM=$(node -p "require('playwright').chromium.executablePath()")" >> "$GITHUB_ENV"
       - run: BUNDLE=1 node tests/play.cjs
       - run: BUNDLE=1 node tests/languages.cjs
+      - run: BUNDLE=1 node tests/deployment.cjs
       - run: |
           python3 -m http.server 3000 --directory dist/site &
           sleep 1

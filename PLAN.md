@@ -97,3 +97,11 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 26. [Android 13 run 51255434277](https://github.com/osotrad/hartvale/actions/runs/51255434277) passed on the 600 × 1280 emulator in landscape. Verified the English title, a touch switch to Arabic with RTL layout, a touch launch into live gameplay, a positive-time autosave, force-stop, Arabic Resume and live play with the three original troops. The test allows eight seconds for WebView storage to settle. It does not guarantee recovery from immediate termination or establish frame rate on hardware. The game files are unchanged from v0.3.1.
 
 نجح اختبار أندرويد 13 على المحاكي. بدّلنا اللغة من الإنجليزية إلى العربية وبدأنا معركة باللمس. بعد الحفظ التلقائي وإيقاف التطبيق قسريًا، استأنفنا المعركة بالعربية مع الجنود الثلاثة. ما زال قياس الأداء على هواتف فعلية مطلوبًا.
+
+## Version 0.4 • The frontiers / التخوم
+
+27. Replaced fixed valley geometry for new non-story games with four layouts across 16 regions. The high frontier has three ridge passes and 89% more area than the old valley. Coastal maps have an impassable inlet. Twin rivers enclose three island estates and use six bridges. Campaign, classic matches and saves without a layout field retain their original geography. Adapted fog, camera, minimap, route grids, allied seats, raids and the cart network. The 48 deployment configurations passed 1,260 reachability checks. All 640 idle-player trials mustered an AI army and defeated the idle hall.
+
+28. Added an English and Arabic deployment survey with resources, crossings, landmarks and starting halls. The survey runs separately from the live world. Added layout groups to the battlefield picker and defaulted new skirmishes to King’s Reach. Chromium mobile tests passed in English and Arabic, including four households, fog, a cold restart and loading a coastal save from the island. These are four rule-based layouts. The 16 handcrafted map target remains open.
+
+تضمّ المعارك خارج القصة أربع بيئات جغرافية. تعرض خريطة ما قبل المعركة مواقع المقرّات والإقطاعيات والجسور. احتفظت ملفات الحفظ القديمة وشخصيات الحملة بخرائطها الأصلية.

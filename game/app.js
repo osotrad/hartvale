@@ -55,9 +55,9 @@ function chart(el,mini){
   ctx.fillStyle=e.owner===1?'#72bcff':e.owner<0?'#fc6142':'#ffdc77'
   ctx.beginPath();ctx.arc(e.x,e.y,mini?65:43,0,Math.PI*2);ctx.fill()
   if(!mini){
-   ctx.fillStyle='#112031df';ctx.fillRect(e.x-400,e.y-191,800,124)
-   ctx.font='bold 88px '+L('Georgia','naskh');ctx.textAlign='center';ctx.fillStyle='#ffecbf'
-   ctx.fillText(tr(estateNames[i]),e.x,e.y-101)
+   ctx.fillStyle='#112031df';ctx.fillRect(e.x-MW*.093,e.y-MW*.044,MW*.186,MW*.029)
+   ctx.font="bold "+Math.round(MW*.021)+"px "+L('Georgia','naskh');ctx.textAlign='center';ctx.fillStyle='#ffecbf'
+   ctx.fillText(tr(estateNames[i]),e.x,e.y-MW*.023)
   }
  }
  for(let o of [...g.b,...g.u]){
@@ -96,6 +96,7 @@ const fixCost=b=>[0,0,Math.ceil((b.max-b.hp)/16)]
 function show(d){
  let s=g.stock,body='',title='',b=selection,close=true
  $('panel').classList.toggle('construction',d==='build')
+ $('panel').classList.toggle('deployment',d==='setup'||d==='maps')
  let same=dialog===d,scroll=same?$('panel').scrollTop:0
  dialog=d
  $('overlay').classList.toggle('titlepage',d==='title')
@@ -211,6 +212,10 @@ function show(d){
  $('panel').innerHTML='<header><h1>'+title+'</h1>'+(close?'<button aria-label="Close" data-a="close">×</button>':'')+'</header>'+body
  localize($('panel'))
  $('panel').scrollTop=scroll
+ if(d==='setup'){
+  let rivals=[0,1].includes(setup.mode)?setup.rivals:1
+  survey($('survey'),geography(setup.map,rivals,layouts[setup.map]),[3,5].includes(setup.mode)?0:rivals)
+ }
  if(d==='world')chart($('overview'),false)
 }
 function languageButton(){return btn(arabic?'English':'العربية','language','lang')}
@@ -296,11 +301,11 @@ function action(a){
   if(!g.soldiers.length){notice('Train troops first');return}
   let t=act==='strike'?b:act==='assault'?g.foe:null
   closePanel();selectUnits(g.soldiers)
-  g.order(chosen(),t||{x:931,y:1300},t?'advance':'move',formation,false,t?.id);return
+  g.order(chosen(),t||{x:g.keep.x+171,y:g.keep.y+20},t?'advance':'move',formation,false,t?.id);return
  }
  show(act)
 }
-function resetView(){Object.assign(cam,{x:804,y:1280,z:1});constrain()}
+function resetView(){Object.assign(cam,{x:804,y:center,z:1});constrain()}
 function tap(p){
  if(mode==='volley'){if(g.barrage(p)){cue('build');cancel()}else{cancel();notice('Volley unavailable')}return}
  if(mode==='place'){

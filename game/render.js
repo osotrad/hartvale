@@ -1,6 +1,6 @@
 'use strict'
 const $=id=>document.getElementById(id), canvas=$('field'), c=canvas.getContext('2d')
-const sheets={},cam={x:804,y:1280,z:1},tau=Math.PI*2
+const sheets={},cam={x:804,y:center,z:1},tau=Math.PI*2
 let W,H,Z,D,time=0,selection=null,mode='',start=null,ghost=null
 const getPic=async name=>{
  let img=new Image()
@@ -22,7 +22,7 @@ function resize(){
  canvas.width=W*D;canvas.height=H*D;constrain()
 }
 function constrain(){
- cam.z=clamp(cam.z,.24,2.7);Z=Math.max(W/MW,H/MH,cam.z*W/1100,cam.z*H/690)
+ cam.z=clamp(cam.z,.15,2.7);Z=Math.max(W/MW,H/MH,cam.z*W/1100,cam.z*H/690)
  cam.x=clamp(cam.x,W/2/Z,MW-W/2/Z);cam.y=clamp(cam.y,H/2/Z,MH-H/2/Z)
 }
 function point(x,y){return {x:cam.x+(x-W/2)/Z,y:cam.y+(y-H/2)/Z}}

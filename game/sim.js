@@ -44,7 +44,7 @@ class Realm{
   this.enemy=household();this.mode=mode;this.t=0;this.next=mode===1?94:132;this.wave=0;this.kills=0;this.rev=0
   if(mode===3)this.stock=[1200,1500,1500,800,50,60,14,200]
   this.boons=[];this.uid=1;this.b=[];this.u=[];this.volley=0;this.fx=[];this.msg='';this.end='';this.tasks=0;this.pending=false;this.started=false
-  this.estates=crossings.map((y,i)=>({x:river(y)+(i===1?-184:184),y:y-84,owner:0,meter:0}))
+  this.estates=field.estates.map(e=>({...e,owner:0,meter:0}))
   this.groups={};this.thinkAt=4;this.draft=0;this.lane=1;this.report=[];this.scout=45
   for(let red of mode===3?[false]:[false,true]){
    let x=red?MW-760:760,d=red?-1:1
@@ -311,17 +311,25 @@ class Realm{
     let i=this.lane
     for(let [j,u] of troops.entries()){
      let lane=this.wave>=3&&j%3===1?(i+1)%3:i
-     let y=crossings[lane],x=river(y)
-     u.raid=true;u.scout=false
-     this.issue(u,{x:x+145,y:y+(j%3-1)*26,cmd:'advance'})
-     this.issue(u,{x:x-157,y:y+(j%3-1)*26,cmd:'advance'},true)
-     this.issue(u,{x:this.keep.x,y:this.keep.y,cmd:'advance',focus:this.keep.id},true)
+     this.sendRaid(u,lane,(j%3-1)*26)
     }
     this.msg='Redspire marches · '+n+' troops via '+estateNames[i]
     this.record(this.msg)
     this.lane=[0,1,2].filter(l=>l!==i).sort((a,b)=>this.danger(a)-this.danger(b))[0]
    }else this.next=this.t+12
   }
+ }
+ sendRaid(u,lane,offset=0){
+  u.raid=true;u.scout=false
+  let append=false
+  for(let j=field.channels.length-1;j>=0;j--){
+   let y=field.channels[j][lane],x=field.stream(y,j)
+   if(u.x<x-145)continue
+   this.issue(u,{x:x+145,y:y+offset,cmd:'advance'},append)
+   this.issue(u,{x:x-157,y:y+offset,cmd:'advance'},true)
+   append=true
+  }
+  this.issue(u,{x:this.keep.x,y:this.keep.y,cmd:'advance',focus:this.keep.id},append)
  }
  danger(i){
   let e=this.estates[i]

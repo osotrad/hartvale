@@ -77,7 +77,7 @@ p{font:18rem/1.5 Georgia;margin:12rem 0;text-align:center}
 #loading{flex-direction:column;background:#0e1c2a;color:var(--gold);font:42rem var(--font);gap:12rem}
 #loading .crest{position:static;width:128rem;height:128rem}
 #loading small{text-transform:uppercase;letter-spacing:4rem}
-#overview{width:100%;display:block;touch-action:none;border:1rem solid var(--edge);max-height:50vh;object-fit:fill}
+#overview{width:min(100%,98vh);height:auto;margin:auto;display:block;touch-action:none;border:1rem solid var(--edge)}
 body.target #dock,body.target #map,body.target #lord,body.target #task,body.target #raid{display:none}
 @media(max-aspect-ratio: 13/10){
  #stock{top:93rem;left:50%}#task,#raid{top:177rem}
@@ -202,3 +202,22 @@ html[dir=rtl] body :is(h1,h2,h3,#brand,#dock button,.action,#task strong,#raid s
  #squad .roster{padding-top:1rem}
  #squad>button{height:52rem}
 }
+#panel.deployment{width:min(1010rem,95vw);padding:0 22rem 14rem}
+.deployment header{height:54rem;margin-bottom:8rem}
+.briefing{display:grid;grid-template-columns:1.17fr 1fr;align-items:center;gap:25rem}
+.survey{text-align:center;padding:0 10rem 9rem;background:linear-gradient(#101d2d,#0a1522);border:1rem solid #826943;border-radius:5rem}
+.survey h2{margin:5rem 0 7rem;font-size:22rem}
+#survey{width:100%;display:block;outline:1rem solid #ac8f60;border-radius:2rem}
+.key{display:flex;gap:20rem;justify-content:center;align-items:center;padding:9rem 0;font-size:16rem}
+.key span:before{content:"";display:inline-block;width:11rem;height:11rem;vertical-align:baseline;margin-inline-end:6rem;border-radius:50%;border:1rem solid #f9d191;background:#b94430}
+.key span:first-child:before{background:#357dc8}
+.key span:last-child:before{background:#e2ac45}
+.survey strong{font-size:18rem;color:var(--gold)}
+.deployment p{margin:5rem 0;font-size:17rem;line-height:1.32}
+.options .action,.territories .action{font-size:17rem;min-height:46rem;padding:8rem 18rem}
+.options .line{padding:6rem 0;font-size:18rem}
+.changeMap,.territories button{width:100%;margin:5rem 0}
+.options .actions .primary{flex:1}
+.territories{display:grid;grid-template-columns:repeat(4,1fr);gap:14rem}
+.territories h2{margin:9rem 0}
+@media(orientation:portrait){.briefing{grid-template-columns:1fr;gap:8rem}.territories{grid-template-columns:1fr 1fr}}

@@ -49,12 +49,15 @@ const regions=[
  ['King’s Reach','أرض الملك',540,1200,2190,4],['Roseplain','سهل الورد',350,1110,1730,5],['Iron Pass','ممر الحديد',800,1290,1780,6],['Salt Harbour','ميناء الملح',470,980,2150,7],
  ['Amber Fields','حقول الكهرمان',490,1520,1980,1],['Blackwater','بلاكووتر',420,1280,2180,3],['Frostmere','بحيرة الجليد',690,1130,1800,8],['Oakmarket','سوق السنديان',650,1510,2190,2],
  ['White Abbey','الدير الأبيض',390,970,1670,8],['Hidden Road','الطريق الخفي',730,1340,2070,6],['Northwatch','مرصد الشمال',410,1210,1750,7],['Crownfall','سقوط التاج',780,1370,2120,4]]
+selectRegion()
 function setupBattle(config){
  const {mode,mission:n,map,difficulty:d,lord,perks=[],choices={}}=config
- selectRegion(map,n===15?2:n===20?3:config.rivals||1)
+ const layout=n?0:config.layout??layouts[map]??0
+ const rivals=n===15?2:n===20?3:[0,1].includes(mode)?config.rivals||1:1
+ selectRegion(map,rivals,layout)
  const safe=[1,2,11,12,13,21].includes(n)||[3,5].includes(mode)
  const r=new Realm(safe?3:mode===2?2:1)
- r.config=config
+ r.config={...config,layout,rivals}
  r.goal=n?missions[n][5]:['skirmish','siege','endless',null,'siege','wealth','siege'][mode]
  r.difficulty=d;r.lord=lord;r.domination=0;r.baked=0
  if(n||mode===5)r.stock=household().stock
@@ -83,7 +86,7 @@ function setupBattle(config){
   }
  }
  if(mode===6)r.earn(config.tribute)
- openCoalition(r,n===15?2:n===20?3:config.rivals||1)
+ openCoalition(r,rivals)
  r.staff();reveal(r)
  return r
 }
@@ -107,7 +110,7 @@ function openCoalition(g,count){
  if(!g.foe||count<2)return
  g.allies={}
  for(let id=2;id<=count;id++){
-  let y=id===2?450:2110,x=MW-760
+  let y=id===2?450:MH-450,x=MW-760
   g.allies[id]={...household(),lord:(g.lord+id-1)%8,draft:0,think:2+id,next:g.next+28*(id-1)}
   g.add(12,x,y,id)
   g.add(1,x+134,y+99,id);g.add(2,x+210,y-82,id)
@@ -137,12 +140,8 @@ function planAlly(g,id){
  if(threat){
   for(let u of reserve)g.issue(u,{x:threat.x,y:threat.y,cmd:'advance'})
  }else if(g.t>=h.next&&reserve.length>=4){
-  let y=crossings[id===2?0:2],x=river(y)
   for(let u of reserve.slice(0,Math.ceil(reserve.length*.75))){
-   u.raid=true
-   g.issue(u,{x:x+144,y,cmd:'advance'})
-   g.issue(u,{x:x-145,y,cmd:'advance'},true)
-   g.issue(u,{x:g.keep.x,y:g.keep.y,cmd:'advance',focus:g.keep.id},true)
+   g.sendRaid(u,id===2?0:2)
   }
   h.next=g.t+140
   if(!g.seat(true))g.wave++

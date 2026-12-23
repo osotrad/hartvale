@@ -1,9 +1,11 @@
 'use strict'
-const MW=4480,MH=2560,center=1280, crossings=[510,1280,2050]
-let regionId=0
-const river=y=>MW/2+(117+regionId%5*13)*Math.sin((y-center)*.0049)+35*Math.sin((y-center)*.009)
-const overWater=(x,y)=>Math.abs(x-river(y))<87&&!crossings.some(a=>Math.abs(y-a)<54)
-const terrain=[]
+// The active match owns the navigation grid. Surveying another region is pure.
+let MW=4480,MH=2560,center=1280,regionId=0,campCount=1,field
+const crossings=[510,1280,2050],terrain=[]
+const layouts=[0,0,0,2,1,1,3,2,1,0,3,0,3,1,2,3]
+const layoutNames=[['River valley','وادي النهر'],['High frontier','التخوم العليا'],['Coastal pass','الممر الساحلي'],['Twin rivers','النهران']]
+const river=y=>field.stream(y,0)
+const overWater=(x,y)=>field.water(x,y)
 // Equal lanes around the two settlements, with a different timber line in each pass.
 for(let [x,y,w,h,s] of [
  [310,1070,175,168,4],[206,1430,105,230,5],[490,1628,190,90,5],[888,836,233,126,9],
@@ -17,7 +19,9 @@ function wild(x,y,pad=0){
  return x<95+pad||y<105+pad||x>MW-95-pad||y>MH-105-pad||
  terrain.some(t=>((x-t.x)/(t.w+pad))**2+((y-t.y)/(t.h+pad))**2<=1)
 }
-function ground(p,pad=0){return Math.abs(p.x-river(p.y))>104+pad&&!wild(p.x,p.y,pad)}
+function ground(p,pad=0){
+ return p.y>field.shore(p.x)+pad&&field.channels.every((_,j)=>Math.abs(p.x-field.stream(p.y,j))>104+pad)&&!wild(p.x,p.y,pad)
+}
 function nearby(p,a,b){
  const x=b.x-a.x,y=b.y-a.y,t=clamp(((p.x-a.x)*x+(p.y-a.y)*y)/(x*x+y*y||1),0,1)
  return {x:a.x+x*t,y:a.y+y*t}
@@ -25,33 +29,71 @@ function nearby(p,a,b){
 function position(p,b){return b.k===16?nearby(p,b.a,b.b):b}
 const radius=b=>b.k===16?11:b.k===12||b.k===0?66:sizes[b.k]*.33
 const edge=(p,b)=>dist(p,position(p,b))-(b.k==null?0:radius(b))
-const C=20,NX=MW/C,NY=MH/C,total=NX*NY
+const C=20
+let NX,NY,total,baseGrid,offsets,seen,closed,prev,cost
 const cell=(x,y)=>Math.floor(x/C)+Math.floor(y/C)*NX
 const at=i=>({x:(i%NX+.5)*C,y:(Math.floor(i/NX)+.5)*C})
-const baseGrid=new Uint8Array(total)
-for(let i=0;i<total;i++){
- let {x,y}=at(i)
- if(wild(x,y,5)||overWater(x,y))baseGrid[i]=1
-}
-// Static terrain plus a cheap, invalidated overlay for the two factions.
-// Enemy defenses are expensive but traversable in the planner. Troops must
-// destroy the obstruction before passing it in the actual simulation.
 let maps=new WeakMap()
 const originalGroves=terrain.map(t=>({...t}))
-let campCount=1
-function selectRegion(id=0,camps=1){
- if(id===regionId&&camps===campCount)return
- campCount=camps
- regionId=id
- crossings.splice(0,3,...regions[id].slice(2,5))
- terrain.length=0
+function geography(id,camps,layout){
+ const w=[4480,6160,5320,5880][layout],h=w*4/7,mid=h/2
+ const lanes=(regions[id].slice(2,5)).map((y,i)=>{
+  if(!layout)return y
+  let v=layout===2?[980,1590,2490][i]+(y-[510,1280,2050][i])*.42:y*h/2560
+  return Math.round(v/20)*20
+ })
+ const channels=[lanes]
+ if(layout===3)channels.push(lanes.map((y,i)=>y+[180,-240,120][i]))
+ function stream(y,j=0){
+  let d=y-mid
+  if(layout===3)return w/2+(j?675:-675)+118*Math.sin(d*.0031+j*3+id)+38*Math.sin(d*.0062)
+  if(layout===1)return w/2+235*Math.sin(d*.0024+id)+54*Math.sin(d*.004)
+  return w/2+(117+id%5*13)*Math.sin(d*.0049)+35*Math.sin(d*.009)
+ }
+ function shore(x){
+  if(layout!==2)return 0
+  return 103+Math.exp(-(((x-w/2)/1110)**2))*(520+91*Math.sin(x*.007+id))+36*Math.sin(x*.009)+16*Math.sin(x*.021)
+ }
+ function water(x,y){
+  if(y<shore(x))return true
+  for(let j=0;j<channels.length;j++)if(Math.abs(x-stream(y,j))<87&&!channels[j].some(a=>Math.abs(y-a)<54))return true
+  return false
+ }
+ const estates=lanes.map((y,i)=>layout===3?{x:w/2+(i-1)*165,y:(y+channels[1][i])/2-35}:{x:stream(layout?y-84:y)+(i===1?-184:184),y:y-84})
+ const woods=[]
  for(let [i,t] of originalGroves.entries()){
   let f=i>>1,dx=id?Math.sin(f*7+id*11)*160:0,dy=id?Math.cos(f*5+id*3)*170:0
-  let x=t.x+(i%2?-dx:dx),y=t.y+(i%2?-dy:dy)
-  if(id&&(Math.abs(x-MW/2)<440||Math.abs(y-center)<420&&Math.min(Math.abs(x-760),Math.abs(x-MW+760))<530))continue
-  if(camps>1&&x>MW-1380&&(Math.abs(y-450)<510||Math.abs(y-2110)<510))continue
-  terrain.push({...t,x,y})
+  let x=t.x+(i%2?-dx:dx)+(i%2?w-4480:0),y=(t.y+(i%2?-dy:dy))*h/2560
+  if(id&&((layout===0&&Math.abs(x-w/2)<440)||Math.abs(y-mid)<420&&Math.min(Math.abs(x-760),Math.abs(x-w+760))<530))continue
+  if(camps>1&&x>w-1380&&(Math.abs(y-450)<510||Math.abs(y-h+450)<510))continue
+  if(layout&&(y<shore(x)+t.h+30||channels.some((_,j)=>Math.abs(x-stream(y,j))<t.w+360)))continue
+  woods.push({...t,x,y})
  }
+ if(layout===1){
+  // Long ridges leave three defiles, with lateral routes between them.
+  for(let side of [-1,1])for(let [i,y] of [0,...lanes].entries()){
+   let end=lanes[i]??h
+   for(let v=y+285;v<end-210;v+=160){
+    woods.push({x:w/2+side*(970+94*Math.sin(v/225+id)),y:v,w:145,h:123,s:9})
+   }
+  }
+ }
+ if(layout===3)for(let y=240;y<h-175;y+=305){
+  if(estates.every(e=>Math.abs(e.y-y)>280))woods.push({x:w/2+135*Math.sin(y/150),y,w:149,h:98,s:5})
+ }
+ return {id,layout,w,h,channels,stream,water,shore,woods,estates}
+}
+function selectRegion(id=0,camps=1,layout=0){
+ if(field&&id===regionId&&camps===campCount&&layout===field.layout)return
+ regionId=id;campCount=camps
+ field=geography(id,camps,layout)
+ MW=field.w;MH=field.h;center=MH/2
+ crossings.splice(0,3,...field.channels[0])
+ terrain.splice(0,terrain.length,...field.woods)
+ NX=MW/C;NY=MH/C;total=NX*NY
+ offsets=[1,-1,NX,-NX,NX+1,NX-1,1-NX,-NX-1]
+ baseGrid=new Uint8Array(total)
+ seen=new Uint32Array(total);closed=new Uint32Array(total);prev=new Int32Array(total);cost=new Float64Array(total)
  for(let i=0;i<total;i++){let {x,y}=at(i);baseGrid[i]=+(wild(x,y,5)||overWater(x,y))}
  maps=new WeakMap()
 }
@@ -110,8 +152,6 @@ function clearLine(m,p,q){
  }
  return i===goal
 }
-const offsets=[1,-1,NX,-NX,NX+1,NX-1,1-NX,-NX-1]
-const seen=new Uint32Array(total),closed=new Uint32Array(total),prev=new Int32Array(total),cost=new Float64Array(total)
 let run=0
 function path(m,p,q){
  let end=free(m,q),start=free(m,p),goal=m[cell(q.x,q.y)]?at(end):{x:q.x,y:q.y}

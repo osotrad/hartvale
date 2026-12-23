@@ -55,10 +55,10 @@ function visible(o){return !g.config?.fog||!o.red||o.exposed}
 function fogLayer(){
  if(!g.config?.fog)return
  const mask=fogLayer.mask??=document.createElement('canvas')
- if(mask.width!==448){mask.width=448;mask.height=256}
+ if(mask.width!==MW/10){mask.width=MW/10;mask.height=MH/10}
  let p=mask.getContext('2d')
- p.globalCompositeOperation='source-over';p.clearRect(0,0,448,256)
- p.fillStyle='#071425bc';p.fillRect(0,0,448,256)
+ p.globalCompositeOperation='source-over';p.clearRect(0,0,mask.width,mask.height)
+ p.fillStyle='#071425bc';p.fillRect(0,0,mask.width,mask.height)
  p.globalCompositeOperation='destination-out'
  for(let o of [...g.b,...g.u])if(!o.red){
   let r=o.kind===9?66:o.k===0?64:o.k===9||o.k===29?56.5:41.5

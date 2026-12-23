@@ -7,7 +7,7 @@ function landscape(){
  const rnd=()=>((seed=seed*16807%2147483647)/2147483647)
  const pick=(a,b)=>a+rnd()*(b-a)
  surface=document.createElement('canvas')
- const res=innerWidth<950?.61:.86
+ const res=Math.min(innerWidth<950?.61:.86,3980/MW)
  surface.width=Math.ceil(MW*res);surface.height=Math.ceil(MH*res)
  let p=surface.getContext('2d')
  p.scale(res,res)
@@ -33,13 +33,17 @@ function landscape(){
   p.save();p.globalAlpha=.31;p.strokeStyle=p.createPattern(sheets.grass,'repeat');p.lineWidth=width*1.24;p.stroke();p.restore()
  }
  for(let side of [0,1]){
-  let x=side?MW-760:760,d=side?-1:1
-  for(let [i,y] of crossings.entries()){
-   let b=river(y),f=(i-1)*1
-   trail([[x,1337],[x+111*d,1330],[x+311*d,1303],[x+519*d,1280+f*47],[x+685*d,1280+f*552],[b-545*d,y-18*f],[b-301*d,y+33*f],[b-165*d,y],[b,y]],21)
+  let x=side?MW-760:760,d=side?-1:1,j=side?field.channels.length-1:0
+  for(let [i,y] of field.channels[j].entries()){
+   let b=field.stream(y,j),f=i-1
+   trail([[x,center+57],[x+111*d,center+50],[x+311*d,center+23],[x+519*d,center+f*47],[x+685*d,center+f*552],[b-545*d,y-18*f],[b-301*d,y+33*f],[b-165*d,y],[b,y]],21)
+   if(!side&&field.layout===3){
+    let far=field.channels[1][i],end=field.stream(far,1)
+    trail([[b,y],[b+225,y],[MW/2,(y+far)/2],[end-225,far],[end,far]],23)
+   }
   }
-  trail([[x-325*d,949],[x-197*d,1122],[x-146*d,1284],[x,1338],[x-134*d,1422],[x-165*d,1506],[x+125*d,1590],[x+364*d,1760]],13)
-  trail([[x-280*d,1196],[x-243*d,1247],[x-135*d,1297],[x-54*d,1309]],12)
+  trail([[x-325*d,center-331],[x-197*d,center-158],[x-146*d,center+4],[x,center+58],[x-134*d,center+142],[x-165*d,center+226],[x+125*d,center+310],[x+364*d,center+480]],13)
+  trail([[x-280*d,center-84],[x-243*d,center-33],[x-135*d,center+17],[x-54*d,center+29]],12)
   pool(x,center+30,133,'#d7af709c')
  }
  for(let i=0;i<88000;i++){
@@ -47,6 +51,7 @@ function landscape(){
   p.fillStyle=i%3?'#2a281611':'#fffad135';p.fillRect(x,y,pick(1,5),pick(1,2))
  }
  function plant(i,x,y,w,h=w){
+  if(field.layout===2&&y<field.shore(x))return
   groves.push({i,x,y,w,h})
   p.globalAlpha=.58;p.drawImage(shade,x-w*.51,y-w*.21,w*1.26,w*.53);p.globalAlpha=1
  }
@@ -67,8 +72,10 @@ function landscape(){
  }
  for(let i=0;i<740;i++){
   let x=pick(100,MW-100),y=pick(120,MH-110)
-  if(Math.abs(x-river(y))>133&&Math.abs(y-center)>37)plant(i%4?7:8,x,y,pick(10,28))
+  if(field.channels.every((_,j)=>Math.abs(x-field.stream(y,j))>133)&&Math.abs(y-center)>37)plant(i%4?7:8,x,y,pick(10,28))
  }
+ for(let [j,crossings] of field.channels.entries()){
+ const river=y=>field.stream(y,j)
  for(let [w,col] of [[202,'#47361960'],[184,'#424d35'],[162,'#94aa86'],[152,'#aacdb3'],[146,'#427e73'],[125,'#266e6b'],[92,'#175b62']]){
   p.beginPath()
   for(let y=-30;y<MH+45;y+=6)p.lineTo(river(y)+rnd()*5,y)
@@ -102,6 +109,23 @@ function landscape(){
   }
   p.restore()
  }
+ }
+ if(field.layout===2){
+  // Sand bars follow the same shoreline that restricts movement and construction.
+  for(let [offset,col] of [[37,'#877642'],[26,'#ceb878'],[12,'#ead195'],[0,'#e9f0dc'],[-7,'#70b4ac'],[-29,'#388993'],[-67,'#206276'],[-118,'#16475d']]){
+   p.beginPath();p.moveTo(0,0)
+   for(let x=0;x<MW+6;x+=5)p.lineTo(x,Math.max(0,field.shore(x)+offset+rnd()*6))
+   p.lineTo(MW,0);p.closePath();p.fillStyle=col;p.fill()
+  }
+  for(let i=0;i<2700;i++){
+   let x=pick(0,MW),y=rnd()*field.shore(x)
+   p.fillStyle=i%2?'#d1faf238':'#103e5644';p.fillRect(x,y,pick(3,28),pick(1,3))
+  }
+  for(let i=0;i<90;i++){
+   let x=pick(160,MW-160),y=field.shore(x)+pick(9,30)
+   if(Math.abs(x-river(y))>150)plant(i%3?8:7,x,y,pick(12,45))
+  }
+ }
  if(regionId){
   p.fillStyle=['transparent','#ecb25324','#1233083d','#23566840','#77544433','#d3bc5842','#81787158','#51a5c136','#e2edf9a1'][regions[regionId][5]]
   p.fillRect(0,0,MW,MH)
@@ -109,7 +133,7 @@ function landscape(){
  groves.sort((a,b)=>a.y-b.y)
  atlas=document.createElement('canvas');atlas.width=672;atlas.height=384
  let ctx=atlas.getContext('2d')
- ctx.scale(.15,.15);ctx.drawImage(surface,0,0,MW,MH)
+ ctx.scale(atlas.width/MW,atlas.height/MH);ctx.drawImage(surface,0,0,MW,MH)
  for(let t of groves)ctx.drawImage(sheets.frontier[t.i],t.x-t.w*.5,t.y-.85*t.h,t.w,t.h)
 }
 function banner(x,y,col,h=58){
@@ -124,10 +148,17 @@ function banner(x,y,col,h=58){
 function scenery(list){
  c.drawImage(surface,0,0,MW,MH)
  for(let t of groves)if(inView(t,165))list.push({y:t.y,draw:()=>stamp(sheets.frontier[t.i],t.x,t.y+t.h*.13,t.w,t.h)})
- if(Math.abs(cam.x-MW/2)<W/Z/2+270){
+ if(field.layout===2&&cam.y-H/Z/2<800){
+  for(let i=0;i<240;i++){
+   let x=i*31%MW,y=field.shore(x)-12-((i*109+time*7)%103)
+   if(y>0)line(x,y,x+17+6*Math.sin(i+time),y-2,'#c3f9ff61',2)
+  }
+ }
+ for(let [j,crossings] of field.channels.entries())if(Math.abs(cam.x-field.stream(center,j))<W/Z/2+630){
+  const river=y=>field.stream(y,j)
   for(let i=0;i<330;i++){
    let y=(i*181+time*31)%MH,x=river(y)+Math.sin(i*47)*59
-   if(!crossings.some(a=>Math.abs(a-y)<68))line(x,y,x+5+Math.sin(i)*4,y-.5,'rgba(217,255,248,'+(.27+.25*Math.sin(time*3+i))+')',1.65)
+   if(y>field.shore(x)&&!crossings.some(a=>Math.abs(a-y)<68))line(x,y,x+5+Math.sin(i)*4,y-.5,'rgba(217,255,248,'+(.27+.25*Math.sin(time*3+i))+')',1.65)
   }
  }
  for(let [i,e] of g.estates.entries()){
@@ -156,3 +187,52 @@ function scenery(list){
  }
 }
 function inView(p,margin=110){return Math.abs(cam.x-p.x)<W/Z*.5+margin&&Math.abs(cam.y-p.y)<H/Z*.5+margin}
+
+// The survey uses the same geographic model as the game without loading a new realm.
+function survey(canvas,f,rivals){
+ const p=canvas.getContext('2d'),scale=canvas.width/f.w
+ p.scale(scale,scale)
+ let seed=4317+f.id*7
+ const rnd=()=>((seed=seed*16807%2147483647)/2147483647)
+ p.drawImage(sheets.grass,0,0,f.w,f.h)
+ p.fillStyle=['#6d7f3673','#8b6b3480','#80784252','#38544965'][f.layout]
+ p.fillRect(0,0,f.w,f.h)
+ if(regions[f.id][5]===8){p.fillStyle='#dee9f1a1';p.fillRect(0,0,f.w,f.h)}
+ const stroke=(color,width)=>{p.strokeStyle=color;p.lineWidth=width;p.stroke()}
+ for(let [j,lanes] of f.channels.entries()){
+  p.beginPath()
+  for(let y=0;y<=f.h;y+=10)p.lineTo(f.stream(y,j),y)
+  stroke('#434a2b',222);stroke('#b2b876',193);stroke('#57adaa',160);stroke('#145367',125)
+  for(let y of lanes){
+   let x=f.stream(y,j)
+   p.fillStyle='#45321f';p.fillRect(x-140,y-51,280,102)
+   p.fillStyle='#c09a61';for(let i=-130;i<130;i+=23)p.fillRect(x+i,y-40,19,80)
+  }
+ }
+ if(f.layout===2){
+  p.beginPath();p.moveTo(0,0)
+  for(let x=0;x<=f.w;x+=10)p.lineTo(x,f.shore(x))
+  p.lineTo(f.w,0);p.closePath();stroke('#debe80',85);stroke('#b6e4cf',40)
+  const sea=p.createLinearGradient(0,0,0,750)
+  sea.addColorStop(0,'#143f5b');sea.addColorStop(1,'#34878e')
+  p.fillStyle=sea;p.fill()
+ }
+ for(let t of f.woods){
+  for(let i=0;i<30;i++){
+   let a=rnd()*Math.PI*2,r=Math.sqrt(rnd()),x=t.x+Math.cos(a)*r*t.w,y=t.y+Math.sin(a)*r*t.h,w=88+rnd()*80
+   p.drawImage(sheets.frontier[t.s],x-w/2,y-w*.68,w,w)
+  }
+ }
+ let shade=p.createRadialGradient(f.w/2,f.h/2,f.h*.24,f.w/2,f.h/2,f.w*.58)
+ shade.addColorStop(0,'#00000000');shade.addColorStop(1,'#041928b8')
+ p.fillStyle=shade;p.fillRect(0,0,f.w,f.h)
+ function token(x,y,color,img,size){
+  let r=size/scale
+  p.beginPath();p.arc(x,y,r,0,Math.PI*2)
+  p.fillStyle=color;p.fill();stroke('#19170d',5/scale);stroke('#f6db92',2/scale)
+  p.drawImage(img,x-r*.9,y-r*.93,r*1.8,r*1.8)
+ }
+ f.estates.forEach((e,i)=>token(e.x,e.y,'#694b20',sheets.icons[estateRes[i]],19))
+ token(760,f.h/2,'#17497c',sheets.frontier[0],32)
+ for(let i=0;i<rivals;i++)token(f.w-760,[f.h/2,450,f.h-450][i],'#8d281d',sheets.frontier[1],32)
+}

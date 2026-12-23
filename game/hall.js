@@ -1,6 +1,6 @@
 'use strict'
 let chapter=chapterOf(Math.min(24,Object.keys(book.stars).length+1)),selectedMission=1
-let setup={mode:0,difficulty:2,map:0,lord:0,fog:false,rivals:1},recruitPage=0,slotId=0
+let setup={mode:0,difficulty:2,map:4,lord:0,fog:false,rivals:1},recruitPage=0,slotId=0
 const totalStars=()=>Object.values(book.stars).reduce((a,b)=>a+b,0)
 function changeRealm(state){
  cancel();g=state;speed=1;acc=0;formation=0;lastArchive=g.t;recruitPage=0
@@ -69,12 +69,24 @@ function gamePanel(d){
  case 'setup':{
   let {mode,map,lord,difficulty}=setup
   let details=[['Hold every estate for one minute or destroy the rival hall.','احتفظ بالإقطاعيات لدقيقة أو دمّر مقر الخصم.'],['Destroy the rival hall.','دمّر مقر الخصم.'],['Repel ever stronger armies.','صدّ جيوشًا تزداد قوة.'],['Build freely without enemies.','ابنِ بحرية دون أعداء.'],['Breach a fortified castle with a siege army.','اقتحم قلعة محصّنة بجيش حصار.'],objectiveLabels.wealth,['Take the province by destroying its hall.','استولِ على المقاطعة بتدمير مقرّها.']]
-  return [label(games[mode]),para(label(details[mode]))+
-    lineRow(L('Battlefield','الميدان'),mode===6?label(regions[map]):btn(label(regions[map]),'maps'))+
-    (![3,5].includes(mode)?lineRow(L('Fog of war','ضباب الحرب'),chip(setup.fog?L('On','مفعّل'):L('Off','مغلق'),'fog',setup.fog))+([0,1].includes(mode)?lineRow(L('Allied opponents','الخصوم المتحالفون'),btn(setup.rivals,'rivals')):'')+lineRow(L('Opponent','الخصم'),btn(label(lords[lord]),'lord'))+lineRow(L('Difficulty','الصعوبة'),btn(label(levels[difficulty]),'difficulty:0')):'')+
-    actions(btn('Back',mode===6?'war':'new'),btn('Begin','launch','primary'))+replacement()]
+  let layout=layouts[map],safe=[3,5].includes(mode),rivals=[0,1].includes(mode)?setup.rivals:1
+  let f=geography(map,rivals,layout)
+  let tip=[
+   ['Three bridges connect the valley. The central ford pays gold.','ثلاثة جسور تربط ضفتي الوادي. تدرّ المخاضة الوسطى ذهبًا.'],
+   ['Scout the gaps in the ridges before moving siege engines.','استطلع الممرات بين التلال قبل تحريك آلات الحصار.'],
+   ['The bay blocks the north. Watch the pass below the sandbanks.','يسدّ الخليج الطريق شمالًا. راقب الممر جنوب الشاطئ.'],
+   ['Seize the island estates and guard both sets of bridges.','استولِ على إقطاعيات الجزيرة واحمِ جسور الضفتين.']
+  ][layout]
+  let mapTitle=label(regions[map]),kind=label(layoutNames[layout])
+  const surveyPanel='<section class="survey"><h2>'+mapTitle+'</h2><canvas id="survey" width="784" height="448" role="img" aria-label="'+kind+'"></canvas>'+
+   '<div class="key"><span>'+L('Your hall','مقرّك')+'</span>'+(safe?'':'<span>'+L('Enemy','العدو')+'</span>')+'<span>'+L('Estates','الإقطاعيات')+'</span></div>'+
+   '<strong>'+kind+' · <bdi dir="ltr">'+f.w+' × '+f.h+'</bdi></strong>'+para(label(tip))+'</section>'
+  return [label(games[mode]),'<div class="briefing">'+surveyPanel+'<section class="options">'+para(label(details[mode]))+
+   (mode===6?'':btn(L('Change battlefield','تغيير الميدان'),'maps','changeMap'))+
+   (!safe?lineRow(L('Fog of war','ضباب الحرب'),chip(setup.fog?L('On','مفعّل'):L('Off','مغلق'),'fog',setup.fog))+([0,1].includes(mode)?lineRow(L('Allied opponents','الخصوم المتحالفون'),btn(rivals,'rivals')):'')+lineRow(L('Opponent','الخصم'),btn(label(lords[lord]),'lord'))+lineRow(L('Difficulty','الصعوبة'),btn(label(levels[difficulty]),'difficulty:0')):'')+
+   actions(btn('Back',mode===6?'war':'new'),btn('Begin','launch','primary'))+(g.started&&!g.end?replacement():'')+'</section></div>']
  }
- case 'maps':return [L('Battlefield','الميدان'),'<div class="choices provinces">'+regions.map((r,i)=>chip(label(r),'region:'+i,i===setup.map)).join('')+'</div>']
+ case 'maps':return [L('Battlefield','الميدان'),'<div class="territories">'+layoutNames.map((style,j)=>'<section><h2>'+label(style)+'</h2>'+regions.map((r,i)=>layouts[i]===j?chip(label(r),'region:'+i,i===setup.map):'').join('')+'</section>').join('')+'</div>'+actions(btn('Back','setup:'+setup.mode))]
  case 'saves':{
   let body=actions(...[1,2,3].map(i=>chip(L('Profile ','ملف ')+i,'profile:'+i,i===profile)))
   for(let i of [10,11,12,0,1,2,3,4,5,6,7,8,9]){
