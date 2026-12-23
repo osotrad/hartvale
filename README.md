@@ -31,7 +31,7 @@ The language switch appears on the title screen and pause menu. The device local
 
 ## Verification
 
-Run Node 22 or later from this directory. Use the Playwright and Chromium setup in the GitHub workflow. The script tests/story.cjs simulates a winning path through each mission. Its fixture uses Story difficulty for missions 5, 15 and 20 and Normal for the rest. It does not estimate human playtime. The emulator workflow cold-starts the Android app, taps Play now, backgrounds and restarts it, and checks for Resume. Hardware performance, all difficulty combinations, exhaustive balance and store readiness remain unverified.
+Run Node 22 or later from this directory. Use the Playwright and Chromium setup in the GitHub workflow. The script tests/story.cjs simulates a winning path through each mission. Its fixture uses Story difficulty for missions 5, 15 and 20 and Normal for the rest. It does not estimate human playtime. The emulator workflow installs a separate test APK, checks the English title, taps the language switch, starts a match in Arabic, force-stops the process and attempts to resume it in Arabic. See PLAN.md for results. Hardware performance, all difficulty combinations, exhaustive balance and store readiness remain unverified.
 
 ## Build and test
 
@@ -45,6 +45,18 @@ The simulation runs in fixed 50 ms steps. See the two GitHub workflows for exact
 5. The audio files are already built. Optional score regeneration with `python music/score.py` requires NumPy, FFmpeg, libfluidsynth.so.3 and the TimGM6mb soundfont in the location listed in the script.
 
 6. After building the APK, download bundletool 1.18.3 to work/bundletool.jar and verify its checksum as in the workflow. Run bash bundle.sh to sign and validate the Android App Bundle. Run node tests/campaign.cjs, node tests/blackwater.cjs, node tests/story.cjs and node tests/languages.cjs for scenario and localization checks.
+
+### Test the offline web update
+
+Use a clean working directory with the v0.3.0 tag available. The test uses an isolated browser profile and a temporary loopback server. It creates an Arabic story save and squad on the previous version, applies the new service worker and reloads offline. It checks the current game, compares the manual snapshot byte for byte, loads it and issues a new troop order.
+
+```sh
+mkdir -p work/prior
+git archive v0.3.0 game web pack.cjs | tar -x -C work/prior
+(cd work/prior && node pack.cjs)
+node pack.cjs
+node tests/upgrade.cjs
+```
 
 ## Artwork, audio and research
 
