@@ -129,3 +129,18 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 افتح «خطوط الإمداد» من شريط الموارد. اعرض حصيلة الشحنات، وانتقل إلى موقع الكمين، واختر دورية لحماية الطريق. تستمر الدورية بعد الحفظ والعودة إلى اللعبة.
 
 38. Android run 51305874995 reached Iron Pass and wrote its first save, then a tap on the resource bar failed to open Stores. The bar used to replace every child every 350 ms. Kept the icons and controls in place, refreshed only the amounts and made the parent buttons the touch targets on coarse pointers. The browser test checks target stability across a refresh. Android instrumentation now checks for occlusion and sends both touch events in one UI task so slow frames cannot stretch a tap into a long press. A fresh emulator run is required.
+
+39. Commit a6227f2 passed [game verification](https://github.com/osotrad/hartvale/actions/runs/51307077215) and [Android 13 launch and restart](https://github.com/osotrad/hartvale/actions/runs/51307077097). Android opened the Arabic ledger and sent two guards on Iron Pass. Both survived a forced restart with their patrol orders. Ten Chromium touches spanning a counter update reached the right controls in both languages. The APK and AAB contain the same 34 game files as the source. Replayed 80 idle-player matches covering all 16 regions at five difficulty settings. All opponents built barracks and defeated the idle player. The mean Normal first muster was 118 simulated seconds. A scripted success establishes reachability only. Human pacing, device performance and balance remain open.
+
+نجح اختبار أندرويد ١٣ على المحاكي. بعد إيقاف اللعبة وإعادة فتحها بقيت الواجهة عربية وتابع الحارسان دوريتهما. ما زلنا بحاجة إلى اختبار الأداء على هواتف حقيقية.
+
+40. [Release run 51307743071](https://github.com/osotrad/hartvale/actions/runs/51307743071) passed. Confirmed the APK, Android App Bundle and offline HTML on the [0.4.1 prerelease](https://github.com/osotrad/hartvale/releases/tag/v0.4.1). The development APK uses a different signing identity from the hosted workflow. The web edition and Android app keep separate saves.
+
+### Next field test • اختبار الميدان المقبل
+
+- March a mixed company through a gate and two bridges, turn it around, then block or destroy the gate during transit. Preserve queued orders, separate troops from carts at the opening and check recovery from a save. Record any stragglers and compare arrival times across speeds.
+- Add distinct turn, walk, charge, strike, reload and fall animations. Check facing and foot contact at normal speed on a phone. Recheck the frame budget with 200 soldiers before adding more effects.
+- Let a lord scout a supply route and organize an interception or siege escort. Test that a broken supply line changes decisions without revealing hidden enemies. Keep campaign scripting stable until battle outcomes are reviewed.
+- Before a wider Android test, provide a way to move saves between development builds and use a stable, protected release signing identity. Do not uninstall an existing build containing valuable progress. Refresh deprecated GitHub workflow actions in a separate verified tooling change.
+
+الخطوة المقبلة هي تنظيم المرور عبر البوابات مع العربات، وتحسين حركة الجندي أثناء الانعطاف والهجوم وإعادة التلقيم، وتطوير استطلاع طرق الإمداد وحراسة آلات الحصار. نختبر حفظ الأوامر والأداء عند ازدحام الميدان.
