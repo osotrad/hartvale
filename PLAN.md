@@ -5,10 +5,25 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 تعمل اللعبة دون اتصال بالإنترنت. يدعم كل إصدار اللغتين العربية والإنجليزية، مع خطوط مضمّنة واتجاه صحيح للنص وأزرار واضحة على الهاتف. يُحدّث هذا السجل عند إنجاز كل مرحلة، وتبقى الميزات غير المكتملة قيد التطوير.
 
+## Current priority • أولويات ما بعد الاختبار
+
+[Playtest register and menu redesign](docs/PLAYTEST.md) · [Menu screens and acceptance tests](docs/PLAYTEST.md#menu-redesign)
+
+The independent 0.4.0 review changes the order of work after 0.4.1. Resolve the following issues before resuming expansion. The register tracks the evidence, owner area and retest for each finding. All fixes below are open.
+
+1. **Protect progress and access.** Test storage exhaustion, New Game+ doctrines and crowded mobile controls first. Measure and remove the recurring canvas filter cost in large battles.
+2. **Redesign the menus.** Begin with Title, Continue, Back, Pause and Saves. Give mode selection, briefings, doctrines, settings, construction, battle orders and honours the same navigation rules. Test real taps, keyboard navigation and Arabic reading order on every affected screen. This starts alongside step 1.
+3. **Restore fair battles.** Separate raid schedules and estate payouts. Close truce, visibility, escort and blocked-cart gaps.
+4. **Make sieges require a breach.** Protect both flanks at deployment and retest 16 Siege Master regions and story missions 10, 18 and 24. Integrate gate traffic and garrison checks here.
+5. **Tune the corrected rules.** Compare all 120 mission and difficulty combinations, a 22-wave Survival run, all 45 build options and the full Kingdom Wars cycle before adjusting progression or adding new modes.
+
+بعد مراجعة تقرير الاختبار، نبدأ بحماية الحفظ والمذاهب وإصلاح الأوامر المحجوبة وبطء المعارك. نعيد تصميم القوائم من الشاشة الرئيسية حتى الحفظ والإعدادات، ونتحقق من الرجوع واللمس واتجاه القراءة بالعربية والإنجليزية. يلي ذلك إصلاح التحالفات والهدن وضباب الحرب والحصار، ثم نعيد قياس صعوبة المهمات والاقتصاد. هذه بنود مخططة، وما زالت الإصلاحات قيد الانتظار.
+
 ## Roadmap and release gates
 
 - [x] v0.2 • Private repository, reviewed source, original assets, tag and simulation baseline.
 - [x] Foundation • Build automation, issue templates, milestones and release downloads. Track local signing separately from Play signing.
+- [ ] Language follow-up • Verify populated event logs, dynamic rival names, Arabic number order and plurals in the [menu matrix](docs/PLAYTEST.md#menu-redesign).
 - [x] Languages • Switch Arabic and English without resetting progress. Localize menus, story, map labels, notifications, orders, settings, accessibility and Android recovery. Test RTL, Arabic shaping, keyboard shortcuts and offline fonts.
 - [ ] Engine • Versioned saves, three profiles, ten manual and three rotating automatic snapshots, legacy import. Seeded maps, fixed ticks, data-driven objectives. Test Android cold starts and recovery.
 - [ ] Field command • Formation facing, width, guard, retreat, regroup, shared routes, animation states and 200-soldier performance.
@@ -22,7 +37,7 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 - [ ] Release • 100 seeded matches per map and difficulty, both languages, all endings, no blockers, external playtests, two-hour hardware runs, 30/60 FPS device tiers, under 10 s startup and under 100 ms input feedback. Signed APK and AAB, offline web edition, guide, credits and changelog.
 - [ ] Later • Multiplayer and 3D research after the offline release.
 
-## Next playable milestones • المراحل القادمة
+## Field roadmap • مراحل تطوير الميدان
 
 Keep existing profiles playable. Set the map rules in the save when a match starts, preserve the old valley rules for existing saves and rerun the bilingual and offline checks after each change.
 
@@ -35,7 +50,7 @@ Keep existing profiles playable. Set the map rules in the save when a match star
 | 5 • Story / القصة | Refine the 24 missions with independent English and Arabic playtesters. Adjust pacing and teach company orders in the opening chapter. | Log time to first order, retries, unused systems and where players leave. Review both choices and all three endings with native speakers. Keep any future narration optional and subtitled. |
 | 6 • Android / أندرويد | Stabilize long sessions on entry-level and mid-range phones. Keep all game assets available offline. | Measure cold start, memory, frame pacing and battery use for two hours. Test interruption, low storage, update and recovery with real saves before production signing. |
 
-الأولوية لتوسيع ساحات القتال، وتنظيم عبور التشكيلات للجسور والبوابات، ثم تحسين قرارات الخصوم والحصار. نختبر كل مرحلة بالعربية والإنجليزية مع الحفاظ على ملفات الحفظ القديمة. تسبق تجربة اللعبة على هواتف فعلية أي إصدار نهائي.
+تشمل خطة الميدان توسيع ساحات القتال وتنظيم عبور التشكيلات للجسور والبوابات وتحسين قرارات الخصوم والحصار. نختبر كل مرحلة بالعربية والإنجليزية مع الحفاظ على ملفات الحفظ القديمة. تسبق تجربة اللعبة على هواتف فعلية أي إصدار نهائي.
 
 ## Implementation log
 
@@ -135,6 +150,10 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 نجح اختبار أندرويد ١٣ على المحاكي. بعد إيقاف اللعبة وإعادة فتحها بقيت الواجهة عربية وتابع الحارسان دوريتهما. ما زلنا بحاجة إلى اختبار الأداء على هواتف حقيقية.
 
 40. [Release run 51307743071](https://github.com/osotrad/hartvale/actions/runs/51307743071) passed. Confirmed the APK, Android App Bundle and offline HTML on the [0.4.1 prerelease](https://github.com/osotrad/hartvale/releases/tag/v0.4.1). The development APK uses a different signing identity from the hosted workflow. The web edition and Android app keep separate saves.
+
+41. Reviewed the seven-agent 0.4.0 audit against 0.4.1 and recorded [open work and retest criteria](docs/PLAYTEST.md). Reproduced the missing north wall, 16 siege bypasses, blocked lead raids, triple estate income, truce effects, blocked carts, New Game+ perk loss, quota failure, untranslated logs and English control overlap. Measured the canvas filter cost in a short Chromium comparison. Added a dedicated bilingual menu redesign at the owner's request. This entry records planning and diagnosis only.
+
+راجعنا تقرير سبعة مختبرين وأعدنا اختبار عدد من المشكلات على الإصدار 0.4.1. أضفنا مسارًا مستقلًا لتحسين القوائم. لم تتغيّر ملفات اللعبة في هذه الخطوة.
 
 ### Next field test • اختبار الميدان المقبل
 

@@ -1,0 +1,107 @@
+# Hartvale playtest register and menu redesign
+## سجل اختبارات هارتفيل وخطة تحسين القوائم
+
+**Decision** · Start with progress loss, blocked controls and slow battles. Give the menus a dedicated design and testing pass. Fix combat rules before tuning difficulty. Continue the [longer roadmap](../PLAN.md#roadmap-and-release-gates) after the affected systems pass their checks.
+
+**Source** · The seven-agent audit in `hartvale_user_testing_report_en.md` covers **0.4.0**. Numbers below match its section 3. The follow-up checks use [0.4.1](https://github.com/osotrad/hartvale/tree/v0.4.1) at `a6227f2`. Menu design also reflects the owner's separate request. The report references images outside the attachment. Only the text and fresh checks informed this register.
+
+نبدأ بحماية التقدّم وإتاحة الأوامر وتحسين أداء المعارك. نخصّص مرحلة مستقلة لتصميم القوائم بالعربية والإنجليزية. نصحّح قواعد القتال والتحالفات قبل تعديل صعوبة الحملة. الأرقام تشير إلى تقرير الإصدار 0.4.0، وأعدنا اختبار مجموعة من المشكلات في الإصدار 0.4.1. ما زالت البنود مفتوحة حتى اجتياز اختبارات القبول.
+
+### How to manage this register
+
+- **State** · All rows start open. **Reproduced** means a focused test exposed at least the named behavior. **Code** means source inspection supports the concern. **Partial** means some behavior changed in 0.4.1. **Retest** means the scope or design needs confirmation. A row can contain several cases. Close each case separately.
+- **Ownership** · The lead area in each row owns the change. Before starting, record a named maintainer, issue or branch and failing case under its ID. Split independent fixes with suffixes such as 06a and 06b. Link duplicate reports to the same case. QA repeats the original scenario on the candidate build.
+- **Workflow** · Open → reproduced or design agreed → in progress → ready for retest → verified. Log the build, language, device or viewport, save fixture, expected and observed outcomes, evidence and regression test. Reopen a failure. Record a reason and next review point for a deferral. Update this register and PLAN.md in the same commit as each step.
+- **Release rule** · A–C cover all nine P0 findings. A preview may ship a subset with known issues disclosed. Hold a wider release until all P0 cases pass, P1 cases pass or have an explicit risk decision, and the hardware checks in PLAN.md pass. Version labels below describe order only. No dates or staff assignments are assumed.
+
+| Order | Scope | Exit condition |
+| --- | --- | --- |
+| A · First fixes | 08, 07, 09, 01 and menu navigation | Progress survives pressure and restart. Every command is usable. The renderer passes the device benchmark. |
+| B · Fair battles | 03, 04, 06, 17, 18 and 13 | No duplicated income, hidden intelligence, frozen raid schedules or damage during peace. |
+| C · Siege | 02, 05, 15, 16 and defense capabilities in 20 | A breach is necessary and sufficient. All story siege maps and 16 Siege Master openings pass. |
+| D · Systems and pacing | 14, 19, remaining 20 and section 4 | Re-run the campaign and economy comparisons against the corrected rules. |
+| E · Polish | Remaining menus, visual, audio and accessibility checks | Recheck each named screen and interaction with players in both languages. |
+
+## First fixes and evidence
+
+| ID · lead | 0.4.1 evidence | Planned change and acceptance test |
+| --- | --- | --- |
+| 08 · Saves | **Reproduced.** With an isolated Chromium origin filled to quota, changing a star and calling `saveBook()` left the stored book unchanged. An Arabic warning did appear. The exact failure slot varies. | Protect the campaign book first. Stage versioned saves, validate before replacement and keep the last valid copy. Evaluate IndexedDB and compact snapshots against deterministic replay. Never discard manual saves or another profile. Test 3 × (current + 10 manual + 3 auto) with large four-household games, forced write failures, limited storage, corruption and cold restart. Keep a visible unsaved state and Retry. Confirm a successful retry restores stars, choices, patrols and queued orders after reload. |
+| 07 · Campaign | **Reproduced.** Reset the cycle with three perks, remove one, then select it again. Only two remain. The briefing shows base difficulty. | Separate earned capacity from current stars. Migrate existing cycles. Show cycle and capped effective difficulty before deployment. Toggle all three immediately after reset, save, reload and compare the deployed setting at all five levels. |
+| 09 · Interface | **Reproduced.** Center, Stop, Shift and facing failed English center-point hit tests at 390×844 and 768×1024. The story title overlapped Close by roughly 33 and 64 CSS pixels. Map measured 63×20 at 844×390. | Start [menu pass M1–M7](#menu-redesign). Reserve space for both panels and the minimap. Require every command to receive a real tap, with no header overlap, in the full matrix below. Keep touch, mouse and keyboard paths. |
+| 01 · Rendering | **Reproduced.** Repeated canvas filtering greatly increased frame time in a local comparison. See benchmark below. | Cache faction art once, keep clear faction emblems, remove per-soldier filters from the frame loop and budget texture memory. Test core and mixed groups, enemy buildings, fog, placement and full zoom. Require sustained 30 FPS on the agreed baseline phone and target 60 on the higher tier. Record median and 95th-percentile frame times, peak memory and input latency. Check colors with both banners and silhouettes. |
+
+### Benchmark for 01
+
+A short headless Chromium 156 comparison at 1280×800 used the same visible unit positions and types, with combat paused. Each run sampled 12 frame intervals after warm-up. The comparison bypassed the canvas filter setter in memory. It tested a cause, without implementing a production sprite cache.
+
+| Scene | Mean frame interval | With filter bypassed |
+| --- | ---: | ---: |
+| 60 units, 15 filtered enemies | 60.9 ms | 28.6 ms |
+| 210 units, 105 filtered enemies | 378.6 ms | 36.5 ms |
+
+The audit measured 1.3 FPS in a different setup. This check confirms the bottleneck. Android performance remains unmeasured. Repeat for 60 seconds after warm-up on each target phone with the simulation running. Include the idle 18-unit village, both 210-unit groups, King's Reach placement at full zoom-out and a cold map launch. Measure placement checks, terrain drawing and fog separately before changing them. Keep placement legality and fog visibility identical to simulation results.
+
+## Menu redesign
+
+**Goal** · A first-time player can choose a mode, understand the objective, resume a save and get back to the same screen without losing progress. Keep the painted medieval artwork. Use one primary action per screen, consistent headings, clear pressed and disabled states, and the existing Cinzel and Noto Arabic fonts. Prototype both directions before implementing shared components.
+
+| ID · priority | Screen and planned behavior | Test before closing |
+| --- | --- | --- |
+| M1 · A | Title, pause and Back. Put Continue first when a valid game exists. Make Story, other modes, saved games, settings and help easy to find. Label the classic start explicitly. Use a common navigation history. | Title → Help → Back returns to Title. Pause → Saves → Back returns to Pause. Close, Escape and Android Back respect the parent screen. Only explicit Resume returns to play. Protect unfinished choices and confirm replacement. |
+| M2 · A | Field commands and headers. Keep selection, orders and type filters clear of Loyalty and the minimap. Reserve a separate close-button area. Align the pinned All button. | Hit-test center and edges of all ten commands, Map, Close and the last roster entry. Shift-add while filtered preserves hidden members. Losing the selected type returns to surviving troops. Rotation and language changes keep the company and queued orders. |
+| M3 · A | Profiles, saves and recovery. Show active profile, mission, play time, last successful save and save type. Make scrolling obvious. Keep Back and failure recovery visible. | Reach every slot and footer by touch. Verify Cancel, overwrite confirmation, corrupt-slot fallback and Retry under quota pressure. At 1280×712 the footer was reachable after scrolling. The problem includes discoverability and navigation. |
+| M4 · B | Campaign, doctrines and setup. Show chapter progress separately from the title. Explain each doctrine's effect, locked requirements, base and effective difficulty, win conditions, map size, rivals and fog before committing. | Complete Mission 1, inspect stars, change doctrine, preview a region, return and resume. Check the final chapter, both choices and New Game+. Previewing a map must leave the current save untouched. |
+| M5 · B | Construction, Orders, Stores and trading. Keep important costs, staff needs, training times, deltas and route status legible. Show why a site or action is unavailable. | Invalid placement gives feedback at the tile. Build markers exclude occupied ground. Actual and displayed recruitment timers agree with training bonuses. Toasts cannot cover controls. |
+| M6 · A–E | English and Arabic. Separate text cells before localization. Bind rival, estate and region names to the current match. Use bidirectional isolation for signed values, ratios and percentages. Review plural forms and labels with native speakers. | Test populated reports, not just empty screens. An Arabic raid log showed `0:00Building` beside Arabic text. Verify names after the lead rival falls, no untranslated strings, correct number order and readable time units. Check 0, 1, 2, 3, 10, 11 and 100. Remove duplicate ticks and distinguish medals from stars. Covers 10–12. |
+| M7 · E | Settings, audio, results and honours. Consolidate sound controls, keep language switching available, separate music from effects and display earned endings. | Change language while paused. Restore screen, focus, scroll and settings after returning. Mute survives a restart. Zero music volume stops playback work. Suppress distant combat noise. Verify banners, crowns and reward thresholds. |
+
+**Matrix** · Test English and Arabic at 844×390 landscape, 390×844 portrait, 768×1024 tablet and 1280×712 desktop. Android currently locks to landscape. Portrait checks cover the browser. Add Android landscape safe areas, tablet split view, keyboard focus, long labels, the largest roster and mid-menu language switches. Target at least 44×44 CSS pixels for web taps and 48 dp on Android, expanding hit areas without overlaps. Check actual input dispatch as well as screenshots. Track first successful deployment, wrong taps and Back errors in a short unassisted session in each language.
+
+**اختبار القوائم** · جرّب البدء والمتابعة والمساعدة والحفظ والإعدادات واختيار المهمة باللغتين. يجب أن يعيد زر الرجوع اللاعب إلى الشاشة السابقة مع بقاء التحديد وموضع التمرير. افصل زر الإغلاق عن العنوان وأبقِ أوامر الجنود بعيدة عن الخريطة المصغّرة. افحص ترتيب النسب والأعداد والإشارات في العربية، ووضّح سبب تعذّر البناء أو الحفظ وكيفية إعادة المحاولة.
+
+## Battle rules and siege
+
+| ID · lead | 0.4.1 evidence | Planned change and acceptance test |
+| --- | --- | --- |
+| 03 · Rival AI | **Reproduced.** With a ready lead force, setting one ally on a raid suppressed launch. Clearing the flag allowed launch. | Track active attacks and cooldowns per lord. Keep a separate combined warning. Determine rewards once per resolved attack. In a 20-minute defended 1v3, log each eligible muster, launch, delay reason and return. Verify overlaps, death of the lead lord, retreat, reload and recovery. Recheck ally taxes, trading, scouting and lane choices. |
+| 04 · Economy | **Reproduced.** One enemy gold estate paid 4 each to three households in one harvest, 12 total. | Track who captured the estate and pay a single yield. Specify succession for a fallen owner and legacy team-only saves. Test one, two and three opponents. The coalition's combined bonus must be exactly 4 gold or 7 timber or food per harvest. Replay M15 and M20. |
+| 06 · Diplomacy | **Partial.** A test with troops holding all three flags accumulated 52.9 seconds of domination within a 58-second truce window. The M8 wagon fell from 160 to 146 HP in two seconds. Cart theft already respects peace. | Apply peace consistently to capture, domination, wagon damage and all attacks. Check every signatory at purchase. Prevent surrounding a keep during peace with reciprocal exclusion zones or a tested withdrawal rule. Define payment distribution and restart delays for all lords. Test early cancellation, expiry, save and reload. No free siege position, extra payment, instant allied launch or objective progress from capture during peace. |
+| 17 · Visibility | **Partial.** The ally threat check now uses exposure. Hidden-keep Assault and Travel were still offered. Foundation sight and exact raid messages remain in code. | Use one visibility policy for targeting, map actions, reports, field rendering and AI. Test all five leaks before discovery, after scouting, after vision is lost and after reload. A foundation grants no tower range. Keep last-known markers distinct from current intelligence. |
+| 18 · Freight | **Partial.** In a forced stuck-cart fixture the raider could not loot until movement resumed. The moving shipment credited the intercepting ally correctly. | Check interception before skipping stalled movement. Recreate an actual closed gate, accumulated loads, an escort, truce and reopening. Eliminate the lead rival and verify exactly one transfer to the surviving interceptor. No duplicate cargo after reload. |
+| 13 · Mission 8 | **Reproduced.** Wagon y stayed 1280 while the ford was at 896 and the bridge at 980. | Follow a legal road to the actual objective. Keep escort proximity meaningful and let a scouting rival intercept it. Test loss, unescorted stop, detour, truce, resume and arrival within the objective radius on all difficulties. |
+| 02 · Story maps | **Reproduced.** At spawn M24 had only a southern segment. M10 and M18 had both. All three had level-one halls and unfinished walls. | Reserve campaign wall corridors in new saves. Validate north and south connections separately at tick zero and after AI construction. Give the finale an appropriate defended palace. Preserve old terrain on load. Recheck all three victories, including the Blackwater script, after changing defenses. |
+| 05 · Siege Master | **Reproduced.** Treating every building as solid still left a path to the keep in 16/16 regions. The start had two swordsmen, a longbow and no engine. | Provide a usable siege force and completed perimeter. On every map require no path from attacking ground to a melee position around the keep before breach. Then break a wall or gate and require a valid path. Verify spawn clearance, camera framing and a playable victory without exploiting the edges. Wall count alone is insufficient. |
+| 15 · Combat | **Code.** Each nearby crew subtracts 0.4 seconds per support pulse. | Combine bonuses per engine and bound sustained reload speed. Prototype a 1.4× maximum. Compare 0, 1, 2 and 10 crews over 60 seconds with catapult, trebuchet and ballista at every game speed. |
+| 16 · Combat | **Code.** Ground targeting, siege priorities and capture rules depend on scattered unit IDs. Ladders currently amplify wall damage. | Tag siege roles and protect garrisons from ordinary ground melee until breached. Check ranged counters, ram and trebuchet building priorities, capture eligibility and listed costs for all seven engines. Recheck displaced archers. Describe current ladder and tower behavior accurately until boarding and climbing are playable. |
+
+## Balance, building coverage and polish
+
+These are open work packages. The original timings and returns guide retests. An early victory or profitable workshop alone does not establish an exploit.
+
+| ID · lead | Decision and retest |
+| --- | --- |
+| 14 · Economy | **Code.** Isolate the mine and smithy bonus from the hall's two free timber. Require paid inputs for steel. Measure wheat → bread, timber → forge and timber → smithy over a complete buy, produce, deliver and sell cycle. Include labour, consumption, levels and starting investment. Compare with wool, livestock, extraction, cottages and courts. Retain a viable specialist trading strategy. |
+| 19a · Campaign | **Retest after 03, 04 and 06.** Run 24 × 5 difficulties with the same documented player strategy, supplementing with human play. Compare times to first threat, first reward, victory, losses, idle waits and retry rates. Inspect short M2/7/8/9/17/22, cliffs M5/10/15/20, M18, M23's reversed waiting time and M24 versus M20. Adjust wave strength separately from waits and reward farming. Keep a distinct fair win path on every setting. |
+| 19b · Survival | **Retest.** Defend at least 22 waves. Record staffing, population, idle gold, force composition and unresolved attackers. Resolve isolated artillery stalemates by retargeting, withdrawal or reinforcements. Avoid automatic victory while real threats remain. Verify later waves grow in challenge without unearned resources. |
+| 20a · Kingdom Wars | **Code.** Show each province's tribute before selection. Offer a confirmed new war after 12/12, retaining earned honours and other profiles. Verify cancel, restart and New Game+ separately. |
+| 20b · Defenses | **Code.** Build a capability table for towers, citadel, guard post, gates and walls. Specify garrison slots, attachment, range, damage, sight and objective credit. Test every supported and unsupported combination, including level upgrades and destruction. Restrict infantry armour to eligible units and check mitigation against tower arrows. |
+| 20c · Buildings | **Code.** Audit all 45 build options at levels 1–3 in classic and scenario rules. Resolve Treasury wording versus actual market bonus. Verify healer, infirmary and warehouse upgrade value. Hide or explain inactive warehouse, caravan post and court effects in classic games. Dispatch bread per producing bakery. Verify a starving village can reassign workers to food without breaking manual suspensions. |
+| 20d · Winter chapter | **Retest.** Define which outputs winter affects and show exceptions for honey and livestock. Test M12 with no input versus an active response. Give M13 a visible contamination and recovery objective or revise its briefing. |
+| 21 · Campaign rewards | Compare both M9 and M19 choices across peaceful and combat missions. Avoid a hidden food penalty for mercy. Show retained endings, meaningful doctrine trade-offs and rewards beyond 15 medals. Compare four decision paths and three coronations. |
+| 22 · Economic Challenge | Repeat the reported fast 450 gold and 350 food openings, including a casual orchard and market run. Compare novice time, expert time, active decisions and spare resources against the 12-minute limit before changing goals. |
+| 23 · Art and controls | Correct oval fill and stroke calls, diagonal and vertical wall faces, faction banners and default banner zero. Check selected-unit rings and placement previews. Compare group speeds for March, Assault and Attack move with siege equipment. Retest gate traffic and twin-river formations. |
+| 24 · Combat text and audio | Align Tempered Blades text with measured damage (currently 40% advertised versus 30% applied). Decide and describe whether Volley is lethal. Test before and after values and the training ETA. Use M5–M7 for feedback, grammar and audio. |
+
+### Regression and expansion boundaries
+
+Keep the current deterministic replays, bridge arrival and dry-ground checks, profile isolation, automatic checkpoint fallback and displaced garrisons. For each change run the relevant suites below. Add a failing case first where the current suite only checks counts or empty panels.
+
+| Area | Starting tests |
+| --- | --- |
+| Saves, language and menus | `tests/languages.cjs`, `tests/play.cjs`, `tests/upgrade.cjs`, `tests/offline.cjs`, Android launch and restart |
+| Combat and economy | `tests/simulation.cjs`, `tests/relief.cjs`, `tests/campaign.cjs`, `tests/matrix.cjs` |
+| Siege and routes | `tests/frontiers.cjs`, `tests/march.cjs`, `tests/deployment.cjs`, `tests/blackwater.cjs` |
+| Progression | `tests/story.cjs` plus the proposed 120-case comparison. Today's scripted wins use a mix of Story and Normal. |
+
+After stabilization, evaluate shared entity definitions and modules, walkable ramparts and stairs, civic emergencies, more doctrine choices and a crown gallery, guild-building AI and individual diplomacy. Treat a map editor and multiplayer as separate proposals. A fixed tick alone cannot establish cross-device lockstep. Evaluate background rendering and storage migration using the evidence from 01 and 08.
