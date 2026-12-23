@@ -1,4 +1,4 @@
-const cacheName='hartvale-relief-v6'
+const cacheName='hartvale-relief-v6b'
 const files=/*MANIFEST*/[]
 const urls=new Set(files.map(file=>new URL(file,self.registration.scope).href))
 self.addEventListener('install',event=>event.waitUntil((async()=>{

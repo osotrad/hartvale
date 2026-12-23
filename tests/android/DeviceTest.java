@@ -56,15 +56,18 @@ public final class DeviceTest extends Instrumentation {
         // otherwise intercept or reject an instrumentation-wide pointer event.
         float x=(float)xy.getDouble(0), y=(float)xy.getDouble(1);
         if(x<0 || x>=game.getWidth() || y<0 || y>=game.getHeight()) throw new AssertionError("Offscreen " + selector);
-        long t = SystemClock.uptimeMillis();
-        for (int action : new int[]{MotionEvent.ACTION_DOWN,MotionEvent.ACTION_UP}) {
-            MotionEvent event = MotionEvent.obtain(t,SystemClock.uptimeMillis(),action,
-                x,y,0);
-            event.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
-            runOnMainSync(() -> game.dispatchTouchEvent(event));
-            event.recycle();
-            SystemClock.sleep(90);
-        }
+        expect("(()=>{const b=" + button + ",r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})()");
+        // Queue both events on the UI thread. A slow frame between two
+        // synchronous calls must not turn a normal tap into a long press.
+        runOnMainSync(() -> {
+            long t = SystemClock.uptimeMillis();
+            for (int action : new int[]{MotionEvent.ACTION_DOWN,MotionEvent.ACTION_UP}) {
+                MotionEvent event = MotionEvent.obtain(t,SystemClock.uptimeMillis(),action,x,y,0);
+                event.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+                game.dispatchTouchEvent(event);
+                event.recycle();
+            }
+        });
     }
     @Override public void onStart() {
         Bundle out = new Bundle();

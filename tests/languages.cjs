@@ -83,6 +83,12 @@ const assert=require('node:assert/strict')
  await val(`startConfig({map:6,mode:0,lord:2,difficulty:2,fog:true})
  for(let [k,x,y] of [[14,1030,center-195],[3,1090,center+130]])if(!g.build(k,{x,y}))throw Error("Supply site blocked")
  for(let i=0;i<760;i++)g.tick(.05)`)
+ assert(await val(`(()=>{
+  const bar=$('stock'),item=bar.firstElementChild
+  const r=item.getBoundingClientRect()
+  hud()
+  return item===bar.firstElementChild&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===bar
+ })()`))
  await tap('store');await tap('supplies')
  assert(!/[a-z]{2,}/i.test(await val('$("panel").innerText')))
  assert(await val('g.freight.delivered.slice(1).every(n=>n>0)'))

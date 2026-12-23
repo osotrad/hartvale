@@ -26,7 +26,13 @@ function layout(){
 }
 function hud(){
  let s=g.stock
- $('stock').innerHTML=goods.map(i=>'<span title="'+resources[i]+'">'+icon(i,37)+(i===6?s[i]+'/'+g.capacity:s[i]>999?Math.floor(s[i]/100)/10+'k':s[i])+'</span>').join('')
+ const bar=$('stock')
+ if(!bar.childElementCount)bar.innerHTML=goods.map(i=>'<span>'+icon(i,37)+'<b></b></span>').join('')
+ goods.forEach((i,j)=>{
+  const item=bar.children[j],value=i===6?s[i]+'/'+g.capacity:s[i]>999?Math.floor(s[i]/100)/10+'k':String(s[i])
+  item.title=tr(resources[i])
+  if(item.lastElementChild.textContent!==value)item.lastElementChild.textContent=value
+ })
  $('happy').textContent=g.loyalty+'%';$('bar').style.width=g.loyalty+'%'
  $('day').textContent='Day '+(1+Math.floor(g.t/60));$('speed').textContent=speed+'×'
  $('task').innerHTML=icon(11,48)+'<div><strong>'+(g.tasks<rules.length?'Royal Decree':'Final decree')+'</strong><small>'+(rules[g.tasks]||['Defend the keep','Raze Redspire','Hold the valley','Grow your realm'][g.mode])+'  ›</small></div>'

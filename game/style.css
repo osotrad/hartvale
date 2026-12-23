@@ -231,3 +231,6 @@ html[dir=rtl] body :is(h1,h2,h3,#brand,#dock button,.action,#task strong,#raid s
 .freight th,.freight td{padding:6rem 12rem;border-bottom:1rem solid #a2824c45}
 .freight :is(td,th):first-child{text-align:start}
 .freight .sprite{vertical-align:middle;margin-inline-end:10rem}
+/* Keep touches on the actual buttons when the counters or mission text refresh. */
+#task *,#raid *{pointer-events:none}
+@media(pointer:coarse){#stock *{pointer-events:none}}
