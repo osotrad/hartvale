@@ -211,7 +211,10 @@ function render(){
   let first=chosen()[0]
   if(first){
    c.beginPath();c.moveTo(first.x,first.y)
-   for(let p of [...first.path,...first.jobs,...(first.patrol||[])])c.lineTo(p.x,p.y)
+   const waypoints=[...first.path]
+   if(first.via)waypoints.push(...first.via,first.home)
+   for(let job of first.jobs)waypoints.push(...(job.via||[]),job)
+   for(let p of [...waypoints,...(first.patrol||[])])c.lineTo(p.x,p.y)
    c.lineWidth=1.8/Z;c.strokeStyle='#ffefafd4';c.stroke()
    for(let u of chosen())if(u.cmd==='move'||u.cmd==='advance')oval(u.home.x,u.home.y,9,5,'#ffe6a3',1.6/Z)
   }

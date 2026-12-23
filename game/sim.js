@@ -166,6 +166,7 @@ class Realm{
   u.jobs=[];u.patrol=null;this.assign(u,job)
  }
  assign(u,job){
+  u.via=job.via||null;u.inRank=!!job.via
   u.post=job.post||0;u.facing=job.facing??null;u.garrison=0
   u.home={x:job.x,y:job.y};u.cmd=job.cmd;u.focus=job.focus||0;u.pace=job.pace||marchSpeeds[u.kind]
   u.path=[];u.aim=0;u.scan=0;u.plan=null;u.walk=false;u.waitPath=0
@@ -173,10 +174,13 @@ class Realm{
  order(us,p,cmd='move',formation=0,append=false,focus=0){
   if(!us.length)return
   let pace=Math.min(...us.map(u=>marchSpeeds[u.kind]))
+  // A moving target can change banks during pursuit. Only bind ground orders
+  // and stationary objectives to a planned crossing.
+  let crossing=p.kind==null?crossingOrders(this,us,p,append):null
   for(let {u,x,y} of slots(us,p,formation)){
    let m=nav(this,u.red)
    if(m[cell(x,y)])({x,y}=at(free(m,{x,y})))
-   this.issue(u,{x,y,cmd,focus,pace,facing:p.angle==null?null:Math.cos(p.angle)},append)
+   this.issue(u,{x,y,cmd,focus,pace,via:crossing?.get(u.id),facing:p.angle==null?null:Math.cos(p.angle)},append)
   }
   if(!us[0].red){
    this.effect(cmd==='attack'?'strike':'flag',p,1.25)
@@ -381,6 +385,9 @@ class Realm{
    u.plan={rev:this.rev,goal,after:this.t+.45}
    u.path=path(m,u,dest)
   }
+  // Several soldiers can reach the same corner together. Let each clear it
+  // when the next segment is visible, without requiring identical positions.
+  if(u.path.length>1&&dist(u,u.path[0])<17&&clearLine(m,u,u.path[1]))u.path.shift()
   let p=u.path[0]
   if(!p){
    // A garrison may have been walled in after the march was ordered.
@@ -456,12 +463,13 @@ class Realm{
      }
     }
     if(!target&&u.cmd==='guard'&&u.alertUntil>this.t)target=byId.get(u.retaliate)
-    if(!target&&focus&&u.jobs.length===0)target=focus
+    if(!target&&focus&&!u.via&&u.jobs.length===0)target=focus
     u.aim=target?.id||0
    }
-   if(u.cmd==='attack')target=focus
+   if(u.cmd==='attack')target=u.via?null:focus
    if(target&&target.hp<=0)target=null
-   let dest=target?position(u,target):u.home
+   let marker=u.via?.[0]
+   let dest=target?position(u,target):marker||u.home
    let reach=target?edge(u,target):Infinity
    if(target&&reach<=range&&target.hp>0){
     if(Math.abs(dest.x-u.x)>1)u.face=dest.x>u.x?1:-1
@@ -470,8 +478,16 @@ class Realm{
      this.hit(u,target,damage,kind===2||kind===19?2:range>75?1:0,types[kind][3])
     }
    }else if(u.cmd!=='hold'){
-    if(!target&&(dist(u,dest)<10||u.plan&&u.plan.rev===this.rev&&u.plan.goal===cell(dest.x,dest.y)&&!u.path.length&&dist(u,dest)<85)){
-     if(u.cmd!=='guard')this.arrive(u)
+    if(!target&&(dist(u,dest)<(marker?29:10)||u.plan&&u.plan.rev===this.rev&&u.plan.goal===cell(dest.x,dest.y)&&!u.path.length&&dist(u,dest)<85)){
+     if(marker){
+      const ahead=byId.get(marker.leader)
+      // Keep a rank's clearance at the bridge entrance. A casualty, combat
+      // diversion or changed order must never permanently block the file.
+      if(ahead?.hp>0&&ahead.via&&ahead.via[0].direction===undefined&&dist(ahead,marker)<34&&!ahead.aim&&
+         (ahead.x-marker.x)*marker.direction>=-4)continue
+      u.via.shift();if(!u.via.length)u.via=null
+      u.plan=null;u.path=[];u.scan=0
+     }else if(u.cmd!=='guard')this.arrive(u)
     }else if(dist(u,dest)>6)this.walkTo(u,dest,m,dt)
    }
   }
@@ -508,10 +524,16 @@ class Realm{
   }
  }
  arrive(u){
+  u.via=null
   if(u.facing)u.face=Math.sign(u.facing)
   if(u.jobs.length)this.assign(u,u.jobs.shift())
   else if(u.patrol){let p=u.patrol.shift();u.patrol.push(p);this.assign(u,{...p,cmd:'advance'})}
-  else {u.cmd='guard';u.home={x:u.x,y:u.y};u.plan=null;u.path=[];u.focus=0;u.scan=0}
+  else {
+   // Preserve the ordered slot after a crossing, even if another unit nudged
+   // this soldier just before the final step.
+   if(!u.inRank||dist(u,u.home)>10)u.home={x:u.x,y:u.y}
+   u.inRank=false;u.cmd='guard';u.plan=null;u.path=[];u.focus=0;u.scan=0
+  }
  }
  barrage(p){
   if(this.truce>this.t||this.volley>this.t||!this.spend([0,0,0,0,0,0,0,15]))return false

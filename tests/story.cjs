@@ -2,9 +2,14 @@
 const {setupBattle,missions,dist}=require('./realm.cjs')
 const assert=require('node:assert/strict')
 function campaign(n){
+ // Blackwater uses a compact workshop district and an earlier siege train.
+ if(n===10)return require('./blackwater.cjs')().end==='Victory'
  let lord=n>=22?7:[2,0,1,3,5,6,4,7][(n-1)%8]
  const g=setupBattle({mission:n,mode:1,map:missions[n][4],difficulty:[5,15,20].includes(n)?0:2,lord,choices:{9:0,19:0},perks:[0,1,2].slice(0,n-1)})
  let hard=[5,15,18,20].includes(n)
+ // Use a smaller first sortie on the later fortified approach, then give the
+ // reserve time to rebuild before sending it through the same bottleneck.
+ const [start,minArmy,interval]=n===18?[3800,19,2400]:hard?[4900,21,1800]:[3300,14,1800]
  let queue=[14,3,7,8,14,1,4,5,6,10,9,9,1,11,8,14,1,9,3,1,9,1,9,1,9,1,8]
  if(hard)queue=[14,3,7,8,14,1,4,5,6,10,9,9,1,11,8,14,1,9,3,1,9,1,9,1,8]
  if(!g.foe)queue=[14,3,14,1,4,5,6,1,7,1,11,4,5,6,1,1,1]
@@ -47,7 +52,7 @@ function campaign(n){
    for(let u of g.soldiers){g.issue(u,{x:1950,y:1280,cmd:'move',pace:37})}
    escort=true
   }
-  if(i>(hard?4900:3300)&&i-last>1800&&g.soldiers.length>=(hard?21:14)&&[5,10,15,18,20,24].includes(n)&&g.foe){
+  if(i>start&&i-last>interval&&g.soldiers.length>=minArmy&&[5,15,18,20,24].includes(n)&&g.foe){
    g.order(hard?g.soldiers.slice(4):g.soldiers,g.foe,'advance',1,false,g.foe.id)
    last=i;if(process.env.TRACE)console.log(n,i/20,g.soldiers.length,g.foe.hp,g.u.filter(u=>u.red).length)
   }

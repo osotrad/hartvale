@@ -215,3 +215,55 @@ function path(m,p,q){
  }
  return []
 }
+
+// Trace one route for the company. Take the bridge chosen by the terrain planner,
+// then give each file its own approach and exit before returning to formation.
+function crossingOrders(g,units,destination,append){
+ if(units.length<4)return
+ const origin=u=>append&&u.cmd!=='guard'&&u.cmd!=='hold'?(u.jobs[u.jobs.length-1]||u.home):u
+ const starts=units.map(origin)
+ const from={x:0,y:0}
+ for(let p of starts){from.x+=p.x/units.length;from.y+=p.y/units.length}
+ const direction=Math.sign(destination.x-from.x)
+ const spans=[]
+ for(let [j,lanes] of field.channels.entries()){
+  if((from.x-field.stream(from.y,j))*direction>=-115||
+     (destination.x-field.stream(destination.y,j))*direction<=115)continue
+  spans.push({j,lanes})
+ }
+ if(!spans.length)return
+ if(direction<0)spans.reverse()
+ const m=nav(g,units[0].red)
+ const route=[from,...path(m,from,destination)]
+ if(route.length<2)return
+ const orders=new Map()
+ for(let {j,lanes} of spans){
+  let bridge=null
+  for(let i=1;i<route.length&&!bridge;i++){
+   let a=route[i-1],b=route[i]
+   if((b.x-a.x)*direction<=0)continue
+   for(let y of lanes){
+    let x=field.stream(y,j),t=(x-a.x)/(b.x-a.x)
+    if(t>=0&&t<=1&&Math.abs(a.y+(b.y-a.y)*t-y)<=62){bridge={x,y};break}
+   }
+  }
+  if(!bridge)continue
+  const {x,y}=bridge
+  // Use the three middle files. In each file the nearest unit goes first.
+  let incoming=units.filter(u=>(origin(u).x-field.stream(origin(u).y,j))*direction<0)
+  incoming.sort((a,b)=>origin(a).y-origin(b).y||a.id-b.id)
+  for(let k=0;k<3;k++){
+   let file=incoming.filter((_,i)=>Math.floor(i*3/incoming.length)===k)
+   file.sort((a,b)=>dist(origin(a),bridge)-dist(origin(b),bridge)||a.id-b.id)
+   let v=y+(k-1)*28
+   for(let [index,u] of file.entries()){
+    let via=orders.get(u.id)||[]
+    let start={x:x-direction*146,y:v},end={x:x+direction*146,y:v}
+    if(m[cell(start.x,v)]||m[cell(end.x,v)])continue
+    via.push({...start,leader:file[index-1]?.id||0,direction},end)
+    orders.set(u.id,via)
+   }
+  }
+ }
+ return orders
+}
