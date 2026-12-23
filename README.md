@@ -9,7 +9,11 @@ An original single-player medieval strategy game for Android and the web. Build 
 
 ![Hartvale](game/assets/crown.webp)
 
-## Campaign preview 0.3.1
+## The Frontiers • 0.4.0
+
+For a large battlefield choose **More modes → Skirmish → King’s Reach**. Tap **Change battlefield** and choose **Iron Pass** to fight over the island. A company of four or more follows a shared bridge route. Select the **Map** label and tap **March** or **Attack move** to command it across the whole battlefield.
+
+لخوض معركة على خريطة واسعة اختر **أنماط أخرى ← مناوشة ← أرض الملك**. من **تغيير الميدان** اختر **ممر الحديد** للقتال على الجزيرة. حدّد أربعة جنود أو أكثر، ثم المس **الخريطة** واختر **مسير** أو **تقدّم وهاجم** وحدّد الوجهة.
 
 Select several troop types and tap a name below the orders to command that type alone. Choose **All** to restore your selection. The bracket keys cycle types.
 
@@ -17,7 +21,7 @@ Select several troop types and tap a name below the orders to command that type 
 
 - 24 scenarios in five chapters, 72 stars, choices in missions 9 and 19, three possible endings, doctrines and New Game Plus.
 - Eight modes including Story, Skirmish, Conquest, Survival, Peaceful Kingdom, Siege Master, Economic Challenge and Kingdom Wars. Classic rules available from More modes.
-- 16 regional variants share one river valley layout. Up to three computer-controlled opponents can form a coalition in Skirmish and Conquest. Eight lord profiles set building and recruitment priorities.
+- 16 regions use four layouts in new non-story matches. Campaign and classic games retain the original valley. Up to three computer-controlled opponents can form a coalition in Skirmish and Conquest. Eight lord profiles set building and recruitment priorities.
 - 45 build options, 16 infantry, cavalry and support roles, seven siege engines. Crafting, deliveries, garrisons, gates, truces, fog and scouting.
 - English and Arabic text, Arabic right-to-left interface, original illustrations and music. The game runs offline. It uses Canvas 2D, Web Audio and a Java Android WebView host. No multiplayer or network account.
 
@@ -31,7 +35,7 @@ The language switch appears on the title screen and pause menu. The device local
 
 ## Verification
 
-Run Node 22 or later from this directory. Use the Playwright and Chromium setup in the GitHub workflow. The script tests/story.cjs simulates a winning path through each mission. Its fixture uses Story difficulty for missions 5, 15 and 20 and Normal for the rest. It does not estimate human playtime. The emulator workflow installs a separate test APK, checks the English title, taps the language switch, starts a match in Arabic, force-stops the process and attempts to resume it in Arabic. See PLAN.md for results. Hardware performance, all difficulty combinations, exhaustive balance and store readiness remain unverified.
+Run Node 22 or later from this directory. Use the Playwright and Chromium setup in the GitHub workflow. Run node tests/frontiers.cjs, node tests/march.cjs and node tests/deployment.cjs for reachability, formation crossings and mobile map orders. The script tests/story.cjs simulates a winning path through each mission. Its fixture uses Story difficulty for missions 5, 15 and 20 and Normal for the rest. It does not estimate human playtime. The emulator workflow installs a separate test APK, checks the English title, taps the language switch, selects the Iron Pass skirmish in Arabic, force-stops the process and attempts to resume it in Arabic. See PLAN.md for results. Hardware performance, all difficulty combinations, exhaustive balance and store readiness remain unverified.
 
 ## Build and test
 

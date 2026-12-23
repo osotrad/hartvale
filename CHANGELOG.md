@@ -1,5 +1,13 @@
 # Hartvale releases
 
+## 0.4.0 • The Frontiers
+
+- Survey 16 regions across four battlefield layouts. King’s Reach has 89% more playing area than Hartvale. Salt Harbour has an inlet, and Iron Pass has an island and six bridges.
+- Send a company directly from the full map, queue its return and track its route. Groups of four or more narrow to three files on bridges and recover their formation on the other bank.
+- Keep old matches on their original terrain. New deployment settings apply when starting a new non-story game. Fixed siege wall placement and workshop coordinates across all regions.
+
+استطلع ست عشرة منطقة بأربعة أنواع من التضاريس. تزداد مساحة أرض الملك بنسبة 89٪ مقارنة بهارتفيل. يتميّز ميناء الملح بخليج ساحلي وممر الحديد بجزيرة وستة جسور. أرسل جنودك من الخريطة الكاملة وتابع مسارهم. تحتفظ المعارك المحفوظة بخرائطها الأصلية.
+
 ## 0.3.1 • Company orders
 
 Tap a troop type to give it separate orders, then choose **All** to regroup your selection. The bracket keys cycle through the same options. The troop list scrolls horizontally in either language. Icon-only command buttons have English and Arabic labels.

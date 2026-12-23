@@ -16,6 +16,19 @@ An unstaffed building produces nothing. Tap a building to suspend work and free 
 
 Scenario deliveries of wood, stone, orchard food and bread travel along open ground. Stockpiles, granaries and warehouses shorten the trip. Enemies can intercept shipments and closed gates can stop them. The legacy modes use direct harvest accounting.
 
+## Choosing a battlefield
+
+Open **More modes → Skirmish → Change battlefield**. The survey shows your hall in blue, rival halls in red and three neutral resource sites in gold. Pick **Allied opponents** to face up to three cooperating lords. Fog hides their movements after deployment.
+
+| Battlefield | Size in world units | Opening tactic |
+| --- | --- | --- |
+| Hartvale · River valley | 4480 × 2560 | Take the gold crossing and put a tower on your bank. |
+| King’s Reach · High frontier | 6160 × 3520 | Send scouts through gaps in the ridges before moving the siege column. |
+| Salt Harbour · Coastal pass | 5320 × 3040 | Guard the narrow route between the bay and the first bridge. |
+| Iron Pass · Twin rivers | 5880 × 3360 | Secure the island before advancing across the second set of bridges. |
+
+Select at least four soldiers, tap the **Map** label above the minimap and choose **March** or **Attack move**. Tap a destination on the full map. The dotted line tracks the leading soldier. The group enters a bridge in three files and regains its shape on open ground. **Shift** adds another destination. **View** moves the camera. Older saves keep their original terrain, even when the region has a new layout.
+
 ## Commanding the army
 
 Select a mixed force and tap **Longbow** below the orders. Choose **Hold** to keep the archers in place. Tap **Swordsman** and send only the infantry forward. **All** reselects the surviving members of the original group. Swipe the list to see more types or use **[** and **]** on a keyboard. Saving a numbered group while filtering stores only the highlighted troops.
@@ -51,6 +64,19 @@ On Android, give a new battle time to save. The game updates its current snapsho
 المبنى بلا عمّال لا ينتج شيئًا. علّق العمل في أحد المباني لتحرير العمّال. يحتاج الخبز إلى حقل قمح وطاحونة ومخبز. افتح سوقًا لشراء المواد وبيعها. تحوّل ورش الحدادة الخشب إلى فولاذ وتزيد المناجم إنتاجها. يشغّل الفولاذ ورشة الدروع. تتكامل حظيرة الخنازير مع الجزّار، وحقول الجنجل مع المخمرة والحانة، ومزرعة الأغنام مع النسّاج والبازار. تبيّن المخازن البضائع والضرائب المسروقة. خفّض السرقة ببناء دار للقضاء أو مقر للحرس.
 
 ينقل العمّال الخشب والحجر وثمار البساتين والخبز إلى المخازن في المهمات الجديدة. تختصر المستودعات والصوامع والمخازن التجارية طريقهم. يستطيع الأعداء اعتراض الشحنات وقد تعوق البوابات المغلقة وصولها. تُضاف الموارد مباشرة في الأنماط التقليدية.
+
+## اختيار الميدان
+
+اختر **أنماط أخرى ← مناوشة ← تغيير الميدان**. تشير العلامة الزرقاء إلى مقرّك والحمراء إلى مقرّات الخصوم والذهبية إلى الإقطاعيات الثلاث. اضغط **الخصوم المتحالفون** لمواجهة ما يصل إلى ثلاثة خصوم يتعاونون ضدك. يخفي ضباب الحرب تحرّكاتهم بعد بدء المعركة.
+
+| الميدان | الأبعاد بوحدات اللعبة | خطة البداية |
+| --- | --- | --- |
+| هارتفيل · وادي النهر | 4480 × 2560 | سيطر على معبر الذهب وابنِ برجًا على ضفتك. |
+| أرض الملك · التخوم العليا | 6160 × 3520 | أرسل الكشّافة عبر الفجوات بين التلال قبل تحريك آلات الحصار. |
+| ميناء الملح · الممر الساحلي | 5320 × 3040 | احمِ الممر الضيّق بين الخليج والجسر الأول. |
+| ممر الحديد · النهران | 5880 × 3360 | أمّن الجزيرة قبل عبور جسور النهر الثاني. |
+
+حدّد أربعة جنود على الأقل، ثم المس كلمة **الخريطة** فوق الخريطة المصغّرة. اختر **مسير** أو **تقدّم وهاجم** والمس وجهتك. يوضّح الخط المتقطّع مسار الجندي المتقدّم. تعبر الفرقة الجسر في ثلاثة أرتال ثم تستعيد تشكيلها على الأرض المفتوحة. يتيح زر **إضافة** تحديد وجهات متتالية. اختر **عرض** لتحريك الكاميرا. تحتفظ الألعاب المحفوظة سابقًا بتضاريسها الأصلية حتى لو تغيّرت خريطة المنطقة.
 
 ## قيادة الجيش
 
