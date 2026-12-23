@@ -221,3 +221,8 @@ html[dir=rtl] body :is(h1,h2,h3,#brand,#dock button,.action,#task strong,#raid s
 .territories{display:grid;grid-template-columns:repeat(4,1fr);gap:14rem}
 .territories h2{margin:9rem 0}
 @media(orientation:portrait){.briefing{grid-template-columns:1fr;gap:8rem}.territories{grid-template-columns:1fr 1fr}}
+#panel.warMap{padding-bottom:9rem}
+.warMap header{height:50rem;margin-bottom:8rem}
+.warMap p,.warMap .actions{margin:6rem 0}
+.warMap .action{padding:6rem 18rem;min-height:45rem}
+#overview.aiming{cursor:crosshair;box-shadow:0 0 0 2rem #ffda87}

@@ -45,6 +45,7 @@ function hud(){
  if(g.queue.length)$('training').innerHTML=troopNames[g.queue[0].kind]+' · '+(g.count(8)?Math.ceil(g.queue[0].left/g.count(8))+'s':'Waiting')+' · '+g.queue.length+' queued'
  chart($('mini'),true);updateSquad();localize($('hud'))
 }
+let mapOrder=''
 function chart(el,mini){
  if(!atlas)return
  let ctx=el.getContext('2d'),w=el.width,h=el.height
@@ -58,6 +59,18 @@ function chart(el,mini){
    ctx.fillStyle='#112031df';ctx.fillRect(e.x-MW*.093,e.y-MW*.044,MW*.186,MW*.029)
    ctx.font="bold "+Math.round(MW*.021)+"px "+L('Georgia','naskh');ctx.textAlign='center';ctx.fillStyle='#ffecbf'
    ctx.fillText(tr(estateNames[i]),e.x,e.y-MW*.023)
+  }
+ }
+ if(picked.size){
+  let lead=chosen().find(u=>u.cmd==='move'||u.cmd==='advance'||u.cmd==='attack')
+  if(lead){
+   ctx.save()
+   ctx.beginPath();ctx.moveTo(lead.x,lead.y)
+   for(let p of [...lead.path,...(lead.via||[]),lead.home,...lead.jobs.flatMap(j=>[...(j.via||[]),j])])ctx.lineTo(p.x,p.y)
+   ctx.strokeStyle='#192112cf';ctx.lineWidth=mini?33:24;ctx.stroke()
+   ctx.setLineDash([46,29]);ctx.strokeStyle='#fff0a9';ctx.lineWidth=mini?20:15;ctx.stroke()
+   let last=lead.jobs[lead.jobs.length-1]||lead.home
+   ctx.setLineDash([]);ctx.beginPath();ctx.arc(last.x,last.y,57,0,Math.PI*2);ctx.stroke();ctx.restore()
   }
  }
  for(let o of [...g.b,...g.u]){
@@ -98,6 +111,8 @@ function show(d){
  $('panel').classList.toggle('construction',d==='build')
  $('panel').classList.toggle('deployment',d==='setup'||d==='maps')
  let same=dialog===d,scroll=same?$('panel').scrollTop:0
+ if(!same)mapOrder=''
+ $('panel').classList.toggle('warMap',d==='world')
  dialog=d
  $('overlay').classList.toggle('titlepage',d==='title')
  const panel=gamePanel(d)
@@ -167,7 +182,10 @@ function show(d){
    g.estates.map((e,i)=>lineRow(row(icon(estateRes[i],42),estateNames[i]),(e.owner>0?'Hartvale':e.owner<0?'Redspire':'Neutral')+' · +'+(i===1?4:7)+' '+resources[estateRes[i]],btn('Travel','estate:'+i))).join('')+actions(btn('Full map','world'))
  }else if(d==='world'){
   title=label(regions[regionId])
-  body='<canvas id="overview" width="1008" height="576"></canvas>'+para('Tap to travel. Amber flags mark unclaimed estates.')+actions(btn('Home','home'),g.foe?btn('Redspire','rival'):'',btn('Estates','estates'),btn('Zoom in','in'),btn('Zoom out','out'))
+  const selected=chosen().length
+  const hint=mapOrder?L('Choose a destination','حدّد الوجهة')+' · '+selected+' '+tr('troops'):'Tap to travel. Amber flags mark unclaimed estates.'
+  const orders=selected?actions(chip(L('View','عرض'),'maporder:view',!mapOrder),chip('March','maporder:move',mapOrder==='move'),chip('Attack move','maporder:advance',mapOrder==='advance')):''
+  body='<canvas id="overview" class="'+(mapOrder?'aiming':'')+'" width="1008" height="576"></canvas>'+para(hint)+orders+actions(btn('Home','home'),g.foe?btn('Redspire','rival'):'',btn('Estates','estates'),btn('Zoom in','in'),btn('Zoom out','out'))
  }else if(d==='building'){
   title=(b.red?'Redspire · ':'')+(isSeat(b)?ranks[b.lv-1]:names[b.k])
   body=row(isSeat(b)&&b.lv<3?icon((b.lv-1)*2+Number(!!b.red),100,'frontier'):b.k===16?icon(10,80):b.k>=17?icon(spriteFor(b.k)[0],100,spriteFor(b.k)[1]):icon(b.k,100,'village'),'<div>'+para('Level '+b.lv+' &nbsp; · &nbsp; '+Math.ceil(b.hp)+' / '+b.max+' health')+para(b.left?'Under construction · '+Math.ceil(b.left)+'s':b.k>=17?L(trades[b.k-17][2],trades[b.k-17][3]):descriptions[b.k])+'</div>')+
@@ -192,6 +210,7 @@ function show(d){
    '<h3>Touch</h3>'+para('Drag to pan. Pinch to zoom. Tap a soldier to select, double tap for its type, or hold and drag a box. Tap ground to march or an enemy to attack. Shift adds troops and queues orders. Tap a numbered + to save a squad, hold to replace it. Tap the minimap to travel.')+
    '<h3>Mouse & keyboard</h3>'+para('Left drag selects. Right click moves or attacks. Shift queues moves or adds soldiers. Drag with the middle or right button to pan. Use WASD or arrows and the wheel. Ctrl + 1–9 saves a squad. Press its number to recall. Ctrl + A selects all.')+
    para('Q attack move · T patrol · F formation · X stop · H hold · Space center · Home hall · P pause · B build · R recruit')+
+   para(L('Select troops and tap the Map label. Choose March or Attack move and tap a destination. Groups of four or more narrow into files to cross bridges and regroup beyond them.','حدّد الجنود والمس كلمة الخريطة. اختر مسير أو تقدّم وهاجم، ثم المس الوجهة. تعبر الفرق من أربعة جنود فأكثر الجسور في أرتال ثم تستعيد تشكيلها.'))+
    para(L('Tap a troop type below the orders to command only those soldiers. All restores your selection. Use [ and ] to cycle types on a keyboard.','المس نوعًا من القوات أسفل الأوامر لقيادته وحده. اختر «الكل» لاستعادة التحديد الأصلي. استخدم مفتاحي القوسين المربّعين للتنقل بين الأنواع.'))+
    para(L('Use ↔ then drag a front line, or right-drag with troops selected. Reverse the drag to face the opposite way. ↩ retreats. Order archers to a friendly wall, tower or gate to garrison it.','اضغط ↔ واسحب خط الجبهة أو اسحب بزر الفأرة الأيمن بعد تحديد الجنود. اعكس اتجاه السحب لتغيير وجهتهم. زر ↩ للانسحاب. أرسل الرماة إلى سور أو برج أو بوابة لحراستها.'))+
    actions(btn('Estates','estates'),btn('Return to field','close','primary'))
@@ -216,7 +235,7 @@ function show(d){
   let rivals=[0,1].includes(setup.mode)?setup.rivals:1
   survey($('survey'),geography(setup.map,rivals,layouts[setup.map]),[3,5].includes(setup.mode)?0:rivals)
  }
- if(d==='world')chart($('overview'),false)
+ if(d==='world'){$('toast').style.opacity=0;chart($('overview'),false)}
 }
 function languageButton(){return btn(arabic?'English':'العربية','language','lang')}
 function action(a){
@@ -230,6 +249,7 @@ function action(a){
   drawDock();hud();render();show(dialog);return
  }
  if(hallAction(act,i))return
+ if(act==='maporder'){mapOrder=v==='view'?'':v;show('world');return}
  if(act==='filter'){filterCompany(i);return}
  if(act==='page'){recruitPage=i;show(dialog);return}
  if(act==='army'||act==='orders')recruitPage=0
@@ -322,7 +342,20 @@ document.addEventListener('click',e=>{
  if(e.target===$('overlay')&&$('panel').querySelector('header button'))a='close'
  if(e.target.id==='overview'){
   let r=e.target.getBoundingClientRect()
-  cam.x=(e.clientX-r.left)/r.width*MW;cam.y=(e.clientY-r.top)/r.height*MH
+  const x=(e.clientX-r.left)/r.width*MW,y=(e.clientY-r.top)/r.height*MH
+  if(mapOrder&&picked.size){
+   let p=g.estates.find(t=>dist(t,{x,y})<=126)||{x,y}
+   const grid=nav(g,false)
+   if(grid[cell(p.x,p.y)]){
+    const next=at(free(grid,p))
+    if(dist(p,next)>113){notice('Choose open ground or a bridge');return}
+    p=next
+   }
+   engage();g.order(chosen(),p,mapOrder,formation,queuing||e.shiftKey)
+   patrol=advance=deployLine=false;linePreview=null
+   closePanel();announce();hud();save();return
+  }
+  cam.x=x;cam.y=y
   cam.z=Math.max(cam.z,.85);constrain();closePanel();return
  }
  if(!a)return

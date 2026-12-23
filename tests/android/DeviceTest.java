@@ -77,8 +77,16 @@ public final class DeviceTest extends Instrumentation {
                 expect("dialog==='title' && $('panel').innerText.toLowerCase().includes('play now')");
                 tap("#panel [data-a=language]");
                 expect("arabic && document.documentElement.dir==='rtl' && $('panel').innerText.includes('العب الآن')");
-                tap("#panel [data-a=close]");
-                expect("!dialog && g.started && g.t>0 && g.soldiers.length===3");
+                tap("#panel [data-a=new]");
+                expect("dialog==='new'");
+                tap("#panel [data-a=\"setup:0\"]");
+                expect("dialog==='setup' && $('survey').width>0");
+                tap("#panel [data-a=maps]");
+                expect("dialog==='maps'");
+                tap("#panel [data-a=\"region:6\"]");
+                expect("dialog==='setup' && setup.map===6");
+                tap("#panel [data-a=launch]");
+                expect("!dialog && g.started && g.t>0 && g.soldiers.length===3 && field.layout===3 && MW===5880 && field.channels.length===2");
                 // The title tap saves at t=0. Require a later autosave and let
                 // Android WebView commit its asynchronous DOM storage writes.
                 expect("JSON.parse(localStorage.getItem(profileKey()+'current'))?.t > 0");
@@ -86,9 +94,9 @@ public final class DeviceTest extends Instrumentation {
             } else {
                 expect("dialog==='menu' && g.started && g.t>0 && arabic && $('panel').innerText.includes('متابعة')");
                 tap("#panel .primary[data-a=close]");
-                expect("!dialog && g.started && g.t>0 && g.soldiers.length===3");
+                expect("!dialog && g.started && g.t>0 && g.soldiers.length===3 && field.layout===3 && MW===5880 && field.channels.length===2");
             }
-            out.putString("stream","PASS " + phase + " " + read("[document.documentElement.lang,g.t,g.soldiers.length]"));
+            out.putString("stream","PASS " + phase + " " + read("[document.documentElement.lang,g.t,g.soldiers.length,MW,MH,field.channels.length]"));
             finish(Activity.RESULT_OK,out);
         } catch (Throwable ex) {
             out.putString("stream","FAIL " + phase + " " + android.util.Log.getStackTraceString(ex));
