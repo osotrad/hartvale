@@ -35,7 +35,7 @@ const cell=(x,y)=>Math.floor(x/C)+Math.floor(y/C)*NX
 const at=i=>({x:(i%NX+.5)*C,y:(Math.floor(i/NX)+.5)*C})
 let maps=new WeakMap()
 const originalGroves=terrain.map(t=>({...t}))
-function geography(id,camps,layout){
+function geography(id,camps,layout,fortified=false){
  const w=[4480,6160,5320,5880][layout],h=w*4/7,mid=h/2
  const lanes=(regions[id].slice(2,5)).map((y,i)=>{
   if(!layout)return y
@@ -67,6 +67,8 @@ function geography(id,camps,layout){
   if(id&&((layout===0&&Math.abs(x-w/2)<440)||Math.abs(y-mid)<420&&Math.min(Math.abs(x-760),Math.abs(x-w+760))<530))continue
   if(camps>1&&x>w-1380&&(Math.abs(y-450)<510||Math.abs(y-h+450)<510))continue
   if(layout&&(y<shore(x)+t.h+30||channels.some((_,j)=>Math.abs(x-stream(y,j))<t.w+360)))continue
+  // Reserve both tower pads and the entire curtain wall on siege starts.
+  if(fortified&&Math.abs(x-(w-1255))<t.w+85&&Math.abs(y-mid)<t.h+400)continue
   woods.push({...t,x,y})
  }
  if(layout===1){
@@ -81,12 +83,12 @@ function geography(id,camps,layout){
  if(layout===3)for(let y=240;y<h-175;y+=305){
   if(estates.every(e=>Math.abs(e.y-y)>280))woods.push({x:w/2+135*Math.sin(y/150),y,w:149,h:98,s:5})
  }
- return {id,layout,w,h,channels,stream,water,shore,woods,estates}
+ return {id,layout,fortified,w,h,channels,stream,water,shore,woods,estates}
 }
-function selectRegion(id=0,camps=1,layout=0){
- if(field&&id===regionId&&camps===campCount&&layout===field.layout)return
+function selectRegion(id=0,camps=1,layout=0,fortified=false){
+ if(field&&id===regionId&&camps===campCount&&layout===field.layout&&fortified===field.fortified)return
  regionId=id;campCount=camps
- field=geography(id,camps,layout)
+ field=geography(id,camps,layout,fortified)
  MW=field.w;MH=field.h;center=MH/2
  crossings.splice(0,3,...field.channels[0])
  terrain.splice(0,terrain.length,...field.woods)

@@ -28,3 +28,9 @@ for(let map=0;map<R.regions.length;map++)for(let rivals of [1,2,3]){
  assert.strictEqual(R.field,f)
 }
 console.log(checks,'reachable starts, estates, bridge approaches and supply routes in 48 deployments')
+for(let map=0;map<R.regions.length;map++){
+ const g=R.setupBattle({mode:4,map,difficulty:2,lord:0})
+ assert.equal(g.b.filter(b=>b.k===16).length,2,'siege wall missing in '+map)
+ for(let b of g.b.filter(b=>b.k!==16))assert(R.ground(b,30),'blocked siege site in '+map)
+}
+console.log('All 16 siege maps have both wall segments and clear starting plots')

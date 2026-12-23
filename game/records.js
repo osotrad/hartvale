@@ -13,7 +13,7 @@ function decodeState(s){
  if(!s?.b?.some(b=>b.k===0)||!Array.isArray(s.u)||!s.stock||s.config&&!regions[s.config.map])return null
  // Profiles saved before the frontier release always used the original valley.
  if(s.config)s.config.layout??=0
- selectRegion(s.config?.map||0,s.config?.rivals||1+Object.keys(s.allies||{}).length,s.config?.layout||0)
+ selectRegion(s.config?.map||0,s.config?.rivals||1+Object.keys(s.allies||{}).length,s.config?.layout||0,!!s.config?.fortified)
  return Object.assign(new Realm(s.mode),s)
 }
 function restore(){

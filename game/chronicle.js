@@ -54,10 +54,11 @@ function setupBattle(config){
  const {mode,mission:n,map,difficulty:d,lord,perks=[],choices={}}=config
  const layout=n?0:config.layout??layouts[map]??0
  const rivals=n===15?2:n===20?3:[0,1].includes(mode)?config.rivals||1:1
- selectRegion(map,rivals,layout)
+ const fortified=mode===4&&!n
+ selectRegion(map,rivals,layout,fortified)
  const safe=[1,2,11,12,13,21].includes(n)||[3,5].includes(mode)
  const r=new Realm(safe?3:mode===2?2:1)
- r.config={...config,layout,rivals}
+ r.config={...config,layout,rivals,fortified}
  r.goal=n?missions[n][5]:['skirmish','siege','endless',null,'siege','wealth','siege'][mode]
  r.difficulty=d;r.lord=lord;r.domination=0;r.baked=0
  if(n||mode===5)r.stock=household().stock
@@ -74,7 +75,7 @@ function setupBattle(config){
    r.build(16,{x,y:center+sign*312},{x,y:center+sign*43},true)
   }
   r.earn([160,140,60,100,0,14])
-  if(!n){r.add(8,990,1150,false);r.add(10,680,1110,false)}
+  if(!n){r.add(8,990,center-130,false);r.add(10,680,center-170,false)}
  }
  if(n){
   if(perks.includes(0))r.earn([30,40,0,50])
