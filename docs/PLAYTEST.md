@@ -116,3 +116,15 @@ Keep the current deterministic replays, bridge arrival and dry-ground checks, pr
 | Progression | `tests/story.cjs` plus the proposed 120-case comparison. Today's scripted wins use a mix of Story and Normal. |
 
 After stabilization, evaluate shared entity definitions and modules, walkable ramparts and stairs, civic emergencies, more doctrine choices and a crown gallery, guild-building AI and individual diplomacy. Treat a map editor and multiplayer as separate proposals. A fixed tick alone cannot establish cross-device lockstep. Evaluate background rendering and storage migration using the evidence from 01 and 08.
+
+### 0.4.2 battle checks • مراجعة قواعد المعركة
+
+[Automated scenarios](../tests/fairness.cjs) on `feature/first-fixes`. These cases supplement the baseline table. Retain open items for the next pass.
+
+| Case | Observed in simulation | Retest still needed |
+| --- | --- | --- |
+| 03 | A ready leader marched while another lord was attacking. Two staggered defeats after reload paid two supply awards. | Twenty-minute defended 1v3, simultaneous outcomes, withdrawal and balance. |
+| 04 | Each estate yielded once across 1–3 rivals. Closest soldier at capture wins the grant, with unit ID breaking ties. Dead or unknown owners pass it to the first surviving lord. Building rights stay shared. M15 and M20 won. | Replay with players. |
+| 06, 13 | Enemies near any hall blocked a treaty. During peace, flags and domination froze, and the M8 wagon retained 160 HP. After peace the same attack dealt 14 damage. The negotiating lord receives the fee. All lords wait until at least five seconds after scheduled expiry to muster. | Approach restrictions during peace, early cancellation, actual wagon route and five difficulties. |
+| 17 | A tower at 510 paces granted sight only when finished. Leaving sight retained discovery. Fog suppressed the exact raid report. Map travel needs discovery and direct Assault needs live sight. | Check AI focus, audio and stale intelligence after reload. |
+| 18 | A blocked shipment stayed safe with a guard or truce. After reload an unguarded cart transferred six timber once to lord three. | Test a real gate closure and reopening with multiple carts. |

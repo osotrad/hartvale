@@ -127,14 +127,15 @@ function advanceFreight(g,dt){
    cart.route=route;cart.stuck=stuck
    cart.rev=g.rev
   }
-  if(cart.stuck)continue
-  let p=cart.route[0]
-  if(!p){g.side(red).stock[cargo]+=cart.amount;logFreight(g,red,cart,'delivered');cart.done=true;continue}
-  let d=dist(cart,p),speed=(Math.abs(cart.y-center)<55?105:75)*(1+Math.min(.75,g.count(37,red)*.25))
-  let a=Math.min(1,dt*speed/Math.max(.01,d))
-  cart.face=p.x>cart.x?1:-1
-  cart.x+=(p.x-cart.x)*a;cart.y+=(p.y-cart.y)*a
-  if(a===1)cart.route.shift()
+  if(!cart.stuck){
+   let p=cart.route[0]
+   if(!p){g.side(red).stock[cargo]+=cart.amount;logFreight(g,red,cart,'delivered');cart.done=true;continue}
+   let d=dist(cart,p),speed=(Math.abs(cart.y-center)<55?105:75)*(1+Math.min(.75,g.count(37,red)*.25))
+   let a=Math.min(1,dt*speed/Math.max(.01,d))
+   cart.face=p.x>cart.x?1:-1
+   cart.x+=(p.x-cart.x)*a;cart.y+=(p.y-cart.y)*a
+   if(a===1)cart.route.shift()
+  }
   const raider=!(g.truce>g.t)&&g.u.find(u=>u.hp>0&&!!u.red!==!!red&&dist(cart,u)<50)
   // An escort has to be close to this actual shipment to screen it.
   if(raider&&!g.u.some(u=>u.red===red&&u.hp>0&&(u.supplyPost===cart.source||u.escortUntil>g.t)&&dist(cart,u)<75)){
@@ -149,7 +150,7 @@ function advanceFreight(g,dt){
 function reveal(g){
  if(!g.config?.fog)return
  for(let red of [false,true]){
-  let own=[...g.b,...g.u].filter(o=>!!o.red===red&&o.hp>0)
+  let own=[...g.b,...g.u].filter(o=>!!o.red===red&&o.hp>0&&!o.left)
   for(let o of [...g.b,...g.u])if(!!o.red!==red){
    o.exposed=own.some(s=>dist(s,o)<(s.kind===9?660:s.k===0||s.k===12?640:s.k===9||s.k===29?565:415))
    if(o.exposed)o.discovered=true
@@ -165,7 +166,7 @@ function fogLayer(){
  p.globalCompositeOperation='source-over';p.clearRect(0,0,mask.width,mask.height)
  p.fillStyle='#071425bc';p.fillRect(0,0,mask.width,mask.height)
  p.globalCompositeOperation='destination-out'
- for(let o of [...g.b,...g.u])if(!o.red){
+ for(let o of [...g.b,...g.u])if(!o.red&&o.hp>0&&!o.left){
   let r=o.kind===9?66:o.k===0?64:o.k===9||o.k===29?56.5:41.5
   let x=o.x/10,y=o.y/10,f=p.createRadialGradient(x,y,r*.7,x,y,r)
   f.addColorStop(0,'black');f.addColorStop(1,'transparent')

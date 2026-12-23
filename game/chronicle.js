@@ -94,11 +94,11 @@ function setupBattle(config){
 function checkBattle(g,dt){
  if(!g.config||!g.goal||g.end==='Fallen')return
  for(let e of g.estates)if(e.owner===1)e.visited=true
- g.domination=g.estates.every(e=>e.owner===1)?g.domination+dt:0
+ if(!(g.truce>g.t))g.domination=g.estates.every(e=>e.owner===1)?g.domination+dt:0
  let w=g.wagon
  if(w&&!w.done&&g.count(7)){
   if(g.soldiers.some(u=>dist(w,u)<215))w.x+=dt*37
-  if(g.u.some(u=>u.red&&dist(w,u)<130))w.hp-=dt*7
+  if(!(g.truce>g.t)&&g.u.some(u=>u.red&&u.hp>0&&dist(w,u)<130))w.hp-=dt*7
   if(w.hp<=0){g.end='Fallen';return}
   w.done=w.x>=g.estates[1].x-16
  }
@@ -141,7 +141,7 @@ function planAlly(g,id){
  let threat=g.soldiers.find(u=>(!g.config.fog||u.exposed)&&dist(home,u)<500)
  if(threat){
   for(let u of reserve)g.issue(u,{x:threat.x,y:threat.y,cmd:'advance'})
- }else if(!recovering&&g.t>=h.next&&reserve.length>=4){
+ }else if(!recovering&&g.t>=h.next&&reserve.length>=4&&!g.raiding(id)){
   for(let u of reserve.slice(0,Math.ceil(reserve.length*.75))){
    g.sendRaid(u,id===2?0:2)
   }

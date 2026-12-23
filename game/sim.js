@@ -60,6 +60,7 @@ class Realm{
  seat(red){return red?this.b.find(b=>b.k===12&&b.red===red&&b.hp>0):this.keep}
  factions(){return this.allies?[false,true,...Object.keys(this.allies).map(Number)]:[false,true]}
  get raiders(){return this.u.filter(u=>u.red&&u.raid)}
+ raiding(id){return this.u.some(u=>u.red===id&&u.raid)}
  get raid(){return this.u.some(u=>u.red&&u.raid)}
  get soldiers(){return this.u.filter(u=>!u.red)}
  get capacity(){return this.beds(false)}
@@ -194,6 +195,18 @@ class Realm{
   }
  }
  effect(type,p,life,target){this.fx.push({type,x:p.x,y:p.y,life,total:life,X:target?.x,Y:target?.y})}
+ // Legacy saves only recorded the coalition. A missing or defeated
+ // owner passes the grant to the first surviving household.
+ estateLord(e){
+  if(e.owner!==-1)return null
+  if(!e.lord||!this.seat(e.lord))e.lord=this.foe?.red
+  return e.lord
+ }
+ canTruce(){
+  if(this.raid||!this.foe||this.truce>this.t)return false
+  const keeps=this.b.filter(b=>b.k===12&&b.hp>0)
+  return !this.u.some(u=>u.hp>0&&(u.red?dist(u,this.keep)<670:keeps.some(b=>dist(u,b)<670)))
+ }
  harvest(){
   this.staff()
   for(let red of this.factions()){
@@ -206,7 +219,7 @@ class Realm{
     if(b.k===3)ship(this,b,2,Math.round(4*bonus*b.lv))
     if(b.k===14)ship(this,b,3,6*b.lv*(this.config?.mission===11?.5:1))
    }
-   for(let [i,e] of this.estates.entries())if(e.owner===(red?-1:1))s[estateRes[i]]+=i===1?4:7
+   for(let [i,e] of this.estates.entries())if(red?this.estateLord(e)===red:e.owner===1)s[estateRes[i]]+=i===1?4:7
    s[4]+=4*tally(4)
    let amount=Math.min(s[4],4*tally(5));h.flour+=amount;s[4]-=amount
    amount=Math.min(h.flour,4*tally(6));h.flour-=amount
@@ -309,6 +322,7 @@ class Realm{
     this.build(16,{x:home.x-367,y:home.y+40+y*205},{x:home.x-356,y:home.y+40+y*50},true)
    }
   }
+  if(this.truce>this.t)return
   if(threat){
    for(let u of reserve)if(dist(u,threat)>145)this.issue(u,{x:threat.x,y:threat.y,cmd:'advance'})
   }else if(!recovering&&this.t>=this.scout&&reserve.length>=4){
@@ -322,7 +336,7 @@ class Realm{
    }
    this.scout=this.t+115
   }
-  if(!recovering&&!this.raid&&this.t>=this.next&&!(this.truce>this.t)){
+  if(!recovering&&this.t>=this.next&&!this.raiding(true)){
    if(reserve.length>=2){
     let n=Math.min(reserve.length,6+this.wave*4+(this.mode===1?4:0))
     let siege=reserve.filter(u=>u.kind===2).slice(0,Math.floor((1+this.wave)/2))
@@ -333,8 +347,10 @@ class Realm{
      let lane=this.wave>=3&&j%3===1?(i+1)%3:i
      this.sendRaid(u,lane,(j%3-1)*26)
     }
-    this.msg='Redspire marches · '+n+' troops via '+estateNames[i]
-    this.record(this.msg)
+    if(!this.config?.fog){
+     this.msg='Redspire marches · '+n+' troops via '+estateNames[i]
+     this.record(this.msg)
+    }
     this.lane=[0,1,2].filter(l=>l!==i).sort((a,b)=>this.danger(a)-this.danger(b))[0]
    }else this.next=this.t+12
   }
@@ -356,15 +372,21 @@ class Realm{
   return this.soldiers.filter(u=>(!this.config?.fog||u.exposed)&&dist(u,e)<410).length+3*this.b.filter(b=>!b.red&&(!this.config?.fog||b.exposed)&&b.k===9&&dist(b,e)<480).length
  }
  capture(dt){
+  if(this.truce>this.t)return
   for(let [i,e] of this.estates.entries()){
-   let blue=0,red=0
-   for(let u of this.u)if(u.kind!==2&&dist(u,e)<118)u.red?red++:blue++
+   let blue=0,red=0,captor
+   for(let u of this.u)if(u.hp>0&&u.kind!==2&&dist(u,e)<118){
+    if(u.red){
+     red++
+     if(!captor||dist(u,e)<dist(captor,e)||dist(u,e)===dist(captor,e)&&u.id<captor.id)captor=u
+    }else blue++
+   }
    let sign=blue&&!red?1:red&&!blue?-1:0
    if(!sign)continue
    e.meter=clamp(e.meter+sign*dt*(.15+.045*Math.min(4,blue+red)),-1,1)
-   if(e.owner*e.meter<0)e.owner=0
+   if(e.owner*e.meter<0){e.owner=0;delete e.lord}
    if(Math.abs(e.meter)===1&&e.owner!==sign){
-    e.owner=sign;this.msg=estateNames[i]+(sign===1?' secured':' taken by Redspire')
+    e.owner=sign;e.lord=captor?.red;this.msg=estateNames[i]+(sign===1?' secured':' taken by Redspire')
     this.record(this.msg)
    }
   }
@@ -437,7 +459,9 @@ class Realm{
   if(dist(u,p)<1)u.path.shift()
  }
  fight(dt){
-  let wasRaid=this.raid,armies=[this.soldiers,this.u.filter(u=>u.red)]
+  if(this.allies&&this.repelled==null)this.repelled=Math.max(0,this.wave-Number(this.raid))
+  const attacks=this.raid?new Set(this.raiders.map(u=>u.red)):null
+  let armies=[this.soldiers,this.u.filter(u=>u.red)]
   let byId=new Map([...this.u,...this.b].map(b=>[b.id,b]))
   for(let b of this.b){
    if(!b.active||b.hp<=0||![0,9,12,15,29,30,41,46].includes(b.k))continue
@@ -542,8 +566,10 @@ class Realm{
    for(let red of this.factions())this.side(red).stock[6]=Math.min(this.side(red).stock[6],this.beds(red))
    this.staff()
   }
-  if(wasRaid&&!this.raid&&!this.end){
-   this.next=Math.max(this.next,this.t+35)
+  if(attacks&&!this.end)for(const id of attacks)if(!this.raiding(id)){
+   const h=id===true?this:this.side(id)
+   h.next=Math.max(h.next,this.t+35)
+   if(this.allies)this.repelled=(this.repelled||0)+1
    this.earn([35,25,15,15,0,0,0,12]);this.msg='Raid repelled · Supplies recovered'
    if(this.mode===0&&this.wave===4)this.end='Victory'
    else if(this.boons.length<3)this.pending=true

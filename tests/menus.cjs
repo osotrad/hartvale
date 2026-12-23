@@ -99,6 +99,18 @@ const assert=require('node:assert/strict')
   await tap('retry');assert(await val("!unsaved()&&$('saveStatus').hidden"))
   await page.reload();await ready()
   assert(await val("book.stars[2]===2&&book.perks.length===3&&arabic&&dialog==='menu'"))
+  await val("startConfig({map:0,mode:0,rivals:3,difficulty:2,lord:1,fog:true})")
+  for(const [seen,known] of [[false,false],[true,true],[false,true]]){
+   await page.evaluate(([seen,known])=>{
+    g.foe.exposed=seen;g.foe.discovered=known;show('orders')
+   },[seen,known])
+   assert.equal(await page.locator('#panel [data-a=assault]').count(),Number(seen))
+   await val("show('world')")
+   assert.equal(await page.locator('#panel [data-a=rival]').count(),Number(known))
+  }
+  assert(await val(`
+   g.config.fog=false;g.seat(true).hp=0;show('raid')
+   $('panel').querySelector('h1').innerText.includes(label(lords[g.side(2).lord]))`))
   assert.deepEqual(errors,[])
   console.log('English and Arabic menu navigation, five viewports, touch commands, doctrine slots and storage recovery passed')
  }finally{await browser.close()}

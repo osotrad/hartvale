@@ -233,7 +233,7 @@ function show(d){
   title='Battle orders'
   body=para('Select a company or drag a box around soldiers. Use the command bar for formations and stances.')+
     recruitment(true)+
-    actions(btn('Select all · '+g.soldiers.length,'group:99','primary'),btn('Recall all','recall'),g.foe?btn(L('Assault ','اقتحام ')+rivalLabel(),'assault','danger'):'')+
+    actions(btn('Select all · '+g.soldiers.length,'group:99','primary'),btn('Recall all','recall'),g.foe&&visible(g.foe)?btn(L('Assault ','اقتحام ')+rivalLabel(),'assault','danger'):'')+
     actions(btn(g.volley>g.t?'Volley · '+clock(g.volley-g.t):'Arrow volley · 15 honour','volley'),btn('Controls','help'))+
     para('Attack move engages targets along the way. Hold blocks pursuit. A direct attack focuses on a single target.')
  }else if(d==='trade'){
@@ -270,7 +270,7 @@ function show(d){
    row(...[0,1,2,3].map(i=>icon(i,32)+h.stock[i]))+
    para(g.raid?'Marching on Hartvale · '+g.raiders.length+' troops':'Next muster in '+clock(g.next-g.t)+' · '+estateNames[g.lane])+
    actions(btn('View rival','rival','primary'),g.raid?btn('Find column','find'):btn('Orders','orders'),btn('Estates','estates'))+
-   para('Raids repelled · '+(g.wave-Number(g.raid))+' &nbsp; / &nbsp; Raiders defeated · '+g.kills)+
+   para('Raids repelled · '+(g.repelled??Math.max(0,g.wave-Number(g.raid)))+' &nbsp; / &nbsp; Raiders defeated · '+g.kills)+
    g.report.map(r=>lineRow('<bdi>'+clock(r.at)+'</bdi>',tr(r.text).replace(/Redspire|ريدسباير/g,rivalLabel()))).join(''):'')
   if(g.config&&!g.config.fog)for(let id of g.factions().filter(Boolean)){
    const side=g.side(id)
@@ -284,13 +284,13 @@ function show(d){
  }else if(d==='estates'){
   title='River estates'
   body=para('Send a swordsman or archer to the flag and hold the circle uncontested. A captured estate supplies goods every six seconds and lets you build within 470 paces.')+
-   g.estates.map((e,i)=>lineRow(row(icon(estateRes[i],42),estateNames[i]),(e.owner>0?'Hartvale':e.owner<0?'Redspire':'Neutral')+' · +'+(i===1?4:7)+' '+resources[estateRes[i]],btn('Travel','estate:'+i))).join('')+actions(btn('Full map','world'))
+   g.estates.map((e,i)=>lineRow(row(icon(estateRes[i],42),estateNames[i]),(e.owner>0?'Hartvale':e.owner<0?rivalLabel(g.estateLord(e)):'Neutral')+' · +'+(i===1?4:7)+' '+resources[estateRes[i]],btn('Travel','estate:'+i))).join('')+actions(btn('Full map','world'))
  }else if(d==='world'){
   title=label(regions[regionId])
   const selected=chosen().length
   const hint=mapOrder?L('Choose a destination','حدّد الوجهة')+' · '+selected+' '+tr('troops'):'Tap to travel. Amber flags mark unclaimed estates.'
   const orders=selected?actions(chip(L('View','عرض'),'maporder:view',!mapOrder),chip('March','maporder:move',mapOrder==='move'),chip('Attack move','maporder:advance',mapOrder==='advance')):''
-  body='<canvas id="overview" class="'+(mapOrder?'aiming':'')+'" width="1008" height="576"></canvas>'+para(hint)+orders+actions(btn('Home','home'),g.foe?btn(rivalLabel(),'rival'):'',btn('Estates','estates'),btn('Zoom in','in'),btn('Zoom out','out'))
+  body='<canvas id="overview" class="'+(mapOrder?'aiming':'')+'" width="1008" height="576"></canvas>'+para(hint)+orders+actions(btn('Home','home'),g.foe&&(visible(g.foe)||g.foe.discovered)?btn(rivalLabel(),'rival'):'',btn('Estates','estates'),btn('Zoom in','in'),btn('Zoom out','out'))
  }else if(d==='building'){
   title=(b.red?rivalLabel(b.red)+' · ':'')+(isSeat(b)?ranks[b.lv-1]:names[b.k])
   body=row(isSeat(b)&&b.lv<3?icon((b.lv-1)*2+Number(!!b.red),100,'frontier'):b.k===16?icon(10,80):b.k>=17?icon(spriteFor(b.k)[0],100,spriteFor(b.k)[1]):icon(b.k,100,'village'),'<div>'+para('Level '+b.lv+' &nbsp; · &nbsp; '+Math.ceil(b.hp)+' / '+b.max+' health')+para(b.left?'Under construction · '+Math.ceil(b.left)+'s':b.k>=17?L(trades[b.k-17][2],trades[b.k-17][3]):descriptions[b.k])+'</div>')+
@@ -430,12 +430,15 @@ function action(a){
  if(act==='visit'){centerOn(g.b.find(b=>b.id===i));closePanel();return}
  if(act==='cease'||act==='treaty'){
   let cease=act==='cease'
-  if(cease&&(g.raid||g.soldiers.some(u=>dist(u,g.foe)<670))){notice(L('Withdraw and wait for the raid to end','انسحب وانتظر انتهاء الغارة'));return}
+  if(cease&&!g.canTruce()){notice(L('Withdraw and wait for the raid to end','انسحب وانتظر انتهاء الغارة'));return}
   if(!cease&&g.side(g.foe.red).stock[3]<45){notice(L('The rival refuses to sell','يرفض الخصم البيع'));return}
   let price=cease?75:25
   if(!g.spend([price]))return
   g.side(g.foe.red).stock[0]+=price
-  if(cease){g.truce=g.t+60;g.next=Math.max(g.next,g.truce+5)}
+  if(cease){
+   g.truce=g.t+60;g.next=Math.max(g.next,g.truce+5)
+   for(const h of Object.values(g.allies||{}))h.next=Math.max(h.next,g.truce+5)
+  }
   else{g.side(g.foe.red).stock[3]-=20;g.stock[3]+=20}
   show('raid');return
  }
@@ -447,6 +450,9 @@ function action(a){
  if(act==='demolish'){
   g.b.splice(g.b.indexOf(b),1);g.rev++;g.earn((b.paid||costs[b.k]).map(n=>Math.floor(n/2)));g.stock[6]=Math.min(g.stock[6],g.capacity);g.staff();closePanel();return
  }
+ if(act==='assault'&&(!g.foe||!visible(g.foe)))return
+ if(act==='rival'&&(!g.foe||!visible(g.foe)&&!g.foe.discovered))return
+ if(act==='find'&&g.config?.fog)return
  if(act==='find'||act==='rival'||act==='estate'){
   let where=act==='rival'?g.foe:act==='find'?g.raiders.sort((a,b)=>dist(g.keep,a)-dist(g.keep,b))[0]:g.estates[i]
   centerOn(where);closePanel();return
@@ -515,7 +521,7 @@ function frame(ms){
    let wave=g.wave
    acc+=dt*speed
    while(acc>=.05){g.tick(.05);acc-=.05}
-   if(g.wave!==wave)cue('attack')
+   if(g.wave!==wave&&!g.config?.fog)cue('attack')
    if(g.pending||g.end){
     cancel();cue(g.end==='Fallen'?'lost':'win');show(g.end?'end':'boon');save()
    }
