@@ -1,11 +1,13 @@
 # Hartvale playtest register and menu redesign
 ## سجل اختبارات هارتفيل وخطة تحسين القوائم
 
+[تعليمات الوكيل • Agent instructions](../AGENTS.md) · [آخر تسليم وأول خطوة تالية • Current handoff](../PLAN.md#handoff)
+
 **Decision** · Start with progress loss, blocked controls and slow battles. Give the menus a dedicated design and testing pass. Fix combat rules before tuning difficulty. Continue the [longer roadmap](../PLAN.md#roadmap-and-release-gates) after the affected systems pass their checks.
 
 **Source** · The seven-agent audit in `hartvale_user_testing_report_en.md` covers **0.4.0**. Numbers below match its section 3. The follow-up checks use [0.4.1](https://github.com/osotrad/hartvale/tree/v0.4.1) at `a6227f2`. Menu design also reflects the owner's separate request. The report references images outside the attachment. Only the text and fresh checks informed this register.
 
-نبدأ بحماية التقدّم وإتاحة الأوامر وتحسين أداء المعارك. نخصّص مرحلة مستقلة لتصميم القوائم بالعربية والإنجليزية. نصحّح قواعد القتال والتحالفات قبل تعديل صعوبة الحملة. الأرقام تشير إلى تقرير الإصدار 0.4.0، وأعدنا اختبار مجموعة من المشكلات في الإصدار 0.4.1. ما زالت البنود مفتوحة حتى اجتياز اختبارات القبول.
+نبدأ بحماية التقدّم وإتاحة الأوامر وتحسين أداء المعارك. نخصّص مرحلة مستقلة لتصميم القوائم بالعربية والإنجليزية. نصحّح قواعد القتال والتحالفات قبل تعديل صعوبة الحملة. الأرقام تشير إلى تقرير الإصدار 0.4.0، وأعدنا اختبار مجموعة من المشكلات في الإصدار 0.4.1. تحتفظ الجداول بالأدلة الأصلية. راجع نتائج التحقق اللاحقة لكل حالة قبل اعتبارها مفتوحة أو مغلقة.
 
 ### How to manage this register
 
@@ -116,6 +118,8 @@ Keep the current deterministic replays, bridge arrival and dry-ground checks, pr
 | Progression | `tests/story.cjs` plus the proposed 120-case comparison. Today's scripted wins use a mix of Story and Normal. |
 
 After stabilization, evaluate shared entity definitions and modules, walkable ramparts and stairs, civic emergencies, more doctrine choices and a crown gallery, guild-building AI and individual diplomacy. Treat a map editor and multiplayer as separate proposals. A fixed tick alone cannot establish cross-device lockstep. Evaluate background rendering and storage migration using the evidence from 01 and 08.
+
+<a id="battle-checks-042"></a>
 
 ### 0.4.2 battle checks • مراجعة قواعد المعركة
 

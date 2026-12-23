@@ -7,6 +7,8 @@ An original single-player medieval strategy game for Android and the web. Build 
 
 [Player guide • دليل اللاعب](docs/GUIDE.md) · [Implementation plan • خطة التطوير](PLAN.md) · [Releases](https://github.com/osotrad/hartvale/releases)
 
+[Agent instructions • تعليمات الوكيل](AGENTS.md) · [Current handoff • ابدأ من هنا](PLAN.md#handoff) · [Playtest register • سجل الاختبارات](docs/PLAYTEST.md)
+
 ![Hartvale](game/assets/crown.webp)
 
 ## The Royal Court • 0.4.2 preview

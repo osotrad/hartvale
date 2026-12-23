@@ -5,11 +5,23 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 تعمل اللعبة دون اتصال بالإنترنت. يدعم كل إصدار اللغتين العربية والإنجليزية، مع خطوط مضمّنة واتجاه صحيح للنص وأزرار واضحة على الهاتف. يُحدّث هذا السجل عند إنجاز كل مرحلة، وتبقى الميزات غير المكتملة قيد التطوير.
 
+<a id="handoff"></a>
+## تسليم العمل للوكيل التالي • Current handoff
+
+اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
+
+- **الحالة** — آخر إصدار تجريبي [v0.4.2](https://github.com/osotrad/hartvale/releases/tag/v0.4.2) عند [8ef77a5](https://github.com/osotrad/hartvale/commit/8ef77a5) هو آخر كود لعبة اختُبر. التغييرات اللاحقة حتى البند 49 تخص التوثيق. تحقّق من آخر التزام على `main` ومن أي فرع معلّق قبل البدء.
+- **ما يجب الحفاظ عليه** — راجع [نتائج 0.4.2](docs/PLAYTEST.md#042-validation-notes) و[اختبارات المعارك](docs/PLAYTEST.md#battle-checks-042). اختُبرت القوائم باللغتين، وحُفظت دوريات الطريق بعد إعادة التشغيل على محاكي Android 13. ملفات الحفظ الكبيرة بصيغة `HV1:` تقرأها النسخة الحالية مع دعم JSON القديم. حافظ على ملفات اللاعبين وعلى توقيع التحديث المتوافق.
+- **ما بقي مفتوحًا** — المرحلة A تحتاج قياسات على هاتف فعلي واختبارات استخدام. بلغ الأداء 22.43 إطارًا/ثانية مع 210 جنود في متصفح Chromium على مدى دقيقة. المرحلة B جزئية. ما زالت مراحل الحصار والتوازن والصقل C–E مفتوحة. لا يعني نجاح مسار آلي لكل مهمة أن جميع الصعوبات متوازنة.
+- **أول عمل عند طلب «تابع»** — ابدأ بالمرحلة B، الحالة 06. أضف إلى `tests/fairness.cjs` حالة تحاول فيها القوات تطويق مقر أثناء الهدنة. أعد الاختبار بعد الحفظ والتحميل وعند الإلغاء المبكر والانتهاء الطبيعي. راجع `canTruce` و`capture` و`fight` في `game/sim.js`، و`action` في `game/app.js` و`checkBattle` و`planAlly` في `game/chronicle.js`. المطلوب منع اكتساب موقع حصار مجاني أو تكرار الدفع أو انطلاق غارة فورية، مع استمرار حماية الأعلام والعربة. شغّل `node tests/fairness.cjs` و`node tests/relief.cjs` و`node tests/story.cjs`. يلي ذلك مسار عربة المهمة الثامنة في الحالة 13.
+
+**Resume here.** Read [AGENTS.md](AGENTS.md) and the latest evidence in [PLAYTEST.md](docs/PLAYTEST.md). Start with B/06, testing reciprocal withdrawal, early cancellation, expiry and save recovery. Then address B/13, the actual convoy route. Physical phone performance and usability remain open.
+
 ## Current priority • أولويات ما بعد الاختبار
 
 [Playtest register and menu redesign](docs/PLAYTEST.md) · [Menu screens and acceptance tests](docs/PLAYTEST.md#menu-redesign)
 
-The independent 0.4.0 review changes the order of work after 0.4.1. Resolve the following issues before resuming expansion. The register tracks the evidence, owner area and retest for each finding. The first fixes are in testing. See entries 42–48 and the register for verified cases and remaining gates.
+The independent 0.4.0 review changes the order of work after 0.4.1. Resolve the following issues before resuming expansion. The register tracks the evidence, owner area and retest for each finding. Use the current handoff above and the register to distinguish verified cases from open acceptance tests.
 
 1. **Protect progress and access.** Test storage exhaustion, New Game+ doctrines and crowded mobile controls first. Measure and remove the recurring canvas filter cost in large battles.
 2. **Redesign the menus.** Begin with Title, Continue, Back, Pause and Saves. Give mode selection, briefings, doctrines, settings, construction, battle orders and honours the same navigation rules. Test real taps, keyboard navigation and Arabic reading order on every affected screen. This starts alongside step 1.
@@ -17,7 +29,7 @@ The independent 0.4.0 review changes the order of work after 0.4.1. Resolve the 
 4. **Make sieges require a breach.** Protect both flanks at deployment and retest 16 Siege Master regions and story missions 10, 18 and 24. Integrate gate traffic and garrison checks here.
 5. **Tune the corrected rules.** Compare all 120 mission and difficulty combinations, a 22-wave Survival run, all 45 build options and the full Kingdom Wars cycle before adjusting progression or adding new modes.
 
-بعد مراجعة تقرير الاختبار، نبدأ بحماية الحفظ والمذاهب وإصلاح الأوامر المحجوبة وبطء المعارك. نعيد تصميم القوائم من الشاشة الرئيسية حتى الحفظ والإعدادات، ونتحقق من الرجوع واللمس واتجاه القراءة بالعربية والإنجليزية. يلي ذلك إصلاح التحالفات والهدن وضباب الحرب والحصار، ثم نعيد قياس صعوبة المهمات والاقتصاد. هذه بنود مخططة، وما زالت الإصلاحات قيد الانتظار.
+بعد مراجعة تقرير الاختبار، نبدأ بحماية الحفظ والمذاهب وإصلاح الأوامر المحجوبة وبطء المعارك. نعيد تصميم القوائم من الشاشة الرئيسية حتى الحفظ والإعدادات، ونتحقق من الرجوع واللمس واتجاه القراءة بالعربية والإنجليزية. يلي ذلك إصلاح التحالفات والهدن وضباب الحرب والحصار، ثم نعيد قياس صعوبة المهمات والاقتصاد. نُفّذ جزء من الإصلاحات. يوضّح ملخص التسليم أعلاه وسجل الاختبارات ما أُنجز وما بقي.
 
 ## Roadmap and release gates
 
@@ -182,6 +194,10 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 48. [Release verification](https://github.com/osotrad/hartvale/actions/runs/51364334930) passed and [0.4.2](https://github.com/osotrad/hartvale/releases/tag/v0.4.2) is available as an Android APK, AAB and standalone HTML preview. All 34 local game files matched the signed APK and bundle. The local and automated builds have different development signatures. Keep important saves on their original installation.
 
 نشرنا النسخة التجريبية 0.4.2 لأندرويد والمتصفح. احتفظ بالتثبيت الذي يحوي تقدّمك، لأن اختلاف توقيع نسخ التطوير قد يمنع التحديث المباشر.
+
+49. Added [AGENTS.md](AGENTS.md) and the [current handoff](#handoff) so a new agent can resume from the repository. The owner requires a documented and verified GitHub push after every work session with changes. Use a named branch for incomplete work. Documentation only on `docs/agent-handoff`. Verified 38 local links and anchors, 35 tracked code and test paths, shell and Node script syntax, Git setup and whitespace. Ran `node tests/fairness.cjs`, `node tests/storage.cjs` and `node tests/relief.cjs` successfully. The game version and playtest findings are unchanged.
+
+أضفنا تعليمات دائمة للوكيل وملخص تسليم يُحدّث بعد كل مهمة. يشمل التسليم رفع العمل إلى GitHub والتحقق من وصوله وتسجيل ما يحتاجه الوكيل التالي. نجح فحص الروابط والمسارات واختبارات المعارك والحفظ والإمدادات. لم تتغيّر اللعبة أو حالة ملاحظات الوكلاء في هذه الخطوة.
 
 ### Next field test • اختبار الميدان المقبل
 
