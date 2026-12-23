@@ -234,3 +234,5 @@ html[dir=rtl] body :is(h1,h2,h3,#brand,#dock button,.action,#task strong,#raid s
 /* Keep touches on the actual buttons when the counters or mission text refresh. */
 #task *,#raid *{pointer-events:none}
 @media(pointer:coarse){#stock *{pointer-events:none}}
+#saveStatus{position:fixed;inset-inline-end:6px;bottom:6px;z-index:12;display:flex;align-items:center;gap:12px;color:#fff6df;background:#682f25;padding:0 8px;font-size:15px;border:1px solid var(--gold)}
+#saveStatus button{color:var(--gold);min-height:44px;min-width:48px;text-decoration:underline}

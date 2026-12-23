@@ -1,13 +1,99 @@
 'use strict'
 let profile=Number(readPref('hart.profile','1'))||1
 const profileKey=()=> 'hart.3.'+profile+'.'
-function readData(k,def){try{return JSON.parse(readPref(k,'null'))??def}catch{return def}}
+// Large saves share repeated keys and route fragments. Store a literal or a
+// distance/length pair. Limit references to complete earlier strings, so that
+// the decoder can copy a whole span without changing any numeric precision.
+function packSave(raw){
+ if(raw.length<12288||raw.length>8388608||/[\u8000-\uffff]/.test(raw))return raw
+ const positions=new Int32Array(32768)
+ let output='HV1:'+raw.length+':',i=0,start=0
+ while(i+4<=raw.length){
+  const hash=(raw.charCodeAt(i)*997+raw.charCodeAt(i+1)*131+raw.charCodeAt(i+2)*17+raw.charCodeAt(i+3))&32767
+  const j=positions[hash]-1,d=i-j
+  positions[hash]=i+1
+  let n=0
+  if(j>=0&&d<=16383)while(n<d&&n<255&&i+n<raw.length&&raw[i+n]===raw[j+n])n++
+  if(n<4){i++;continue}
+  output+=raw.slice(start,i)+String.fromCharCode(32768+d,32+n)
+  i+=n;start=i
+ }
+ output+=raw.slice(start)
+ return output.length<raw.length?output:raw
+}
+function unpackSave(data){
+ if(!data.startsWith('HV1:'))return data
+ const sep=data.indexOf(':',4),size=Number(data.slice(4,sep))
+ if(!Number.isInteger(size)||size<=0||size>8388608||sep<5)throw Error('Invalid snapshot size')
+ const units=new Uint16Array(size)
+ let pos=0
+ for(let i=sep+1;i<data.length;i++){
+  const value=data.charCodeAt(i)
+  if(value<32768){units[pos++]=value;continue}
+  const offset=value-32768,n=data.charCodeAt(++i)-32
+  if(offset>pos||!(n>=4&&n<=255&&n<=offset))throw Error('Invalid snapshot')
+  units.copyWithin(pos,pos-offset,pos-offset+n);pos+=n
+ }
+ if(pos!==size)throw Error('Incomplete snapshot')
+ let text=''
+ for(let i=0;i<size;i+=8192)text+=String.fromCharCode(...units.subarray(i,i+8192))
+ return text
+}
+function readData(k,def){
+ try{return JSON.parse(unpackSave(readPref(k,'null')))??def}catch{return def}
+}
+// A small expendable reserve lets progression commit even when the next
+// snapshot does not fit. Never remove a player's manual or rotating saves.
+const reserveKey=()=>profileKey()+'reserve'
+function reserveSpace(){
+ if(!readPref(reserveKey()))storePref(reserveKey(),' '.repeat(8192))
+}
+function writeRecord(name,raw){
+ const data=packSave(raw)
+ if(data!==raw&&unpackSave(data)!==raw)return false
+ const write=()=>storePref(profileKey()+name,data)
+ if(write())return true
+ if(name==='book'){
+  try{localStorage.removeItem(reserveKey())}catch{}
+  if(write())return true
+ }
+ // Recovery for profiles migrated from a large, uncompressed collection.
+ for(let i=10;i<=12;i++){
+  const key=profileKey()+'slot'+i,old=readPref(key,'')
+  if(!old.startsWith('{')||old.length<12288)continue
+  const packed=packSave(old)
+  if(packed!==old&&unpackSave(packed)===old&&storePref(key,packed)&&write())return true
+ }
+ return false
+}
+let pendingBook=false,pendingMatch=false,pendingSlot=null,pendingAuto=false
+function unsaved(){return pendingBook||pendingMatch||pendingSlot!==null||pendingAuto}
+function saveIndicator(){
+ const bar=$('saveStatus')
+ bar.hidden=!unsaved()
+ if(bar.hidden)return
+ bar.querySelector('span').textContent=pendingBook?L('Campaign not saved','لم تُحفظ الحملة'):pendingSlot?L('Slot not saved','لم تُحفظ الخانة'):pendingMatch?L('Match not saved','لم تُحفظ المعركة'):L('Checkpoint not saved','لم تُحفظ نقطة الاستعادة')
+ bar.querySelector('button').textContent=L('Retry','إعادة المحاولة')
+}
+function saveSlot(i){
+ const raw=JSON.stringify(g)
+ pendingSlot=writeRecord('slot'+i,raw)?null:{i,raw}
+ saveIndicator()
+}
+function retrySaves(){
+ if(pendingSlot&&writeRecord('slot'+pendingSlot.i,pendingSlot.raw))pendingSlot=null
+ save()
+ if(dialog==='saves'||dialog==='menu')show(dialog)
+ if(!unsaved())notice(L('Game saved','حُفظت اللعبة'))
+}
 function progressBook(){
  return Object.assign({stars:{},times:{},choices:{},land:[],perks:[],crowns:[],records:{},cycle:0},readData(profileKey()+'book',{}))
 }
 let book=progressBook(),lastArchive=0
 function saveBook(){
- if(!storePref(profileKey()+'book',JSON.stringify(book)))notice('Local save unavailable')
+ pendingBook=!writeRecord('book',JSON.stringify(book))
+ saveIndicator()
+ return !pendingBook
 }
 function decodeState(s){
  if(!s?.b?.some(b=>b.k===0)||!Array.isArray(s.u)||!s.stock||s.config&&!regions[s.config.map])return null
@@ -19,7 +105,7 @@ function decodeState(s){
 function restore(){
  const state=readData(profileKey()+'current',null)
  let restored=decodeState(state)
- if(!restored&&state)for(let j=0;j<3&&!restored;j++){
+ if(!restored)for(let j=0;j<3&&!restored;j++){
   let k=(Number(readPref(profileKey()+'rotation','0'))+2-j)%3
   restored=decodeState(readData(profileKey()+'slot'+(10+k),null))
  }
@@ -28,16 +114,20 @@ function restore(){
  selectRegion(0);return new Realm()
 }
 function save(){
- if(!g||!g.started)return
- try{
-  const state=JSON.stringify(g)
-  if(!storePref(profileKey()+'current',state))throw Error()
-  if(!dialog&&!g.end&&g.t-lastArchive>=45){
-   lastArchive=g.t
+ if(pendingBook&&!saveBook())return false
+ if(g?.started){
+  const raw=JSON.stringify(g)
+  pendingMatch=!writeRecord('current',raw)
+  if(g.end)pendingAuto=false
+  if(!pendingMatch&&!g.end&&(pendingAuto||!dialog&&g.t-lastArchive>=45)){
    const slot=Number(readPref(profileKey()+'rotation','0'))%3
-   if(storePref(profileKey()+'slot'+(10+slot),state))storePref(profileKey()+'rotation',slot+1)
+   pendingAuto=!writeRecord('slot'+(10+slot),raw)
+   if(!pendingAuto){lastArchive=g.t;storePref(profileKey()+'rotation',slot+1)}
   }
- }catch{notice('Local save unavailable')}
+  if(!pendingMatch){storePref(profileKey()+'savedAt',Date.now());reserveSpace()}
+ }
+ saveIndicator()
+ return !unsaved()
 }
 function result(){
  const cfg=g.config

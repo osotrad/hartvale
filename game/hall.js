@@ -1,6 +1,8 @@
 'use strict'
 let chapter=chapterOf(Math.min(24,Object.keys(book.stars).length+1)),selectedMission=1
 let setup={mode:0,difficulty:2,map:4,lord:0,fog:false,rivals:1},recruitPage=0,slotId=0
+const perkSlots=()=>book.cycle?3:Math.min(3,Object.keys(book.stars).length)
+const effectiveLevel=()=>Math.min(4,setup.difficulty+book.cycle)
 const totalStars=()=>Object.values(book.stars).reduce((a,b)=>a+b,0)
 function changeRealm(state){
  cancel();g=state;speed=1;acc=0;formation=0;lastArchive=g.t;recruitPage=0
@@ -50,12 +52,13 @@ function gamePanel(d){
   return [L('Wars of the Broken Crown','حروب التاج المكسور')+' · '+totalStars()+' / 72 ★',body+actions(btn(L('Hall of honour','قاعة الشرف'),'honours'),btn('Main menu','title'))]
  }
  case 'brief':return [select+' · '+label(missions[select]),dossier(select)+
+   (book.cycle?para(L('New Game +','لعبة جديدة +')+' '+book.cycle+' · '+L('Battle difficulty','صعوبة المعركة')+' · '+label(levels[effectiveLevel()])):'')+
    (book.times[select]?para(L('Best time','أفضل وقت')+' · '+clock(book.times[select])):'')+
    actions(btn('Back','story'),btn(label(levels[setup.difficulty]),'difficulty:1'),btn(L('Deploy','انطلق'),'deploy','primary'))+replacement()]
  case 'perks':{
-  let left=Math.min(3,Object.keys(book.stars).length)-book.perks.length
+  let left=perkSlots()-book.perks.length
   return [L('Doctrines','المذاهب'),para(L('Win a new mission to earn a point. Equip up to three doctrines.','اربح مهمة جديدة لكسب نقطة. اختر ثلاثة مذاهب على الأكثر.'))+para(L('Available','المتاح')+' · '+Math.max(0,left))+
-   perks.map((p,i)=>lineRow(label(p),chip(book.perks.includes(i)?'✓':'+','perk:'+i,book.perks.includes(i)))).join('')+actions(btn('Back','story'))]
+   perks.map((p,i)=>lineRow('<div>'+label(p)+'<small>'+[L('30 gold, 40 timber, 50 food','٣٠ ذهبًا و٤٠ خشبًا و٥٠ طعامًا'),L('One extra longbow','رامٍ إضافي بقوس طويل'),L('55 stone, 6 steel','٥٥ حجرًا و٦ فولاذ')][i]+'</small></div>',chip(book.perks.includes(i)?'✓':'+','perk:'+i,book.perks.includes(i)))).join('')+actions(btn('Back','story'))]
  }
  case 'cycle':return [L('New Game +','لعبة جديدة +'),para(L('Reset mission stars and decisions? Keep doctrines and endings. Difficulty rises.','هل تعيد النجوم والقرارات إلى البداية؟ تبقى المذاهب والنهايات وترتفع الصعوبة.'))+actions(btn('Back','story'),btn('Begin','newcycle','danger'))]
  case 'ending':return [L('Coronation','التتويج'),endings().map(i=>lineRow(label(coronation[i]),btn('Choose','crown:'+i))).join('')+actions(btn('Back','story'))]
@@ -132,7 +135,7 @@ function hallAction(a,i){
   case 'deploy':{
    let n=selectedMission
    if(isLocked(n))break
-   startConfig({mode:1,mission:n,map:missions[n][4],difficulty:Math.min(4,setup.difficulty+book.cycle),lord:n>=22?7:[2,0,1,3,5,6,4,7][(n-1)%8],perks:[...book.perks],choices:{...book.choices}});break
+   startConfig({mode:1,mission:n,map:missions[n][4],difficulty:effectiveLevel(),lord:n>=22?7:[2,0,1,3,5,6,4,7][(n-1)%8],perks:[...book.perks],choices:{...book.choices}});break
   }
   case 'vow':{
    let j=Math.floor(i/10)
@@ -141,7 +144,7 @@ function hallAction(a,i){
   }
   case 'perk':{
    if(book.perks.includes(i))book.perks=book.perks.filter(k=>k!==i)
-   else if(book.perks.length<Object.keys(book.stars).length)book.perks.push(i)
+   else if(book.perks.length<perkSlots())book.perks.push(i)
    saveBook();show('perks');break
   }
   case 'crown':if(book.stars[24]&&endings().includes(i)){
@@ -164,7 +167,8 @@ function hallAction(a,i){
   case 'replay':startConfig(g.config);break
   case 'profile':
    if(i!==profile){
-    save();profile=i;storePref('hart.profile',i);book=progressBook();chapter=chapterOf(Math.min(24,Object.keys(book.stars).length+1));changeRealm(restore())
+    if(!save()||!storePref('hart.profile',i)){notice('Local save unavailable');break}
+    profile=i;reserveSpace();book=progressBook();chapter=chapterOf(Math.min(24,Object.keys(book.stars).length+1));changeRealm(restore())
     show('title')
    }
    break
@@ -175,7 +179,7 @@ function hallAction(a,i){
   }
   case 'writeslot':if(readPref(profileKey()+'slot'+i)){slotId=i;show('write');break}
   case 'overwrite':
-   if(!storePref(profileKey()+'slot'+i,JSON.stringify(g)))notice('Local save unavailable')
+   saveSlot(i)
    show('saves');break
   default:return false
  }

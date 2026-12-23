@@ -277,8 +277,12 @@ function show(d){
 function languageButton(){return btn(arabic?'English':'العربية','language','lang')}
 function action(a){
  let [act,v]=a.split(':'),i=+v,b=selection
+ if(act==='retry'){retrySaves();return}
+ if(unsaved()&&['profile','deploy','start','launch','loadslot','replay','newcycle','overwrite','writeslot'].includes(act)&&!save()){
+  notice(L('Free device storage and retry saving first','وفّر مساحة على الجهاز ثم أعد محاولة الحفظ'));return
+ }
  if(act==='language'){
-  arabic=!arabic;storePref('hart.lang',L('en','ar'));direction()
+  arabic=!arabic;storePref('hart.lang',L('en','ar'));direction();saveIndicator()
   for(let [id,html] of hudTemplate)$(id).innerHTML=html
   for(let e of document.querySelectorAll('[data-alt]'))e.setAttribute('aria-label',tr(e.dataset.alt))
   $('squad').dataset.state=''
@@ -453,7 +457,7 @@ function drawDock(){
 Promise.all(['village','people','valley','icons','grass','frontier','march','army','guild','citadel'].map(getPic)).then(()=>{
  landscape();layout()
  drawDock()
- ready=true;hud();render();$('loading').hidden=true
+ reserveSpace();ready=true;hud();render();$('loading').hidden=true
  if(g.end||g.pending)closePanel()
  else show(g.started?'menu':'title')
  setInterval(()=>{if(!dialog)hud()},350);setInterval(save,4000)

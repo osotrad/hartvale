@@ -163,3 +163,7 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 - Before a wider Android test, provide a way to move saves between development builds and use a stable, protected release signing identity. Do not uninstall an existing build containing valuable progress. Refresh deprecated GitHub workflow actions in a separate verified tooling change.
 
 الخطوة المقبلة هي تنظيم المرور عبر البوابات مع العربات، وتحسين حركة الجندي أثناء الانعطاف والهجوم وإعادة التلقيم، وتطوير استطلاع طرق الإمداد وحراسة آلات الحصار. نختبر حفظ الأوامر والأداء عند ازدحام الميدان.
+
+42. Stage A, 07 and 08. Added lossless compression for large snapshots with a legacy JSON reader, a campaign storage reserve, failed-write status and retry. Fixed recovery from an unreadable current save and retained all three doctrine slots in New Game+. Briefings show the actual capped difficulty. Added doctrine descriptions in both languages. A 200-unit match across 42 simulated slots replayed identically, including queued movement and patrols. Device storage checks remain open.
+
+أضفنا ضغطًا للحفظ دون فقدان البيانات وتنبيهًا عند تعذّر الحفظ. تحتفظ اللعبة الجديدة الإضافية بخانات المذاهب الثلاث وتعرض الصعوبة الفعلية.
