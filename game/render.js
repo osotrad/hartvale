@@ -254,6 +254,11 @@ function render(){
  c.setTransform(Z*D,0,0,Z*D,(W/2-cam.x*Z)*D,(H/2-cam.y*Z)*D)
  let list=[]
  scenery(list)
+ if(g.truce>g.t){
+  c.save();c.setLineDash([12/Z,7/Z])
+  for(const b of g.b)if(isSeat(b)&&visible(b))oval(b.x,b.y,truceRadius,truceRadius,'#ffe096cd',2/Z)
+  c.restore()
+ }
  if(g.showSupply)drawSupplies()
  if(linePreview){
   for(let p of slots(chosen(),linePreview,0))oval(p.x,p.y,10,6,nav(g,false)[cell(p.x,p.y)]?'#f47757':'#beff86','#29412a',1)

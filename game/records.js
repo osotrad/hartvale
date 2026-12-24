@@ -106,7 +106,9 @@ function decodeState(s){
  // Profiles saved before the frontier release always used the original valley.
  if(s.config)s.config.layout??=0
  selectRegion(s.config?.map||0,s.config?.rivals||1+Object.keys(s.allies||{}).length,s.config?.layout||0,!!s.config?.fortified)
- return Object.assign(new Realm(s.mode),s)
+ const restored=Object.assign(new Realm(s.mode),s)
+ restored.restoreTruce()
+ return restored
 }
 function restore(){
  const state=readData(profileKey()+'current',null)

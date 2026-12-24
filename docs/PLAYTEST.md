@@ -160,3 +160,9 @@ The packaged 0.4.2 assets ran in headless Chromium 156 at 1280 × 800 and device
 | 60.01 s | 1346 | 22.43 | 39.8 ms | 76.9 ms | 60.05 s | 208 / 210 |
 
 This misses the 30 FPS target in this environment. The earlier 12-interval comparison isolates renderer costs with simulation paused. Use the same fixture and device for future comparisons. Inspect frame spikes during HUD, visibility, simulation and storage updates separately before trading detail for speed.
+
+### B / 06 • Reciprocal protection during peace
+
+Branch `feature/truce-convoy`. The 0.4.2 negotiation check allowed a soldier to march to 131 paces from an allied hall after purchase. The intended distance is 670. A separate movement grid now protects all opposing halls for troops, including queued orders and separation. Civilian freight retains its normal grid. Previously saved incursions withdraw on load. Ending peace does not bring the scheduled muster forward.
+
+Run `node tests/fairness.cjs`. In a four-household match, queue orders on both sides, sign, retry, resume at 7.5 seconds and compare early cancellation at 15 seconds with expiry at 60. Check distances on every tick, one transfer of 75 gold, all three muster delays, resumed movement, frozen flags and wagon damage. Also test legacy incursions and a fallen lead lord. Local Node 24 passed along with relief, storage, march and simulation suites. Touch purchase, language switch and cancellation passed in Chromium with `BUNDLE=1 node tests/languages.cjs`. Physical phone checks remain open.

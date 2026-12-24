@@ -278,8 +278,9 @@ function show(d){
   }
   if(g.allies&&!g.config?.fog)body+=g.b.filter(b=>b.k===12).map(b=>lineRow(label(lords[b.red===true?g.lord:g.side(b.red).lord]),g.side(b.red).stock[6]+' '+tr('villagers'),btn('Travel','visit:'+b.id))).join('')
   if(g.config?.fog&&g.foe)body=para(L('Send a scout to reveal enemy forces. Grey markers show previously sighted buildings.','أرسل كشّافًا لكشف قوات العدو. تشير العلامات الرمادية إلى مبانٍ شوهدت سابقًا.'))+actions(btn('Estates','estates'),btn('Orders','orders'))
-  if(g.foe&&g.config)body+=para(L('Diplomacy','الدبلوماسية'))+actions(
-   g.truce>g.t?btn(L('Declare war','إعلان الحرب'),'warNow'):btn(L('Truce 60s · 75 gold','هدنة 60 ثانية · 75 ذهبًا'),'cease'),
+  if(g.foe&&g.config)body+=para(L('Diplomacy','الدبلوماسية'))+
+   para(L('During peace, troops stay 670 paces from opposing halls. Ending peace early resumes combat immediately.','أثناء الهدنة تبتعد القوات ٦٧٠ خطوة عن مقرات الخصم. عند إنهائها مبكرًا يُستأنف القتال فورًا.'))+actions(
+   g.truce>g.t?btn(L('End truce','إنهاء الهدنة')+' · '+clock(g.truce-g.t),'warNow'):btn(L('Truce 60s · 75 gold','هدنة 60 ثانية · 75 ذهبًا'),'cease'),
    btn(L('Buy 20 food for 25 gold','شراء 20 طعامًا مقابل 25 ذهبًا'),'treaty'))
  }else if(d==='estates'){
   title='River estates'
@@ -430,19 +431,18 @@ function action(a){
  if(act==='visit'){centerOn(g.b.find(b=>b.id===i));closePanel();return}
  if(act==='cease'||act==='treaty'){
   let cease=act==='cease'
-  if(cease&&!g.canTruce()){notice(L('Withdraw and wait for the raid to end','انسحب وانتظر انتهاء الغارة'));return}
-  if(!cease&&g.side(g.foe.red).stock[3]<45){notice(L('The rival refuses to sell','يرفض الخصم البيع'));return}
-  let price=cease?75:25
-  if(!g.spend([price]))return
-  g.side(g.foe.red).stock[0]+=price
+  if(cease&&!g.canTruce()){notice(L('Wait for raids to end and both armies to withdraw 670 paces','انتظر انتهاء الغارات وابتعاد الجيشين ٦٧٠ خطوة'));return}
   if(cease){
-   g.truce=g.t+60;g.next=Math.max(g.next,g.truce+5)
-   for(const h of Object.values(g.allies||{}))h.next=Math.max(h.next,g.truce+5)
+   if(!g.signTruce())return
+  }else{
+   const partner=g.side(g.foe.red)
+   if(partner.stock[3]<45){notice(L('The rival refuses to sell','يرفض الخصم البيع'));return}
+   if(!g.spend([25]))return
+   partner.stock[0]+=25;partner.stock[3]-=20;g.stock[3]+=20
   }
-  else{g.side(g.foe.red).stock[3]-=20;g.stock[3]+=20}
   show('raid');return
  }
- if(act==='warNow'){g.truce=0;show('raid');return}
+ if(act==='warNow'){g.endTruce();show('raid');return}
  if(act==='gate'){
   if(!b.closed&&g.u.some(u=>dist(u,b)<77)){notice(L('Clear the gate first','أخلِ البوابة أولًا'));return}
   b.closed=!b.closed;g.rev++;show('building');return

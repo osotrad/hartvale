@@ -1,5 +1,11 @@
 # Hartvale releases
 
+## In development • قيد التطوير
+
+- Truces now keep both armies 670 paces from every opposing hall. A dashed ring marks the boundary at visible halls. Cancelling peace resumes combat while preserving each lord's muster delay.
+
+خلال الهدنة تبتعد قوات الطرفين ٦٧٠ خطوة عن جميع مقرات الخصم. تظهر الحدود حول المقرات المرئية. يستأنف إنهاء الهدنة القتال من دون تقديم موعد الغارات.
+
 ## 0.4.2 • The Royal Court
 
 - Start, continue, change language and manage profiles from the redesigned menus. Check the objective and last save while paused. Back returns to the parent screen.

@@ -205,7 +205,32 @@ class Realm{
  canTruce(){
   if(this.raid||!this.foe||this.truce>this.t)return false
   const keeps=this.b.filter(b=>b.k===12&&b.hp>0)
-  return !this.u.some(u=>u.hp>0&&(u.red?dist(u,this.keep)<670:keeps.some(b=>dist(u,b)<670)))
+  return !this.u.some(u=>u.hp>0&&(u.red?dist(u,this.keep)<truceRadius:keeps.some(b=>dist(u,b)<truceRadius)))
+ }
+ signTruce(){
+  if(!this.config||!this.canTruce()||!this.spend([75]))return false
+  this.side(this.foe.red).stock[0]+=75
+  this.truce=this.t+60
+  this.deferRaids()
+  return true
+ }
+ deferRaids(){
+  for(const h of [this,...Object.values(this.allies||{})])h.next=Math.max(h.next,this.truce+5)
+ }
+ endTruce(){
+  // Breaking peace never shortens a lord's scheduled muster delay.
+  if(this.truce>this.t)this.deferRaids()
+  this.truce=0
+ }
+ restoreTruce(){
+  if(!(this.truce>this.t))return
+  this.deferRaids()
+  // Old saves allowed troops to camp inside a protected perimeter.
+  for(const u of this.u)if(this.b.some(b=>isSeat(b)&&!!b.red!==!!u.red&&b.hp>0&&dist(b,u)<truceRadius)){
+   const m=troopGrid(this,u.red),p=at(free(m,u,80))
+   u.x=p.x;u.y=p.y
+   this.issue(u,{...p,cmd:'guard'})
+  }
  }
  harvest(){
   this.staff()
@@ -265,7 +290,7 @@ class Realm{
    q.left-=dt*rate
    if(q.left>0)continue
    let b=this.b.find(b=>b.k===8&&b.active&&b.red===red)
-   let m=nav(this,red),p=at(free(m,{x:b.x,y:b.y+55})),u=this.unit(q.kind,p.x,p.y,red)
+   let m=troopGrid(this,red),p=at(free(m,{x:b.x,y:b.y+55},80)),u=this.unit(q.kind,p.x,p.y,red)
    if(h.crafts?.bows&&[1,7,8,10].includes(q.kind)){h.crafts.bows--;u.max+=20;u.hp+=20}
    if(h.crafts?.armor&&types[q.kind][1]<70){h.crafts.armor--;u.armor=true}
    let dir=red?-1:1,post=h.rally||{x:b.x+dir*96,y:b.y+42}
@@ -420,9 +445,15 @@ class Realm{
  }
  walkTo(u,dest,m,dt){
   let goal=cell(dest.x,dest.y)
-  if(!u.plan||u.plan.rev!==this.rev||u.plan.goal!==goal&&this.t>=u.plan.after){
+  const peace=this.truce>this.t
+  if(!u.plan||!!u.plan.peace!==peace||u.plan.rev!==this.rev||u.plan.goal!==goal&&this.t>=u.plan.after){
    u.plan={rev:this.rev,goal,after:this.t+.45}
-   u.path=path(m,u,dest)
+   let end=dest
+   if(peace){
+    u.plan.peace=true
+    if(m[goal])end=at(free(m,dest,80))
+   }
+   u.path=path(m,u,end)
   }
   // Several soldiers can reach the same corner together. Let each clear it
   // when the next segment is visible, without requiring identical positions.
@@ -461,12 +492,13 @@ class Realm{
  fight(dt){
   if(this.allies&&this.repelled==null)this.repelled=Math.max(0,this.wave-Number(this.raid))
   const attacks=this.raid?new Set(this.raiders.map(u=>u.red)):null
+  const peace=this.truce>this.t
   let armies=[this.soldiers,this.u.filter(u=>u.red)]
   let byId=new Map([...this.u,...this.b].map(b=>[b.id,b]))
   for(let b of this.b){
    if(!b.active||b.hp<=0||![0,9,12,15,29,30,41,46].includes(b.k))continue
    b.wait-=dt
-   if(b.wait>0)continue
+   if(peace||b.wait>0)continue
    let nearest=fortRange(b),target
    for(let v of armies[+!b.red]){
     let d=dist(b,v)
@@ -478,7 +510,7 @@ class Realm{
    if(u.hp<=0)continue
    if(!u.walk)u.speed=0
    u.wait-=dt;u.swing=(u.swing||0)-dt;u.walk=false;u.scan-=dt
-   let {red,kind}=u,range=types[kind][1],m=nav(this,red)
+   let {red,kind}=u,range=types[kind][1],m=troopGrid(this,red)
    if(u.post){
     let fort=byId.get(u.post)
     if(!fort||fort.hp<=0||!fort.active){u.post=0;u.garrison=0;this.arrive(u)}
@@ -493,7 +525,9 @@ class Realm{
     focus=null
    }
    let target=byId.get(u.aim)
-   if(u.scan<=0||target&&target.hp<=0){
+   if(peace){
+    target=null;u.aim=0;u.scan=0
+   }else if(u.scan<=0||target&&target.hp<=0){
     u.scan=.21+u.id%5*.017;target=null
     let best=u.cmd==='move'?0:u.cmd==='hold'?range:range<75?149:range+32
     if(u.cmd!=='attack'){
@@ -514,7 +548,7 @@ class Realm{
     if(!target&&focus&&!u.via&&u.jobs.length===0)target=focus
     u.aim=target?.id||0
    }
-   if(u.cmd==='attack')target=u.via?null:focus
+   if(!peace&&u.cmd==='attack')target=u.via?null:focus
    if(target&&target.hp<=0)target=null
    let marker=u.via?.[0]
    let dest=target?position(u,target):marker||u.home
@@ -542,7 +576,7 @@ class Realm{
    }
   }
   for(let army of armies)for(let i=0;i<army.length;i++){
-   let u=army[i],m=nav(this,u.red)
+   let u=army[i],m=troopGrid(this,u.red)
    for(let j=0;j<i;j++){
     let v=army[j],dx=u.x-v.x,dy=u.y-v.y,r=dx*dx+dy*dy
     if(r>=529)continue

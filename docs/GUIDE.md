@@ -57,6 +57,8 @@ Start a fresh match only after saving a battle you want to revisit. Pause and se
 
 If a **Retry** warning appears, pause, free device space without clearing Hartvale data and tap **Retry**. Wait for the warning to disappear before closing. A slot marked **Damaged save** cannot be loaded. Try an automatic checkpoint before overwriting it. Large games saved in 0.4.2 use a format older builds cannot read.
 
+A truce costs 75 gold and lasts 60 seconds. The negotiating lord receives the fee once. Both armies must withdraw at least 670 paces from all opposing halls and wait for raids to end. Dashed gold rings show protected ground around visible halls. Orders into a protected area wait at the perimeter. Tap **End truce** to resume combat early. No lord can launch a new raid before five seconds after the original expiry.
+
 During a truce the three flags and the domination timer stay where they were. Keep troops away from every enemy hall to negotiate. Each enemy estate pays one household. Under fog, scout a keep before travelling to its last known location. **Assault** requires current sight. A cart stuck at a closed route still needs guards.
 
 On Android, give a new battle time to save. The game updates its current snapshot every four seconds during play. Android may need several more seconds to finish writing. Pause and use the Home button when leaving. Force-stopping immediately after a save may lose recent progress.
@@ -117,6 +119,8 @@ On Android, give a new battle time to save. The game updates its current snapsho
 احفظ معركتك قبل بدء أخرى عبر الإيقاف المؤقت ثم الألعاب المحفوظة. توجد ثلاثة ملفات لكل منها عشر خانات يدوية وثلاث تلقائية وحفظ مستقل للمعركة الحالية. يخصّ الحفظ الجهاز والنسخة الحالية ويؤدي مسح بيانات التطبيق إلى حذفه.
 
 إذا ظهر زر **إعادة المحاولة** فأوقف اللعب مؤقتًا ووفّر مساحة على الجهاز من دون مسح بيانات هارتفيل ثم اضغط الزر. انتظر حتى يختفي التنبيه قبل الإغلاق. إذا ظهرت عبارة **حفظ تالف** فجرّب نقطة استعادة تلقائية قبل استبدال الخانة. لا تقرأ الإصدارات القديمة ملفات اللعب الكبيرة التي ضُغطت في إصدار 0.4.2.
+
+تكلف الهدنة ٧٥ قطعة ذهبية لمدة ٦٠ ثانية، ويتقاضاها الحاكم المفاوض مرة واحدة. يجب انتهاء الغارات وابتعاد الجيشين ٦٧٠ خطوة على الأقل عن جميع مقرات الخصم. تبيّن الدوائر الذهبية المتقطعة حدود الحماية حول المقرات المرئية. تنتظر القوات عند الحدود حتى انتهاء الهدنة. المس **إنهاء الهدنة** لاستئناف القتال مبكرًا. لا تبدأ غارة جديدة قبل مرور خمس ثوانٍ على موعد الانتهاء الأصلي.
 
 تتجمّد حالة الأعلام ومؤقّت السيطرة خلال الهدنة. أبعد جنودك عن كل مقرات الخصوم للتفاوض. تدفع الإقطاعية عائدها لحاكم واحد. في الضباب يجب استطلاع المقر قبل الانتقال إلى آخر موقع معروف له، ويتطلّب الاقتحام رؤية المقر حاليًا. احرس العربات العالقة أيضًا.
 

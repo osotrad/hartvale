@@ -10,12 +10,12 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
-- **الحالة** — آخر إصدار تجريبي [v0.4.2](https://github.com/osotrad/hartvale/releases/tag/v0.4.2) عند [8ef77a5](https://github.com/osotrad/hartvale/commit/8ef77a5) هو آخر كود لعبة اختُبر. التغييرات اللاحقة حتى البند 49 تخص التوثيق. تحقّق من آخر التزام على `main` ومن أي فرع معلّق قبل البدء.
+- **الحالة** — بدأ العمل على `feature/truce-convoy` من `c68be45`. آخر نسخة منشورة [0.4.2](https://github.com/osotrad/hartvale/releases/tag/v0.4.2). أضيفت حماية متبادلة للمقرات في الحالة 06. راجع البند 50 وسجل الاختبارات.
 - **ما يجب الحفاظ عليه** — راجع [نتائج 0.4.2](docs/PLAYTEST.md#042-validation-notes) و[اختبارات المعارك](docs/PLAYTEST.md#battle-checks-042). اختُبرت القوائم باللغتين، وحُفظت دوريات الطريق بعد إعادة التشغيل على محاكي Android 13. ملفات الحفظ الكبيرة بصيغة `HV1:` تقرأها النسخة الحالية مع دعم JSON القديم. حافظ على ملفات اللاعبين وعلى توقيع التحديث المتوافق.
 - **ما بقي مفتوحًا** — المرحلة A تحتاج قياسات على هاتف فعلي واختبارات استخدام. بلغ الأداء 22.43 إطارًا/ثانية مع 210 جنود في متصفح Chromium على مدى دقيقة. المرحلة B جزئية. ما زالت مراحل الحصار والتوازن والصقل C–E مفتوحة. لا يعني نجاح مسار آلي لكل مهمة أن جميع الصعوبات متوازنة.
-- **أول عمل عند طلب «تابع»** — ابدأ بالمرحلة B، الحالة 06. أضف إلى `tests/fairness.cjs` حالة تحاول فيها القوات تطويق مقر أثناء الهدنة. أعد الاختبار بعد الحفظ والتحميل وعند الإلغاء المبكر والانتهاء الطبيعي. راجع `canTruce` و`capture` و`fight` في `game/sim.js`، و`action` في `game/app.js` و`checkBattle` و`planAlly` في `game/chronicle.js`. المطلوب منع اكتساب موقع حصار مجاني أو تكرار الدفع أو انطلاق غارة فورية، مع استمرار حماية الأعلام والعربة. شغّل `node tests/fairness.cjs` و`node tests/relief.cjs` و`node tests/story.cjs`. يلي ذلك مسار عربة المهمة الثامنة في الحالة 13.
+- **التالي** — الحالة 13. اجعل عربة المهمة الثامنة تسلك طريقًا صالحًا إلى إقطاعية المخاضة واختبر الحراسة واعتراض الكشافة والحفظ والطرق المسدودة على الصعوبات الخمس.
 
-**Resume here.** Read [AGENTS.md](AGENTS.md) and the latest evidence in [PLAYTEST.md](docs/PLAYTEST.md). Start with B/06, testing reciprocal withdrawal, early cancellation, expiry and save recovery. Then address B/13, the actual convoy route. Physical phone performance and usability remain open.
+**Resume here.** B/06 has automated movement checks. Next address B/13 in `game/chronicle.js` and `tests/story.cjs`. Keep release gates open for physical devices.
 
 ## Current priority • أولويات ما بعد الاختبار
 
@@ -198,6 +198,10 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 49. Added [AGENTS.md](AGENTS.md) and the [current handoff](#handoff) so a new agent can resume from the repository. The owner requires a documented and verified GitHub push after every work session with changes. Use a named branch for incomplete work. Documentation only on `docs/agent-handoff`. Verified 38 local links and anchors, 35 tracked code and test paths, shell and Node script syntax, Git setup and whitespace. Ran `node tests/fairness.cjs`, `node tests/storage.cjs` and `node tests/relief.cjs` successfully. The game version and playtest findings are unchanged.
 
 أضفنا تعليمات دائمة للوكيل وملخص تسليم يُحدّث بعد كل مهمة. يشمل التسليم رفع العمل إلى GitHub والتحقق من وصوله وتسجيل ما يحتاجه الوكيل التالي. نجح فحص الروابط والمسارات واختبارات المعارك والحفظ والإمدادات. لم تتغيّر اللعبة أو حالة ملاحظات الوكلاء في هذه الخطوة.
+
+50. B/06, branch `feature/truce-convoy`. Moved payment and muster timing into the simulation. Added a troop-only grid for reciprocal 670-pace protection, legacy withdrawal on load, dashed rings and bilingual treaty terms. Reproduced a 131-pace incursion before the fix. Node 24 fairness, relief, storage, march and simulation tests passed. See the [case log](docs/PLAYTEST.md) for reproduction and remaining checks.
+
+أضفنا حماية متبادلة للمقرات خلال الهدنة، واختبرنا الحفظ والإلغاء المبكر والانتهاء الطبيعي ومنع الدفع المكرر.
 
 ### Next field test • اختبار الميدان المقبل
 

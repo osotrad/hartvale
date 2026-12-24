@@ -3,6 +3,62 @@ const R=require('./realm.cjs')
 const match=(rivals=3,extra={})=>R.setupBattle({mode:0,map:0,rivals,difficulty:2,lord:1,...extra})
 const copy=g=>Object.assign(Object.create(R.Realm.prototype),JSON.parse(JSON.stringify(g)))
 function place(u,p,offset=0){u.x=p.x+offset;u.y=p.y}
+// Both sides can have queued orders before peace. A mid-march save must
+// preserve those orders without exposing any of the four halls.
+for(const cancel of [false,true]){
+ let g=match()
+ const units=[...g.soldiers,...[true,2,3].map(id=>g.u.find(u=>u.red===id))]
+ const pairs=units.map((u,i)=>{
+  const hall=i<3?g.seat([true,2,3][i]):g.keep
+  place(u,hall,u.red?790+i*12:-790)
+  g.issue(u,{x:hall.x+(u.red?120:-120),y:hall.y,cmd:'advance',focus:hall.id})
+  g.issue(u,{x:1800,y:1280,cmd:'move'},true)
+  return [u.id,hall.id]
+ })
+ g.next=g.side(2).next=g.side(3).next=0
+ const balances=()=>g.factions().map(id=>g.side(id).stock[0])
+ const before=balances()
+ assert(g.signTruce());assert(!g.signTruce())
+ assert.deepEqual(balances().map((v,i)=>v-before[i]),[-75,75,0,0])
+ const duration=cancel?15:60
+ for(let n=0;n<duration*20;n++){
+  if(n===150)g=copy(g)
+  g.tick(.05)
+  for(const [id,base] of pairs){
+   const u=g.u.find(v=>v.id===id),hall=g.b.find(v=>v.id===base)
+   assert(R.dist(u,hall)>=670,'troop crossed protected boundary')
+   assert.equal(u.jobs.length,1)
+   assert.equal(hall.hp,hall.max)
+  }
+ }
+ if(cancel)g.endTruce()
+ for(let n=0;n<90;n++)g.tick(.05)
+ assert(!g.raid)
+ assert(g.next>=65&&g.side(2).next>=65&&g.side(3).next>=65)
+ assert(pairs.some(([id,base])=>R.dist(g.u.find(v=>v.id===id),g.b.find(v=>v.id===base))<670))
+}
+{
+ const g=match()
+ g.stock[0]=74
+ assert(!g.signTruce());assert.equal(g.stock[0],74)
+ g.stock[0]=100;g.seat(true).hp=0
+ const gold=g.side(2).stock[0]
+ assert(g.signTruce());assert.equal(g.side(2).stock[0],gold+75)
+}
+{
+ // Migrate an old active truce with a unit at an enemy gate.
+ const g=match()
+ g.truce=60;g.side(3).next=2
+ const soldier=g.soldiers[0]
+ place(soldier,g.seat(2),-120)
+ g.restoreTruce()
+ assert(R.dist(soldier,g.seat(2))>=670)
+ assert.equal(soldier.cmd,'guard')
+ assert.equal(g.side(3).next,65)
+ const restored=copy(g)
+ restored.restoreTruce()
+ assert.equal(JSON.stringify(restored),JSON.stringify(g))
+}
 for(let n=1;n<=3;n++){
  for(let i=0;i<3;i++){
   const g=match(n),ids=g.factions().filter(Boolean),owner=ids.at(-1),e=g.estates[i]

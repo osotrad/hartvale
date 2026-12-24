@@ -127,14 +127,33 @@ function nav(g,red){
  }
  return cache[red]=m
 }
-function free(m,p){
+// Only soldiers use this overlay. Cart and construction routes stay independent.
+const truceRadius=670
+const protectedMaps=new WeakMap()
+function troopGrid(g,red){
+ const base=nav(g,red)
+ if(!(g.truce>g.t))return base
+ if(protectedMaps.has(base))return protectedMaps.get(base)
+ const m=base.slice(),buffer=truceRadius+C*Math.SQRT1_2
+ for(let i=0;i<m.length;i++)if(m[i]>1)m[i]=1
+ for(const hall of g.b)if(isSeat(hall)&&hall.hp>0&&!!hall.red!==!!red){
+  for(let y=Math.max(0,Math.floor((hall.y-buffer)/C));y<NY&&y*C<=hall.y+buffer;y++)
+   for(let x=Math.max(0,Math.floor((hall.x-buffer)/C));x<NX&&x*C<=hall.x+buffer;x++){
+    const i=y*NX+x
+    if(dist(at(i),hall)<buffer)m[i]=1
+   }
+ }
+ protectedMaps.set(base,m)
+ return m
+}
+function free(m,p,limit=32){
  let start=cell(clamp(p.x,100,MW-100),clamp(p.y,100,MH-100))
  if(!m[start])return start
- for(let r=1;r<32;r++){
+ for(let r=1;r<limit;r++){
   let closest=-1,min=Infinity
   for(let d=-r;d<=r;d++)for(let off of [d+r*NX,d-r*NX,d*NX+r,d*NX-r]){
    let i=start+off
-   if(m[i]!==0)continue
+   if(m[i]!==0||Math.abs(i%NX-start%NX)>r)continue
    let h=dist(p,at(i))
    if(h<min){closest=i;min=h}
   }
