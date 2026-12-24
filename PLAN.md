@@ -10,7 +10,7 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
-- **الحالة** — بدأ العمل على `feature/truce-convoy` من `c68be45`. آخر نسخة منشورة [0.4.2](https://github.com/osotrad/hartvale/releases/tag/v0.4.2). عُدّلت الهدنة ومسار العربة في نسخة التطوير 0.4.3-dev. راجع البندين 50 و51 وسجل الاختبارات. لا يوجد وسم إصدار جديد لهذه الخطوة.
+- **الحالة** — بدأ العمل على `feature/truce-convoy` من `c68be45`. آخر نسخة منشورة [0.4.2](https://github.com/osotrad/hartvale/releases/tag/v0.4.2). عُدّلت الهدنة ومسار العربة في نسخة التطوير 0.4.3-dev. راجع البنود 50–53 وسجل الاختبارات. لا يوجد وسم إصدار جديد لهذه الخطوة.
 - **ما يجب الحفاظ عليه** — راجع [نتائج 0.4.2](docs/PLAYTEST.md#042-validation-notes) و[اختبارات المعارك](docs/PLAYTEST.md#battle-checks-042). اختُبرت القوائم باللغتين، وحُفظت دوريات الطريق بعد إعادة التشغيل على محاكي Android 13. ملفات الحفظ الكبيرة بصيغة `HV1:` تقرأها النسخة الحالية مع دعم JSON القديم. حافظ على ملفات اللاعبين وعلى توقيع التحديث المتوافق.
 - **ما بقي مفتوحًا** — المرحلة A تحتاج قياسات على هاتف فعلي واختبارات استخدام. بلغ الأداء 22.43 إطارًا/ثانية مع 210 جنود في متصفح Chromium على مدى دقيقة. المرحلة B جزئية. ما زالت مراحل الحصار والتوازن والصقل C–E مفتوحة. لا يعني نجاح مسار آلي لكل مهمة أن جميع الصعوبات متوازنة.
 - **التالي** — اختبر الحالة B/18 في `tests/relief.cjs` و`game/logistics.js` بإغلاق بوابة فعلية تحجز عدة شحنات ثم إعادة فتحها بعد الحفظ وسقوط الحاكم الأول. المعيار تحويل كل حمولة مرة واحدة إلى صاحبها أو معترضها، مع احترام الحرس والهدنة. اختبر أيضًا التتبّع بعد فقدان الرؤية B/17 ثم انتقل إلى حصار C/02 و05. لا تخلط نجاح عربة القصة مع شحنات الاقتصاد.
@@ -211,6 +211,10 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 52. Development build `0.4.3-dev` (Android code 8). Verified all 24 scripted wins, truce and convoy scenarios, storage and relief. Offline updates from v0.3.0 and v0.4.2 passed in Chromium with the original Arabic data. The latter loads a legacy encroachment and a separate mid-escort save. Use `UPGRADE_042=1 node tests/upgrade.cjs` after building both versions per README. Local development APK and AAB contain the same 34 game files. A simultaneous browser and build run exceeded the four-second timeout on the New game tap. The same four-second limit passed when running the language suite alone on the extracted APK assets. The merchant now uses the ox cart from frontier cell 14. Centering the camera no longer hides it under a flag.
 
 تحققنا من فوز المسارات الآلية للمهمات الأربع والعشرين ومن التحديث دون اتصال من نسختين سابقتين. حزمة التطوير موقّعة بمفتاح محلي، وقد يختلف عن توقيع نسخة GitHub.
+
+53. B/13. During review of the first passing [game build](https://github.com/osotrad/hartvale/actions/runs/51568135619) and [emulator test](https://github.com/osotrad/hartvale/actions/runs/51568134051), the escort crowded the wagon. Reproduced 18-pace spacing. Added `escortRanks` in `game/chronicle.js` to assign lead and flank positions relative to the route, fold them in at narrow gates and leave combat targets intact. Derive ranks from unit type and ID without new save fields. Node 24 passed `tests/convoy.cjs`, `tests/fairness.cjs` and `tests/story.cjs 8`. See B/13 for the spacing and gate assertions. Refreshed the offline cache to v8b.
+
+عدّلنا توزيع الحرس بعد ملاحظة التزاحم في تسجيل اللعب. اجتاز الجنود الثلاثة والعربة فتحة البوابة ثم اتسع التشكيل من جديد، وبقي التشكيل بعد استعادة الحفظ.
 
 ### Next field test • اختبار الميدان المقبل
 

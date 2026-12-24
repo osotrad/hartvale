@@ -130,6 +130,27 @@ function convoyStatus(g){
  if(!g.soldiers.some(u=>u.hp>0&&!u.garrison&&dist(w,u)<escortRadius))return 'waiting'
  return 'moving'
 }
+// Rebuild from stable IDs after loading. Reserve the slot of a guard in combat.
+function escortRanks(g,w,p){
+ const guards=g.soldiers.filter(u=>u.convoy&&u.hp>0).sort((a,b)=>a.kind-b.kind||a.id-b.id)
+ if(!guards.length)return
+ const grid=troopGrid(g,false),angle=Math.atan2(p.y-w.y,p.x-w.x)
+ const dx=Math.cos(angle),dy=Math.sin(angle)
+ for(let i=0;i<guards.length;i++){
+  const u=guards[i]
+  if(u.aim)continue
+  const row=Math.floor((i-1)/2),side=i?(i%2?-1:1)*(66+Math.floor(row/5)*36):0
+  const front=i?42-(row%5)*38:100
+  // Fold the flanks into a file where walls, gates or the bank limit space.
+  let target=w
+  for(const [ahead,across] of [[front,side],[front,side*.5],[85-i*31,0]]){
+   const point={x:w.x+dx*ahead-dy*across,y:w.y+dy*ahead+dx*across}
+   if(dist(w,point)<escortRadius&&clearLine(grid,w,point)){target=point;break}
+  }
+  if(dist(u.home,target)>26||u.cmd==='guard'&&dist(u,w)>escortRadius)
+   g.assign(u,{x:target.x,y:target.y,cmd:'advance'})
+ }
+}
 function advanceConvoy(g,dt){
  const w=g.wagon,goal=g.estates[1]
  if(!w||w.done)return
@@ -142,12 +163,8 @@ function advanceConvoy(g,dt){
  }
  if(!(w.check>g.t)){
   w.check=g.t+.5
-  const p=ready&&w.route[0]||w,d=dist(p,w),f=Math.min(1,65/Math.max(1,d))
+  escortRanks(g,w,w.route[0]||goal)
   for(const u of g.u){
-   if(u.convoy&&!u.red&&!u.aim){
-    const target={x:w.x+(p.x-w.x)*f,y:w.y+(p.y-w.y)*f,cmd:'advance'}
-    if(dist(u.home,target)>26||u.cmd==='guard'&&dist(u,w)>90)g.assign(u,target)
-   }
    // A scout must actually see the wagon. An unseen convoy gets no pursuit.
    if(!peace&&w.departed&&u.red&&u.scout&&!u.raid&&!u.aim&&dist(u,w)<415)
     g.issue(u,{x:w.x,y:w.y,cmd:'advance'})

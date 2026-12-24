@@ -6,9 +6,9 @@
 
 خلال الهدنة تبتعد قوات الطرفين ٦٧٠ خطوة عن جميع مقرات الخصم. تظهر الحدود حول المقرات المرئية. يستأنف إنهاء الهدنة القتال من دون تقديم موعد الغارات.
 
-- Mission 8 now has a visible route to the ford, an Escort wagon order and an opposing scout. Gates can stop the wagon. Reopening a route lets it continue. Victory requires reaching the ford.
+- Mission 8 now has a visible route to the ford, an Escort wagon order and an opposing scout. Guards take the lead and both flanks, closing ranks at gates. Gates can stop the wagon. Reopening a route lets it continue. Victory requires reaching the ford.
 
-في المهمة الثامنة يظهر الطريق إلى المخاضة، ويمكن تكليف جنود بمرافقة العربة. يستطلع أحد جنود الخصم المخاضة. تتوقف العربة أمام الطريق المغلق وتتابع بعد فتحه، ويتطلب الفوز وصولها إلى المخاضة.
+في المهمة الثامنة يظهر الطريق إلى المخاضة، ويمكن تكليف جنود بمرافقة العربة. يستطلع أحد جنود الخصم المخاضة. ينتشر الحرس في المقدمة وعلى الجانبين ويضيّقون التشكيل عند البوابات. تتوقف العربة أمام الطريق المغلق وتتابع بعد فتحه، ويتطلب الفوز وصولها إلى المخاضة.
 
 ## 0.4.2 • The Royal Court
 
