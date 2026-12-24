@@ -50,11 +50,44 @@ const regions=[
  ['Amber Fields','حقول الكهرمان',490,1520,1980,1],['Blackwater','بلاكووتر',420,1280,2180,3],['Frostmere','بحيرة الجليد',690,1130,1800,8],['Oakmarket','سوق السنديان',650,1510,2190,2],
  ['White Abbey','الدير الأبيض',390,970,1670,8],['Hidden Road','الطريق الخفي',730,1340,2070,6],['Northwatch','مرصد الشمال',410,1210,1750,7],['Crownfall','سقوط التاج',780,1370,2120,4]]
 selectRegion()
+function prepareSiege(r,n){
+ const hall=r.foe,front=hall.x-495,rear=hall.x+465,north=center-465,south=center+465
+ // Finished scenario structures should not consume AI supplies or build time.
+ function curtain(x,y,X,Y){
+  const count=Math.ceil(Math.hypot(X-x,Y-y)/340)
+  const point=i=>({x:x+(X-x)*i/count,y:y+(Y-y)*i/count})
+  for(let i=0;i<count;i++){
+   const a=point(i),b=point(i+1)
+   const wall=r.add(16,(a.x+b.x)/2,(a.y+b.y)/2,true)
+   wall.a=a;wall.b=b;wall.hp=wall.max=Math.ceil(130+dist(a,b)*1.45)
+  }
+ }
+ function gateLine(x){
+  r.add(15,x,center,true)
+  curtain(x,north,x,center-40)
+  curtain(x,center+40,x,south)
+ }
+ gateLine(front)
+ if(n===10)gateLine(hall.x-295)
+ for(const y of [north,south]){
+  r.add(9,front,y,true)
+  curtain(front,y,rear,y)
+ }
+ curtain(rear,north,rear,south)
+ hall.lv=n===24?3:2
+ hall.max+=550*(hall.lv-1);hall.hp=hall.max
+ r.earn([160,140,60,100,0,14])
+ if(!n){
+  r.add(8,990,center-130);r.add(10,680,center-170)
+  for(const [i,kind] of [2,17,19,15,12,12,1,1].entries())
+   r.unit(kind,967+(i%4)*(i<4?70:49),center+25+Math.floor(i/4)*65)
+ }
+}
 function setupBattle(config){
  const {mode,mission:n,map,difficulty:d,lord,perks=[],choices={}}=config
  const layout=n?0:config.layout??layouts[map]??0
  const rivals=n===15?2:n===20?3:[0,1].includes(mode)?config.rivals||1:1
- const fortified=mode===4&&!n
+ const fortified=(!n&&mode===4||[10,18,24].includes(n))?siegeLayout:false
  selectRegion(map,rivals,layout,fortified)
  const safe=[1,2,11,12,13,21].includes(n)||[3,5].includes(mode)
  const r=new Realm(safe?3:mode===2?2:1)
@@ -72,17 +105,7 @@ function setupBattle(config){
   r.issue(scout,{x:r.estates[1].x,y:r.estates[1].y,cmd:'advance'})
  }
  r.next=(n&&n<=5?165:115)*[1.9,1.35,1,.8,.66][d]
- if(!n&&mode===4||[10,18,24].includes(n)){
-  const x=r.foe.x-495
-  r.enemy.stock[2]+=60
-  r.add(15,x,center,true)
-  for(let sign of [-1,1]){
-   r.add(9,x,center+sign*320,true)
-   r.build(16,{x,y:center+sign*312},{x,y:center+sign*43},true)
-  }
-  r.earn([160,140,60,100,0,14])
-  if(!n){r.add(8,990,center-130,false);r.add(10,680,center-170,false)}
- }
+ if(fortified)prepareSiege(r,n)
  if(n){
   if(perks.includes(0))r.earn([30,40,0,50])
   if(perks.includes(1))r.unit(1,995,1280)

@@ -18,7 +18,7 @@ for(let n=1;n<=24;n++){
   for(let i=0;i<3;i++)g.add(i+4,980,1510+i*105)
   run(g,45);assert.equal(g.end,'Victory')
  }
- if(n===10||n===18||n===24)assert.equal(g.count(16,true),2)
+ if(n===10||n===18||n===24)assert.equal(g.count(16,true),n===10?17:13)
 }
 for(let i=0;i<regions.length;i++){
  let g=setupBattle({mode:0,map:i,lord:i%8,difficulty:i%5})

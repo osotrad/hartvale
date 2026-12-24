@@ -35,6 +35,8 @@ const cell=(x,y)=>Math.floor(x/C)+Math.floor(y/C)*NX
 const at=i=>({x:(i%NX+.5)*C,y:(Math.floor(i/NX)+.5)*C})
 let maps=new WeakMap()
 const originalGroves=terrain.map(t=>({...t}))
+// Old saves store a boolean. Only new siege layouts reserve the entire ring.
+const siegeLayout=2
 function geography(id,camps,layout,fortified=false){
  const w=[4480,6160,5320,5880][layout],h=w*4/7,mid=h/2
  const lanes=(regions[id].slice(2,5)).map((y,i)=>{
@@ -69,6 +71,7 @@ function geography(id,camps,layout,fortified=false){
   if(layout&&(y<shore(x)+t.h+30||channels.some((_,j)=>Math.abs(x-stream(y,j))<t.w+360)))continue
   // Reserve both tower pads and the entire curtain wall on siege starts.
   if(fortified&&Math.abs(x-(w-1255))<t.w+85&&Math.abs(y-mid)<t.h+400)continue
+  if(fortified===siegeLayout&&Math.abs(x-(w-760))<t.w+550&&Math.abs(y-mid)<t.h+520)continue
   woods.push({...t,x,y})
  }
  if(layout===1){

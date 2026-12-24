@@ -53,6 +53,8 @@ Each scenario starts a new settlement. Stars record your best result. Equip up t
 
 In Skirmish hold all three flags for one minute or eliminate every rival hall. Conquest requires the halls. Survival records waves. Peaceful kingdom removes hostiles. Siege Master grants equipment and a fortified opponent. Economic challenge gives twelve minutes to stock 450 gold and 350 food. Kingdom Wars awards one of twelve provinces per victory and loses the latest on defeat. The province type determines your next starting bonus. Toggle fog when configuring combat. Rival intelligence offers deals, including a paid ceasefire when neither army is attacking.
 
+**Siege Master** starts with a catapult, ram, trebuchet, crew and guards. Focus a gate or a side wall, then send troops through the breach. Train more engines and archers for long approaches. In mission 10, the main road passes through two gatehouses. Mission 24 ends at a royal keep. Earlier saves retain their original defenses.
+
 Start a fresh match only after saving a battle you want to revisit. Pause and select Saved games. Choose one of three profiles, ten manual slots or three automatic checkpoints. A separate current game resumes on launch. They are local to the device and edition. Clearing application data removes local progress.
 
 If a **Retry** warning appears, pause, free device space without clearing Hartvale data and tap **Retry**. Wait for the warning to disappear before closing. A slot marked **Damaged save** cannot be loaded. Try an automatic checkpoint before overwriting it. Large games saved in 0.4.2 use a format older builds cannot read.
@@ -117,6 +119,8 @@ On Android, give a new battle time to save. The game updates its current snapsho
 تبدأ كل مهمة بمستوطنة جديدة. تُحفظ أفضل نتيجة ويمكنك اختيار ثلاثة مذاهب. في المهمتين 9 و19 تختار بين دعم الحلفاء والذهب. تؤثر قراراتك في نهايات القصة. تعيد اللعبة الجديدة الإضافية مسار الفصول وترفع الصعوبة وتحفظ الأوسمة.
 
 في المناوشة امتلك الأعلام الثلاثة لدقيقة أو دمّر كل مقرات الخصوم. يقتضي الفتح تدمير المقرات. يسجّل البقاء عدد الموجات. تتيح المملكة الآمنة البناء بلا أعداء. تواجه في سيد الحصار قلعة محصّنة بمعدات إضافية. ادّخر في التحدي الاقتصادي 450 ذهبًا و350 طعامًا خلال 12 دقيقة. تكسب في حروب الممالك مقاطعة عند كل انتصار وتخسر آخر مقاطعة عند الهزيمة. تضيف المقاطعات موارد للمعركة القادمة. يمكنك تفعيل ضباب الحرب وعقد صفقات مع الخصم، ومنها هدنة مدفوعة خارج القتال.
+
+في **سيد الحصار** تبدأ بمنجنيق وكبش اقتحام ومنجنيق ثقيل وطاقم وحرس. استهدف بوابة أو جزءًا من السور الجانبي، ثم أرسل جنودك عبر الثغرة. جهّز تعزيزات من الرماة وآلات الحصار للمسافات الطويلة. يمر الطريق الرئيسي في المهمة 10 ببوابتين. تواجه قلعة ملكية في المهمة 24. تحتفظ ملفات الحفظ القديمة بتحصيناتها الأصلية.
 
 احفظ معركتك قبل بدء أخرى عبر الإيقاف المؤقت ثم الألعاب المحفوظة. توجد ثلاثة ملفات لكل منها عشر خانات يدوية وثلاث تلقائية وحفظ مستقل للمعركة الحالية. يخصّ الحفظ الجهاز والنسخة الحالية ويؤدي مسح بيانات التطبيق إلى حذفه.
 

@@ -33,6 +33,12 @@ const server=createServer((req,res)=>{
   if(court){
    snapshot=await page.evaluate(()=>{
     if(!arabic||typeof g.signTruce==='function')throw Error('Expected 0.4.2')
+    startConfig({mode:4,map:0,difficulty:2,lord:0})
+    saveSlot(2)
+    localStorage.setItem('test.legacyTerrain',JSON.stringify(field.woods))
+    startConfig({mode:1,mission:24,map:15,difficulty:2,lord:0})
+    saveSlot(3)
+    localStorage.setItem('test.legacyStory',JSON.stringify(field.woods))
     startConfig({mission:8,map:7,mode:1,difficulty:2,lord:7})
     g.add(7,590,1250)
     g.wagon.x=1250;g.wagon.hp=128
@@ -72,7 +78,13 @@ const server=createServer((req,res)=>{
    await tap('quests');await tap('convoy')
    await page.waitForFunction(()=>g.wagon.x>1250&&g.wagon.y<1280)
    assert.deepEqual(errors,[])
-   console.log('Offline 0.4.2 upgrade preserved Arabic and both old saves, withdrew trespasser and rerouted the escort')
+   for(const [slot,key,walls] of [[2,'test.legacyTerrain',2],[3,'test.legacyStory',1]]){
+    await tap('menu');await tap('saves');await tap('loadslot:'+slot)
+    assert(await page.evaluate(([key,walls])=>JSON.stringify(field.woods)===localStorage.getItem(key)&&
+     g.b.filter(b=>b.k===16).length===walls&&g.foe.lv===1,[key,walls]))
+   }
+   assert.deepEqual(errors,[])
+   console.log('Offline 0.4.2 upgrade preserved Arabic, truce, escort, Siege Master terrain and original finale walls')
    return
   }
   assert(await page.evaluate('dialog==="menu"&&arabic&&g.config.mission===1&&g.groups[1].length===3'))

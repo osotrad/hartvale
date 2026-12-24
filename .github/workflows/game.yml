@@ -21,6 +21,7 @@ jobs:
           node tests/simulation.cjs
           node tests/campaign.cjs
           node tests/frontiers.cjs
+          node tests/siege.cjs
           node tests/march.cjs
           node tests/relief.cjs
           node tests/fairness.cjs

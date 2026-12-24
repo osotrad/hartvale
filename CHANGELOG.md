@@ -2,6 +2,10 @@
 
 ## In development • قيد التطوير
 
+- Siege Master starts with engines and a guarded, enclosed enemy stronghold on all 16 maps. New runs of missions 10, 18 and 24 start with finished defenses. Existing saves retain their original terrain and walls.
+
+تبدأ خرائط سيد الحصار الست عشرة بآلات حصار وقلعة محاطة بسور. تكتمل تحصينات المهمات 10 و18 و24 من البداية في اللعب الجديد. تبقى تضاريس المباريات المحفوظة وأسوارها كما كانت.
+
 - Supply patrols hold at blocked routes and resume when reopened. Solid walls prevent theft and protection across them. Fog ends live pursuit at the last sighting and conceals unseen raid cues.
 
 تثبت الدوريات عند انسداد الطريق وتستأنف السير عند فتحه. يمنع السور النهب والحماية عبره. يوقف الضباب التتبّع عند آخر موضع معروف ويخفي إشارات الغارات غير المرصودة.

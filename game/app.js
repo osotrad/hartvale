@@ -350,7 +350,7 @@ function show(d){
  $('panel').scrollTop=scroll
  if(d==='setup'){
   let rivals=[0,1].includes(setup.mode)?setup.rivals:1
-  survey($('survey'),geography(setup.map,rivals,layouts[setup.map],setup.mode===4),[3,5].includes(setup.mode)?0:rivals)
+  survey($('survey'),geography(setup.map,rivals,layouts[setup.map],setup.mode===4?siegeLayout:false),[3,5].includes(setup.mode)?0:rivals)
  }
  if(d==='world'){$('toast').style.opacity=0;chart($('overview'),false)}
 }
