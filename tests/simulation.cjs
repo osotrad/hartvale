@@ -1,3 +1,8 @@
+require('./steel.cjs')
+require('./trade.cjs')
+require('./bakeries.cjs')
+require('./wealth.cjs')
+
 const {Realm,nav,dist,cell,overWater,MW,MH,slots}=require('./realm.cjs')
 const assert=require('node:assert/strict')
 const run=require('./balance.cjs')

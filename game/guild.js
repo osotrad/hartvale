@@ -6,7 +6,7 @@ const trades=[
  ['Hop garden','حقل الجنجل','Produces hops','ينتج الجنجل',20,0,1],
  ['Brewery','مخمرة','Hops to ale','تحوّل الجنجل إلى شراب',24,8,1],
  ['Tavern','حانة','Ale to gold and loyalty','تزيد الذهب والولاء مقابل الشراب',35,6,1],
- ['Iron mine','منجم حديد','Extracts iron for steel','يستخرج الحديد لصنع الفولاذ',35,12,2],
+ ['Iron mine','منجم حديد','Each level boosts one fueled smithy batch by 4 steel and supports a forge.','يدعم كل مستوى المسبك ويضيف 4 وحدات فولاذ لدفعة حدادة واحدة استهلكت الخشب.',35,12,2],
  ['Fletcher','صانع أقواس','Turns timber into spare bows','يحوّل الخشب إلى أقواس احتياطية',27,0,1],
  ['Armourer','صانع دروع','Steel into armour for new infantry','يصنع دروع المشاة من الفولاذ',30,14,1],
  ['Stockpile','مستودع','Adds 3 timber per harvest','يضيف 3 خشب في كل حصاد',32,6,1],
@@ -19,10 +19,10 @@ const trades=[
  ['Court','دار القضاء','Recovers stolen taxes','تستعيد الضرائب المسروقة',42,32,2],
  ['Stables','إسطبل','Faster cavalry training','تدريب أسرع للفرسان',36,10,1],
  ['Archery range','ميدان الرماية','Faster archer training','تدريب أسرع للرماة',34,6,1],
- ['Forge','مسبك','Iron and timber into extra steel','يحوّل الحديد والخشب إلى فولاذ إضافي',40,15,2],
+ ['Forge','مسبك','Each level paired with a mine level turns 1 timber into 3 steel.','كل مستوى يقابله مستوى منجم يحوّل وحدة خشب إلى 3 وحدات فولاذ.',40,15,2],
  ['Siege workshop','ورشة حصار','Faster siege training','تسرّع تجهيز آلات الحصار',54,24,2],
  ['Caravan post','محطة قوافل','Speeds up all deliveries','تسرّع وصول الشحنات',37,10,1],
- ['Treasury','بيت المال','Adds 5 gold per market','يضيف 5 ذهب لكل سوق',50,26,2],
+ ['Treasury','بيت المال','Adds 5 gold per matched treasury and market level.','يضيف 5 قطع ذهبية لكل مستوى من بيت المال يقابله مستوى من السوق.',50,26,2],
  ['Monastery','دير','Two honour per harvest','نقطتا شرف في كل حصاد',32,37,1],
  ['Fairground','ساحة الاحتفالات','Spends 2 gold for 14 loyalty','تنفق ذهبين لرفع الولاء 14 نقطة',42,6,2],
  ['Citadel','حصن','Fires at range 290, adds 8 army slots','مدى الرمي 290 ويضيف 8 مقاعد للجيش',50,82,3],
@@ -68,14 +68,22 @@ function produceGoods(g,red,h,s,count){
  v.hops+=count(19)
  let beer=Math.min(v.hops,count(20));v.hops-=beer;v.ale+=beer
  let poured=Math.min(count(21),v.ale);v.ale-=poured;s[0]+=poured*7
- s[5]+=Math.min(count(10),count(22))*4
  let bows=Math.min(Math.floor(s[1]/2),count(23),Math.max(0,12-v.bows));v.bows+=bows;s[1]-=bows*2
- let armor=Math.min(s[5],count(24),Math.max(0,12-v.armor));v.armor+=armor;s[5]-=armor
  s[1]+=count(25)*3;s[3]+=count(31)*4;s[7]+=count(31)
  v.wool=(v.wool||0)+count(42)
  let cloth=Math.min(v.wool,count(43));v.wool-=cloth;v.cloth=(v.cloth||0)+cloth
  let luxury=Math.min(v.cloth,count(44));v.cloth-=luxury
- let forge=Math.min(count(35),count(22),s[1]);s[1]-=forge;s[5]+=forge*3
+ // Keep the existing timber order: bows, stockpile income, forge, smithy.
+ // A mine boosts only complete smithy batches that actually consumed fuel.
+ const mines=count(22),forge=Math.min(count(35),mines,s[1])
+ s[1]-=forge
+ const smithy=Math.min(count(10),Math.floor(s[1]/2))
+ s[1]-=2*smithy
+ s[5]+=4*Math.min(smithy,mines)
+ // Armourers may use the mine bonus immediately. Ordinary metal arrives after them.
+ const armor=Math.min(s[5],count(24),Math.max(0,12-v.armor))
+ v.armor+=armor;s[5]-=armor
+ s[5]+=3*forge+2*smithy
  let fair=Math.min(Math.floor(s[0]/2),count(40))
  s[0]+=luxury*14+Math.min(count(38),count(7))*5-2*fair;s[7]+=luxury+2*count(39)
  v.crime=g.config?Math.max(0,Math.floor(s[6]/20)-count(32)*3-count(46)):0

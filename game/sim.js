@@ -100,6 +100,15 @@ class Realm{
   c.forEach((v,i)=>s[i]-=v);return true
  }
  earn(c){c.forEach((v,i)=>this.stock[i]+=v)}
+ trade(resource,buy){
+  if(!Number.isInteger(resource)||!marketBuy[resource]||!this.count(7))return false
+  const lot=Array(6).fill(0)
+  lot[resource]=10
+  const gold=[buy?marketBuy[resource]:marketSell[resource]]
+  if(!this.spend(buy?gold:lot))return false
+  this.earn(buy?lot:gold)
+  return true
+ }
  staff(){
   for(let red of this.factions()){
    let h=this.side(red),n=h.stock[6]
@@ -268,12 +277,19 @@ class Realm{
    }
    for(let [i,e] of this.estates.entries())if(red?this.estateLord(e)===red:e.owner===1)s[estateRes[i]]+=i===1?4:7
    s[4]+=4*tally(4)
-   let amount=Math.min(s[4],4*tally(5));h.flour+=amount;s[4]-=amount
-   amount=Math.min(h.flour,4*tally(6));h.flour-=amount
-   if(!red)this.baked=(this.baked||0)+Math.floor(amount*4.5)
-   if(amount)ship(this,this.b.find(b=>b.red===red&&b.k===6&&b.active),3,Math.floor(amount*4.5*(this.config?.mission===11?.5:1)))
+   const amount=Math.min(s[4],4*tally(5));h.flour+=amount;s[4]-=amount
+   // A cart must travel from the bakery that actually used the flour.
+   // Full batches yield 18 food (9 in winter), so only the last may round.
+   if(h.flour>0)for(const bakery of this.b){
+    if(bakery.red!==red||bakery.k!==6||!bakery.active)continue
+    const flour=Math.min(h.flour,4*bakery.lv)
+    h.flour-=flour
+    const bread=Math.floor(flour*4.5)
+    if(!red)this.baked=(this.baked||0)+bread
+    ship(this,bakery,3,this.config?.mission===11?Math.floor(bread/2):bread)
+    if(!h.flour)break
+   }
    let morale=produceGoods(this,red,h,s,tally)
-   amount=Math.min(Math.floor(s[1]/2),tally(10));s[1]-=amount*2;s[5]+=amount*2
    s[0]+=Math.floor(s[6]*[0,.32,.59][h.tax])+4*tally(7)
    s[7]+=tally(11)+(h.loyalty>=85?1:0)
    let hunger=Math.ceil((s[6]+this.u.filter(u=>u.red===red).length*.42)*[.24,.48,.75][h.ration])
