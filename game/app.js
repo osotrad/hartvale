@@ -24,6 +24,11 @@ function buildingDetail(k){
  }
  return k>=17?L(trades[k-17][2],trades[k-17][3]):descriptions[k]
 }
+function upgradeDetail(k){
+ if([28,45,47].includes(k)||(!g.config&&(k===32||k===37)))
+  return L('This upgrade adds 120 building health only.','تضيف الترقية 120 نقطة لمتانة المبنى فقط.')
+ return 'Upgrades raise durability and increase output, capacity or firepower.'
+}
 function card(i,name,desc,action,c,bank='village'){
  if(i>=17&&bank==='village'){[i,bank]=spriteFor(i)}
  if(bank==='army'){if(i>=19){bank='citadel';i-=19}else i-=3}
@@ -322,7 +327,7 @@ function show(d){
    if(b.k===15)body+=actions(btn(b.closed?L('Open gate','فتح البوابة'):L('Close gate','إغلاق البوابة'),'gate'))
    if(postSlots(b))body+=para(L('Order archers here for cover and range. Posts','أرسل الرماة إلى هنا لزيادة الحماية والمدى. المواقع')+' · '+g.u.filter(u=>u.hp>0&&u.post===b.id).length+' / '+postSlots(b))
    if(b.hp<b.max)body+=actions(btn('Repair','repair'),price(fixCost(b)))
-   if(b.lv<3&&b.k!==16)body+=actions(btn(isSeat(b)?'Raise '+ranks[b.lv]:'Upgrade','upgrade','primary'),price(upgradeCost(b)))+para('Upgrades raise durability and increase output, capacity or firepower.')
+   if(b.lv<3&&b.k!==16)body+=actions(btn(isSeat(b)?'Raise '+ranks[b.lv]:'Upgrade','upgrade','primary'),price(upgradeCost(b)))+para(upgradeDetail(b.k))
    body+=actions(b.k===8?btn('Train','army'):b.k===7?btn('Trade','trade'):b.k===0?btn('Council','council'):'',labor[b.k]&&!b.small?btn(b.off?'Resume work':'Suspend','suspend'):'',b.k!==0?btn('Dismantle','remove','danger'):'')
   }
  }else if(d==='remove'){

@@ -26,7 +26,7 @@
 | 15 | استقرت سرعة التلقيم مع تعدّد الطواقم في 48 حالة. | تقييم الطواقم المتحركة مع اللاعبين. راجع [عدد الطلقات](#crew-rate). |
 | 16، 20b | دُمجت [حماية الرماة](#garrison-retest) و[إصلاحات الآلات السبع](#engine-retest) و[الدفاعات والدروع](#defense-retest). | تجربة الهاتف والتوازن البشري. |
 | 14، 22 | نجحت [اختبارات الفولاذ والتجارة](#economy-retest) على فرع الإصلاح. فازت خمس خطط آلية على كل الخرائط. | مقارنة أداء لاعبين مبتدئين ومتمرّسين قبل تغيير الأسعار أو المهلة. |
-| 20c | اختُبرت شحنات المخابز، ومكافأة بيت المال، وعودة إنتاج الطعام بعد تعليق وظائف أخرى. | دار العلاج والمستشفى والمخزن التجاري ثم استكمال تغطية خيارات البناء الـ45 وترقياتها. |
+| 20c | اختُبرت شحنات المخابز، ومكافأة بيت المال، وعودة إنتاج الطعام بعد تعليق وظائف أخرى. قِيست آثار ترقيات العلاج والتخزين. | تبقى مراجعة خيارات البناء الـ45 وترقياتها، بدءًا بمباني التدريب. |
 | 19a، 19b | شُغّل مسار فوز لكل مهمة. تكرّر توقيت الفوز في المسار القصير للمهمة 8 على الصعوبات الخمس. | مقارنة 120 حالة للحملة و22 موجة للبقاء. |
 | 20a، 20d، 21 | متطلبات الاختبار مدوّنة أدناه. | دورة المقاطعات والشتاء واختيارات القصة والمكافآت والنهايات. |
 
@@ -381,4 +381,10 @@ Run `TRACE=1 node tests/wealth.cjs` to see each outcome. On all 16 maps, Normal,
 
 The three-action opening finished placing buildings at second 2. Six placements by second 7 also won with ample time remaining. This confirms long periods without required decisions. Measure human novice and experienced play, including time spent navigating menus, before changing the timer or targets.
 
-**Next 20c.** Compare healer (28), infirmary (47) and warehouse (45) in Classic and scenarios. Fix unit damage, distance and route geometry, vary staffing and levels, then compare healing per second, freight destination and delivery time against each card and upgrade price. Continue the 45-option inventory without treating these partial results as full coverage.
+### 20c • Healing and warehouse upgrades
+
+Run `node tests/services.cjs`. Pay each upgrade, compare health and measure a simulated second in Classic and Peaceful Kingdom. For each of levels 1–3, the healer (28) restored six health at 229 paces and zero at 230. The infirmary (47) restored six at 419 and zero at 420. Suspension stopped both. In a fixed timber test from (1240, 1280) a staffed warehouse (45) at (1000, 1280) cut travel from 154 to 50 steps of 50 ms. Destination and delivery time remained constant across warehouse levels for timber, stone and food. Classic credited all three instantly. All 24 healing and 36 freight cases passed.
+
+Each upgrade adds 120 building health. The old general upgrade description implied an additional benefit. The panel now specifies durability alone for these buildings, plus the court and caravan post in Classic. Retain current prices and effects pending broader balance evidence.
+
+**Next 20c.** Continue the 45-option inventory with stables (33), archery range (34) and siege workshop (36). Time training at levels 1–3 against a barracks-only control, with active and suspended staff and a partially trained queue. Check actual unit eligibility, caps and the bilingual cards.

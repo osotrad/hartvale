@@ -74,7 +74,7 @@ const assert=require('node:assert/strict')
   if(ar){await tap('menu');await tap('language');await tap('close')}
   // Classic pays goods directly and has no crime. Check the visible cards
   // and the matching details in both languages.
-  const detailsByKind=await val(`[32,37,45,46,22,35,38].map(k=>{
+  const detailsByKind=await val(`[32,37,45,46,22,35,38,28,47].map(k=>{
    tab=k===22?3:k===35||k===37?5:k===38?6:4
    show('build')
    const card=$('panel').querySelector('[data-a="pick:'+k+'"] small').innerText
@@ -84,9 +84,13 @@ const assert=require('node:assert/strict')
    closePanel()
    return [card,info]
   })`)
-  const terms=ar?['الكلاسيكي','الكلاسيكي','الكلاسيكي','الكلاسيكي','4 وحدات','3 وحدات','5 قطع']:
-   ['Classic','Classic','Classic','Classic','4 steel','3 steel','5 gold']
+  const terms=ar?['الكلاسيكي','الكلاسيكي','الكلاسيكي','الكلاسيكي','4 وحدات','3 وحدات','5 قطع','230','420']:
+   ['Classic','Classic','Classic','Classic','4 steel','3 steel','5 gold','230','420']
   for(const [i,pair] of detailsByKind.entries())for(const label of pair)assert(label.includes(terms[i]),label)
+  for(const i of [0,1,2,7,8]){
+   const info=detailsByKind[i][1]
+   assert(info.includes(ar?'120 نقطة لمتانة المبنى فقط':'120 building health only'),info)
+  }
   // Check the actual bilingual card values against what training charges.
   await val("action('army')");await tap('page:4')
   const cards=await val(`[...$('panel').querySelectorAll('[data-a^="train:"]')].map(card=>{

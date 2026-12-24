@@ -12,7 +12,7 @@ const trades=[
  ['Stockpile','مستودع','Adds 3 timber per harvest','يضيف 3 خشب في كل حصاد',32,6,1],
  ['Granary','صومعة','Reduces food waste by 2','تقلّل استهلاك الطعام بمقدار وحدتين',24,5,1],
  ['Well','بئر','Raises sanitation and loyalty','تحسّن النظافة والولاء',14,9,0],
- ['Healer','دار علاج','Heals wounded soldiers nearby','تعالج الجنود المصابين قربها',28,12,2],
+ ['Healer','دار علاج','Heals 6 health per second within 230 paces.','تعيد للمصابين 6 نقاط صحة في الثانية ضمن 230 خطوة.',28,12,2],
  ['Round tower','برج دائري','Long-range defence','دفاع بعيد المدى',20,46,2],
  ['Wooden tower','برج خشبي','Cheap short-range defence','دفاع قريب المدى قليل التكلفة',34,0,1],
  ['Apiary','منحل','Honey for food and honour','ينتج العسل للطعام والشرف',18,5,1],
@@ -31,7 +31,7 @@ const trades=[
  ['Bazaar','بازار','Cloth into 14 gold and honour','يحوّل القماش إلى 14 ذهبًا وشرف',42,12,1],
  ['Warehouse','مخزن تجاري','Accepts all deliveries','يستقبل جميع الشحنات',52,20,1],
  ['Guard post','مقر الحرس','Deters theft, protects nearby homes','يمنع السرقة ويحمي البيوت القريبة',19,10,1],
- ['Infirmary','مستشفى','Treats troops across a wider radius','يعالج الجنود على نطاق أوسع',38,29,2]
+ ['Infirmary','مستشفى','Heals 6 health per second within 420 paces.','يعيد للمصابين 6 نقاط صحة في الثانية ضمن 420 خطوة.',38,29,2]
 ]
 // HP, reach, strike, cooldown, speed, gold, timber, steel, seconds, art index
 const types=[
