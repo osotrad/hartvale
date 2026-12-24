@@ -57,6 +57,8 @@ Start a fresh match only after saving a battle you want to revisit. Pause and se
 
 If a **Retry** warning appears, pause, free device space without clearing Hartvale data and tap **Retry**. Wait for the warning to disappear before closing. A slot marked **Damaged save** cannot be loaded. Try an automatic checkpoint before overwriting it. Large games saved in 0.4.2 use a format older builds cannot read.
 
+**Mission 8 · The Merchant’s Bargain** — Open a staffed market. Tap the objective and choose **Find wagon** or **Escort wagon**. Select your own escort first or let the game send up to three idle field troops. The gold route leads to King’s Ford. Keep at least one soldier within 215 paces. Stop cancels a guard's escort order. If the ring turns red, open a gate or clear a path. Keep enemies at least 130 paces away once the wagon departs. Closing the market stops movement and leaves it vulnerable. One of the rival’s starting soldiers scouts the ford. The wagon must get within 30 paces of the flag.
+
 A truce costs 75 gold and lasts 60 seconds. The negotiating lord receives the fee once. Both armies must withdraw at least 670 paces from all opposing halls and wait for raids to end. Dashed gold rings show protected ground around visible halls. Orders into a protected area wait at the perimeter. Tap **End truce** to resume combat early. No lord can launch a new raid before five seconds after the original expiry.
 
 During a truce the three flags and the domination timer stay where they were. Keep troops away from every enemy hall to negotiate. Each enemy estate pays one household. Under fog, scout a keep before travelling to its last known location. **Assault** requires current sight. A cart stuck at a closed route still needs guards.
@@ -119,6 +121,8 @@ On Android, give a new battle time to save. The game updates its current snapsho
 احفظ معركتك قبل بدء أخرى عبر الإيقاف المؤقت ثم الألعاب المحفوظة. توجد ثلاثة ملفات لكل منها عشر خانات يدوية وثلاث تلقائية وحفظ مستقل للمعركة الحالية. يخصّ الحفظ الجهاز والنسخة الحالية ويؤدي مسح بيانات التطبيق إلى حذفه.
 
 إذا ظهر زر **إعادة المحاولة** فأوقف اللعب مؤقتًا ووفّر مساحة على الجهاز من دون مسح بيانات هارتفيل ثم اضغط الزر. انتظر حتى يختفي التنبيه قبل الإغلاق. إذا ظهرت عبارة **حفظ تالف** فجرّب نقطة استعادة تلقائية قبل استبدال الخانة. لا تقرأ الإصدارات القديمة ملفات اللعب الكبيرة التي ضُغطت في إصدار 0.4.2.
+
+**المهمة الثامنة · صفقة التاجر** — شغّل السوق ثم المس هدف المهمة واختر **موقع العربة** أو **مرافقة العربة**. حدّد الحرس بنفسك أو اترك اللعبة ترسل ثلاثة جنود متفرغين على الأكثر. يتجه المسار الذهبي إلى مخاضة الملك. أبقِ جنديًا واحدًا على الأقل ضمن ٢١٥ خطوة. يُلغي أمر التوقف تكليف الحارس. إذا احمرّت الدائرة فافتح البوابة أو أزِل العائق. أبعد العدو ١٣٠ خطوة على الأقل بعد انطلاق العربة. إغلاق السوق يوقفها ويُبقيها عرضة للهجوم. يستطلع أحد جنود الخصم المخاضة من البداية. يتحقق الهدف حين تقترب العربة إلى مسافة ٣٠ خطوة من العلم.
 
 تكلف الهدنة ٧٥ قطعة ذهبية لمدة ٦٠ ثانية، ويتقاضاها الحاكم المفاوض مرة واحدة. يجب انتهاء الغارات وابتعاد الجيشين ٦٧٠ خطوة على الأقل عن جميع مقرات الخصم. تبيّن الدوائر الذهبية المتقطعة حدود الحماية حول المقرات المرئية. تنتظر القوات عند الحدود حتى انتهاء الهدنة. المس **إنهاء الهدنة** لاستئناف القتال مبكرًا. لا تبدأ غارة جديدة قبل مرور خمس ثوانٍ على موعد الانتهاء الأصلي.
 

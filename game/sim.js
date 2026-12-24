@@ -106,6 +106,7 @@ class Realm{
   return dist(p,this.seat(red))<980||this.estates.some(e=>e.owner===(red?-1:1)&&dist(p,e)<470)
  }
  valid(k,p,start,red=false,staticOnly=false){
+  if(!staticOnly&&this.wagon&&dist(this.wagon,start?nearby(this.wagon,start,p):p)<sizes[k]*.42+26)return false
   if(!ground(p,sizes[k]*.33)||!this.owns(p,red)||this.estates.some(e=>dist(e,p)<70))return false
   if(start){
    let l=dist(p,start)
@@ -164,6 +165,7 @@ class Realm{
   return false
  }
  issue(u,job,append=false){
+  if(u.convoy)delete u.convoy
   if(u.supplyPost)delete u.supplyPost
   if(append)u.patrol=null
   if(append&&u.cmd!=='guard'&&u.cmd!=='hold'){
@@ -351,7 +353,7 @@ class Realm{
   if(threat){
    for(let u of reserve)if(dist(u,threat)>145)this.issue(u,{x:threat.x,y:threat.y,cmd:'advance'})
   }else if(!recovering&&this.t>=this.scout&&reserve.length>=4){
-   let i=this.estates.findIndex(e=>e.owner!==-1)
+   let i=this.wagon&&!this.wagon.done?1:this.estates.findIndex(e=>e.owner!==-1)
    if(i>=0){
     let e=this.estates[i]
     for(let u of reserve.slice(0,2)){

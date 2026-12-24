@@ -1,5 +1,5 @@
 // Scripted campaign strategy. Uses only exposed build, order, trade, policy and training rules.
-const {setupBattle,missions,dist}=require('./realm.cjs')
+const {setupBattle,missions,dist,escortWagon}=require('./realm.cjs')
 const assert=require('node:assert/strict')
 function campaign(n){
  // Blackwater uses a compact workshop district and an earlier siege train.
@@ -49,7 +49,7 @@ function campaign(n){
   let raider=g.raiders.find(u=>dist(u,g.keep)<640)
   if(raider)g.barrage(raider)
   if(n===8&&g.count(7)&&!escort){
-   for(let u of g.soldiers){g.issue(u,{x:1950,y:1280,cmd:'move',pace:37})}
+   assert(escortWagon(g,g.soldiers).length>0)
    escort=true
   }
   if(i>start&&i-last>interval&&g.soldiers.length>=minArmy&&[5,15,18,20,24].includes(n)&&g.foe){

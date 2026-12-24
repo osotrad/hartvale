@@ -176,7 +176,13 @@ function goalText(id,state=g){
  const {v,need,key,done}=progress(state,id)
  let t=label(objectiveLabels[key])
  if(need>1)t+=' · '+Math.min(need,v)+' / '+need
- if(id==='escort')t+=' · '+(g.count(7)?Math.floor(clamp((g.wagon.x-930)/(g.estates[1].x-946),0,1)*100)+'%':L('Build a market','ابنِ سوقًا'))
+ if(id==='escort'){
+  const start={x:930,y:center},goal=state.estates[1],w=state.wagon
+  const percent=Math.floor(clamp(1-dist(w,goal)/dist(start,goal),0,.99)*100)
+  const status={market:L('Build a market','ابنِ سوقًا'),waiting:L('Needs escort','تحتاج حراسة'),
+   blocked:L('Road blocked','الطريق مغلق'),moving:percent+'%',arrived:'100%'}
+  t+=' · '+status[convoyStatus(state)]
+ }
  if(id==='wealth')t+=' · '+clock(720-g.t)
  if(id==='skirmish')t+=' · '+Math.floor(g.domination)+' / 60'
  if(id==='endless')t+=' · '+g.wave

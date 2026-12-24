@@ -97,6 +97,9 @@ function gamePanel(d){
  case 'quests':if(g.config){
   let opt=n?missions[n].slice(6).map(id=>lineRow('☆',goalText(id))).join(''):''
   return [titleOf(g),para(g.goal?goalText(g.goal):tr(modes[3][1]))+opt+(n?para(L(missions[n][2],missions[n][3])):'')+
+  (g.wagon?para(L('Keep troops inside the gold ring. Escort assigns selected troops or up to three idle soldiers. Stop releases them.',
+  'أبقِ جنودًا داخل الدائرة الذهبية. تُسند المرافقة إلى الجنود المحدّدين أو ثلاثة متفرغين على الأكثر. ينهي أمر التوقف المرافقة.'))+
+  actions(btn(L('Find wagon','موقع العربة'),'wagon'),btn(L('Escort wagon','مرافقة العربة'),'convoy','primary')):'')+
   lineRow(L('Next decree','المرسوم التالي'),tr(rules[g.tasks]||'Complete'))+actions(btn('Construction','build'),btn('Estates','estates'),btn('How to play','help'))]
  }break
  case 'end':if(g.config){

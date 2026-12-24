@@ -97,6 +97,13 @@ function chart(el,mini){
   if(o.k===16){ctx.beginPath();ctx.moveTo(o.a.x,o.a.y);ctx.lineTo(o.b.x,o.b.y);ctx.stroke();continue}
   ctx.fillRect(o.x-r,o.y-r,2*r,2*r);ctx.strokeRect(o.x-r,o.y-r,2*r,2*r)
  }
+ if(g.wagon){
+  ctx.save();ctx.beginPath();ctx.moveTo(g.wagon.x,g.wagon.y)
+  for(const p of g.wagon.route||[])ctx.lineTo(p.x,p.y)
+  ctx.strokeStyle='#ffde73';ctx.lineWidth=mini?19:9;ctx.stroke()
+  ctx.fillStyle='#fff4ab';ctx.strokeStyle='#55350f';ctx.lineWidth=mini?12:6
+  ctx.beginPath();ctx.arc(g.wagon.x,g.wagon.y,mini?65:32,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore()
+ }
  ctx.strokeStyle='#fff5c6';ctx.lineWidth=mini?18:7;ctx.strokeRect(cam.x-W/(2*Z),cam.y-H/(2*Z),W/Z,H/Z)
 }
 const trail=[]
@@ -364,6 +371,14 @@ function action(a){
  }
  if(hallAction(act,i))return
  if(act==='routes'){g.showSupply=!g.showSupply;closePanel();return}
+ if(g.wagon&&(act==='wagon'||act==='convoy')){
+  if(act==='convoy'){
+   const team=escortWagon(g,chosen())
+   if(!team.length){notice(L('Select available field troops first','حدّد جنودًا متاحين في الميدان أولًا'));return}
+   selectUnits(team)
+  }
+  closePanel();centerOn(g.wagon);return
+ }
  if(act==='incident'){
   const raid=freightBook(g).events[i]
   closePanel();cam.z=Math.max(1.15,cam.z);centerOn(raid);g.effect('flag',raid,2);return

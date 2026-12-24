@@ -107,7 +107,7 @@ for(let n=1;n<=3;n++){
  g.capture(12);R.checkBattle(g,12)
  assert.equal(p.meter,1);assert.equal(g.domination,7)
  g.truce=0;g.capture(12);assert.equal(p.owner,-1)
- const escort=match(1,{mission:8,mode:1})
+ const escort=match(1,{mission:8,mode:1,map:R.missions[8][4]})
  escort.add(7,600,1120)
  const enemy=escort.u.find(u=>u.red)
  place(enemy,escort.wagon)

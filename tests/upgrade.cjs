@@ -5,7 +5,8 @@ const {createServer}=require('node:http')
 const {readFileSync,existsSync}=require('node:fs')
 const {extname}=require('node:path')
 const assert=require('node:assert/strict')
-let directory='work/prior/dist/site'
+const court=process.env.UPGRADE_042==='1'
+let directory=court?'work/v042/dist/site':'work/prior/dist/site'
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webmanifest':'application/manifest+json','.ttf':'font/ttf','.webp':'image/webp','.png':'image/png','.ogg':'audio/ogg'}
 const server=createServer((req,res)=>{
  const file=req.url==='/'?'/index.html':req.url
@@ -28,13 +29,31 @@ const server=createServer((req,res)=>{
   const ready=()=>page.waitForFunction(()=>document.getElementById('loading').hidden&&navigator.serviceWorker.controller!==null)
   await page.goto('http://127.0.0.1:'+server.address().port+'/')
   await ready()
-  assert(await page.evaluate('arabic && typeof filterCompany==="undefined"'))
-  await tap('story');await tap('mission:1');await tap('deploy')
-  await page.keyboard.press('Control+a')
-  await page.tap('[data-team="1"]')
-  await tap('menu');await tap('saves');await tap('writeslot:0')
-  const snapshot=await page.evaluate('localStorage.getItem(profileKey()+"slot0")')
-  assert.equal(JSON.parse(snapshot).groups[1].length,3)
+  let snapshot
+  if(court){
+   snapshot=await page.evaluate(()=>{
+    if(!arabic||typeof g.signTruce==='function')throw Error('Expected 0.4.2')
+    startConfig({mission:8,map:7,mode:1,difficulty:2,lord:7})
+    g.add(7,590,1250)
+    g.wagon.x=1250;g.wagon.hp=128
+    saveSlot(1)
+    startConfig({map:0,rivals:3,mode:0,difficulty:2,lord:1})
+    g.truce=60;g.side(3).next=2
+    const u=g.soldiers[0],hall=g.seat(2)
+    u.x=hall.x-120;u.y=hall.y
+    g.issue(u,{x:u.x,y:u.y,cmd:'hold'})
+    saveSlot(0);save();show('menu')
+    return localStorage.getItem(profileKey()+'slot0')
+   })
+  }else{
+   assert(await page.evaluate('arabic && typeof filterCompany==="undefined"'))
+   await tap('story');await tap('mission:1');await tap('deploy')
+   await page.keyboard.press('Control+a')
+   await page.tap('[data-team="1"]')
+   await tap('menu');await tap('saves');await tap('writeslot:0')
+   snapshot=await page.evaluate('localStorage.getItem(profileKey()+"slot0")')
+   assert.equal(JSON.parse(snapshot).groups[1].length,3)
+  }
   directory='dist/site'
   await page.evaluate(async()=>{
    const reg=await navigator.serviceWorker.ready
@@ -44,6 +63,18 @@ const server=createServer((req,res)=>{
   })
   await page.context().setOffline(true)
   await page.reload();await ready()
+  if(court){
+   assert(await page.evaluate(`dialog==='menu'&&arabic&&g.truce>g.t&&g.side(3).next>=65&&dist(g.soldiers[0],g.seat(2))>=670`))
+   assert.equal(await page.evaluate('localStorage.getItem(profileKey()+"slot0")'),snapshot)
+   await tap('saves');await tap('loadslot:1')
+   assert(await page.evaluate('g.wagon.x===1250&&g.wagon.hp===128&&!g.wagon.done'))
+   await page.waitForFunction(()=>g.wagon.route?.length>0)
+   await tap('quests');await tap('convoy')
+   await page.waitForFunction(()=>g.wagon.x>1250&&g.wagon.y<1280)
+   assert.deepEqual(errors,[])
+   console.log('Offline 0.4.2 upgrade preserved Arabic and both old saves, withdrew trespasser and rerouted the escort')
+   return
+  }
   assert(await page.evaluate('dialog==="menu"&&arabic&&g.config.mission===1&&g.groups[1].length===3'))
   assert.equal(await page.evaluate('localStorage.getItem(profileKey()+"slot0")'),snapshot)
   await tap('saves');await tap('loadslot:0')

@@ -157,7 +157,7 @@ function drawBuildSites(){
   data={key,points};sitesByRealm.set(g,data)
  }
  const rivals=g.u.filter(u=>u.red&&visible(u))
- for(let p of data.points)if(inView(p,0)&&!rivals.some(u=>dist(u,p)<145))oval(p.x,p.y,2,2,'#ffeda9ac')
+ for(let p of data.points)if(inView(p,0)&&(!g.wagon||dist(g.wagon,p)>=sizes[pick]*.42+26)&&!rivals.some(u=>dist(u,p)<145))oval(p.x,p.y,2,2,'#ffeda9ac')
 }
 function structure(b){
  let {k,x,y,lv}=b,w=sizes[k]*(1+.09*(lv-1)),h=w,base=y+.18*w
@@ -260,6 +260,21 @@ function render(){
   c.restore()
  }
  if(g.showSupply)drawSupplies()
+ if(g.wagon){
+  const w=g.wagon
+  oval(w.x,w.y,escortRadius,escortRadius,'#f9df8825',w.blocked?'#ff7751':'#ffdf77',2/Z)
+  list.push({y:w.y,draw:()=>{
+   shadow(w.x,w.y,59)
+   stamp(sheets.frontier[14],w.x,w.y+6,72,66,w.route?.[0]?.x<w.x?1:-1)
+   bar(w.x,w.y-64,w.hp,160,false,54)
+  }})
+ }
+ if(g.wagon?.route?.length){
+  c.save();c.setLineDash([9/Z,6/Z])
+  c.beginPath();c.moveTo(g.wagon.x,g.wagon.y)
+  for(const p of g.wagon.route)c.lineTo(p.x,p.y)
+  c.strokeStyle='#ffe396';c.lineWidth=2.5/Z;c.stroke();c.restore()
+ }
  if(linePreview){
   for(let p of slots(chosen(),linePreview,0))oval(p.x,p.y,10,6,nav(g,false)[cell(p.x,p.y)]?'#f47757':'#beff86','#29412a',1)
   let {x,y,angle}=linePreview
@@ -310,10 +325,6 @@ function render(){
    shadow(x,y,22);stamp(sheets.people[12],x,y,27,31,face||1)
    stamp(sheets.icons[cargo],x,y-32,18,18)
   }})
- }
- if(g.wagon){
-  let w=g.wagon
-  list.push({y:w.y,draw:()=>{oval(w.x,w.y,215,215,'#f9df8825','#ffdf77',2);stamp(sheets.guild[8],w.x,w.y,59,52);bar(w.x,w.y-54,w.hp,160,false,54)}})
  }
  list.sort((a,b)=>a.y-b.y).forEach(e=>e.draw())
  fogLayer()

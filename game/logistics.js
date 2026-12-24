@@ -86,7 +86,7 @@ function patrolLine(g,line,selected){
  if(!line||line.stuck)return []
  const {b,start,end}=line
  const fit=u=>!u.red&&u.hp>0&&!u.post&&!u.garrison&&u.kind!==2&&u.kind<17
- const team=selected.length?selected.filter(fit):g.soldiers.filter(u=>fit(u)&&u.cmd==='guard'&&!u.aim&&!u.supplyPost)
+ const team=selected.length?selected.filter(fit):g.soldiers.filter(u=>fit(u)&&u.cmd==='guard'&&!u.aim&&!u.supplyPost&&!u.convoy)
   .sort((l,r)=>dist(l,start)-dist(r,start)).slice(0,2)
  for(let u of team){
   g.issue(u,{...start,cmd:'advance'})

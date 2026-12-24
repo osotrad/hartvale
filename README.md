@@ -78,6 +78,16 @@ node pack.cjs
 node tests/upgrade.cjs
 ```
 
+Run `node tests/convoy.cjs` for the Mission 8 escort. Test migrating a 0.4.2 truce and a second manual save with an old convoy using an isolated Chromium profile and the same local origin.
+
+```sh
+mkdir -p work/v042
+git archive v0.4.2 game web pack.cjs | tar -x -C work/v042
+(cd work/v042 && node pack.cjs)
+node pack.cjs
+UPGRADE_042=1 node tests/upgrade.cjs
+```
+
 ## Artwork, audio and research
 
 The landscape, village, troop and icon sheets are original generated assets. The game draws walls, projectiles, banners, movement, smoke, overlays and other effects in code. The original two-part score was rendered with FluidSynth using Tim Brechbill and David Bolton's TimGM6mb General MIDI instruments. Cinzel, Noto Naskh Arabic and Noto Sans Arabic are bundled under the SIL Open Font License. See game/assets/OFL.txt and game/assets/NOTO.txt. The crown painting, chapter art, guild, citadel and army sheets are original generated illustrations.

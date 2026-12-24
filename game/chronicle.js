@@ -64,7 +64,13 @@ function setupBattle(config){
  if(n||mode===5)r.stock=household().stock
  if(n===12)r.loyalty=33
  if(n===13)r.loyalty=48
- if(n===8)r.wagon={x:930,y:center,hp:160,done:false}
+ if(n===8){
+  r.wagon={x:930,y:center,hp:160,done:false}
+  // Divert a member of the starting force to scout the ford. No free units.
+  const scout=r.u.find(u=>u.red===true&&u.kind===0)
+  scout.scout=true
+  r.issue(scout,{x:r.estates[1].x,y:r.estates[1].y,cmd:'advance'})
+ }
  r.next=(n&&n<=5?165:115)*[1.9,1.35,1,.8,.66][d]
  if(!n&&mode===4||[10,18,24].includes(n)){
   const x=r.foe.x-495
@@ -91,16 +97,78 @@ function setupBattle(config){
  r.staff();reveal(r)
  return r
 }
+// The merchant uses a civilian route. Enemy structures are solid even where
+// an attacking soldier would be allowed to plan a breach.
+const escortRadius=215,fordRadius=30
+function planConvoy(g){
+ const w=g.wagon,goal=g.estates[1]
+ const m=nav(g,false).slice()
+ for(let i=0;i<m.length;i++)if(m[i]>1)m[i]=1
+ w.rev=g.rev
+ w.route=m[cell(w.x,w.y)]?[]:path(m,w,goal)
+ w.blocked=!w.route.length||dist(w.route.at(-1),goal)>fordRadius
+ if(w.blocked)w.route=[]
+}
+function escortWagon(g,selected=[]){
+ const w=g.wagon
+ if(!w||w.done)return []
+ const fit=u=>!u.red&&u.hp>0&&!u.post&&!u.garrison&&u.kind!==2&&u.kind<17
+ const team=selected.length?selected.filter(fit):g.soldiers.filter(u=>fit(u)&&u.cmd==='guard'&&!u.aim&&!u.supplyPost&&!u.patrol)
+  .sort((a,b)=>dist(a,w)-dist(b,w)).slice(0,3)
+ for(const u of team){
+  g.issue(u,{x:w.x,y:w.y,cmd:'advance'})
+  u.convoy=true
+ }
+ w.check=0
+ return team
+}
+function convoyStatus(g){
+ const w=g.wagon
+ if(w.done)return 'arrived'
+ if(!g.count(7))return 'market'
+ if(w.blocked)return 'blocked'
+ if(!g.soldiers.some(u=>u.hp>0&&!u.garrison&&dist(w,u)<escortRadius))return 'waiting'
+ return 'moving'
+}
+function advanceConvoy(g,dt){
+ const w=g.wagon,goal=g.estates[1]
+ if(!w||w.done)return
+ if(w.rev!==g.rev||!w.route)planConvoy(g)
+ const ready=g.count(7)>0,peace=g.truce>g.t
+ if(ready)w.departed=true
+ if(!peace&&w.departed&&g.u.some(u=>u.red&&u.hp>0&&dist(w,u)<130)){
+  w.hp=Math.max(0,w.hp-dt*7)
+  if(!w.hp){g.end='Fallen';return}
+ }
+ if(!(w.check>g.t)){
+  w.check=g.t+.5
+  const p=ready&&w.route[0]||w,d=dist(p,w),f=Math.min(1,65/Math.max(1,d))
+  for(const u of g.u){
+   if(u.convoy&&!u.red&&!u.aim){
+    const target={x:w.x+(p.x-w.x)*f,y:w.y+(p.y-w.y)*f,cmd:'advance'}
+    if(dist(u.home,target)>26||u.cmd==='guard'&&dist(u,w)>90)g.assign(u,target)
+   }
+   // A scout must actually see the wagon. An unseen convoy gets no pursuit.
+   if(!peace&&w.departed&&u.red&&u.scout&&!u.raid&&!u.aim&&dist(u,w)<415)
+    g.issue(u,{x:w.x,y:w.y,cmd:'advance'})
+  }
+ }
+ if(convoyStatus(g)!=='moving')return
+ const p=w.route[0]
+ if(p){
+  const f=Math.min(1,dt*37/Math.max(.001,dist(p,w)))
+  w.x+=(p.x-w.x)*f;w.y+=(p.y-w.y)*f
+  if(f===1)w.route.shift()
+ }
+ w.done=dist(w,goal)<=fordRadius
+}
 function checkBattle(g,dt){
  if(!g.config||!g.goal||g.end==='Fallen')return
  for(let e of g.estates)if(e.owner===1)e.visited=true
  if(!(g.truce>g.t))g.domination=g.estates.every(e=>e.owner===1)?g.domination+dt:0
- let w=g.wagon
- if(w&&!w.done&&g.count(7)){
-  if(g.soldiers.some(u=>dist(w,u)<215))w.x+=dt*37
-  if(!(g.truce>g.t)&&g.u.some(u=>u.red&&u.hp>0&&dist(w,u)<130))w.hp-=dt*7
-  if(w.hp<=0){g.end='Fallen';return}
-  w.done=w.x>=g.estates[1].x-16
+ if(g.wagon){
+  advanceConvoy(g,dt)
+  if(g.end==='Fallen')return
  }
  if(g.goal==='wealth'&&g.t>720){g.end='Fallen';return}
  if(g.conquered&&['burn','kills18'].includes(g.goal)||progress(g,g.goal).done){g.end='Victory';g.pending=false}

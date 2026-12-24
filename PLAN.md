@@ -10,12 +10,13 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
-- **الحالة** — بدأ العمل على `feature/truce-convoy` من `c68be45`. آخر نسخة منشورة [0.4.2](https://github.com/osotrad/hartvale/releases/tag/v0.4.2). أضيفت حماية متبادلة للمقرات في الحالة 06. راجع البند 50 وسجل الاختبارات.
+- **الحالة** — بدأ العمل على `feature/truce-convoy` من `c68be45`. آخر نسخة منشورة [0.4.2](https://github.com/osotrad/hartvale/releases/tag/v0.4.2). عُدّلت الهدنة ومسار العربة في نسخة التطوير 0.4.3-dev. راجع البندين 50 و51 وسجل الاختبارات. لا يوجد وسم إصدار جديد لهذه الخطوة.
 - **ما يجب الحفاظ عليه** — راجع [نتائج 0.4.2](docs/PLAYTEST.md#042-validation-notes) و[اختبارات المعارك](docs/PLAYTEST.md#battle-checks-042). اختُبرت القوائم باللغتين، وحُفظت دوريات الطريق بعد إعادة التشغيل على محاكي Android 13. ملفات الحفظ الكبيرة بصيغة `HV1:` تقرأها النسخة الحالية مع دعم JSON القديم. حافظ على ملفات اللاعبين وعلى توقيع التحديث المتوافق.
 - **ما بقي مفتوحًا** — المرحلة A تحتاج قياسات على هاتف فعلي واختبارات استخدام. بلغ الأداء 22.43 إطارًا/ثانية مع 210 جنود في متصفح Chromium على مدى دقيقة. المرحلة B جزئية. ما زالت مراحل الحصار والتوازن والصقل C–E مفتوحة. لا يعني نجاح مسار آلي لكل مهمة أن جميع الصعوبات متوازنة.
-- **التالي** — الحالة 13. اجعل عربة المهمة الثامنة تسلك طريقًا صالحًا إلى إقطاعية المخاضة واختبر الحراسة واعتراض الكشافة والحفظ والطرق المسدودة على الصعوبات الخمس.
+- **التالي** — اختبر الحالة B/18 في `tests/relief.cjs` و`game/logistics.js` بإغلاق بوابة فعلية تحجز عدة شحنات ثم إعادة فتحها بعد الحفظ وسقوط الحاكم الأول. المعيار تحويل كل حمولة مرة واحدة إلى صاحبها أو معترضها، مع احترام الحرس والهدنة. اختبر أيضًا التتبّع بعد فقدان الرؤية B/17 ثم انتقل إلى حصار C/02 و05. لا تخلط نجاح عربة القصة مع شحنات الاقتصاد.
+- **مكان التعديل** — `game/sim.js` و`game/land.js` لقواعد الهدنة والحركة، و`game/chronicle.js` لمسار العربة، و`game/app.js` و`game/hall.js` للأوامر. شغّل `node tests/fairness.cjs` و`node tests/convoy.cjs` و`node tests/relief.cjs`. تنتظر اختبارات الهواتف الفعلية واللعب البشري.
 
-**Resume here.** B/06 has automated movement checks. Next address B/13 in `game/chronicle.js` and `tests/story.cjs`. Keep release gates open for physical devices.
+**Resume here.** B/06 and B/13 have automated checks. Next address B/18 by trapping multiple freight carts behind a closed gate, saving, eliminating the lead lord and reopening the gate. Check escort, peace and exact cargo accounting. Review B/17 targeting after lost sight before siege C/02 and C/05.
 
 ## Current priority • أولويات ما بعد الاختبار
 
@@ -203,9 +204,17 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 
 أضفنا حماية متبادلة للمقرات خلال الهدنة، واختبرنا الحفظ والإلغاء المبكر والانتهاء الطبيعي ومنع الدفع المكرر.
 
+51. B/13. Replaced the straight x-coordinate check with a legal route and a 30-pace arrival radius. Added bilingual wagon orders, field and map routes, a scout from the starting roster and automated tests for five difficulties, detours, blockages, interception, reload, truce and defeat. See `tests/convoy.cjs` and the [register](docs/PLAYTEST.md).
+
+صارت مرافقة العربة أمرًا من شاشة المهمة الثامنة. أضفنا مسارًا ظاهرًا وكشّافًا من جنود الخصم واختبرنا الوصول الفعلي إلى المخاضة في الصعوبات الخمس.
+
+52. Development build `0.4.3-dev` (Android code 8). Verified all 24 scripted wins, truce and convoy scenarios, storage and relief. Offline updates from v0.3.0 and v0.4.2 passed in Chromium with the original Arabic data. The latter loads a legacy encroachment and a separate mid-escort save. Use `UPGRADE_042=1 node tests/upgrade.cjs` after building both versions per README. Local development APK and AAB contain the same 34 game files. A simultaneous browser and build run exceeded the four-second timeout on the New game tap. The same four-second limit passed when running the language suite alone on the extracted APK assets. The merchant now uses the ox cart from frontier cell 14. Centering the camera no longer hides it under a flag.
+
+تحققنا من فوز المسارات الآلية للمهمات الأربع والعشرين ومن التحديث دون اتصال من نسختين سابقتين. حزمة التطوير موقّعة بمفتاح محلي، وقد يختلف عن توقيع نسخة GitHub.
+
 ### Next field test • اختبار الميدان المقبل
 
-- Complete the outstanding battle and menu cases in the [playtest register](docs/PLAYTEST.md). Prioritize withdrawal during truces, the Mission 8 convoy, and breach tests on all 16 siege regions and missions 10, 18 and 24. Keep phone performance and save continuity as release gates.
+- Complete the outstanding battle and menu cases in the [playtest register](docs/PLAYTEST.md). Prioritize blocked freight, fog targeting and breach tests on all 16 siege regions and missions 10, 18 and 24. Keep phone performance and save continuity as release gates.
 
 - March a mixed company through a gate and two bridges, turn it around, then block or destroy the gate during transit. Preserve queued orders, separate troops from carts at the opening and check recovery from a save. Record any stragglers and compare arrival times across speeds.
 - Add distinct turn, walk, charge, strike, reload and fall animations. Check facing and foot contact at normal speed on a phone. Recheck the frame budget with 200 soldiers before adding more effects.

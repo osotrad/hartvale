@@ -24,6 +24,7 @@ jobs:
           node tests/march.cjs
           node tests/relief.cjs
           node tests/fairness.cjs
+          node tests/convoy.cjs
           node tests/storage.cjs
           node tests/blackwater.cjs
           node tests/story.cjs
