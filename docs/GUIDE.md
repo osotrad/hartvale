@@ -43,6 +43,8 @@ Select a mixed force and tap **Longbow** below the orders. Choose **Hold** to ke
 
 Select one soldier, double tap for the type, or hold and drag a box. Tap ground to march, or a hostile unit to focus fire. Attack move engages enemies along the route. Shift appends orders and adds soldiers. Tap a numbered plus to store a group, tap the number to recall, and hold to replace. Drag with ↔ active to set the front line. Reverse the drag to reverse facing. ↩ recalls the selected troops. Tap the map to travel, pinch to zoom and tap the castle to go home.
 
+A posted archer is safe from ground melee. Attack the wall, gate or tower to bring the archer down, or use ranged fire for half damage. Ordering melee troops to attack the archer directly makes them strike the visible structure first. The archer loses cover when the structure falls, stops operating or the archer leaves.
+
 Use pikemen against cavalry. Order archers to a friendly gate, wall or tower to occupy up to four firing posts. Medics treat nearby soldiers, engineers repair buildings and a siege crew within 130 paces cuts up to 0.4 seconds from an engine’s remaining reload each second. Spread crews between groups of engines. Extra crews on the same engine give no additional bonus. Mantlets shelter infantry from arrows, ladders increase damage to a nearby wall and trebuchets outrange towers. March infantry in front of engines.
 
 On a PC use left drag to select and right click to move or attack. Right drag with troops selected sets their facing. Middle drag pans. Use Ctrl+1–9 to save groups, number keys to recall, Ctrl+A to select all, Shift to queue, Q to attack move, T for patrol, F for formation, X to stop and H to hold. Space centers the selection and Home returns to the hall.
@@ -109,6 +111,8 @@ On Android, give a new battle time to save. The game updates its current snapsho
 حدّد فرقة تضمّ أكثر من نوع من الجنود، ثم المس **رامي القوس الطويل** أسفل الأوامر واختر **ثبات** ليبقى الرماة في مواقعهم. المس **سيّاف** وأرسل السيّافين وحدهم إلى الأمام. يعيد زر **الكل** تحديد جميع الناجين من الفرقة الأصلية. مرّر القائمة أفقيًا لرؤية بقية الأنواع أو استخدم مفتاحي القوسين المربّعين على لوحة المفاتيح. عند حفظ فرقة مرقّمة، يُحفَظ الجنود المحدّدون فقط.
 
 المس جنديًا لتحديده أو مرتين لتحديد نوعه، أو اضغط مطولًا واسحب مستطيلًا. المس الأرض للسير أو عدوًا لمهاجمته. يشبك أمر التقدم والهجوم مع الأعداء على الطريق. استخدم زر الإضافة لضمّ الجنود وتسلسل الأوامر. احفظ الفرقة بعلامة الجمع المرقّمة واستدعها برقمها واضغط مطولًا لاستبدالها. فعّل ↔ ثم اسحب لتحديد عرض الجبهة واتجاهها. اسحب بالعكس لعكس الاتجاه. يعيد ↩ الجنود إلى المقر. المس الخريطة للتنقل وباعد بين إصبعين للتكبير.
+
+لا تصل ضربات الاشتباك الأرضي إلى الرامي في موقعه. اهدم السور أو البوابة أو البرج لإنزاله، أو هاجمه من بعيد فيتلقّى نصف الضرر. إذا أمرت جنود الاشتباك بمهاجمة الرامي مباشرةً، فسيضربون التحصين أولًا ما دام ظاهرًا لهم. يفقد الرامي الحماية عند سقوط التحصين أو تعطّله أو مغادرة الموقع.
 
 واجه الخيّالة بحملة الحراب. أرسل الرماة إلى سور أو بوابة أو برج لشغل أربعة مواقع رمي. يعالج المسعفون الجنود ويصلح المهندسون المباني ويختصر طاقم الحصار ضمن ١٣٠ خطوة ما يصل إلى ٠٫٤ ثانية من وقت التلقيم المتبقي كل ثانية. وزّع الطواقم على مجموعات الآلات، فتجميعها حول آلة واحدة لا يضاعف المكافأة. يحمي الساتر المتحرك من السهام ويزيد السلّم أضرار السور القريب ويتجاوز مدى المنجنيق الثقيل مدى الأبراج. قدّم المشاة على الآلات.
 

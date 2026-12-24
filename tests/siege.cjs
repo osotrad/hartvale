@@ -1,3 +1,5 @@
+require('./garrison.cjs')
+
 // C/02 and C/05. Count every accessible melee tile, not just a single
 // destination. Orthogonal flood fill also covers all legal diagonals because
 // the game's navigation rules prohibit crossing blocked corners.
