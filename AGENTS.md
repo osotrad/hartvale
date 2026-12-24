@@ -50,6 +50,7 @@ git status -sb
 ```sh
 # Combat, economy, freight, campaign and save regressions
 node tests/fairness.cjs && node tests/relief.cjs && node tests/storage.cjs
+node tests/convoy.cjs
 node tests/simulation.cjs && node tests/campaign.cjs && node tests/story.cjs
 node tests/frontiers.cjs && node tests/march.cjs && node tests/blackwater.cjs
 

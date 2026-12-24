@@ -176,3 +176,19 @@ Run `node tests/convoy.cjs` for a five-difficulty detour with a tower, scout int
 كانت المهمة تنتهي قبل بلوغ العربة العلم بنحو ٣٨٤ خطوة. بات النصر يتطلب الاقتراب إلى ٣٠ خطوة. شمل الاختبار الصعوبات الخمس، وتغيير الطريق، وفتح البوابة، والحفظ، والاعتراض والخسارة.
 
 **B/13 formation retest.** All guards used to pursue one point. With a market built at (717, 1083), the closest pair separated by only 18 paces after four seconds. The new open-road check in `tests/convoy.cjs` requires more than 48 between guards, a guard on each flank and all three within 120 of the wagon from six to thirteen seconds, including a restore. At (1020, 1280) the closed gate held everyone inside. After opening, all four passed through the gap on walkable ground and flank separation exceeded 100. Node 24 passed. Check readability at low zoom and larger escorts with players.
+
+### 0.4.3-dev • B/13 and campaign balance 19a
+
+On `8b7d6b1`, replayed 15 runs in Node 24.22.3. Start mission 8 on map 7, mode 1, lord 7 without perks. For each difficulty 0–4, build market 7 at (717, 1083), wait until staffed and use `escortWagon(g,g.soldiers.slice(0,count))`. Resume from a JSON copy after 220 more ticks. Issue no further orders.
+
+| Starting guards | Result across five difficulties | Time from start | Wagon HP |
+| --- | --- | ---: | ---: |
+| First swordsman | Defeat | 49.40 s | 0 |
+| Both swordsmen | Victory | 33.40 s | 132.7 |
+| Both swordsmen and archer | Victory | 33.40 s | 139.4 |
+
+The three-guard run finished 28.30 paces from the flag. All winning runs finished before the earliest scheduled raid. The five settings produced identical results for each escort size. Keep 19a open. Compare a late market, a diversional attack and human play before adjusting the scout or initial raid timing. This fixture has a different build order from `tests/story.cjs 8`.
+
+تغيّرت النتيجة مع عدد الحراس، وتشابهت عند تغيير الصعوبة وحدها في هذا المسار القصير. تبقى موازنة المهمة مفتوحة حتى تجربة استراتيجيات أخرى واللعب البشري.
+
+**Verification for B/06 and B/13.** The [game workflow](https://github.com/osotrad/hartvale/actions/runs/51568772523) ran on the same [commit](https://github.com/osotrad/hartvale/commit/8b7d6b1298e5dc6047f7cb848799a5915398ca57) as the [Android 13 emulator](https://github.com/osotrad/hartvale/actions/runs/51568771891). Both passed. The emulator covered Arabic launch and restart with a saved patrol. Mission 8, truce interaction, language switching and upgrades were exercised separately in Chromium 156. Both `UPGRADE_042=1 node tests/upgrade.cjs` and `node tests/upgrade.cjs` passed. No physical phone results yet.
