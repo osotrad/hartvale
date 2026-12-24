@@ -277,7 +277,7 @@ class Realm{
  trainingRate(kind,red=false){
   const barracks=this.count(8,red)
   if(!barracks)return 0
-  const school=[9,10,11,13].includes(kind)?33:[1,7,8].includes(kind)?34:kind===2||kind>=17?36:0
+  const school=[9,10,11,13].includes(kind)?33:[1,7,8].includes(kind)?34:siegeRoles.has(kind)?36:0
   return barracks+(school?this.count(school,red):0)
  }
  produce(dt){
@@ -358,9 +358,10 @@ class Realm{
    for(let u of reserve)if(dist(u,threat)>145)this.issue(u,{x:threat.x,y:threat.y,cmd:'advance'})
   }else if(!recovering&&this.t>=this.scout&&reserve.length>=4){
    let i=this.wagon&&!this.wagon.done?1:this.estates.findIndex(e=>e.owner!==-1)
-   if(i>=0){
+   const scouts=reserve.filter(u=>!siegeRoles.has(u.kind)).slice(0,2)
+   if(i>=0&&scouts.length){
     let e=this.estates[i]
-    for(let u of reserve.slice(0,2)){
+    for(let u of scouts){
      u.scout=true;this.issue(u,{x:e.x,y:e.y+35,cmd:'advance'})
     }
     this.record('Sent scouts to '+estateNames[i])
@@ -406,7 +407,7 @@ class Realm{
   if(this.truce>this.t)return
   for(let [i,e] of this.estates.entries()){
    let blue=0,red=0,captor
-   for(let u of this.u)if(u.hp>0&&u.kind!==2&&dist(u,e)<118){
+   for(let u of this.u)if(u.hp>0&&dist(u,e)<118&&!siegeRoles.has(u.kind)){
     if(u.red){
      red++
      if(!captor||dist(u,e)<dist(captor,e)||dist(u,e)===dist(captor,e)&&u.id<captor.id)captor=u
@@ -557,8 +558,9 @@ class Realm{
       let d=dist(u,v)
       if(d<=best&&(!melee||clearLine(m,u,v))){best=d;target=v}
      }
-     if((!target||kind===2)&&['advance','guard','hold'].includes(u.cmd)){
-      let near=u.cmd==='advance'?range+30:range
+     if((!target||siegeRoles.get(kind)==='breach')&&['advance','guard','hold'].includes(u.cmd)){
+      // Only walk the extra distance when no troop is already in reach.
+      let near=u.cmd==='advance'&&(!target||best>range)?range+30:range
       for(let b of this.b)if(!!b.red!==!!red&&b.hp>0&&(!fog||b.exposed)){
        let d=edge(u,b)
        if(d<=near){target=b;near=d}

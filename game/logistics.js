@@ -23,7 +23,7 @@ function manageSupplies(g,id){
  const s=h.stock,home=g.seat(id)
  if(!home)return false
  if(!a.guarded&&!(g.truce>g.t)){
-  const guards=g.u.filter(u=>u.red===id&&!u.raid&&!u.scout&&!u.post&&u.hp>0&&u.kind!==2&&u.kind<17)
+  const guards=g.u.filter(u=>u.red===id&&!u.raid&&!u.scout&&!u.post&&u.hp>0&&!siegeRoles.has(u.kind))
    .sort((l,r)=>dist(l,a)-dist(r,a)).slice(0,2)
   for(let [i,u] of guards.entries()){
    const p=at(free(nav(g,id),{x:a.x,y:a.y+32*i}))
@@ -96,7 +96,7 @@ function supplyLines(g){
 function patrolLine(g,line,selected){
  if(!line||line.stuck)return []
  const {b,start,end}=line
- const fit=u=>!u.red&&u.hp>0&&!u.post&&!u.garrison&&u.kind!==2&&u.kind<17
+ const fit=u=>!u.red&&u.hp>0&&!u.post&&!u.garrison&&!siegeRoles.has(u.kind)
  const team=selected.length?selected.filter(fit):g.soldiers.filter(u=>fit(u)&&u.cmd==='guard'&&!u.aim&&!u.supplyPost&&!u.convoy)
   .sort((l,r)=>dist(l,start)-dist(r,start)).slice(0,2)
  for(let u of team){

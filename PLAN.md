@@ -10,12 +10,12 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
-**Continue audit C/16 on `fix/garrison-melee`.** Check the open PR and latest `main` before branching. The owner approves merges and releases. Prioritize the [seven-agent audit](docs/PLAYTEST.md#audit-status) over independent features.
+**Continue the seven-agent audit with 20b.** The owner reaffirmed that reported issues always take priority over independent features. Preserve the [original numbers](docs/PLAYTEST.md#audit-status). The owner approves merges and releases separately.
 
-- **Revision.** Branch based on [1686748](https://github.com/osotrad/hartvale/commit/1686748c22ec61eb39c215cfdc1c272681019a6b). Tested simulation blob `a2f5fe8782e77a61b42b66d0145bbb715d3a1048`. Development build 0.4.3-dev, Android 8 (version code), latest published [0.4.2](https://github.com/osotrad/hartvale/releases/tag/v0.4.2). No release tag.
-- **Change.** Entry 60 and the [garrison retest](docs/PLAYTEST.md#garrison-retest) cover melee protection, post loss and focus orders. Run `node tests/garrison.cjs` for the focused check. `node tests/siege.cjs` includes it.
-- **Compatibility.** Keep raw JSON, `HV1:` and old Boolean `config.fortified` values. Numeric `2` selects the newer siege terrain. Web cache `hartvale-siege-v8f`. No settings or save migration. Retain the [upgrade checks](README.md#test-the-offline-web-update) from 0.3.0 and 0.4.2 and verify on Android before release.
-- **Next.** Reproduce the automatic trebuchet choice in [C/16](docs/PLAYTEST.md#garrison-retest). Test building priority against a closer ground target for ram, trebuchet and catapult. Keep direct fire and ordinary troop orders intact. Verify the seven engines' estate and cost rules. Then address 20b. Keep siege, freight, fog and story regressions green.
+- **Revision.** [PR #1](https://github.com/osotrad/hartvale/pull/1) merged at [da3f998](https://github.com/osotrad/hartvale/commit/da3f998b3cedcb3b7f92756aac93996016918193). [Main CI passed](https://github.com/osotrad/hartvale/actions/runs/51631370824). Check the review status of `fix/siege-priorities` before branching. Development 0.4.3-dev, Android version code 8, latest published [0.4.2](https://github.com/osotrad/hartvale/releases/tag/v0.4.2).
+- **Change.** Entry 61 covers the [engine retest](docs/PLAYTEST.md#engine-retest). Simulation blob `00fcb8a6a2d0d08172342748b9addaaf5861fc86`. Use `node tests/siege.cjs` to run both C/16 suites and siege maps. See PR checks for the bilingual cards, browser, offline and Android builds.
+- **Compatibility.** Unit IDs, prices and save fields are unchanged. Keep JSON, `HV1:` and Boolean legacy `config.fortified` values. Numeric `2` selects newer terrain. Cache `hartvale-siege-v8g`. Retain the [upgrade checks](README.md#test-the-offline-web-update) from 0.3.0 and 0.4.2 and verify on Android before release.
+- **Next.** Start with the 20b armour reproduction in the [playtest register](docs/PLAYTEST.md#engine-retest), then exercise the defense matrix. Keep freight, garrison, fog and campaign regressions passing.
 
 ## Current priority • أولويات ما بعد الاختبار
 
@@ -245,9 +245,13 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 
     Local Node 24.24.0 passed `node tests/garrison.cjs`, `node tests/story.cjs 10 18 24` and all 12 workflow simulation scripts via `node tests/<name>.cjs` (simulation, campaign, frontiers, siege, crews, march, relief, fairness, convoy, storage, blackwater, story). All 16 Normal siege victories passed. The complete 24-mission story log matched the base revision byte for byte. Local checks used verified source files through the GitHub connector after Git transport failed TLS validation. Check remote CI for packaging and browser results. No local Android, offline upgrade or physical device run in this session.
 
+61. C/16 on `fix/siege-priorities`. The shared siege roster in `game/guild.js` drives automatic breach priority, estate eligibility, scouting, workshop speed, crew support, assignment filters and the siege tab. Direct focus is unchanged. See [evidence and the map 12 correction](docs/PLAYTEST.md#engine-retest).
+
+    Node 24.24.0 passed `node tests/engines.cjs`, all 12 simulation commands listed in entry 60 and the separate `node tests/story.cjs 10 18 24` run (270, 563 and 319 seconds). The final 16 siege strategies and all 24 campaign scenarios won. No local browser, offline upgrade, Android emulator or phone test. Verify remote CI on the reviewed commit.
+
 ### Next field test • اختبار الميدان المقبل
 
-- Complete the outstanding battle and menu cases in the [playtest register](docs/PLAYTEST.md). Prioritize siege targeting, estate eligibility and defense capabilities. Retain the gate, fog and breach regressions. Keep phone performance and save continuity as release gates.
+- Complete the outstanding battle and menu cases in the [playtest register](docs/PLAYTEST.md). Prioritize defense capabilities and armour eligibility. Retain the gate, fog and breach regressions. Keep phone performance and save continuity as release gates.
 
 - March a mixed company through a gate and two bridges, turn it around, then block or destroy the gate during transit. Preserve queued orders, separate troops from carts at the opening and check recovery from a save. Record any stragglers and compare arrival times across speeds.
 - Add distinct turn, walk, charge, strike, reload and fall animations. Check facing and foot contact at normal speed on a phone. Recheck the frame budget with 200 soldiers before adding more effects.

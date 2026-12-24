@@ -47,6 +47,8 @@ A posted archer is safe from ground melee. Attack the wall, gate or tower to bri
 
 Use pikemen against cavalry. Order archers to a friendly gate, wall or tower to occupy up to four firing posts. Medics treat nearby soldiers, engineers repair buildings and a siege crew within 130 paces cuts up to 0.4 seconds from an engine’s remaining reload each second. Spread crews between groups of engines. Extra crews on the same engine give no additional bonus. Mantlets shelter infantry from arrows, ladders increase damage to a nearby wall and trebuchets outrange towers. March infantry in front of engines.
 
+Send soldiers to the flags. None of the seven siege engines can claim an estate, speed up a capture or block an enemy claim. Catapults, battering rams and trebuchets prefer visible buildings in reach on **Attack move**, **Guard** and **Hold**. Tap a specific enemy to override that choice. A siege tower fires at range. An assault ladder doubles damage to a nearby enemy wall. Neither carries troops onto the wall.
+
 On a PC use left drag to select and right click to move or attack. Right drag with troops selected sets their facing. Middle drag pans. Use Ctrl+1–9 to save groups, number keys to recall, Ctrl+A to select all, Shift to queue, Q to attack move, T for patrol, F for formation, X to stop and H to hold. Space centers the selection and Home returns to the hall.
 
 ## Campaign and modes
@@ -115,6 +117,8 @@ On Android, give a new battle time to save. The game updates its current snapsho
 لا تصل ضربات الاشتباك الأرضي إلى الرامي في موقعه. اهدم السور أو البوابة أو البرج لإنزاله، أو هاجمه من بعيد فيتلقّى نصف الضرر. إذا أمرت جنود الاشتباك بمهاجمة الرامي مباشرةً، فسيضربون التحصين أولًا ما دام ظاهرًا لهم. يفقد الرامي الحماية عند سقوط التحصين أو تعطّله أو مغادرة الموقع.
 
 واجه الخيّالة بحملة الحراب. أرسل الرماة إلى سور أو بوابة أو برج لشغل أربعة مواقع رمي. يعالج المسعفون الجنود ويصلح المهندسون المباني ويختصر طاقم الحصار ضمن ١٣٠ خطوة ما يصل إلى ٠٫٤ ثانية من وقت التلقيم المتبقي كل ثانية. وزّع الطواقم على مجموعات الآلات، فتجميعها حول آلة واحدة لا يضاعف المكافأة. يحمي الساتر المتحرك من السهام ويزيد السلّم أضرار السور القريب ويتجاوز مدى المنجنيق الثقيل مدى الأبراج. قدّم المشاة على الآلات.
+
+أرسل الجنود إلى الأعلام. لا تستولي آلات الحصار السبع على الإقطاعيات ولا تسرّع احتلالها أو تعيق استيلاء العدو عليها. تفضّل المناجيق العادية والثقيلة وكباش الاقتحام المباني الظاهرة في مداها عند التقدّم الهجومي والحراسة والثبات. المس عدوًا بعينه لتغيير الهدف. يطلق برج الحصار مقذوفاته من بعيد، ويضاعف سلّم الاقتحام الضرر الواقع على سور عدو قريب. لا ينقل أيّ منهما الجنود إلى أعلى السور.
 
 على الحاسوب اسحب بالزر الأيسر للتحديد وانقر بالأيمن للسير والهجوم واسحب بالأيمن لتوجيه الجبهة. حرّك الكاميرا بالزر الأوسط. احفظ المجموعات عبر Ctrl مع الأرقام من 1 إلى 9 واستدعها بالرقم. حدّد الجميع عبر Ctrl+A وأضف الأوامر عبر Shift. استخدم Q للتقدم والهجوم وT للدورية وF للتشكيل وX للتوقف وH للثبات وSpace للتمركز وHome للعودة.
 

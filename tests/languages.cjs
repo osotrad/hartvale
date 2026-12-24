@@ -72,6 +72,17 @@ const assert=require('node:assert/strict')
  await val('changeRealm(new Realm(3));for(let k=2;k<types.length;k++)g.unit(k,900+k*24,1180);selectUnits(g.soldiers)')
  for(let ar of [false,true]){
   if(ar){await tap('menu');await tap('language');await tap('close')}
+  // Check the actual bilingual card values against what training charges.
+  await val("action('army')");await tap('page:4')
+  const cards=await val(`[...$('panel').querySelectorAll('[data-a^="train:"]')].map(card=>{
+   const kind=Number(card.dataset.a.split(':')[1])
+   const amounts=[...card.querySelectorAll('.price > span')].map(n=>Number(n.textContent))
+   return [kind,amounts,trainCost[kind].filter(Boolean)]
+  })`)
+  assert.deepEqual(cards.map(c=>c[0]),[2,17,18,19,20,21,22])
+  for(const [,shown,charged] of cards)assert.deepEqual(shown,charged)
+  assert((await val("$('panel').innerText")).includes(ar?'الإقطاعيات':'estates'))
+  await tap('close')
   assert(await val('document.querySelectorAll(".ranks button").length===types.length'))
   await tap('filter:22')
   assert(await val('picked.size===1&&chosen()[0].kind===22'))

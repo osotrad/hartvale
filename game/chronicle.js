@@ -134,7 +134,7 @@ function planConvoy(g){
 function escortWagon(g,selected=[]){
  const w=g.wagon
  if(!w||w.done)return []
- const fit=u=>!u.red&&u.hp>0&&!u.post&&!u.garrison&&u.kind!==2&&u.kind<17
+ const fit=u=>!u.red&&u.hp>0&&!u.post&&!u.garrison&&!siegeRoles.has(u.kind)
  const team=selected.length?selected.filter(fit):g.soldiers.filter(u=>fit(u)&&u.cmd==='guard'&&!u.aim&&!u.supplyPost&&!u.patrol)
   .sort((a,b)=>dist(a,w)-dist(b,w)).slice(0,3)
  for(const u of team){

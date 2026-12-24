@@ -170,8 +170,9 @@ function closePanel(){
 function cancel(){mode='';ghost=start=null;selection=null;$('command').hidden=true;document.body.classList.remove('target')}
 function recruitment(orders){
  let pages=[['Core','الأساس'],['Infantry','المشاة'],['Mounted','الفرسان'],['Support','الدعم'],['Siege','الحصار']]
- let ids=[[0,1,2],[3,4,5,6,7,8],[9,10,11,13],[12,14,15,16],[2,17,18,19,20,21,22]][recruitPage]
+ let ids=[[0,1,2],[3,4,5,6,7,8],[9,10,11,13],[12,14,15,16],siegeKinds][recruitPage]
  return actions(...pages.map((p,i)=>chip(label(p),'page:'+i,i===recruitPage)))+
+ (recruitPage===4?para(L('Send soldiers to claim or contest estates. Catapults, rams and trebuchets prefer buildings in range unless given a direct target.','أرسل جنودًا للاستيلاء على الإقطاعيات أو منع الخصم من احتلالها. تفضّل المناجيق وكباش الاقتحام ضرب المباني ضمن مداها ما لم تحدّد لها هدفًا مباشرًا.')):'')+
  grid(ids.map(i=>{
   let t=types[i]
   let desc=orders?g.soldiers.filter(u=>u.kind===i).length+' ready':L('HP ','صحة ')+t[0]+L(' · Reach ',' · مدى ')+t[1]+L(' · Hit ',' · ضرر ')+t[2]+' · '+t[8]+L('s',' ث')

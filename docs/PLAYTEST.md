@@ -12,7 +12,7 @@
 <a id="audit-status"></a>
 ## حالة الملاحظات عند تسليم 0.4.3-dev • Audit status
 
-**نقطة الاستئناف** — [16 ثم 20b](#garrison-repro). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
+**نقطة الاستئناف** — [20b بعد اختبار 16](#engine-retest). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
 
 | أرقام التقرير | ما ثبت | ما بقي |
 | --- | --- | --- |
@@ -24,7 +24,7 @@
 | 17، 18 | نجح منع التتبّع بعد فقدان الرؤية، وصمد الحرس عند إغلاق البوابة دون تكرار الشحنات. | الاستماع على جهاز فعلي واختبار ازدحام عدد أكبر من العربات. راجع [الأدلة](#fog-freight). |
 | 02، 05 | نجح فتح ثغرات في خرائط الحصار الـ16 والفوز فيها على الصعوبة العادية، وفازت مسارات القصة 10 و18 و24. | قابلية اللعب البشري على شاشات صغيرة وباقي الصعوبات. راجع [اختبار الأسوار](#siege-works). |
 | 15 | استقرت سرعة التلقيم مع تعدّد الطواقم في 48 حالة. | تقييم الطواقم المتحركة مع اللاعبين. راجع [عدد الطلقات](#crew-rate). |
-| 16، 20b | نجح [اختبار حماية الرماة وإخلائهم](#garrison-retest) في المحاكاة على فرع الإصلاح. | تبقى أولويات آلات الحصار والاستيلاء والتكاليف ثم قدرات الدفاع والترقيات والدروع. |
+| 16، 20b | دُمجت [حماية الرماة](#garrison-retest). نجحت [اختبارات الآلات السبع](#engine-retest) في المحاكاة على فرع الإصلاح. | راجع فحص البطاقات باللغتين. التالي هو 20b لقدرات الدفاع والترقيات والدروع. |
 | 14، 19a، 19b، 22 | شُغّل مسار فوز لكل مهمة. تكرّر توقيت الفوز في المسار القصير للمهمة 8 على الصعوبات الخمس. | مقارنة 120 حالة للحملة، 22 موجة للبقاء، تكاليف الإنتاج والبيع وتوقيت التحدي الاقتصادي. |
 | 20a، 20c، 20d، 21 | متطلبات الاختبار مدوّنة أدناه. | دورة المقاطعات، المباني الـ45 وترقياتها، الشتاء، اختيارات القصة والمكافآت والنهايات. |
 
@@ -295,4 +295,16 @@ Run `node tests/garrison.cjs` for the focused regression. The existing CI comman
 - On Node 24.24.0, all 16 combinations of side, direct or automatic attack, unit order and arrival timing preserved 70/70 HP and 245/245 wall HP on the first step. After a breach the same sword inflicted 16 damage. A ram targeting the archer struck the wall for 154. On the next strike a following swordsman could hit the archer in the same step.
 - Longbows, archers and crossbowmen fired from watchtowers, gates, walls, round towers and wooden towers. Incoming longbow and trebuchet attacks dealt 5.5 and 12 damage. Losing staff removed cover before the next attack. The checks also cover withdrawal, an unfinished approach, dismantling, cached targets, retaliation and a hidden fort.
 - The production decoder restored JSON and compressed `HV1:` snapshots on the approach and on the parapet. A blocked ground position was corrected on release, and the queued march resumed. All saves were in memory.
-- **Still open in 16.** With a posted longbow at (1290, 1280) on the wall above, replace the swordsman with a trebuchet at (1265, 1280). With no direct order the trebuchet currently selects the archer (58/70 HP, wall 245/245). Compare automatic priorities with a ground escort and an exposed gate for kinds 2, 17 and 19. Preserve explicit ranged focus. Audit all seven engines for estate capture, contesting and displayed cost. Follow with 20b, including level effects, sight, objective credit and armour. Phone interaction and balance still need playtesting.
+- **Prior baseline for the [engine retest](#engine-retest).** With a posted longbow at (1290, 1280) on the wall above, replace the swordsman with a trebuchet at (1265, 1280). With no direct order the trebuchet currently selects the archer (58/70 HP, wall 245/245). Compare automatic priorities with a ground escort and an exposed gate for kinds 2, 17 and 19. Preserve explicit ranged focus. Audit all seven engines for estate capture, contesting and displayed cost. Follow with 20b, including level effects, sight, objective credit and armour. Phone interaction and balance still need playtesting.
+
+<a id="engine-retest"></a>
+### C/16 • Engine targeting, estate eligibility and recruitment
+
+At `da3f998` the first new targeting assertion failed on the ram. With an engine at (1250, 1280), a swordsman at (1260, 1290) and a rival gate at (1320, 1280), only the catapult chose the gate. All six other siege types could take or contest a neutral estate alone.
+
+Run `node tests/engines.cjs` or the existing CI entry `node tests/siege.cjs`. The tests use Node 24.24.0 locally and share the simulation with the game.
+
+- All 180 combinations of nine unit kinds, two sides, five orders and two visibility states passed. Automatic breach weapons prefer a visible building in reach. A direct shot at the original posted archer leaves 58 HP. Automatic trebuchet fire instead leaves the wall at 60/245 and the archer at 70/70. Both orders survived a JSON round trip.
+- All seven engines are excluded from estate progress, blocking and claimant selection for the player, rival and allied household. The rival selects soldiers for scouting. Rechecked workshop speed and insufficient balances for each charged resource on both sides. No price change. `tests/languages.cjs` compares the seven cards with the charged amounts in Arabic and English in bundled Chromium.
+- The first version preferred an out-of-reach structure over an immediate strike and lost Siege Master map 12. The final rule keeps the existing 30-pace approach only when no troop is within reach. All 16 original strategies won without fixture changes. All 24 story victories passed. Mission completion times changed for 5 (+1 s), 18 (+4 s), 20 (+16 s), 23 (−2 s) and 24 (+5 s). Human balance remains unmeasured.
+- **Next 20b.** Compare garrison eligibility, attachment, firing range and damage, vision, objective credit and destruction across every level. Exercise actual recruitment with armour in stock, including a ram, a scout and infantry. Compare a tower shot with and without armour and preserve the crossbow exception.

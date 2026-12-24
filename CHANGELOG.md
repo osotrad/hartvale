@@ -2,6 +2,10 @@
 
 ## In development • قيد التطوير
 
+- All seven siege engines now need troops to claim or contest an estate. Rams and trebuchets join catapults in preferring visible buildings in range. Direct orders still take priority.
+
+تحتاج آلات الحصار السبع إلى جنود للاستيلاء على إقطاعية أو منع الخصم من احتلالها. تفضّل كباش الاقتحام والمناجيق الثقيلة، مثل المناجيق العادية، المباني الظاهرة في مداها. يظل لأمرك المباشر الأولوية.
+
 - Ground troops can no longer strike archers on active parapets. Direct melee orders attack the visible fortification first. Ranged fire still works. A breach immediately exposes the defenders.
 
 لم يعد جنود الاشتباك الأرضي يصيبون الرماة فوق التحصينات العاملة. عند استهداف الرامي مباشرةً يضرب الجنود التحصين الظاهر أولًا. يظل الرمي من بعيد ممكنًا، ويصبح الرماة عرضة للاشتباك فور سقوط التحصين.

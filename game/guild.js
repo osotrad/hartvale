@@ -44,6 +44,13 @@ const types=[
  [162,362,24,4,32,85,52,7,15,0],[135,247,44,2.5,53,47,30,3,9,1],[185,38,6,1.5,53,28,33,0,6,2],[380,27,4,1,44,26,32,1,7,3]]
 const extraNames=['Militia','Spearman','Pikeman','Axeman','Archer','Crossbowman','Scout','Horse archer','Knight','Royal guard','Heavy knight','Engineer','Siege crew','Medic','Battering ram','Siege tower','Trebuchet','Ballista','Assault ladder','Mantlet']
 const extraArabic=['ميليشيا','رمّاح','حامل حربة','محارب بالفأس','رامٍ','رامي نشّاب','كشّاف','رامٍ خيّال','فارس','حارس ملكي','فارس مدرّع','مهندس','طاقم حصار','مسعف','كبش اقتحام','برج حصار','منجنيق ثقيل','عرّادة','سلم اقتحام','ساتر متحرك']
+// The keys are persisted unit kinds in recruitment order. Keep the role
+// on the type so existing saves and new armies use the same rules.
+const siegeRoles=new Map([
+ [2,'breach'],[17,'breach'],[18,'ranged'],[19,'breach'],
+ [20,'ranged'],[21,'ladder'],[22,'cover']
+])
+const siegeKinds=[...siegeRoles.keys()]
 function armory(){
  for(let [name,ar,desc,arDesc,wood,stone,jobs] of trades){
   names.push(name);descriptions.push(desc);costs.push([0,wood,stone]);labor.push(jobs);sizes.push(99);health.push(170+stone*5)
@@ -88,7 +95,7 @@ function support(g){
   }else if(u.kind===21){
    for(let b of g.b)if(b.red!==u.red&&b.k===16&&edge(u,b)<65)b.climbed=g.t+1.2
   }else if(u.hp>0)for(let v of g.u){
-   if(v.red!==u.red||v.hp<=0||v.wait<=0||!(v.kind===2||v.kind>=17)||assisted.has(v))continue
+   if(v.red!==u.red||v.hp<=0||v.wait<=0||!siegeRoles.has(v.kind)||assisted.has(v))continue
    if(dist(u,v)<130){
     v.wait=Math.max(0,v.wait-.4)
     assisted.add(v)
