@@ -21,7 +21,23 @@ const estateNames=['Pinewatch','King’s Ford','Amber Fields'],estateRes=[1,0,3]
 const marchSpeeds=[72,75,49]
 armory()
 const formations=['Line','Block','Wedge']
-const fortRange=b=>(isSeat(b)?182:b.k===9?215:b.k===15?150:b.k===29?265:b.k===30?154:b.k===41?290:b.k===46?110:0)+(b.lv-1)*15
+// Defense capabilities. A wall junction permits a friendly wall endpoint
+// inside the building footprint. Vision begins when construction finishes.
+const defenses={
+ 0: {range:182,sight:640},
+ 9: {range:215,sight:565,posts:4,junction:true},
+ 12:{range:182,sight:640},
+ 15:{range:150,posts:4,junction:true},
+ 16:{range:0,posts:4,junction:true},
+ 29:{range:265,sight:565,posts:4},
+ 30:{range:154,posts:4},
+ 41:{range:290},
+ 46:{range:110}
+}
+const fortRange=b=>defenses[b.k]?.range?defenses[b.k].range+(b.lv-1)*15:0
+const fortDamage=b=>defenses[b.k]?.range?14+6*(b.lv-1):0
+const postSlots=b=>defenses[b.k]?.posts||0
+const postArcher=u=>[1,7,8].includes(u.kind)
 function household(){return {stock:[108,145,32,76,0,0,8,15],loyalty:82,flour:0,tax:1,ration:1,feast:0,busy:0,queue:[],rally:null}}
 function slots(units,p,form=0){
  let us=[...units].sort((a,b)=>a.kind-b.kind||a.id-b.id)
@@ -118,7 +134,7 @@ class Realm{
    }
   }
   for(let b of this.b){
-   if(k===16&&(b.k===16||b.k===9||b.k===15)&&red===b.red)continue
+   if(k===16&&defenses[b.k]?.junction&&red===b.red)continue
    let a=start?nearby(b,start,p):p
    if(edge(a,b)<sizes[k]*.42+12)return false
   }
@@ -277,7 +293,7 @@ class Realm{
  trainingRate(kind,red=false){
   const barracks=this.count(8,red)
   if(!barracks)return 0
-  const school=[9,10,11,13].includes(kind)?33:[1,7,8].includes(kind)?34:kind===2||kind>=17?36:0
+  const school=[9,10,11,13].includes(kind)?33:[1,7,8].includes(kind)?34:siegeRoles.has(kind)?36:0
   return barracks+(school?this.count(school,red):0)
  }
  produce(dt){
@@ -298,7 +314,7 @@ class Realm{
    let b=this.b.find(b=>b.k===8&&b.active&&b.red===red)
    let m=troopGrid(this,red),p=at(free(m,{x:b.x,y:b.y+55},80)),u=this.unit(q.kind,p.x,p.y,red)
    if(h.crafts?.bows&&[1,7,8,10].includes(q.kind)){h.crafts.bows--;u.max+=20;u.hp+=20}
-   if(h.crafts?.armor&&types[q.kind][1]<70){h.crafts.armor--;u.armor=true}
+   if(h.crafts?.armor&&armoredInfantry.has(q.kind)){h.crafts.armor--;u.armor=true}
    let dir=red?-1:1,post=h.rally||{x:b.x+dir*96,y:b.y+42}
    this.issue(u,{x:post.x+dir*((u.id%4)-1.5)*30,y:post.y+((u.id%5)-2)*26,cmd:'move'})
    h.queue.shift()
@@ -358,9 +374,10 @@ class Realm{
    for(let u of reserve)if(dist(u,threat)>145)this.issue(u,{x:threat.x,y:threat.y,cmd:'advance'})
   }else if(!recovering&&this.t>=this.scout&&reserve.length>=4){
    let i=this.wagon&&!this.wagon.done?1:this.estates.findIndex(e=>e.owner!==-1)
-   if(i>=0){
+   const scouts=reserve.filter(u=>!siegeRoles.has(u.kind)).slice(0,2)
+   if(i>=0&&scouts.length){
     let e=this.estates[i]
-    for(let u of reserve.slice(0,2)){
+    for(let u of scouts){
      u.scout=true;this.issue(u,{x:e.x,y:e.y+35,cmd:'advance'})
     }
     this.record('Sent scouts to '+estateNames[i])
@@ -406,7 +423,7 @@ class Realm{
   if(this.truce>this.t)return
   for(let [i,e] of this.estates.entries()){
    let blue=0,red=0,captor
-   for(let u of this.u)if(u.hp>0&&u.kind!==2&&dist(u,e)<118){
+   for(let u of this.u)if(u.hp>0&&dist(u,e)<118&&!siegeRoles.has(u.kind)){
     if(u.red){
      red++
      if(!captor||dist(u,e)<dist(captor,e)||dist(u,e)===dist(captor,e)&&u.id<captor.id)captor=u
@@ -514,15 +531,21 @@ class Realm{
   let armies=[this.soldiers,this.u.filter(u=>u.red)]
   let byId=new Map([...this.u,...this.b].map(b=>[b.id,b]))
   // Resolve arrivals before any tower or soldier chooses a target.
+  let reservations
   for(const u of this.u)if(u.hp>0&&(u.post||u.garrison)){
    const fort=byId.get(u.post)
-   if(!fort?.active||fort.hp<=0||fort.red!==u.red||u.garrison&&u.garrison!==u.post)this.leavePost(u)
-   else if(u.garrison||edge(u,fort)<38){
-    u.cmd='hold';u.garrison=fort.id
+   if(!fort?.active||fort.hp<=0||fort.red!==u.red||!postSlots(fort)||!postArcher(u)||
+      u.garrison&&u.garrison!==u.post)this.leavePost(u)
+   else {
+    reservations??=new Map()
+    const used=reservations.get(fort.id)||0
+    if(used>=postSlots(fort)){this.leavePost(u);continue}
+    reservations.set(fort.id,used+1)
+    if(u.garrison||edge(u,fort)<38){u.cmd='hold';u.garrison=fort.id}
    }
   }
   for(let b of this.b){
-   if(!b.active||b.hp<=0||![0,9,12,15,29,30,41,46].includes(b.k))continue
+   if(!b.active||b.hp<=0||!defenses[b.k]?.range)continue
    b.wait-=dt
    if(peace||b.wait>0)continue
    let nearest=fortRange(b),target
@@ -530,7 +553,7 @@ class Realm{
     let d=dist(b,v)
     if(d<nearest&&v.hp>0&&(!fog||v.exposed)){target=v;nearest=d}
    }
-   if(target)this.hit(b,target,14+6*(b.lv-1),1,1.05)
+   if(target)this.hit(b,target,fortDamage(b)*armorFactor(target),1,1.05)
   }
   for(let u of this.u){
    if(u.hp<=0)continue
@@ -557,8 +580,9 @@ class Realm{
       let d=dist(u,v)
       if(d<=best&&(!melee||clearLine(m,u,v))){best=d;target=v}
      }
-     if((!target||kind===2)&&['advance','guard','hold'].includes(u.cmd)){
-      let near=u.cmd==='advance'?range+30:range
+     if((!target||siegeRoles.get(kind)==='breach')&&['advance','guard','hold'].includes(u.cmd)){
+      // Only walk the extra distance when no troop is already in reach.
+      let near=u.cmd==='advance'&&(!target||best>range)?range+30:range
       for(let b of this.b)if(!!b.red!==!!red&&b.hp>0&&(!fog||b.exposed)){
        let d=edge(u,b)
        if(d<=near){target=b;near=d}

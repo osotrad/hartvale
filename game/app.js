@@ -170,8 +170,9 @@ function closePanel(){
 function cancel(){mode='';ghost=start=null;selection=null;$('command').hidden=true;document.body.classList.remove('target')}
 function recruitment(orders){
  let pages=[['Core','الأساس'],['Infantry','المشاة'],['Mounted','الفرسان'],['Support','الدعم'],['Siege','الحصار']]
- let ids=[[0,1,2],[3,4,5,6,7,8],[9,10,11,13],[12,14,15,16],[2,17,18,19,20,21,22]][recruitPage]
+ let ids=[[0,1,2],[3,4,5,6,7,8],[9,10,11,13],[12,14,15,16],siegeKinds][recruitPage]
  return actions(...pages.map((p,i)=>chip(label(p),'page:'+i,i===recruitPage)))+
+ (recruitPage===4?para(L('Send soldiers to claim or contest estates. Catapults, rams and trebuchets prefer buildings in range unless given a direct target.','أرسل جنودًا للاستيلاء على الإقطاعيات أو منع الخصم من احتلالها. تفضّل المناجيق وكباش الاقتحام ضرب المباني ضمن مداها ما لم تحدّد لها هدفًا مباشرًا.')):'')+
  grid(ids.map(i=>{
   let t=types[i]
   let desc=orders?g.soldiers.filter(u=>u.kind===i).length+' ready':L('HP ','صحة ')+t[0]+L(' · Reach ',' · مدى ')+t[1]+L(' · Hit ',' · ضرر ')+t[2]+' · '+t[8]+L('s',' ث')
@@ -300,14 +301,18 @@ function show(d){
   const orders=selected?actions(chip(L('View','عرض'),'maporder:view',!mapOrder),chip('March','maporder:move',mapOrder==='move'),chip('Attack move','maporder:advance',mapOrder==='advance')):''
   body='<canvas id="overview" class="'+(mapOrder?'aiming':'')+'" width="1008" height="576"></canvas>'+para(hint)+orders+actions(btn('Home','home'),g.foe&&(visible(g.foe)||g.foe.discovered)?btn(rivalLabel(),'rival'):'',btn('Estates','estates'),btn('Zoom in','in'),btn('Zoom out','out'))
  }else if(d==='building'){
+  let detail=b.k>=17?L(trades[b.k-17][2],trades[b.k-17][3]):descriptions[b.k]
+  if(b.k===9)detail=L('Counts towards watchtower objectives.','تُحتسب مستوياته ضمن أهداف أبراج المراقبة.')
+  if(b.k===41)detail=L('Extra army slots','مقاعد إضافية للجيش')+' · '+8*b.lv
   title=(b.red?rivalLabel(b.red)+' · ':'')+(isSeat(b)?ranks[b.lv-1]:names[b.k])
-  body=row(isSeat(b)&&b.lv<3?icon((b.lv-1)*2+Number(!!b.red),100,'frontier'):b.k===16?icon(10,80):b.k>=17?icon(spriteFor(b.k)[0],100,spriteFor(b.k)[1]):icon(b.k,100,'village'),'<div>'+para('Level '+b.lv+' &nbsp; · &nbsp; '+Math.ceil(b.hp)+' / '+b.max+' health')+para(b.left?'Under construction · '+Math.ceil(b.left)+'s':b.k>=17?L(trades[b.k-17][2],trades[b.k-17][3]):descriptions[b.k])+'</div>')+
+  body=row(isSeat(b)&&b.lv<3?icon((b.lv-1)*2+Number(!!b.red),100,'frontier'):b.k===16?icon(10,80):b.k>=17?icon(spriteFor(b.k)[0],100,spriteFor(b.k)[1]):icon(b.k,100,'village'),'<div>'+para('Level '+b.lv+' &nbsp; · &nbsp; '+Math.ceil(b.hp)+' / '+b.max+' health')+para(b.left?'Under construction · '+Math.ceil(b.left)+'s':detail)+'</div>')+
    (labor[b.k]&&!b.left?para(b.off?'Work suspended':b.active?labor[b.k]+' working':'Needs '+labor[b.k]+' workers'):'')
+  if(!b.left&&fortRange(b))body+=para(L('Range ','المدى ')+fortRange(b)+L(' · Arrow damage ',' · ضرر السهم ')+fortDamage(b))
   if(b.red)body+=actions(btn('Intelligence','raid'),btn('Attack with all','strike','danger'))
   else if(b.left)body+=para('Return to the field to finish construction.')
   else {
    if(b.k===15)body+=actions(btn(b.closed?L('Open gate','فتح البوابة'):L('Close gate','إغلاق البوابة'),'gate'))
-   if([9,15,16,29,30].includes(b.k))body+=para(L('Order archers here for cover and range. Posts','أرسل الرماة إلى هنا لزيادة الحماية والمدى. المواقع')+' · '+g.u.filter(u=>u.post===b.id).length+' / 4')
+   if(postSlots(b))body+=para(L('Order archers here for cover and range. Posts','أرسل الرماة إلى هنا لزيادة الحماية والمدى. المواقع')+' · '+g.u.filter(u=>u.hp>0&&u.post===b.id).length+' / '+postSlots(b))
    if(b.hp<b.max)body+=actions(btn('Repair','repair'),price(fixCost(b)))
    if(b.lv<3&&b.k!==16)body+=actions(btn(isSeat(b)?'Raise '+ranks[b.lv]:'Upgrade','upgrade','primary'),price(upgradeCost(b)))+para('Upgrades raise durability and increase output, capacity or firepower.')
    body+=actions(b.k===8?btn('Train','army'):b.k===7?btn('Trade','trade'):b.k===0?btn('Council','council'):'',labor[b.k]&&!b.small?btn(b.off?'Resume work':'Suspend','suspend'):'',b.k!==0?btn('Dismantle','remove','danger'):'')

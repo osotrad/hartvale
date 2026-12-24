@@ -44,6 +44,16 @@ const types=[
  [162,362,24,4,32,85,52,7,15,0],[135,247,44,2.5,53,47,30,3,9,1],[185,38,6,1.5,53,28,33,0,6,2],[380,27,4,1,44,26,32,1,7,3]]
 const extraNames=['Militia','Spearman','Pikeman','Axeman','Archer','Crossbowman','Scout','Horse archer','Knight','Royal guard','Heavy knight','Engineer','Siege crew','Medic','Battering ram','Siege tower','Trebuchet','Ballista','Assault ladder','Mantlet']
 const extraArabic=['ميليشيا','رمّاح','حامل حربة','محارب بالفأس','رامٍ','رامي نشّاب','كشّاف','رامٍ خيّال','فارس','حارس ملكي','فارس مدرّع','مهندس','طاقم حصار','مسعف','كبش اقتحام','برج حصار','منجنيق ثقيل','عرّادة','سلم اقتحام','ساتر متحرك']
+// The keys are persisted unit kinds in recruitment order. Keep the role
+// on the type so existing saves and new armies use the same rules.
+const siegeRoles=new Map([
+ [2,'breach'],[17,'breach'],[18,'ranged'],[19,'breach'],
+ [20,'ranged'],[21,'ladder'],[22,'cover']
+])
+const siegeKinds=[...siegeRoles.keys()]
+const armoredInfantry=new Set([0,3,4,5,6,12])
+// Keep armour already issued in older saves. Crossbow bolts pierce it.
+const armorFactor=(target,kind)=>target.armor&&kind!==8 ? .8 : 1
 function armory(){
  for(let [name,ar,desc,arDesc,wood,stone,jobs] of trades){
   names.push(name);descriptions.push(desc);costs.push([0,wood,stone]);labor.push(jobs);sizes.push(99);health.push(170+stone*5)
@@ -88,7 +98,7 @@ function support(g){
   }else if(u.kind===21){
    for(let b of g.b)if(b.red!==u.red&&b.k===16&&edge(u,b)<65)b.climbed=g.t+1.2
   }else if(u.hp>0)for(let v of g.u){
-   if(v.red!==u.red||v.hp<=0||v.wait<=0||!(v.kind===2||v.kind>=17)||assisted.has(v))continue
+   if(v.red!==u.red||v.hp<=0||v.wait<=0||!siegeRoles.has(v.kind)||assisted.has(v))continue
    if(dist(u,v)<130){
     v.wait=Math.max(0,v.wait-.4)
     assisted.add(v)
@@ -101,8 +111,7 @@ function damageFor(u,t){
  if(t.k!=null)amount=({2:92,6:48,17:154,18:25,19:185,20:54,21:41})[k]||amount
  if([4,5].includes(k)&&[9,10,11,13].includes(t.kind))amount*=2.5
  if([9,11,13].includes(k)&&u.speed>75)amount*=1.65
- if(t.armor&&k!==8)amount*=.8
- return amount
+ return amount*armorFactor(t,k)
 }
 const rivalDrafts=[[5,1,8,0,2],[7,3,0,1,2],[9,4,10,0,2],[0,8,6,1,17],[1,9,4,7,2],[3,3,4,0,2],[4,1,16,0,2],[5,8,11,1,2]]
 function rivalPlan(g,plan){

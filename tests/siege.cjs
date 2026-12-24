@@ -1,3 +1,5 @@
+require('./engines.cjs')
+require('./defenses.cjs')
 require('./garrison.cjs')
 
 // C/02 and C/05. Count every accessible melee tile, not just a single
