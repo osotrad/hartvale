@@ -13,10 +13,10 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 - **الحالة** — فرع `fix/freight-fog` من `b757a2a`. عولجت حالات الشحنات والرؤية B/18 وB/17 والحصار C/02 وC/05 في 0.4.3-dev. آخر إصدار منشور [0.4.2](https://github.com/osotrad/hartvale/releases/tag/v0.4.2).
 - **ما يجب الحفاظ عليه** — راجع [نتائج 0.4.2](docs/PLAYTEST.md#042-validation-notes) و[اختبارات المعارك](docs/PLAYTEST.md#battle-checks-042). اختُبرت القوائم باللغتين، وحُفظت دوريات الطريق بعد إعادة التشغيل على محاكي Android 13. ملفات الحفظ الكبيرة بصيغة `HV1:` تقرأها النسخة الحالية مع دعم JSON القديم. حافظ على ملفات اللاعبين وعلى توقيع التحديث المتوافق.
 - **ما بقي مفتوحًا** — المرحلة A تحتاج قياسات على هاتف فعلي واختبارات استخدام. في اختبار نسخة 0.4.2 على Chromium بلغ متوسط الأداء 22.43 إطارًا/ثانية مع 210 جنود خلال دقيقة. المرحلة B جزئية. ما زالت مراحل الحصار والتوازن والصقل C–E مفتوحة. لا يعني نجاح مسار آلي لكل مهمة أن جميع الصعوبات متوازنة. في المسار القصير للمهمة الثامنة لم يتغيّر توقيت الفوز بتغيير الصعوبة وحدها، فتبقى 19a مفتوحة.
-- **التالي** — أعد إنتاج تراكم مكافآت طواقم الحصار C/15 في `game/guild.js` بدالة `support`. قارن عدد الطلقات خلال دقيقة مع 0 و1 و2 و10 طواقم للمنجنيق والمنجنيق الثقيل والعرّادة، ثم اختبر الحد الأقصى عبر سرعات اللعبة. انتقل إلى C/16 و20b لحماية الحاميات وأدوار الآلات.
+- **التالي** — ابدأ بـ C/16 و20b. اختبر جنديًا على الأرض مقابل رامٍ داخل حامية سور، قبل فتح ثغرة وبعدها. راجع `Realm.fight` و`damageFor` وأولوية أهداف الكبش والمنجنيق الثقيل. اختبر التدمير وإخلاء الحامية والحفظ والطرفين. أعد تشغيل سيناريوهات الحصار الستة عشر.
 - **مكان التعديل** — `game/logistics.js` للمسارات والحراسة والرؤية، و`game/sim.js` للاستهداف، و`game/records.js` للاستعادة. شغّل `node tests/relief.cjs` و`node tests/fairness.cjs` و`BUNDLE=1 node tests/deployment.cjs` بعد الحزم. راجع `prepareSiege` في `game/chronicle.js` و`siegeLayout` في `game/land.js` مع `node tests/siege.cjs` و`node tests/story.cjs 10 18 24` قبل تغيير قتال الحصار.
 
-**Resume here.** Prioritize the seven-agent audit over unrelated roadmap work. Only advance the wider implementation plan when a fix directly contributes to it. Next measure siege crew stacking C/15, then C/16 and defense coverage 20b. Preserve old boolean terrain flags and the new siege layout value 2.
+**Resume here.** Prioritize the seven-agent audit over unrelated roadmap work. Only advance the wider implementation plan when a fix directly contributes to it. Next tackle C/16 and 20b. Reproduce ground melee against garrisoned archers with intact and breached walls. Preserve old boolean terrain flags and the new siege layout value 2.
 
 ## Current priority • أولويات ما بعد الاختبار
 
@@ -234,9 +234,13 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 
 في البدايات الجديدة تتطلب القلاع فتح ثغرة. اجتازت الخرائط الست عشرة اختبار الفوز على الصعوبة العادية، منها خمس احتاج فيها مسار الاختبار إلى تعزيزات. بقيت تضاريس ملفات الحفظ القديمة مستقلة.
 
+58. C/15. On `bd9dc5a`, ten crews yielded 60 shots per minute for each of three weapons. In `game/guild.js` each support pulse now assists an engine once and never carries unused help forward. Preserve the existing one-crew rate. `node tests/crews.cjs` covered 48 combinations of speed, crew count and weapon, plus range, recovery and household isolation. All 16 victories in `node tests/siege.cjs` passed again. No new save fields. Cache v8e.
+
+حصرنا مكافأة إعادة التلقيم في مساعدة واحدة لكل آلة في الثانية، ونجحت اختبارات السرعات الأربع. تبقى حماية الحاميات وأولويات الاستهداف قيد المراجعة.
+
 ### Next field test • اختبار الميدان المقبل
 
-- Complete the outstanding battle and menu cases in the [playtest register](docs/PLAYTEST.md). Prioritize crew bonuses, garrison protection and defense capabilities. Retain the gate, fog and breach regressions. Keep phone performance and save continuity as release gates.
+- Complete the outstanding battle and menu cases in the [playtest register](docs/PLAYTEST.md). Prioritize garrison protection and defense capabilities. Retain the gate, fog and breach regressions. Keep phone performance and save continuity as release gates.
 
 - March a mixed company through a gate and two bridges, turn it around, then block or destroy the gate during transit. Preserve queued orders, separate troops from carts at the opening and check recovery from a save. Record any stragglers and compare arrival times across speeds.
 - Add distinct turn, walk, charge, strike, reload and fall animations. Check facing and foot contact at normal speed on a phone. Recheck the frame budget with 200 soldiers before adding more effects.

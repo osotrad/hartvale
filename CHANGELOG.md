@@ -2,6 +2,10 @@
 
 ## In development • قيد التطوير
 
+- An engine gets one reload bonus per second, regardless of how many crews stand beside it.
+
+تستفيد كل آلة حصار من مكافأة تلقيم واحدة في الثانية مهما بلغ عدد الطواقم المحيطة بها.
+
 - Siege Master starts with engines and a guarded, enclosed enemy stronghold on all 16 maps. New runs of missions 10, 18 and 24 start with finished defenses. Existing saves retain their original terrain and walls.
 
 تبدأ خرائط سيد الحصار الست عشرة بآلات حصار وقلعة محاطة بسور. تكتمل تحصينات المهمات 10 و18 و24 من البداية في اللعب الجديد. تبقى تضاريس المباريات المحفوظة وأسوارها كما كانت.

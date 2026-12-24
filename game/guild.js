@@ -73,6 +73,8 @@ function produceGoods(g,red,h,s,count){
  return fair*14+poured*9+count(27)*3
 }
 function support(g){
+ // Each engine can receive one reload assist per simulated second.
+ const assisted=new Set()
  for(let b of g.b)if([28,47].includes(b.k)&&b.active)for(let u of g.u)if(u.red===b.red&&dist(u,b)<(b.k===47?420:230))u.hp=Math.min(u.max,u.hp+6)
  for(let u of g.u)if(u.kind>=14&&u.kind<=16||u.kind===21||u.kind===22){
   if(u.kind===16){
@@ -85,7 +87,13 @@ function support(g){
    for(let v of g.u)if(v.red===u.red&&dist(u,v)<98)v.cover=g.t+1.1
   }else if(u.kind===21){
    for(let b of g.b)if(b.red!==u.red&&b.k===16&&edge(u,b)<65)b.climbed=g.t+1.2
-  }else for(let v of g.u)if(v.red===u.red&&(v.kind===2||v.kind>=17)&&dist(u,v)<130)v.wait-=.4
+  }else if(u.hp>0)for(let v of g.u){
+   if(v.red!==u.red||v.hp<=0||v.wait<=0||!(v.kind===2||v.kind>=17)||assisted.has(v))continue
+   if(dist(u,v)<130){
+    v.wait=Math.max(0,v.wait-.4)
+    assisted.add(v)
+   }
+  }
  }
 }
 function damageFor(u,t){

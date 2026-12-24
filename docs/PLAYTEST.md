@@ -210,3 +210,17 @@ On `dd51aef` all 16 Siege Master openings allowed a path around the two unfinish
 في اختبار مستقل لكل خريطة لم يصل المشاة إلى المقر قبل فتح ثغرة. اختبرنا كسر البوابة وكسر جزء من السور الجانبي كلًّا على حدة. نجحت مسارات الفوز في الخرائط الست عشرة وفي مهمات القصة الثلاث.
 
 The first arrangement overlapped the siege sprites. Increasing both row spacings placed an archer on a blocked cell on map 3. Spread only the machines and their crew. This changed some battle outcomes. Map 5 needed the heavier engine in our test. Before changing spacing again, run the full 16-map assault script. The Chromium upgrade from 0.4.2 kept the old woods and wall counts in Siege Master and mission 24. A separate deployment check exercised new royal-keep save/load.
+
+### 0.4.3-dev • C/15 siege crew stacking
+
+On `bd9dc5a` every nearby crew shortened the same reload. Run `node tests/crews.cjs` for a 60-second stationary target at 0.5×, 1×, 2× and 3×. Node 24 batches 1,200 simulation steps according to speed. This measures simulation time, independent of rendering. The fixture gives the target extra HP to last the full minute. The rates below held at each speed.
+
+| Weapon | Before, 0 / 1 / 2 / 10 crews | After, 0 / 1 / 2 / 10 crews |
+| --- | --- | --- |
+| Catapult | 23 / 30 / 40 / 60 | 23 / 30 / 30 / 30 |
+| Trebuchet | 15 / 20 / 26 / 60 | 15 / 20 / 20 / 20 |
+| Ballista | 24 / 30 / 40 / 60 | 24 / 30 / 30 / 30 |
+
+Check the same-household requirement, range and zero floor. One nearby living crew gives at most 0.4 seconds of cooldown reduction per simulated second. Additional crews do not stack. All 16 Normal siege wins passed again. Test the feel of moving crews with human players separately.
+
+حافظنا على فائدة الطاقم الأول ومنعنا تراكم المكافأة عند حشد طواقم حول الآلة نفسها.

@@ -52,6 +52,7 @@ git status -sb
 node tests/fairness.cjs && node tests/relief.cjs && node tests/storage.cjs
 node tests/convoy.cjs
 node tests/siege.cjs
+node tests/crews.cjs
 node tests/simulation.cjs && node tests/campaign.cjs && node tests/story.cjs
 node tests/frontiers.cjs && node tests/march.cjs && node tests/blackwater.cjs
 

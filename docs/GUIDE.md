@@ -43,7 +43,7 @@ Select a mixed force and tap **Longbow** below the orders. Choose **Hold** to ke
 
 Select one soldier, double tap for the type, or hold and drag a box. Tap ground to march, or a hostile unit to focus fire. Attack move engages enemies along the route. Shift appends orders and adds soldiers. Tap a numbered plus to store a group, tap the number to recall, and hold to replace. Drag with ↔ active to set the front line. Reverse the drag to reverse facing. ↩ recalls the selected troops. Tap the map to travel, pinch to zoom and tap the castle to go home.
 
-Use pikemen against cavalry. Order archers to a friendly gate, wall or tower to occupy up to four firing posts. Medics treat nearby soldiers, engineers repair buildings and siege crews speed nearby engines. Mantlets shelter infantry from arrows, ladders increase damage to a nearby wall and trebuchets outrange towers. March infantry in front of engines.
+Use pikemen against cavalry. Order archers to a friendly gate, wall or tower to occupy up to four firing posts. Medics treat nearby soldiers, engineers repair buildings and a siege crew within 130 paces cuts up to 0.4 seconds from an engine’s remaining reload each second. Spread crews between groups of engines. Extra crews on the same engine give no additional bonus. Mantlets shelter infantry from arrows, ladders increase damage to a nearby wall and trebuchets outrange towers. March infantry in front of engines.
 
 On a PC use left drag to select and right click to move or attack. Right drag with troops selected sets their facing. Middle drag pans. Use Ctrl+1–9 to save groups, number keys to recall, Ctrl+A to select all, Shift to queue, Q to attack move, T for patrol, F for formation, X to stop and H to hold. Space centers the selection and Home returns to the hall.
 
@@ -110,7 +110,7 @@ On Android, give a new battle time to save. The game updates its current snapsho
 
 المس جنديًا لتحديده أو مرتين لتحديد نوعه، أو اضغط مطولًا واسحب مستطيلًا. المس الأرض للسير أو عدوًا لمهاجمته. يشبك أمر التقدم والهجوم مع الأعداء على الطريق. استخدم زر الإضافة لضمّ الجنود وتسلسل الأوامر. احفظ الفرقة بعلامة الجمع المرقّمة واستدعها برقمها واضغط مطولًا لاستبدالها. فعّل ↔ ثم اسحب لتحديد عرض الجبهة واتجاهها. اسحب بالعكس لعكس الاتجاه. يعيد ↩ الجنود إلى المقر. المس الخريطة للتنقل وباعد بين إصبعين للتكبير.
 
-واجه الخيّالة بحملة الحراب. أرسل الرماة إلى سور أو بوابة أو برج لشغل أربعة مواقع رمي. يعالج المسعفون الجنود ويصلح المهندسون المباني وتسرّع الطواقم عمل آلات الحصار. يحمي الساتر المتحرك من السهام ويزيد السلّم أضرار السور القريب ويتجاوز مدى المنجنيق الثقيل مدى الأبراج. قدّم المشاة على الآلات.
+واجه الخيّالة بحملة الحراب. أرسل الرماة إلى سور أو بوابة أو برج لشغل أربعة مواقع رمي. يعالج المسعفون الجنود ويصلح المهندسون المباني ويختصر طاقم الحصار ضمن ١٣٠ خطوة ما يصل إلى ٠٫٤ ثانية من وقت التلقيم المتبقي كل ثانية. وزّع الطواقم على مجموعات الآلات، فتجميعها حول آلة واحدة لا يضاعف المكافأة. يحمي الساتر المتحرك من السهام ويزيد السلّم أضرار السور القريب ويتجاوز مدى المنجنيق الثقيل مدى الأبراج. قدّم المشاة على الآلات.
 
 على الحاسوب اسحب بالزر الأيسر للتحديد وانقر بالأيمن للسير والهجوم واسحب بالأيمن لتوجيه الجبهة. حرّك الكاميرا بالزر الأوسط. احفظ المجموعات عبر Ctrl مع الأرقام من 1 إلى 9 واستدعها بالرقم. حدّد الجميع عبر Ctrl+A وأضف الأوامر عبر Shift. استخدم Q للتقدم والهجوم وT للدورية وF للتشكيل وX للتوقف وH للثبات وSpace للتمركز وHome للعودة.
 
