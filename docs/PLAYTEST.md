@@ -24,7 +24,7 @@
 | 17، 18 | نجح منع التتبّع بعد فقدان الرؤية، وصمد الحرس عند إغلاق البوابة دون تكرار الشحنات. | الاستماع على جهاز فعلي واختبار ازدحام عدد أكبر من العربات. راجع [الأدلة](#fog-freight). |
 | 02، 05 | نجح فتح ثغرات في خرائط الحصار الـ16 والفوز فيها على الصعوبة العادية، وفازت مسارات القصة 10 و18 و24. | قابلية اللعب البشري على شاشات صغيرة وباقي الصعوبات. راجع [اختبار الأسوار](#siege-works). |
 | 15 | استقرت سرعة التلقيم مع تعدّد الطواقم في 48 حالة. | تقييم الطواقم المتحركة مع اللاعبين. راجع [عدد الطلقات](#crew-rate). |
-| 16، 20b | أعدنا إنتاج إصابة رامي الحامية بالسيف والسور سليم. | **مفتوح**. أصلح الحماية واختبر أولويات الآلات، وقدرات الدفاع والترقيات والدروع. |
+| 16، 20b | نجح [اختبار حماية الرماة وإخلائهم](#garrison-retest) في المحاكاة على فرع الإصلاح. | تبقى أولويات آلات الحصار والاستيلاء والتكاليف ثم قدرات الدفاع والترقيات والدروع. |
 | 14، 19a، 19b، 22 | شُغّل مسار فوز لكل مهمة. تكرّر توقيت الفوز في المسار القصير للمهمة 8 على الصعوبات الخمس. | مقارنة 120 حالة للحملة، 22 موجة للبقاء، تكاليف الإنتاج والبيع وتوقيت التحدي الاقتصادي. |
 | 20a، 20c، 20d، 21 | متطلبات الاختبار مدوّنة أدناه. | دورة المقاطعات، المباني الـ45 وترقياتها، الشتاء، اختيارات القصة والمكافآت والنهايات. |
 
@@ -256,7 +256,7 @@ Check the same-household requirement, range and zero floor. One nearby living cr
 <a id="garrison-repro"></a>
 ### C/16 and 20b • إصابة الحامية قبل فتح ثغرة
 
-**Open on `c719f20`.** Run from the repository root with Node 22 or later. This uses a temporary in-memory battle. An archer takes up a post beside an intact wall. A ground swordsman then acquires the target automatically or receives a direct order. The example tests both owners. It does not modify player saves.
+**Baseline on `c719f20` and `1686748` before the [fix](#garrison-retest).** Run from the repository root with Node 22 or later. This uses a temporary in-memory battle. An archer takes up a post beside an intact wall. A ground swordsman then acquires the target automatically or receives a direct order. The example tests both owners. It does not modify player saves.
 
 ```sh
 node - <<'JS'
@@ -285,4 +285,14 @@ All four cases returned `posted: true`, `before: 70`, `after: 62`, `wallHP: 245`
 3. Exercise ranged fire, manual withdrawal, a destroyed or inactive post, a queued order and a save between assignment and arrival. After a breach verify legal placement, cleared post references and resumed ground attacks. Protect ordinary non-garrison combat. Check ram and trebuchet targeting separately.
 4. For 20b compare walls, gates, towers, the citadel and guard post at each supported level. Record garrison slots, range, sight, objective credit and armour eligibility. Rerun `node tests/siege.cjs`, `node tests/crews.cjs`, `node tests/fairness.cjs` and `node tests/story.cjs 10 18 24`. Include the new regression in the workflow.
 
-شغّل المثال أولًا. المطلوب أن تبقى صحة الرامي 70 أمام ضربة السيف ما دامت الحامية سليمة. بعد سقوطها يجب إخلاء الموقع وعودة القتال الأرضي. تأكّد من بقاء الرمي عن بُعد ممكنًا ومن عدم تعطّل الأوامر المحفوظة. هذه حالة مُعاد إنتاجها تنتظر الإصلاح.
+شغّل المثال أولًا. المطلوب أن تبقى صحة الرامي 70 أمام ضربة السيف ما دامت الحامية سليمة. بعد سقوطها يجب إخلاء الموقع وعودة القتال الأرضي. تأكّد من بقاء الرمي عن بُعد ممكنًا ومن عدم تعطّل الأوامر المحفوظة. ترد نتيجة إعادة الاختبار أدناه.
+
+<a id="garrison-retest"></a>
+### C/16 • Garrison retest on `fix/garrison-melee`
+
+Run `node tests/garrison.cjs` for the focused regression. The existing CI command `node tests/siege.cjs` runs it before the map checks. The original test above returned 62/70 for all four cases on `1686748`. The first assertion also failed with 62 instead of 70 before the fix.
+
+- On Node 24.24.0, all 16 combinations of side, direct or automatic attack, unit order and arrival timing preserved 70/70 HP and 245/245 wall HP on the first step. After a breach the same sword inflicted 16 damage. A ram targeting the archer struck the wall for 154. On the next strike a following swordsman could hit the archer in the same step.
+- Longbows, archers and crossbowmen fired from watchtowers, gates, walls, round towers and wooden towers. Incoming longbow and trebuchet attacks dealt 5.5 and 12 damage. Losing staff removed cover before the next attack. The checks also cover withdrawal, an unfinished approach, dismantling, cached targets, retaliation and a hidden fort.
+- The production decoder restored JSON and compressed `HV1:` snapshots on the approach and on the parapet. A blocked ground position was corrected on release, and the queued march resumed. All saves were in memory.
+- **Still open in 16.** With a posted longbow at (1290, 1280) on the wall above, replace the swordsman with a trebuchet at (1265, 1280). With no direct order the trebuchet currently selects the archer (58/70 HP, wall 245/245). Compare automatic priorities with a ground escort and an exposed gate for kinds 2, 17 and 19. Preserve explicit ranged focus. Audit all seven engines for estate capture, contesting and displayed cost. Follow with 20b, including level effects, sight, objective credit and armour. Phone interaction and balance still need playtesting.

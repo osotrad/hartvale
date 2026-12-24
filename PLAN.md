@@ -10,16 +10,12 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
-**ابدأ من `main` وأكمل ملاحظات الوكلاء السبعة.** أجّل أي توسّع مستقل في الخطة الأساسية. آخر دفعة إصلاحات تخصّ 18 و17 و02 و05 و15. راجع [حالة البنود الـ24](docs/PLAYTEST.md#audit-status) قبل اختيار العمل. بعض البنود تشمل عدة مشكلات مستقلة.
+**Continue audit C/16 on `fix/garrison-melee`.** Check the open PR and latest `main` before branching. The owner approves merges and releases. Prioritize the [seven-agent audit](docs/PLAYTEST.md#audit-status) over independent features.
 
-- **النسخة** — دُمج `fix/freight-fog` من `b757a2a` حتى [آخر كود مختبَر c719f20](https://github.com/osotrad/hartvale/commit/c719f20db12f1817f59539c04bb6eb3b59ad6cb9). اكتمل دمج تغييرات هذه المهمة. ما يلي ذلك توثيق فقط. نسخة التطوير `0.4.3-dev` برقم Android 8. آخر إصدار منشور [0.4.2](https://github.com/osotrad/hartvale/releases/tag/v0.4.2). لم يُنشأ وسم جديد.
-- **التغيير** — يحافظ الحرس على مهمتهم عند انسداد الطريق، وتتوقف مطاردة الهدف المخفي عند آخر موضع معروف. تبدأ خرائط الحصار الجديدة بتحصينات مكتملة وتستفيد كل آلة من طاقم واحد في الثانية. البنود 55–59 أدناه توثّق السبب والاختبارات.
-- **التحقق** — [فحوص اللعبة على الفرع](https://github.com/osotrad/hartvale/actions/runs/51573976491) و[محاكي Android 13](https://github.com/osotrad/hartvale/actions/runs/51573976153) و[الفحص على main](https://github.com/osotrad/hartvale/actions/runs/51618932148) نجحت جميعها على الكود نفسه. نجح التشغيل وإعادة التشغيل بالعربية مع استعادة الدورية. نتائج المحاكاة والمتصفح منفصلة عن اختبار الهاتف الفعلي الذي ما زال مطلوبًا.
-- **التوافق** — حافظ على قراءة JSON و`HV1:` وعلى قيم `config.fortified` القديمة من النوع المنطقي. الرقم `2` يختار تضاريس الحصار الجديدة. تحويله إلى `true` يغيّر الخريطة عند التحميل. يحتفظ الحفظ القديم بالأسوار القديمة عمدًا. أعد اختبار التحديث من 0.3.0 و0.4.2 بعد تعديل الحفظ أو التوزيع. تغيّر اسم ذاكرة الويب إلى `hartvale-siege-v8e`. لا تحذف تثبيتًا عليه تقدّم مهم بسبب اختلاف مفاتيح التطوير.
-- **أول إجراء** — أنشئ فرع إصلاح من أحدث `main` وشغّل [مثال C/16 القابل للتكرار](docs/PLAYTEST.md#garrison-repro). حوّله إلى اختبار يفشل مع النسخة الحالية. ضربة السيف تخفض صحة الرامي من 70 إلى 62 والسور ما زال عند 245 من 245. المطلوب حماية الرامي من الاشتباك الأرضي قبل فتح الثغرة، ثم إخلاء الموقع واستئناف القتال بعد سقوطه. اختبر الطرفين والهجوم التلقائي والمباشر والحفظ وإعادة التحميل.
-- **بعدها** — أكمل أولوية أهداف آلات الحصار وشروط الاستيلاء في 16، ثم جدول قدرات الدفاع 20b. تحقّق من الفترة بين تدمير المبنى وإخلاء الحامية. أعد تشغيل `node tests/siege.cjs` و`node tests/crews.cjs` و`node tests/story.cjs 10 18 24`. لا تعتبر مراحل A–E مغلقة بنجاح هذه الاختبارات.
-
-**Resume here.** The owner prioritizes the seven-agent audit. Work from `main`. Follow the [C/16 reproduction](docs/PLAYTEST.md#garrison-repro), then 20b. Keep the siege, fog, freight and upgrade tests intact. Use [build instructions](README.md#build-and-test) and [the player guide](docs/GUIDE.md) for current controls.
+- **Revision.** Branch based on [1686748](https://github.com/osotrad/hartvale/commit/1686748c22ec61eb39c215cfdc1c272681019a6b). Tested simulation blob `a2f5fe8782e77a61b42b66d0145bbb715d3a1048`. Development build 0.4.3-dev, Android 8 (version code), latest published [0.4.2](https://github.com/osotrad/hartvale/releases/tag/v0.4.2). No release tag.
+- **Change.** Entry 60 and the [garrison retest](docs/PLAYTEST.md#garrison-retest) cover melee protection, post loss and focus orders. Run `node tests/garrison.cjs` for the focused check. `node tests/siege.cjs` includes it.
+- **Compatibility.** Keep raw JSON, `HV1:` and old Boolean `config.fortified` values. Numeric `2` selects the newer siege terrain. Web cache `hartvale-siege-v8f`. No settings or save migration. Retain the [upgrade checks](README.md#test-the-offline-web-update) from 0.3.0 and 0.4.2 and verify on Android before release.
+- **Next.** Reproduce the automatic trebuchet choice in [C/16](docs/PLAYTEST.md#garrison-retest). Test building priority against a closer ground target for ram, trebuchet and catapult. Keep direct fire and ordinary troop orders intact. Verify the seven engines' estate and cost rules. Then address 20b. Keep siege, freight, fog and story regressions green.
 
 ## Current priority • أولويات ما بعد الاختبار
 
@@ -245,9 +241,13 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 
 أضفنا خريطة لحالة جميع بنود تقرير الوكلاء ومثالًا لتكرار مشكلة الحامية. الخلل 16 ما زال مفتوحًا. لا يحتاج الوكيل القادم إلى مرفقات المحادثة أو ملفات محلية مؤقتة.
 
+60. C/16 on `fix/garrison-melee`. Reproduced 70 → 62 HP through an intact wall before changing `game/sim.js`. Resolve posts before acquisition in `Realm.fight`, preserve direct focus while attacking the fort, reject melee in `Realm.hit` and call `leavePost` immediately on destruction. Updating every unit's aim on each step shifted unrelated story timings, so the final change preserves normal scan timing. No new save fields. See the [regression and outstanding cases](docs/PLAYTEST.md#garrison-retest).
+
+    Local Node 24.24.0 passed `node tests/garrison.cjs`, `node tests/story.cjs 10 18 24` and all 12 workflow simulation scripts via `node tests/<name>.cjs` (simulation, campaign, frontiers, siege, crews, march, relief, fairness, convoy, storage, blackwater, story). All 16 Normal siege victories passed. The complete 24-mission story log matched the base revision byte for byte. Local checks used verified source files through the GitHub connector after Git transport failed TLS validation. Check remote CI for packaging and browser results. No local Android, offline upgrade or physical device run in this session.
+
 ### Next field test • اختبار الميدان المقبل
 
-- Complete the outstanding battle and menu cases in the [playtest register](docs/PLAYTEST.md). Prioritize garrison protection and defense capabilities. Retain the gate, fog and breach regressions. Keep phone performance and save continuity as release gates.
+- Complete the outstanding battle and menu cases in the [playtest register](docs/PLAYTEST.md). Prioritize siege targeting, estate eligibility and defense capabilities. Retain the gate, fog and breach regressions. Keep phone performance and save continuity as release gates.
 
 - March a mixed company through a gate and two bridges, turn it around, then block or destroy the gate during transit. Preserve queued orders, separate troops from carts at the opening and check recovery from a save. Record any stragglers and compare arrival times across speeds.
 - Add distinct turn, walk, charge, strike, reload and fall animations. Check facing and foot contact at normal speed on a phone. Recheck the frame budget with 200 soldiers before adding more effects.

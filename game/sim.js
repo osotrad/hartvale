@@ -422,8 +422,14 @@ class Realm{
    }
   }
  }
+ leavePost(u){
+  u.post=0;u.garrison=0;u.aim=0
+  const grid=troopGrid(this,u.red)
+  if(grid[cell(u.x,u.y)])Object.assign(u,at(free(grid,u)))
+  this.arrive(u)
+ }
  hit(a,b,damage,kind,wait){
-  if(this.truce>this.t)return
+  if(this.truce>this.t||kind===0&&b.garrison)return
   a.wait=wait;a.swing=.28
   let target=position(a,b)
   const seen=!this.config?.fog||(!a.red||a.exposed)&&(!b.red||b.exposed)
@@ -441,6 +447,8 @@ class Realm{
    b.retaliate=a.id;b.alertUntil=this.t+5
   }
   if(b.hp<=0){
+   // Later attackers in this same step must see the breach immediately.
+   if(b.k!=null)for(const u of this.u)if(u.post===b.id)this.leavePost(u)
    if(seen)this.effect('dust',target,.65)
    if(b.red&&b.kind!=null){this.kills++;this.stock[0]+=3}
    if([2,6,14].includes(b.k))supplyAlarm(this,b.red,b,b.k===2?1:3)
@@ -505,6 +513,14 @@ class Realm{
   const fog=this.config?.fog
   let armies=[this.soldiers,this.u.filter(u=>u.red)]
   let byId=new Map([...this.u,...this.b].map(b=>[b.id,b]))
+  // Resolve arrivals before any tower or soldier chooses a target.
+  for(const u of this.u)if(u.hp>0&&(u.post||u.garrison)){
+   const fort=byId.get(u.post)
+   if(!fort?.active||fort.hp<=0||fort.red!==u.red||u.garrison&&u.garrison!==u.post)this.leavePost(u)
+   else if(u.garrison||edge(u,fort)<38){
+    u.cmd='hold';u.garrison=fort.id
+   }
+  }
   for(let b of this.b){
    if(!b.active||b.hp<=0||![0,9,12,15,29,30,41,46].includes(b.k))continue
    b.wait-=dt
@@ -521,13 +537,8 @@ class Realm{
    if(!u.walk)u.speed=0
    u.wait-=dt;u.swing=(u.swing||0)-dt;u.walk=false;u.scan-=dt
    let {red,kind}=u,range=types[kind][1],m=troopGrid(this,red)
-   if(u.post){
-    let fort=byId.get(u.post)
-    if(!fort||fort.hp<=0||!fort.active){u.post=0;u.garrison=0;this.arrive(u)}
-    else if(u.garrison||edge(u,fort)<38){
-     u.cmd='hold';u.garrison=fort.id;range+=74
-    }
-   }
+   if(u.garrison)range+=74
+   const melee=range<75
    let focus=byId.get(u.focus)
    if(u.focus&&(!focus||focus.hp<=0)){
     u.focus=0;u.aim=0
@@ -537,14 +548,14 @@ class Realm{
    let target=byId.get(u.aim)
    if(peace){
     target=null;u.aim=0;u.scan=0
-   }else if(u.scan<=0||target&&target.hp<=0){
+   }else if(u.scan<=0||target&&(target.hp<=0||melee&&target.garrison)){
     u.scan=.21+u.id%5*.017;target=null
-    let best=u.cmd==='move'?0:u.cmd==='hold'?range:range<75?149:range+32
+    let best=u.cmd==='move'?0:u.cmd==='hold'?range:melee?149:range+32
     if(u.cmd!=='attack'){
      for(let v of armies[+!red]){
-      if(v.hp<=0||fog&&!v.exposed)continue
+      if(v.hp<=0||fog&&!v.exposed||melee&&v.garrison)continue
       let d=dist(u,v)
-      if(d<=best&&(range>=75||clearLine(m,u,v))){best=d;target=v}
+      if(d<=best&&(!melee||clearLine(m,u,v))){best=d;target=v}
      }
      if((!target||kind===2)&&['advance','guard','hold'].includes(u.cmd)){
       let near=u.cmd==='advance'?range+30:range
@@ -559,6 +570,13 @@ class Realm{
     u.aim=target?.id||0
    }
    if(!peace&&u.cmd==='attack')target=u.via?null:focus
+   // Keep the original focus for pursuit after a breach or withdrawal.
+   // A melee attack or retaliation can only reach the supporting structure.
+   if(melee&&target?.garrison){
+    target=byId.get(target.garrison)
+    if(fog&&!target?.exposed)target=null
+    u.aim=target?.id||0
+   }else if(melee&&target&&u.cmd==='attack')u.aim=target.id
    if(target&&target.hp<=0)target=null
    let marker=u.via?.[0]
    let dest=target?position(u,target):marker||u.home

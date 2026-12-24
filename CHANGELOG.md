@@ -2,6 +2,10 @@
 
 ## In development • قيد التطوير
 
+- Ground troops can no longer strike archers on active parapets. Direct melee orders attack the visible fortification first. Ranged fire still works. A breach immediately exposes the defenders.
+
+لم يعد جنود الاشتباك الأرضي يصيبون الرماة فوق التحصينات العاملة. عند استهداف الرامي مباشرةً يضرب الجنود التحصين الظاهر أولًا. يظل الرمي من بعيد ممكنًا، ويصبح الرماة عرضة للاشتباك فور سقوط التحصين.
+
 - An engine gets one reload bonus per second, regardless of how many crews stand beside it.
 
 تستفيد كل آلة حصار من مكافأة تلقيم واحدة في الثانية مهما بلغ عدد الطواقم المحيطة بها.
