@@ -108,6 +108,11 @@ function decodeState(s){
  selectRegion(s.config?.map||0,s.config?.rivals||1+Object.keys(s.allies||{}).length,s.config?.layout||0,!!s.config?.fortified)
  const restored=Object.assign(new Realm(s.mode),s)
  restored.restoreTruce()
+ for(const cart of restored.carts||[])cart.rev=-1
+ if(restored.config?.fog){
+  restored.fx=[]
+  reveal(restored)
+ }
  return restored
 }
 function restore(){

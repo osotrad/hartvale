@@ -2,6 +2,10 @@
 
 ## In development • قيد التطوير
 
+- Supply patrols hold at blocked routes and resume when reopened. Solid walls prevent theft and protection across them. Fog ends live pursuit at the last sighting and conceals unseen raid cues.
+
+تثبت الدوريات عند انسداد الطريق وتستأنف السير عند فتحه. يمنع السور النهب والحماية عبره. يوقف الضباب التتبّع عند آخر موضع معروف ويخفي إشارات الغارات غير المرصودة.
+
 - Truces now keep both armies 670 paces from every opposing hall. A dashed ring marks the boundary at visible halls. Cancelling peace resumes combat while preserving each lord's muster delay.
 
 خلال الهدنة تبتعد قوات الطرفين ٦٧٠ خطوة عن جميع مقرات الخصم. تظهر الحدود حول المقرات المرئية. يستأنف إنهاء الهدنة القتال من دون تقديم موعد الغارات.

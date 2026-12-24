@@ -62,6 +62,7 @@ class Realm{
  get raiders(){return this.u.filter(u=>u.red&&u.raid)}
  raiding(id){return this.u.some(u=>u.red===id&&u.raid)}
  get raid(){return this.u.some(u=>u.red&&u.raid)}
+ get spottedRaid(){return this.u.some(u=>u.red&&u.raid&&(!this.config?.fog||u.exposed))}
  get soldiers(){return this.u.filter(u=>!u.red)}
  get capacity(){return this.beds(false)}
  beds(red){return 8+6*this.count(1,red)}
@@ -196,7 +197,10 @@ class Realm{
    this.msg=(append?'Queued · ':'')+({move:'March',advance:'Attack move',attack:'Focus fire'}[cmd]||'Orders')+' · '+us.length
   }
  }
- effect(type,p,life,target){this.fx.push({type,x:p.x,y:p.y,life,total:life,X:target?.x,Y:target?.y})}
+ effect(type,p,life,target){
+  if(this.config?.fog&&p.red&&!p.exposed)return
+  this.fx.push({type,x:p.x,y:p.y,life,total:life,X:target?.x,Y:target?.y})
+ }
  // Legacy saves only recorded the coalition. A missing or defeated
  // owner passes the grant to the first surviving household.
  estateLord(e){
@@ -392,7 +396,7 @@ class Realm{
    this.issue(u,{x:x-157,y:y+offset,cmd:'advance'},true)
    append=true
   }
-  this.issue(u,{x:this.keep.x,y:this.keep.y,cmd:'advance',focus:this.keep.id},append)
+  this.issue(u,{x:this.keep.x,y:this.keep.y,cmd:'advance',focus:this.config?.fog&&!this.keep.exposed?0:this.keep.id},append)
  }
  danger(i){
   let e=this.estates[i]
@@ -421,10 +425,13 @@ class Realm{
  hit(a,b,damage,kind,wait){
   if(this.truce>this.t)return
   a.wait=wait;a.swing=.28
-  if(typeof combatSound==='function')combatSound(kind)
   let target=position(a,b)
-  if(kind)this.effect(kind===2?'rock':'arrow',{x:a.x,y:a.y-(a.k!=null?53:17)},kind===2?.66:.24,{x:target.x,y:target.y-12})
-  else this.effect('cut',target,.24)
+  const seen=!this.config?.fog||(!a.red||a.exposed)&&(!b.red||b.exposed)
+  if(seen){
+   if(typeof combatSound==='function')combatSound(kind)
+   if(kind)this.effect(kind===2?'rock':'arrow',{x:a.x,y:a.y-(a.k!=null?53:17)},kind===2?.66:.24,{x:target.x,y:target.y-12})
+   else this.effect('cut',target,.24)
+  }
   b.hp-=damage*(b.garrison?.5:1)*(b.cover>this.t&&kind===1?.5:1)*(b.climbed>this.t?2:1)
   if(b.k!=null&&a.kind!=null){
    for(let u of this.u)if(u.red===b.red&&u.cmd==='guard'&&dist(u,b)<315&&dist(u,a)<450){
@@ -434,7 +441,7 @@ class Realm{
    b.retaliate=a.id;b.alertUntil=this.t+5
   }
   if(b.hp<=0){
-   this.effect('dust',target,.65)
+   if(seen)this.effect('dust',target,.65)
    if(b.red&&b.kind!=null){this.kills++;this.stock[0]+=3}
    if([2,6,14].includes(b.k))supplyAlarm(this,b.red,b,b.k===2?1:3)
    if(b.k===0)this.end='Fallen'
@@ -495,6 +502,7 @@ class Realm{
   if(this.allies&&this.repelled==null)this.repelled=Math.max(0,this.wave-Number(this.raid))
   const attacks=this.raid?new Set(this.raiders.map(u=>u.red)):null
   const peace=this.truce>this.t
+  const fog=this.config?.fog
   let armies=[this.soldiers,this.u.filter(u=>u.red)]
   let byId=new Map([...this.u,...this.b].map(b=>[b.id,b]))
   for(let b of this.b){
@@ -504,7 +512,7 @@ class Realm{
    let nearest=fortRange(b),target
    for(let v of armies[+!b.red]){
     let d=dist(b,v)
-    if(d<nearest&&v.hp>0){target=v;nearest=d}
+    if(d<nearest&&v.hp>0&&(!fog||v.exposed)){target=v;nearest=d}
    }
    if(target)this.hit(b,target,14+6*(b.lv-1),1,1.05)
   }
@@ -534,19 +542,19 @@ class Realm{
     let best=u.cmd==='move'?0:u.cmd==='hold'?range:range<75?149:range+32
     if(u.cmd!=='attack'){
      for(let v of armies[+!red]){
-      if(v.hp<=0)continue
+      if(v.hp<=0||fog&&!v.exposed)continue
       let d=dist(u,v)
       if(d<=best&&(range>=75||clearLine(m,u,v))){best=d;target=v}
      }
      if((!target||kind===2)&&['advance','guard','hold'].includes(u.cmd)){
       let near=u.cmd==='advance'?range+30:range
-      for(let b of this.b)if(!!b.red!==!!red&&b.hp>0){
+      for(let b of this.b)if(!!b.red!==!!red&&b.hp>0&&(!fog||b.exposed)){
        let d=edge(u,b)
        if(d<=near){target=b;near=d}
       }
      }
     }
-    if(!target&&u.cmd==='guard'&&u.alertUntil>this.t)target=byId.get(u.retaliate)
+    if(!target&&u.cmd==='guard'&&u.alertUntil>this.t&&(!fog||byId.get(u.retaliate)?.exposed))target=byId.get(u.retaliate)
     if(!target&&focus&&!u.via&&u.jobs.length===0)target=focus
     u.aim=target?.id||0
    }

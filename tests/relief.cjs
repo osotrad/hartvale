@@ -94,3 +94,82 @@ for(let lord=0;lord<8;lord++){
  assert(sent.every(u=>R.dist(u.home,{x,y})<100&&!u.focus))
 }
 console.log('24 recoveries, resumed simulation, market purchases, fog, truce, coalition cargo, escorts and depot rerouting passed')
+// A real enclosure, not a forced stuck flag. Close while two loads are moving.
+{
+ const g=R.setupBattle({mode:0,map:0,rivals:3,difficulty:2,lord:1,fog:true})
+ const mill=g.add(2,1450,1280),gate=g.add(15,1250,1280)
+ for(const [x,y,X,Y] of [[1250,1100,1630,1100],[1630,1100,1630,1460],[1630,1460,1250,1460],[1250,1100,1250,1240],[1250,1320,1250,1460]]){
+  const wall=g.add(16,(x+X)/2,(y+Y)/2)
+  wall.a={x,y};wall.b={x:X,y:Y}
+ }
+ const line=R.supplyLines(g).find(l=>l.b.id===mill.id)
+ const [guard]=R.patrolLine(g,line,[g.soldiers[0]])
+ Object.assign(guard,{x:line.start.x,y:1230})
+ R.ship(g,mill,1,6)
+ for(let i=0;i<10;i++)R.advanceFreight(g,.05)
+ R.ship(g,mill,1,6);R.advanceFreight(g,.05)
+ gate.closed=true;g.rev++;R.advanceFreight(g,.05)
+ assert.equal(g.carts.length,2)
+ assert(g.carts.every(c=>c.stuck&&c.x>gate.x))
+ R.refreshPatrols(g)
+ assert.equal(guard.supplyPost,mill.id,'a closed gate must not dismiss the patrol')
+ assert.equal(guard.cmd,'hold')
+ const extra=copy(g)
+ R.ship(extra,extra.b.find(b=>b.id===mill.id),1,6)
+ assert.equal(extra.carts.length,3,'new timber stays at source, not in a stranded load')
+ R.advanceFreight(extra,.05)
+ R.ship(extra,extra.b.find(b=>b.id===mill.id),1,6)
+ assert.deepEqual(extra.carts.map(c=>c.amount),[6,6,12])
+ const behind=copy(g)
+ behind.carts=[{...behind.carts[0],x:1274,y:1170}]
+ Object.assign(behind.u.find(u=>u.red===3),{x:1226,y:1170})
+ R.advanceFreight(behind,.05)
+ assert.equal(behind.carts.length,1,'no looting across a solid wall')
+ const hostile=copy(g)
+ hostile.b.find(b=>b.id===gate.id).red=3
+ hostile.rev++
+ R.advanceFreight(hostile,.05)
+ assert(hostile.carts.every(c=>c.stuck),'civilian carts cannot breach enemy gates')
+ const attacker=g.u.find(u=>u.red===3)
+ const {x,y}=g.carts[0]
+ Object.assign(attacker,{x:x-24,y})
+ R.advanceFreight(g,.05)
+ assert.equal(g.carts.length,2,'a nearby guard screens both loads')
+ // Lose the lead rival. Preserve the guard and both loads in a mid-blockage save.
+ g.truce=60;g.seat(true).hp=0;g.fight(.05)
+ assert.equal(g.foe.red,2)
+ for(const keepGuard of [true,false]){
+  const r=copy(g),sentry=r.u.find(u=>u.id===guard.id),door=r.b.find(b=>b.id===gate.id)
+  const wood=r.stock[1],third=r.side(3).stock[1],second=r.side(2).stock[1]
+  R.refreshPatrols(r)
+  if(!keepGuard)r.issue(sentry,{x:sentry.x,y:sentry.y,cmd:'guard'})
+  R.advanceFreight(r,.05)
+  assert.equal(r.carts.length,2,'peace protects even an unguarded load')
+  r.endTruce();R.advanceFreight(r,.05)
+  assert.equal(r.carts.length,keepGuard?2:1)
+  r.u.find(u=>u.id===attacker.id).x=r.seat(3).x
+  door.closed=false;r.rev++;R.refreshPatrols(r)
+  assert.equal(!!sentry.patrol,keepGuard)
+  const crossings=new Set()
+  for(let i=0;i<300;i++){
+   R.advanceFreight(r,.05)
+   for(const cart of r.carts){
+    assert.equal(R.nav(r,false)[R.cell(cart.x,cart.y)],0)
+    if(Math.abs(cart.x-door.x)<3){
+     crossings.add(cart)
+     assert(Math.abs(cart.y-door.y)<40)
+    }
+   }
+  }
+  const lost=keepGuard?0:6
+  assert.equal(crossings.size,keepGuard?2:1)
+  assert.equal(r.carts.length,0)
+  assert.equal(r.stock[1]-wood,12-lost)
+  assert.equal(r.side(3).stock[1]-third,lost)
+  assert.equal(r.side(2).stock[1],second)
+  assert.equal(r.freight.delivered[1],12-lost)
+  assert.equal(r.freight.lost[1],lost)
+  assert.equal(r.side(3).freight?.taken[1]||0,lost)
+ }
+}
+console.log('Gate closure, guarded and unguarded loads, peace, succession and reopening passed')

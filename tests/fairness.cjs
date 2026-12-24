@@ -146,3 +146,53 @@ for(let n=1;n<=3;n++){
  assert.equal(restored.freight.lost[1],6)
 }
 console.log('Single estate payouts, overlapping raids, peace, fog and blocked cargo passed')
+// Lose sight on either side while attacking. Do not follow a hidden unit
+// through a cached path, a queued attack or a retaliation order.
+for(const red of [false,true,3]){
+ const g=match(3,{fog:true})
+ const u=g.u.find(u=>u.red===red),v=g.u.find(u=>u.red===!red)
+ const sign=red?-1:1,x=red?g.seat(red).x:760,y=red?g.seat(red).y:1280
+ Object.assign(v,{x:x+sign*360,y})
+ R.reveal(g);assert(v.exposed)
+ const attack={x:v.x,y:v.y,cmd:'attack',focus:v.id}
+ g.issue(u,attack)
+ g.fight(.05)
+ assert.equal(u.aim,v.id)
+ g.issue(u,{...attack},true);g.issue(u,{x,y,cmd:'move'},true)
+ v.x=x+sign*420
+ R.reveal(g);assert(v.exposed)
+ u.retaliate=v.id;u.alertUntil=g.t+5
+ u.plan={goal:1};u.path=[{x:1234,y:567}]
+ v.x=x+sign*1400
+ R.reveal(g);assert(!v.exposed)
+ assert(!u.focus&&!u.aim&&!u.retaliate&&!u.plan&&!u.path.length)
+ assert.equal(u.cmd,'advance')
+ assert.equal(u.home.x,x+sign*420)
+ assert(!u.jobs[0].focus&&u.jobs[0].cmd==='advance')
+ assert.equal(u.jobs[1].cmd,'move')
+ const resumed=copy(g)
+ for(const r of [g,resumed]){
+  const hunter=r.u.find(o=>o.id===u.id),prey=r.u.find(o=>o.id===v.id)
+  r.fight(.05)
+  assert(!hunter.aim&&!hunter.focus)
+  assert.notEqual(hunter.path.at(-1)?.x,prey.x)
+  Object.assign(prey,{x:hunter.x+sign*36,y:hunter.y})
+  R.reveal(r);hunter.scan=0;r.fight(.05)
+  assert.equal(hunter.aim,prey.id,'reacquire in sight')
+ }
+}
+{
+ const g=match(1,{fog:true}),enemy=g.u.find(u=>u.red)
+ enemy.raid=true
+ assert(g.raid&&!g.spottedRaid)
+ g.fx=[]
+ g.effect('dust',g.foe,.6)
+ assert(!g.fx.length)
+ place(enemy,g.keep,210);R.reveal(g)
+ assert(g.spottedRaid)
+ place(enemy,g.foe);R.reveal(g)
+ assert(!g.spottedRaid)
+ g.config.fog=false
+ assert(g.spottedRaid)
+}
+console.log('Lost sight, queued orders, retaliation, reacquisition and hidden raid cues passed')

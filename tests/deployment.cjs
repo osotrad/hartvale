@@ -26,6 +26,35 @@ const assert=require('node:assert/strict')
   assert(await val('field.layout===3 && g.config.fog && MH===3360'))
   await tap('menu');await page.reload();await ready();await tap('close')
   assert(await val('field.layout===3 && g.config.rivals===3 && arabic'))
+  // Pause so no frame can refresh visibility between saving stale flags
+  // and testing decodeState. Surveying the keep only permits map travel.
+  assert(await val(`(()=>{
+   show('menu')
+   const copy=JSON.parse(JSON.stringify(g))
+   const u=copy.u.find(o=>!o.red),v=copy.u.find(o=>o.red)
+   v.raid=true;v.exposed=true;v.discovered=true
+   u.focus=u.aim=v.id;u.cmd='attack';u.path=[{x:v.x,y:v.y}]
+   copy.fx=[{type:'dust',x:v.x,y:v.y}]
+   const state=decodeState(copy)
+   const guard=state.soldiers[0]
+   const ok=!v.exposed&&v.discovered&&!state.spottedRaid&&!state.fx.length&&
+    !guard.focus&&!guard.aim&&!guard.path.length&&guard.cmd==='advance'
+   closePanel()
+   return ok
+  })()`))
+  assert(await val(`(()=>{
+   const option=(panel,key)=>{show(panel);return !!document.querySelector('#panel [data-a="'+key+'"]')}
+   if(option('world','rival')||option('orders','assault'))return false
+   const scout=g.soldiers[0],old={x:scout.x,y:scout.y}
+   scout.x=g.foe.x-150;scout.y=g.foe.y;reveal(g)
+   if(!option('orders','assault')||!option('world','rival'))return false
+   Object.assign(scout,old);reveal(g)
+   if(option('orders','assault')||!option('world','rival'))return false
+   action('assault')
+   if(chosen().length)return false
+   closePanel()
+   return true
+  })()`))
   await page.tap('#map b');await shot('island-ar')
   await page.locator('#overview').tap({position:{x:100,y:100}})
   assert(await val('cam.x<MW/2 && cam.y<MH/2'))

@@ -319,7 +319,7 @@ function render(){
   }
  }
  for(let u of g.u)if(visible(u)&&inView(u))list.push({y:u.y+(u.garrison?130:0),draw:()=>person(u)})
- for(let cart of g.carts||[])if(inView(cart)&&(!g.config?.fog||!cart.red||g.soldiers.some(u=>dist(u,cart)<400))){
+ for(let cart of g.carts||[])if(inView(cart)&&visible(cart)){
   let {x,y,face,cargo}=cart
   list.push({y,draw:()=>{
    shadow(x,y,22);stamp(sheets.people[12],x,y,27,31,face||1)

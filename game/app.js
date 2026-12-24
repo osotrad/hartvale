@@ -203,8 +203,8 @@ function supplyPanel(){
  return lineRow('<span>'+status+'</span>',btn(g.showSupply?L('Hide routes','إخفاء الطرق'):L('Show routes','إظهار الطرق'),'routes','primary'))+
   totals+'<h2>'+L('Route patrols','دوريات الطرق')+'</h2>'+
   (routes||para(L('Staff a sawmill, quarry, orchard or bakery to open a route.','عيّن عمّالًا في منشرة أو محجر أو بستان أو مخبز لفتح طريق.')))+
-  para(L('Patrol sends your selected field troops or up to two idle soldiers. A guard within 75 paces protects a cart on that route. Stop ends the patrol.',
-  'ترسل الدورية جنود الميدان المحدّدين أو جنديين متفرّغين على الأكثر. يحمي الحارس العربة على طريقه ضمن ٧٥ خطوة. لإنهاء الدورية اختر «توقف».'))+
+  para(L('Patrol sends selected troops or up to two idle soldiers. Guards protect carts within 75 paces on a clear path. They hold when blocked and resume when the route opens. Stop ends the patrol.',
+  'ترسل الدورية الجنود المحدّدين أو جنديين متفرّغين على الأكثر. يحمي الحارس عربة طريقه ضمن ٧٥ خطوة إذا خلا المسار بينهما من العوائق. يثبت مكانه عند انقطاع الطريق ويستأنف الدورية عند فتحه. لإنهائها اختر «توقف».'))+
   (incidents?'<h2>'+L('Recent ambushes','الكمائن الأخيرة')+'</h2>'+incidents:'')+actions(btn('Stores','store'),btn('Return to field','close'))
 }
 function show(d){
@@ -443,7 +443,11 @@ function action(a){
   if(act==='suspend')b.off=!b.off
   g.staff();show('building');return
  }
- if(act==='visit'){centerOn(g.b.find(b=>b.id===i));closePanel();return}
+ if(act==='visit'){
+  const site=g.b.find(b=>b.id===i)
+  if(site&&visible(site)){centerOn(site);closePanel()}
+  return
+ }
  if(act==='cease'||act==='treaty'){
   let cease=act==='cease'
   if(cease&&!g.canTruce()){notice(L('Wait for raids to end and both armies to withdraw 670 paces','انتظر انتهاء الغارات وابتعاد الجيشين ٦٧٠ خطوة'));return}
@@ -459,7 +463,7 @@ function action(a){
  }
  if(act==='warNow'){g.endTruce();show('raid');return}
  if(act==='gate'){
-  if(!b.closed&&g.u.some(u=>dist(u,b)<77)){notice(L('Clear the gate first','أخلِ البوابة أولًا'));return}
+  if(!b.closed&&(g.u.some(u=>dist(u,b)<77)||g.carts?.some(c=>dist(c,b)<77)||g.wagon&&dist(g.wagon,b)<77)){notice(L('Clear the gate first','أخلِ البوابة أولًا'));return}
   b.closed=!b.closed;g.rev++;show('building');return
  }
  if(act==='demolish'){
@@ -473,6 +477,7 @@ function action(a){
   centerOn(where);closePanel();return
  }
  if(['recall','assault','strike'].includes(act)){
+  if(act==='strike'&&(!b||!visible(b)))return
   if(!g.soldiers.length){notice('Train troops first');return}
   let t=act==='strike'?b:act==='assault'?g.foe:null
   closePanel();selectUnits(g.soldiers)

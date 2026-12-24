@@ -61,9 +61,20 @@ function manageSupplies(g,id){
  else if(h.tax===0)h.tax=1
  return !!need||!g.count(2,id)||!g.count(14,id)||s[3]<10
 }
+// Troops can plan a breach. A merchant must wait or take a detour.
+const civilianMaps=new WeakMap()
+function civilianGrid(g,red){
+ const base=nav(g,red)
+ if(!civilianMaps.has(base)){
+  const grid=base.slice()
+  for(let i=0;i<grid.length;i++)if(grid[i]>1)grid[i]=1
+  civilianMaps.set(base,grid)
+ }
+ return civilianMaps.get(base)
+}
 // Carts, patrols and the field overlay all use this destination rule.
 function cargoRoute(g,red,cargo,start){
- const grid=nav(g,red),hall=g.seat(red)
+ const grid=civilianGrid(g,red),hall=g.seat(red)
  const stores=g.b.filter(b=>b.red===red&&b.active&&(b.k===(cargo===3?26:25)||b.k===45))
  const sink=stores.reduce((best,b)=>dist(start,b)<dist(start,best)?b:best,hall)
  const end=at(free(grid,sink)),route=path(grid,start,end)
@@ -100,8 +111,14 @@ function refreshPatrols(g){
  const lines=supplyLines(g)
  for(let u of guards){
   const line=lines.find(l=>l.b.id===u.supplyPost)
-  if(!line||line.stuck)g.issue(u,{x:u.x,y:u.y,cmd:'guard'})
-  else if(!u.patrol.some(p=>dist(p,line.start)<1)||!u.patrol.some(p=>dist(p,line.end)<1))patrolLine(g,line,[u])
+  if(!line)g.issue(u,{x:u.x,y:u.y,cmd:'guard'})
+  else if(line.stuck){
+   // Keep the post, but stop cycling between unreachable endpoints.
+   if(u.patrol){
+    u.patrol=null
+    g.assign(u,{x:u.x,y:u.y,cmd:'hold'})
+   }
+  }else if(!u.patrol||!u.patrol.some(p=>dist(p,line.start)<1)||!u.patrol.some(p=>dist(p,line.end)<1))patrolLine(g,line,[u])
  }
 }
 function ship(g,b,resource,amount){
@@ -110,7 +127,7 @@ function ship(g,b,resource,amount){
  if(!g.config){h.stock[resource]+=amount;return}
  g.carts??=[]
  let m=nav(g,b.red),start=at(free(m,b))
- let blocked=g.carts.find(c=>c.source===b.id&&c.stuck&&c.cargo===resource)
+ let blocked=g.carts.find(c=>c.source===b.id&&c.stuck&&c.cargo===resource&&dist(c,start)<1)
  if(blocked){blocked.amount+=amount;return}
  g.carts.push({...start,red:b.red,source:b.id,cargo:resource,amount,rev:-1})
 }
@@ -136,9 +153,10 @@ function advanceFreight(g,dt){
    cart.x+=(p.x-cart.x)*a;cart.y+=(p.y-cart.y)*a
    if(a===1)cart.route.shift()
   }
-  const raider=!(g.truce>g.t)&&g.u.find(u=>u.hp>0&&!!u.red!==!!red&&dist(cart,u)<50)
+  const nearby=(u,r)=>dist(cart,u)<r&&clearLine(nav(g,red),cart,u)
+  const raider=!(g.truce>g.t)&&g.u.find(u=>u.hp>0&&!!u.red!==!!red&&nearby(u,50))
   // An escort has to be close to this actual shipment to screen it.
-  if(raider&&!g.u.some(u=>u.red===red&&u.hp>0&&(u.supplyPost===cart.source||u.escortUntil>g.t)&&dist(cart,u)<75)){
+  if(raider&&!g.u.some(u=>u.red===red&&u.hp>0&&(u.supplyPost===cart.source||u.escortUntil>g.t)&&nearby(u,75))){
    g.side(raider.red).stock[cargo]+=cart.amount
    logFreight(g,red,cart,'lost');logFreight(g,raider.red,cart,'taken')
    supplyAlarm(g,red,cart,cargo)
@@ -147,13 +165,38 @@ function advanceFreight(g,dt){
  }
  g.carts=g.carts.filter(c=>!c.done)
 }
+const sightRange=o=>o.kind===9?660:o.k===0||o.k===12?640:o.k===9||o.k===29?565:415
 function reveal(g){
  if(!g.config?.fog)return
+ const objects=[...g.b,...g.u],byId=new Map(objects.map(o=>[o.id,o]))
  for(let red of [false,true]){
-  let own=[...g.b,...g.u].filter(o=>!!o.red===red&&o.hp>0&&!o.left)
-  for(let o of [...g.b,...g.u])if(!!o.red!==red){
-   o.exposed=own.some(s=>dist(s,o)<(s.kind===9?660:s.k===0||s.k===12?640:s.k===9||s.k===29?565:415))
+  const own=objects.filter(o=>!!o.red===red&&o.hp>0&&!o.left)
+  for(let o of objects)if(!!o.red!==red){
+   o.exposed=own.some(s=>dist(s,o)<sightRange(s))
    if(o.exposed)o.discovered=true
+  }
+  for(const cart of g.carts||[])if(!!cart.red!==red)
+   cart.exposed=own.some(s=>dist(s,cart)<sightRange(s))
+ }
+ // A focus order remembers a sighting, never a live pointer through fog.
+ function updateFocus(job,point){
+  if(!job.focus)return false
+  const target=byId.get(job.focus)
+  if(target?.exposed){
+   if(job.cmd==='attack'&&target.kind!=null){point.x=target.x;point.y=target.y}
+   return false
+  }
+  job.focus=0
+  if(job.cmd==='attack')job.cmd='advance'
+  return true
+ }
+ for(const u of g.u){
+  if(updateFocus(u,u.home)||u.aim&&!byId.get(u.aim)?.exposed){
+   u.aim=0;u.scan=0;u.path=[];u.plan=null
+  }
+  for(const job of u.jobs)updateFocus(job,job)
+  if(u.retaliate&&!byId.get(u.retaliate)?.exposed){
+   u.retaliate=0;u.alertUntil=0
   }
  }
 }
@@ -167,7 +210,7 @@ function fogLayer(){
  p.fillStyle='#071425bc';p.fillRect(0,0,mask.width,mask.height)
  p.globalCompositeOperation='destination-out'
  for(let o of [...g.b,...g.u])if(!o.red&&o.hp>0&&!o.left){
-  let r=o.kind===9?66:o.k===0?64:o.k===9||o.k===29?56.5:41.5
+  let r=sightRange(o)/10
   let x=o.x/10,y=o.y/10,f=p.createRadialGradient(x,y,r*.7,x,y,r)
   f.addColorStop(0,'black');f.addColorStop(1,'transparent')
   p.fillStyle=f;p.fillRect(x-r,y-r,2*r,2*r)

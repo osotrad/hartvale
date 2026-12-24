@@ -37,7 +37,7 @@ async function score(){
   }
   let current
   function crossfade(){
-   let track=g.end?-1:g.raid?1:0
+   let track=g.end?-1:g.spottedRaid?1:0
    if(current===track)return
    current=track
    layers.forEach((node,i)=>node.gain.setTargetAtTime(track===i?.55:0,audio.currentTime,.56))

@@ -20,7 +20,7 @@ Scenario deliveries of wood, stone, orchard food and bread travel along open gro
 
 Tap the resource bar and open **Supply lines**, or press **L**. The ledger counts cargo units delivered, lost or seized since this match started tracking shipments. **Travel** revisits any of the last six ambushes. On the field, gold dashes show unguarded routes, green dashes show assigned patrols and red crosses mark losses during the last minute.
 
-Choose **Patrol** next to a producer. Selected field troops take the order. With no selection, up to two idle soldiers volunteer. Siege engines and garrisons stay behind. A patrol blocks theft while a guard is within 75 paces of that route’s cart. A distant patrol cannot protect a shipment. Select the guards and press **Stop** to end their patrol. A new destination replaces the patrol. Closing a route or suspending production releases its guards.
+Choose **Patrol** next to a producer. Selected field troops take the order. With no selection, up to two idle soldiers volunteer. Siege engines and garrisons stay behind. A patrol blocks theft while a guard is within 75 paces of that route’s cart. A distant patrol cannot protect a shipment. Select the guards and press **Stop** to end their patrol. A new destination replaces the patrol. A blocked route makes its patrol hold position until the path opens. Walls block both protection and theft. Suspending production releases the guards. Clear troops and carts before closing a gate.
 
 Try raiding a rival sawmill in Skirmish and withdrawing before reinforcements arrive. Watch for an orchard or sawmill on the far side of the hall. Rivals use their own supplies and can buy food or timber from staffed markets. No side can steal cargo during a truce.
 
@@ -61,7 +61,7 @@ If a **Retry** warning appears, pause, free device space without clearing Hartva
 
 A truce costs 75 gold and lasts 60 seconds. The negotiating lord receives the fee once. Both armies must withdraw at least 670 paces from all opposing halls and wait for raids to end. Dashed gold rings show protected ground around visible halls. Orders into a protected area wait at the perimeter. Tap **End truce** to resume combat early. No lord can launch a new raid before five seconds after the original expiry.
 
-During a truce the three flags and the domination timer stay where they were. Keep troops away from every enemy hall to negotiate. Each enemy estate pays one household. Under fog, scout a keep before travelling to its last known location. **Assault** requires current sight. A cart stuck at a closed route still needs guards.
+During a truce the three flags and the domination timer stay where they were. Keep troops away from every enemy hall to negotiate. Each enemy estate pays one household. Under fog, scout a keep before travelling to its last known location. **Assault** requires current sight. When a target disappears, troops advance to its last sighted position and keep subsequent orders. A cart stuck at a closed route still needs guards.
 
 On Android, give a new battle time to save. The game updates its current snapshot every four seconds during play. Android may need several more seconds to finish writing. Pause and use the Home button when leaving. Force-stopping immediately after a save may lose recent progress.
 
@@ -85,7 +85,7 @@ On Android, give a new battle time to save. The game updates its current snapsho
 
 المس شريط الموارد واختر **خطوط الإمداد** أو اضغط **L**. يعرض السجل كميات السلع التي وصلت أو فُقدت أو غنمتها منذ بدء تسجيل الشحنات في المعركة. يعيدك زر **انتقال** إلى موقع أيّ من الكمائن الستة الأخيرة. تبيّن الخطوط الذهبية الطرق التي لا تحرسها دوريات والخضراء طرق الدوريات. تشير العلامات الحمراء إلى خسائر الدقيقة الأخيرة.
 
-اختر **دورية** بجوار موقع الإنتاج لإرسال الجنود المحدّدين. إن لم تحدّد أحدًا، ينطلق جنديان متفرّغان على الأكثر. تبقى الحاميات وآلات الحصار في أماكنها. يحمي الحارس عربة طريقه من النهب ما دام على مسافة لا تتجاوز ٧٥ خطوة منها. حدّد الحرس واختر **توقف** أو أعطهم أمرًا جديدًا لإنهاء الدورية. يتحرّر الحرس من مهمتهم إذا انقطع الطريق أو علّقت العمل.
+اختر **دورية** بجوار موقع الإنتاج لإرسال الجنود المحدّدين. إن لم تحدّد أحدًا، ينطلق جنديان متفرّغان على الأكثر. تبقى الحاميات وآلات الحصار في أماكنها. يحمي الحارس عربة طريقه من النهب ما دام على مسافة لا تتجاوز ٧٥ خطوة منها. حدّد الحرس واختر **توقف** أو أعطهم أمرًا جديدًا لإنهاء الدورية. يثبت الحرس في مكانهم عند انقطاع الطريق ويستأنفون الدورية عند فتحه. يمنع السور الحماية والنهب عبره. ينتهي التكليف إذا علّقت الإنتاج. أخلِ البوابة من الجنود والعربات قبل إغلاقها.
 
 جرّب مداهمة منشرة خصمك في المناوشة ثم انسحب قبل وصول التعزيزات. راقب الجهة المقابلة من المقرّ بحثًا عن بستان أو منشرة جديدة. يعيد الخصوم البناء من مواردهم، ويمكنهم شراء الطعام أو الخشب من سوق يعمل فيه العمّال. لا يمكن نهب الشحنات أثناء الهدنة.
 
@@ -126,6 +126,6 @@ On Android, give a new battle time to save. The game updates its current snapsho
 
 تكلف الهدنة ٧٥ قطعة ذهبية لمدة ٦٠ ثانية، ويتقاضاها الحاكم المفاوض مرة واحدة. يجب انتهاء الغارات وابتعاد الجيشين ٦٧٠ خطوة على الأقل عن جميع مقرات الخصم. تبيّن الدوائر الذهبية المتقطعة حدود الحماية حول المقرات المرئية. تنتظر القوات عند الحدود حتى انتهاء الهدنة. المس **إنهاء الهدنة** لاستئناف القتال مبكرًا. لا تبدأ غارة جديدة قبل مرور خمس ثوانٍ على موعد الانتهاء الأصلي.
 
-تتجمّد حالة الأعلام ومؤقّت السيطرة خلال الهدنة. أبعد جنودك عن كل مقرات الخصوم للتفاوض. تدفع الإقطاعية عائدها لحاكم واحد. في الضباب يجب استطلاع المقر قبل الانتقال إلى آخر موقع معروف له، ويتطلّب الاقتحام رؤية المقر حاليًا. احرس العربات العالقة أيضًا.
+تتجمّد حالة الأعلام ومؤقّت السيطرة خلال الهدنة. أبعد جنودك عن كل مقرات الخصوم للتفاوض. تدفع الإقطاعية عائدها لحاكم واحد. في الضباب يجب استطلاع المقر قبل الانتقال إلى آخر موقع معروف له، ويتطلّب الاقتحام رؤية المقر حاليًا. إذا اختفى الهدف يتقدّم الجنود إلى آخر موضع شوهد فيه وتبقى الأوامر التالية محفوظة. احرس العربات العالقة أيضًا.
 
 على أندرويد، امنح اللعبة وقتًا لحفظ المعركة الجديدة. تُحدّث اللعبة الحفظ الحالي كل أربع ثوانٍ أثناء اللعب، وقد يستغرق إتمام الكتابة بضع ثوانٍ إضافية. عند المغادرة، أوقف اللعب مؤقتًا ثم انتقل إلى الشاشة الرئيسية للهاتف. قد تفقد آخر تقدّم إذا أوقفت التطبيق قسريًا فور الحفظ.

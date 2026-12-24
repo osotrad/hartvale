@@ -102,8 +102,7 @@ function setupBattle(config){
 const escortRadius=215,fordRadius=30
 function planConvoy(g){
  const w=g.wagon,goal=g.estates[1]
- const m=nav(g,false).slice()
- for(let i=0;i<m.length;i++)if(m[i]>1)m[i]=1
+ const m=civilianGrid(g,false)
  w.rev=g.rev
  w.route=m[cell(w.x,w.y)]?[]:path(m,w,goal)
  w.blocked=!w.route.length||dist(w.route.at(-1),goal)>fordRadius

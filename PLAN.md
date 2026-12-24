@@ -10,15 +10,17 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
-- **الحالة** — دُمج فرع `feature/truce-convoy` في `main`. آخر تغيير للعبة [8b7d6b1](https://github.com/osotrad/hartvale/commit/8b7d6b1298e5dc6047f7cb848799a5915398ca57) في 0.4.3-dev برقم بناء 8. اجتاز [فحوص اللعبة](https://github.com/osotrad/hartvale/actions/runs/51568772523) و[محاكي أندرويد 13](https://github.com/osotrad/hartvale/actions/runs/51568771891). راجع البنود 50–54 ونتائج B/06 وB/13 و19a في [سجل الاختبارات](docs/PLAYTEST.md). آخر إصدار منشور [0.4.2](https://github.com/osotrad/hartvale/releases/tag/v0.4.2). لا يوجد وسم إصدار جديد.
+- **الحالة** — فرع `fix/freight-fog` من `b757a2a`. عولجت حالات الشحنات والرؤية B/18 وB/17 في 0.4.3-dev. آخر إصدار منشور [0.4.2](https://github.com/osotrad/hartvale/releases/tag/v0.4.2).
 - **ما يجب الحفاظ عليه** — راجع [نتائج 0.4.2](docs/PLAYTEST.md#042-validation-notes) و[اختبارات المعارك](docs/PLAYTEST.md#battle-checks-042). اختُبرت القوائم باللغتين، وحُفظت دوريات الطريق بعد إعادة التشغيل على محاكي Android 13. ملفات الحفظ الكبيرة بصيغة `HV1:` تقرأها النسخة الحالية مع دعم JSON القديم. حافظ على ملفات اللاعبين وعلى توقيع التحديث المتوافق.
 - **ما بقي مفتوحًا** — المرحلة A تحتاج قياسات على هاتف فعلي واختبارات استخدام. في اختبار نسخة 0.4.2 على Chromium بلغ متوسط الأداء 22.43 إطارًا/ثانية مع 210 جنود خلال دقيقة. المرحلة B جزئية. ما زالت مراحل الحصار والتوازن والصقل C–E مفتوحة. لا يعني نجاح مسار آلي لكل مهمة أن جميع الصعوبات متوازنة. في المسار القصير للمهمة الثامنة لم يتغيّر توقيت الفوز بتغيير الصعوبة وحدها، فتبقى 19a مفتوحة.
-- **التالي** — اختبر الحالة B/18 في `tests/relief.cjs` و`game/logistics.js` بإغلاق بوابة فعلية تحجز عدة شحنات ثم إعادة فتحها بعد الحفظ وسقوط الحاكم الأول. المعيار تحويل كل حمولة مرة واحدة إلى صاحبها أو معترضها، مع احترام الحرس والهدنة. اختبر أيضًا التتبّع بعد فقدان الرؤية B/17 ثم انتقل إلى حصار C/02 و05. لا تخلط نجاح عربة القصة مع شحنات الاقتصاد.
-- **مكان التعديل** — `game/sim.js` و`game/land.js` لقواعد الهدنة والحركة، و`game/chronicle.js` لمسار العربة، و`game/app.js` و`game/hall.js` للأوامر. شغّل `node tests/fairness.cjs` و`node tests/convoy.cjs` و`node tests/relief.cjs`. تنتظر اختبارات الهواتف الفعلية واللعب البشري.
+- **التالي** — أعد إنتاج تجاوز الأسوار في مناطق الحصار الست عشرة C/05 وانقطاعها في مهمات القصة 10 و18 و24 ضمن C/02. قارن الوصول إلى المقر قبل الثغرة وبعدها، وأعد اختبار الفوز والحفظ القديم.
+- **مكان التعديل** — `game/logistics.js` للمسارات والحراسة والرؤية، و`game/sim.js` للاستهداف، و`game/records.js` للاستعادة. شغّل `node tests/relief.cjs` و`node tests/fairness.cjs` و`BUNDLE=1 node tests/deployment.cjs` بعد الحزم.
 
-**Resume here.** B/06 and B/13 have automated checks. Next address B/18 by trapping multiple freight carts behind a closed gate, saving, eliminating the lead lord and reopening the gate. Check escort, peace and exact cargo accounting. Review B/17 targeting after lost sight before siege C/02 and C/05.
+**Resume here.** Prioritize the seven-agent audit over unrelated roadmap work. Only advance the wider implementation plan when a fix directly contributes to it. Next reproduce C/02 and C/05 on new and legacy maps.
 
 ## Current priority • أولويات ما بعد الاختبار
+
+**توجيه المالك** — الأولوية لحل ملاحظات الوكلاء السبعة بأرقامها الأصلية. نؤجل التوسّع في خطة التنفيذ العامة، ونحتسب التقدّم فيها حين يحقّقه إصلاح إحدى الملاحظات مباشرة.
 
 [Playtest register and menu redesign](docs/PLAYTEST.md) · [Menu screens and acceptance tests](docs/PLAYTEST.md#menu-redesign)
 
@@ -219,6 +221,14 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 54. Fast-forwarded `main` to [8b7d6b1](https://github.com/osotrad/hartvale/commit/8b7d6b1298e5dc6047f7cb848799a5915398ca57) after both feature workflows passed. [Main verification](https://github.com/osotrad/hartvale/actions/runs/51569273016) uses the same code. Added the convoy regression to the agent checklist. Android 13 launched and restored the Arabic patrol on restart. The workflow exercises launch and restart separately from campaign testing. Local Chromium 156 passed `APK=1 node tests/languages.cjs` and both [offline upgrade checks](README.md#test-the-offline-web-update) with cache v8b. APK signatures v2 and v3 verified. Bundletool validated the AAB. All 34 files matched the source in both packages. Development signatures may differ between local and hosted builds. Fifteen Node 24 mission 8 runs found a short path with the same timing on all settings. See [playtest notes](docs/PLAYTEST.md) for the setup. No phone performance or human balance conclusions. Next address B/18. Keep the separate workflow upgrade on the tooling backlog.
 
 نجح التشغيل وإعادة التشغيل على المحاكي، وتحققنا من التحديث دون اتصال ومن تطابق ملفات أندرويد. في اختبار محدّد خسر حارس واحد ونجح اثنان أو ثلاثة في الصعوبات الخمس. لم نختبر هاتفًا فعليًا. الخطوة التالية هي حجز عدة شحنات اقتصادية خلف بوابة واحدة ومراجعة أصحاب الحمولات بعد استعادة الحفظ.
+
+55. B/18. Reproduced loss of the patrol assignment at a closed gate. Keep posted guards in place, resume when passable, block theft across walls and route freight on civilian terrain. Do not merge fresh cargo with a load stuck away from the producer. See the [gate test](tests/relief.cjs) and [register](docs/PLAYTEST.md). Node 24 passed relief, convoy and storage.
+
+ثبتنا الحراسة عند إغلاق البوابة، وتحقّقنا من تسليم كل حمولة أو نهبها مرة واحدة بعد استعادة الحفظ وسقوط الحاكم الأول.
+
+56. B/17. Fog now invalidates hidden focus, retaliation and path data on sight changes and reload. Direct attacks become advances to the last known position. The same sight rules cover carts, hidden raid cues and combat effects. No save format change. Refresh old cart routes on first tick. Node 24 fairness and Chromium bundled deployment checks passed. Offline cache v8c.
+
+تتوقف المطاردة عند آخر موقع معروف وتبقى الأوامر التالية. يشمل الاختبار اللاعب والخصم وحليفه واستعادة حفظ يحمل بيانات رؤية قديمة.
 
 ### Next field test • اختبار الميدان المقبل
 
