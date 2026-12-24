@@ -10,13 +10,16 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
-- **الحالة** — فرع `fix/freight-fog` من `b757a2a`. عولجت حالات الشحنات والرؤية B/18 وB/17 والحصار C/02 وC/05 في 0.4.3-dev. آخر إصدار منشور [0.4.2](https://github.com/osotrad/hartvale/releases/tag/v0.4.2).
-- **ما يجب الحفاظ عليه** — راجع [نتائج 0.4.2](docs/PLAYTEST.md#042-validation-notes) و[اختبارات المعارك](docs/PLAYTEST.md#battle-checks-042). اختُبرت القوائم باللغتين، وحُفظت دوريات الطريق بعد إعادة التشغيل على محاكي Android 13. ملفات الحفظ الكبيرة بصيغة `HV1:` تقرأها النسخة الحالية مع دعم JSON القديم. حافظ على ملفات اللاعبين وعلى توقيع التحديث المتوافق.
-- **ما بقي مفتوحًا** — المرحلة A تحتاج قياسات على هاتف فعلي واختبارات استخدام. في اختبار نسخة 0.4.2 على Chromium بلغ متوسط الأداء 22.43 إطارًا/ثانية مع 210 جنود خلال دقيقة. المرحلة B جزئية. ما زالت مراحل الحصار والتوازن والصقل C–E مفتوحة. لا يعني نجاح مسار آلي لكل مهمة أن جميع الصعوبات متوازنة. في المسار القصير للمهمة الثامنة لم يتغيّر توقيت الفوز بتغيير الصعوبة وحدها، فتبقى 19a مفتوحة.
-- **التالي** — ابدأ بـ C/16 و20b. اختبر جنديًا على الأرض مقابل رامٍ داخل حامية سور، قبل فتح ثغرة وبعدها. راجع `Realm.fight` و`damageFor` وأولوية أهداف الكبش والمنجنيق الثقيل. اختبر التدمير وإخلاء الحامية والحفظ والطرفين. أعد تشغيل سيناريوهات الحصار الستة عشر.
-- **مكان التعديل** — `game/logistics.js` للمسارات والحراسة والرؤية، و`game/sim.js` للاستهداف، و`game/records.js` للاستعادة. شغّل `node tests/relief.cjs` و`node tests/fairness.cjs` و`BUNDLE=1 node tests/deployment.cjs` بعد الحزم. راجع `prepareSiege` في `game/chronicle.js` و`siegeLayout` في `game/land.js` مع `node tests/siege.cjs` و`node tests/story.cjs 10 18 24` قبل تغيير قتال الحصار.
+**ابدأ من `main` وأكمل ملاحظات الوكلاء السبعة.** أجّل أي توسّع مستقل في الخطة الأساسية. آخر دفعة إصلاحات تخصّ 18 و17 و02 و05 و15. راجع [حالة البنود الـ24](docs/PLAYTEST.md#audit-status) قبل اختيار العمل. بعض البنود تشمل عدة مشكلات مستقلة.
 
-**Resume here.** Prioritize the seven-agent audit over unrelated roadmap work. Only advance the wider implementation plan when a fix directly contributes to it. Next tackle C/16 and 20b. Reproduce ground melee against garrisoned archers with intact and breached walls. Preserve old boolean terrain flags and the new siege layout value 2.
+- **النسخة** — دُمج `fix/freight-fog` من `b757a2a` حتى [آخر كود مختبَر c719f20](https://github.com/osotrad/hartvale/commit/c719f20db12f1817f59539c04bb6eb3b59ad6cb9). اكتمل دمج تغييرات هذه المهمة. ما يلي ذلك توثيق فقط. نسخة التطوير `0.4.3-dev` برقم Android 8. آخر إصدار منشور [0.4.2](https://github.com/osotrad/hartvale/releases/tag/v0.4.2). لم يُنشأ وسم جديد.
+- **التغيير** — يحافظ الحرس على مهمتهم عند انسداد الطريق، وتتوقف مطاردة الهدف المخفي عند آخر موضع معروف. تبدأ خرائط الحصار الجديدة بتحصينات مكتملة وتستفيد كل آلة من طاقم واحد في الثانية. البنود 55–59 أدناه توثّق السبب والاختبارات.
+- **التحقق** — [فحوص اللعبة على الفرع](https://github.com/osotrad/hartvale/actions/runs/51573976491) و[محاكي Android 13](https://github.com/osotrad/hartvale/actions/runs/51573976153) و[الفحص على main](https://github.com/osotrad/hartvale/actions/runs/51618932148) نجحت جميعها على الكود نفسه. نجح التشغيل وإعادة التشغيل بالعربية مع استعادة الدورية. نتائج المحاكاة والمتصفح منفصلة عن اختبار الهاتف الفعلي الذي ما زال مطلوبًا.
+- **التوافق** — حافظ على قراءة JSON و`HV1:` وعلى قيم `config.fortified` القديمة من النوع المنطقي. الرقم `2` يختار تضاريس الحصار الجديدة. تحويله إلى `true` يغيّر الخريطة عند التحميل. يحتفظ الحفظ القديم بالأسوار القديمة عمدًا. أعد اختبار التحديث من 0.3.0 و0.4.2 بعد تعديل الحفظ أو التوزيع. تغيّر اسم ذاكرة الويب إلى `hartvale-siege-v8e`. لا تحذف تثبيتًا عليه تقدّم مهم بسبب اختلاف مفاتيح التطوير.
+- **أول إجراء** — أنشئ فرع إصلاح من أحدث `main` وشغّل [مثال C/16 القابل للتكرار](docs/PLAYTEST.md#garrison-repro). حوّله إلى اختبار يفشل مع النسخة الحالية. ضربة السيف تخفض صحة الرامي من 70 إلى 62 والسور ما زال عند 245 من 245. المطلوب حماية الرامي من الاشتباك الأرضي قبل فتح الثغرة، ثم إخلاء الموقع واستئناف القتال بعد سقوطه. اختبر الطرفين والهجوم التلقائي والمباشر والحفظ وإعادة التحميل.
+- **بعدها** — أكمل أولوية أهداف آلات الحصار وشروط الاستيلاء في 16، ثم جدول قدرات الدفاع 20b. تحقّق من الفترة بين تدمير المبنى وإخلاء الحامية. أعد تشغيل `node tests/siege.cjs` و`node tests/crews.cjs` و`node tests/story.cjs 10 18 24`. لا تعتبر مراحل A–E مغلقة بنجاح هذه الاختبارات.
+
+**Resume here.** The owner prioritizes the seven-agent audit. Work from `main`. Follow the [C/16 reproduction](docs/PLAYTEST.md#garrison-repro), then 20b. Keep the siege, fog, freight and upgrade tests intact. Use [build instructions](README.md#build-and-test) and [the player guide](docs/GUIDE.md) for current controls.
 
 ## Current priority • أولويات ما بعد الاختبار
 
@@ -237,6 +240,10 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 58. C/15. On `bd9dc5a`, ten crews yielded 60 shots per minute for each of three weapons. In `game/guild.js` each support pulse now assists an engine once and never carries unused help forward. Preserve the existing one-crew rate. `node tests/crews.cjs` covered 48 combinations of speed, crew count and weapon, plus range, recovery and household isolation. All 16 victories in `node tests/siege.cjs` passed again. No new save fields. Cache v8e.
 
 حصرنا مكافأة إعادة التلقيم في مساعدة واحدة لكل آلة في الثانية، ونجحت اختبارات السرعات الأربع. تبقى حماية الحاميات وأولويات الاستهداف قيد المراجعة.
+
+59. Verified [the game revision](https://github.com/osotrad/hartvale/commit/c719f20db12f1817f59539c04bb6eb3b59ad6cb9) on the work branch and fast-forwarded `main`. See [test evidence and coverage](docs/PLAYTEST.md#audit-status). Confirmed the local APK v2/v3 signature, AAB validation and identical copies of all 34 files from `game/` in both packages. Reproduced the next open issue C/16 on this revision. The [reproduction](docs/PLAYTEST.md#garrison-repro) is self-contained. GitHub reported action runtime deprecations. Keep tooling updates separate from gameplay fixes. The main workflow passed. From a clean archive of tracked files, repeated the four C/16 observations and passed `tests/fairness.cjs`, `tests/relief.cjs`, `tests/crews.cjs`, `tests/siege.cjs` and `node tests/story.cjs 10 18 24` with Node 24.
+
+أضفنا خريطة لحالة جميع بنود تقرير الوكلاء ومثالًا لتكرار مشكلة الحامية. الخلل 16 ما زال مفتوحًا. لا يحتاج الوكيل القادم إلى مرفقات المحادثة أو ملفات محلية مؤقتة.
 
 ### Next field test • اختبار الميدان المقبل
 

@@ -9,6 +9,31 @@
 
 نبدأ بحماية التقدّم وإتاحة الأوامر وتحسين أداء المعارك. نخصّص مرحلة مستقلة لتصميم القوائم بالعربية والإنجليزية. نصحّح قواعد القتال والتحالفات قبل تعديل صعوبة الحملة. الأرقام تشير إلى تقرير الإصدار 0.4.0، وأعدنا اختبار مجموعة من المشكلات في الإصدار 0.4.1. تحتفظ الجداول بالأدلة الأصلية. راجع نتائج التحقق اللاحقة لكل حالة قبل اعتبارها مفتوحة أو مغلقة.
 
+<a id="audit-status"></a>
+## حالة الملاحظات عند تسليم 0.4.3-dev • Audit status
+
+**نقطة الاستئناف** — [16 ثم 20b](#garrison-repro). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
+
+| أرقام التقرير | ما ثبت | ما بقي |
+| --- | --- | --- |
+| 01، 23 | تحسّن الرسم. بلغ متوسط 0.4.2 على Chromium مع 210 جنود 22.43 إطارًا في الثانية خلال دقيقة. | قياس 30 إطارًا على الهاتف، استجابة التحكم، الرسم وحركة التشكيلات أثناء القتال. |
+| 07، 08، 09 | نجحت استعادة المذاهب والحفظ عند ضغط التخزين واختبارات اللمس والرجوع باللغتين في المتصفح. | تخزين Android شبه الممتلئ، انقطاع الكتابة، القوائم الكبيرة وأطراف الشاشة على جهاز فعلي. |
+| 10–12، 24 | تحسّنت التقارير العربية والأرقام ومؤقّت التدريب ووصف مكافأة الضرر. | صيغ الجمع والأسماء المتغيرة والتغذية الراجعة للبناء والصوت ونتائج الرشقة. راجع [M1–M7](#menu-redesign). |
+| 03، 04 | تزامنت غارات ثلاثة خصوم. حصل مالك واحد على دخل كل إقطاعية. | انسحاب الغارات عند إغلاق المعبر وسقوط القائد والنتائج المتزامنة وتجارب اللاعبين. |
+| 06، 13 | نجحت اختبارات الهدنة المتبادلة ومرافقة عربة المهمة 8 والوصول الفعلي للمخاضة على الصعوبات الخمس. | تقييم المرافقة بفرق أكبر والتوازن في 19a. |
+| 17، 18 | نجح منع التتبّع بعد فقدان الرؤية، وصمد الحرس عند إغلاق البوابة دون تكرار الشحنات. | الاستماع على جهاز فعلي واختبار ازدحام عدد أكبر من العربات. راجع [الأدلة](#fog-freight). |
+| 02، 05 | نجح فتح ثغرات في خرائط الحصار الـ16 والفوز فيها على الصعوبة العادية، وفازت مسارات القصة 10 و18 و24. | قابلية اللعب البشري على شاشات صغيرة وباقي الصعوبات. راجع [اختبار الأسوار](#siege-works). |
+| 15 | استقرت سرعة التلقيم مع تعدّد الطواقم في 48 حالة. | تقييم الطواقم المتحركة مع اللاعبين. راجع [عدد الطلقات](#crew-rate). |
+| 16، 20b | أعدنا إنتاج إصابة رامي الحامية بالسيف والسور سليم. | **مفتوح**. أصلح الحماية واختبر أولويات الآلات، وقدرات الدفاع والترقيات والدروع. |
+| 14، 19a، 19b، 22 | شُغّل مسار فوز لكل مهمة. تكرّر توقيت الفوز في المسار القصير للمهمة 8 على الصعوبات الخمس. | مقارنة 120 حالة للحملة، 22 موجة للبقاء، تكاليف الإنتاج والبيع وتوقيت التحدي الاقتصادي. |
+| 20a، 20c، 20d، 21 | متطلبات الاختبار مدوّنة أدناه. | دورة المقاطعات، المباني الـ45 وترقياتها، الشتاء، اختيارات القصة والمكافآت والنهايات. |
+
+### Verification for the handoff
+
+- [Game code c719f20](https://github.com/osotrad/hartvale/commit/c719f20db12f1817f59539c04bb6eb3b59ad6cb9) contains [freight and fog](https://github.com/osotrad/hartvale/commit/dd51aef27769c192f5229522c98321139ebd86a4), [fortresses](https://github.com/osotrad/hartvale/commit/bd9dc5a360414351d4d5b55b3bd7f7e4c2db6345) and [crew assistance](https://github.com/osotrad/hartvale/commit/c719f20db12f1817f59539c04bb6eb3b59ad6cb9). [GitHub tests](https://github.com/osotrad/hartvale/actions/runs/51573976491) used Node 22 and bundled Chromium checks. [Main run](https://github.com/osotrad/hartvale/actions/runs/51618932148) passed on the same game revision.
+- Local Node 24.22.3 ran the simulation regressions. Chromium 156 passed `APK=1 node tests/deployment.cjs` and `APK=1 node tests/languages.cjs` against extracted APK files. See [offline upgrade setup](../README.md#test-the-offline-web-update) for the two prior releases. The 0.4.2 check now covers four saved scenarios including old Siege Master terrain and the original mission 24 wall. Both upgrades passed.
+- The [Android 13 emulator](https://github.com/osotrad/hartvale/actions/runs/51573976153) passed launch and restart. It restored Arabic, the Iron Pass map and two patrol guards. This test covers recovery. Siege win counts come from Node. Physical device performance, near-full storage and human balance remain open.
+
 ### How to manage this register
 
 - **State** · The tables preserve the initial evidence. See validation notes below for current status. **Reproduced** means a focused test exposed at least the named behavior. **Code** means source inspection supports the concern. **Partial** means some behavior changed in 0.4.1. **Retest** means the scope or design needs confirmation. A row can contain several cases. Close each case separately.
@@ -193,6 +218,7 @@ The three-guard run finished 28.30 paces from the flag. All winning runs finishe
 
 **Verification for B/06 and B/13.** The [game workflow](https://github.com/osotrad/hartvale/actions/runs/51568772523) ran on the same [commit](https://github.com/osotrad/hartvale/commit/8b7d6b1298e5dc6047f7cb848799a5915398ca57) as the [Android 13 emulator](https://github.com/osotrad/hartvale/actions/runs/51568771891). Both passed. The emulator covered Arabic launch and restart with a saved patrol. Mission 8, truce interaction, language switching and upgrades were exercised separately in Chromium 156. Both `UPGRADE_042=1 node tests/upgrade.cjs` and `node tests/upgrade.cjs` passed. No physical phone results yet.
 
+<a id="fog-freight"></a>
 ### 0.4.3-dev • B/18 and B/17
 
 - **18.** On `b757a2a`, closing a real gate discarded post 25 at the next patrol refresh. Run `node tests/relief.cjs`. Two loads of six timber wait in an enclosure behind a gate at (1250, 1280). The patrol holds and resumes after reopening. Save during peace after the lead lord falls. With the guard, 12 arrive. Release the guard and end peace to deliver six and credit lord three with exactly six. Verify every crossing, both ledgers and the second lord's unchanged stock. Also check fresh loads at the mill, enemy gates and theft across a wall. A first guard position was screened by the mill. The test now places the guard on the clear approach. Node 24 passed. Check larger queues and player feedback on a phone.
@@ -200,17 +226,19 @@ The three-guard run finished 28.30 paces from the flag. All winning runs finishe
 
 تثبت الدورية عند انسداد الطريق. بقي مجموع الخشب ١٢ وحدة في حالتي الحراسة والنهب. اختبرنا انقطاع التتبّع عند اختفاء الخصم وعودة الاستهداف بعد رؤيته من جديد.
 
+<a id="siege-works"></a>
 ### 0.4.3-dev • C/02 and C/05
 
 On `dd51aef` all 16 Siege Master openings allowed a path around the two unfinished walls. The army had two swordsmen and a longbow. Mission 24 had just the southern segment. New siege starts use layout version 2. Keep legacy boolean layouts for existing saves. The opening stock grant remains scenario-specific. Finished defenses are part of the scenario and do not spend AI stone.
 
 - **02** — `node tests/siege.cjs` checks both ends of each gate and all reachable melee approaches in missions 10, 18 and 24 at deployment and after 22 seconds. Blackwater has two successive gates on the main road. A flank breach opens an alternative. The finale has a level-three hall. `node tests/story.cjs 10 18 24` won in about 270, 559 and 314 simulated seconds respectively using normal player commands.
-- **05** — For every Siege Master region, verify spawn clearance, no reachable melee tile before a breach, then routes after destroying the gate or a side segment in separate copies. Play a fresh Normal battle with lord 0, no fog and no artificial damage. An immediate assault repeated every 60 seconds won on 11 maps after spacing the engines. On map IDs 5, 6, 8, 10 and 13 train two catapults (replace one with a trebuchet on map 5) and three longbows, attack at 40 seconds and repeat every 80 seconds. All 16 won after breaking defenses. Node 24 passed `tests/siege.cjs`, `tests/frontiers.cjs` and `tests/campaign.cjs`. These are functional tests. Check the difficulty curve, mobile framing and legibility with players. Cases 15, 16 and 20b remain separate.
+- **05** — For every Siege Master region, verify spawn clearance, no reachable melee tile before a breach, then routes after destroying the gate or a side segment in separate copies. Play a fresh Normal battle with lord 0, no fog and no artificial damage. An immediate assault repeated every 60 seconds won on 11 maps after spacing the engines. On map IDs 5, 6, 8, 10 and 13 train two catapults (replace one with a trebuchet on map 5) and three longbows, attack at 40 seconds and repeat every 80 seconds. All 16 won after breaking defenses. Node 24 passed `tests/siege.cjs`, `tests/frontiers.cjs` and `tests/campaign.cjs`. These are functional tests. Check the difficulty curve, mobile framing and legibility with players. For 15 see the subsequent crew retest. Cases 16 and 20b remain open.
 
 في اختبار مستقل لكل خريطة لم يصل المشاة إلى المقر قبل فتح ثغرة. اختبرنا كسر البوابة وكسر جزء من السور الجانبي كلًّا على حدة. نجحت مسارات الفوز في الخرائط الست عشرة وفي مهمات القصة الثلاث.
 
 The first arrangement overlapped the siege sprites. Increasing both row spacings placed an archer on a blocked cell on map 3. Spread only the machines and their crew. This changed some battle outcomes. Map 5 needed the heavier engine in our test. Before changing spacing again, run the full 16-map assault script. The Chromium upgrade from 0.4.2 kept the old woods and wall counts in Siege Master and mission 24. A separate deployment check exercised new royal-keep save/load.
 
+<a id="crew-rate"></a>
 ### 0.4.3-dev • C/15 siege crew stacking
 
 On `bd9dc5a` every nearby crew shortened the same reload. Run `node tests/crews.cjs` for a 60-second stationary target at 0.5×, 1×, 2× and 3×. Node 24 batches 1,200 simulation steps according to speed. This measures simulation time, independent of rendering. The fixture gives the target extra HP to last the full minute. The rates below held at each speed.
@@ -224,3 +252,37 @@ On `bd9dc5a` every nearby crew shortened the same reload. Run `node tests/crews.
 Check the same-household requirement, range and zero floor. One nearby living crew gives at most 0.4 seconds of cooldown reduction per simulated second. Additional crews do not stack. All 16 Normal siege wins passed again. Test the feel of moving crews with human players separately.
 
 حافظنا على فائدة الطاقم الأول ومنعنا تراكم المكافأة عند حشد طواقم حول الآلة نفسها.
+
+<a id="garrison-repro"></a>
+### C/16 and 20b • إصابة الحامية قبل فتح ثغرة
+
+**Open on `c719f20`.** Run from the repository root with Node 22 or later. This uses a temporary in-memory battle. An archer takes up a post beside an intact wall. A ground swordsman then acquires the target automatically or receives a direct order. The example tests both owners. It does not modify player saves.
+
+```sh
+node - <<'JS'
+const R=require('./tests/realm.cjs')
+for(const red of [false,true])for(const direct of [false,true]){
+ const g=R.setupBattle({mode:0,map:0,difficulty:2,lord:0})
+ g.u=[]
+ const wall=g.add(16,1320,1280,red)
+ wall.a={x:1320,y:1180};wall.b={x:1320,y:1380}
+ const archer=g.unit(1,1290,1280,red)
+ g.issue(archer,{x:1290,y:1280,cmd:'move',post:wall.id})
+ g.fight(.05)
+ const soldier=g.unit(0,1265,1280,!red)
+ if(direct)g.issue(soldier,{x:archer.x,y:archer.y,cmd:'attack',focus:archer.id})
+ const before=archer.hp
+ g.fight(.05)
+ console.log({red,direct,posted:archer.garrison===wall.id,before,after:archer.hp,wallHP:wall.hp,wallMax:wall.max})
+}
+JS
+```
+
+All four cases returned `posted: true`, `before: 70`, `after: 62`, `wallHP: 245`, `wallMax: 245` in Node 24.22.3. The archer and attacker occupy walkable cells on the same side of the wall. The visible archer is drawn on the parapet. A clear path between those ground coordinates therefore does not establish that a sword can reach the archer.
+
+1. Turn the example into assertions in a tracked combat test. Require the post to be active and the archer to retain 70 HP while the wall stands. Test both orders and both unit iteration orders. Use an unposted archer as a control.
+2. Inspect `garrisonAt` and `orderAt` in `game/controls.js`, post assignment, focus, retaliation and damage in `Realm.fight` and `Realm.hit` in `game/sim.js`, `damageFor` in `game/guild.js` and the visual anchor in `person` in `game/render.js`. Halving damage alone still permits melee hits.
+3. Exercise ranged fire, manual withdrawal, a destroyed or inactive post, a queued order and a save between assignment and arrival. After a breach verify legal placement, cleared post references and resumed ground attacks. Protect ordinary non-garrison combat. Check ram and trebuchet targeting separately.
+4. For 20b compare walls, gates, towers, the citadel and guard post at each supported level. Record garrison slots, range, sight, objective credit and armour eligibility. Rerun `node tests/siege.cjs`, `node tests/crews.cjs`, `node tests/fairness.cjs` and `node tests/story.cjs 10 18 24`. Include the new regression in the workflow.
+
+شغّل المثال أولًا. المطلوب أن تبقى صحة الرامي 70 أمام ضربة السيف ما دامت الحامية سليمة. بعد سقوطها يجب إخلاء الموقع وعودة القتال الأرضي. تأكّد من بقاء الرمي عن بُعد ممكنًا ومن عدم تعطّل الأوامر المحفوظة. هذه حالة مُعاد إنتاجها تنتظر الإصلاح.
