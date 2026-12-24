@@ -2,6 +2,10 @@
 
 ## In development • قيد التطوير
 
+- Mines now boost only smithy batches that consumed timber. Each bakery sends its own bread cart. Building panels explain matched treasury levels and which effects apply in Classic. The healer and infirmary show their actual range and healing rate. Durability-only upgrades for these buildings and the warehouse are labelled. Prices and Economic Challenge goals are unchanged.
+
+تزيد المناجم إنتاج دفعات الحدادة التي استهلكت الخشب فقط. يرسل كل مخبز عربته الخاصة. توضّح لوحات المباني كيفية احتساب مكافأة بيت المال والآثار المتاحة في النمط الكلاسيكي. تظهر الآن مسافة العلاج ومعدّله، وتوضّح اللعبة أن ترقيات دار العلاج والمستشفى والمخزن التجاري تزيد المتانة فقط. بقيت الأسعار وأهداف التحدي الاقتصادي كما هي.
+
 - Only new melee infantry take armour from stores. Armour now reduces defensive arrow damage by 20%. Crossbows still pierce it. Building panels show upgraded range and damage. Campaign objectives specify watchtower levels.
 
 تقتصر الدروع الجديدة على مشاة الاشتباك. تخفّض الدروع ضرر سهام التحصينات بنسبة 20٪، ويظل النشّاب يخترقها. تعرض لوحة المبنى مداه وضرره بعد الترقية، وتحدّد أهداف الحملة مستويات أبراج المراقبة المطلوبة.

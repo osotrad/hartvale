@@ -16,6 +16,19 @@ function lineRow(...items){
  return '<div class="line">'+items.map(item=>String(item).startsWith('<')?item:'<span>'+item+'</span>').join('')+'</div>'
 }
 function para(txt){return '<p>'+txt+'</p>'}
+function buildingDetail(k){
+ if(!g.config){
+  if(k===32)return L('No tax theft in Classic.','لا تُسرق الضرائب في النمط الكلاسيكي.')
+  if(k===37||k===45)return L('No carts in Classic. Goods arrive directly.','لا عربات في النمط الكلاسيكي. تصل البضائع مباشرةً.')
+  if(k===46)return L('Fires arrows. No tax theft in Classic.','يطلق السهام. لا تُسرق الضرائب في النمط الكلاسيكي.')
+ }
+ return k>=17?L(trades[k-17][2],trades[k-17][3]):descriptions[k]
+}
+function upgradeDetail(k){
+ if([28,45,47].includes(k)||(!g.config&&(k===32||k===37)))
+  return L('This upgrade adds 120 building health only.','تضيف الترقية 120 نقطة لمتانة المبنى فقط.')
+ return 'Upgrades raise durability and increase output, capacity or firepower.'
+}
 function card(i,name,desc,action,c,bank='village'){
  if(i>=17&&bank==='village'){[i,bank]=spriteFor(i)}
  if(bank==='army'){if(i>=19){bank='citadel';i-=19}else i-=3}
@@ -229,7 +242,7 @@ function show(d){
  }else if(d==='build'){
   title='Construction'
   body=actions(...['Village','Food','Military',L('Industry','الصناعة'),L('Town','البلدة'),L('Guilds','النقابات'),L('Royal','ملكي')].map((t,i)=>btn(t,'tab:'+i,tab===i?'active':'')))+
-    grid([[1,2,3,7,11],[14,4,5,6],[8,9,10,15,16,29,30],[17,18,19,20,21,22,23,24],[25,26,27,28,31,32,45,46,47],[33,34,35,36,37,42,43,44],[38,39,40,41]][tab].map(i=>card(i,names[i],i>=17?L(trades[i-17][2],trades[i-17][3])+(labor[i]?' · '+labor[i]+' '+tr('workers'):''):descriptions[i]+(labor[i]?' · '+labor[i]+' worker'+(labor[i]===1?'':'s'):''),'pick:'+i,costs[i])))+
+    grid([[1,2,3,7,11],[14,4,5,6],[8,9,10,15,16,29,30],[17,18,19,20,21,22,23,24],[25,26,27,28,31,32,45,46,47],[33,34,35,36,37,42,43,44],[38,39,40,41]][tab].map(i=>card(i,names[i],i>=17?buildingDetail(i)+(labor[i]?' · '+labor[i]+' '+tr('workers'):''):descriptions[i]+(labor[i]?' · '+labor[i]+' worker'+(labor[i]===1?'':'s'):''),'pick:'+i,costs[i])))+
     para('Idle workers  '+g.idle+' / '+s[6]+' &nbsp; · &nbsp; Tap open land near your hall or a captured estate.')
  }else if(d==='army'){
   title='Muster troops'
@@ -301,7 +314,7 @@ function show(d){
   const orders=selected?actions(chip(L('View','عرض'),'maporder:view',!mapOrder),chip('March','maporder:move',mapOrder==='move'),chip('Attack move','maporder:advance',mapOrder==='advance')):''
   body='<canvas id="overview" class="'+(mapOrder?'aiming':'')+'" width="1008" height="576"></canvas>'+para(hint)+orders+actions(btn('Home','home'),g.foe&&(visible(g.foe)||g.foe.discovered)?btn(rivalLabel(),'rival'):'',btn('Estates','estates'),btn('Zoom in','in'),btn('Zoom out','out'))
  }else if(d==='building'){
-  let detail=b.k>=17?L(trades[b.k-17][2],trades[b.k-17][3]):descriptions[b.k]
+  let detail=buildingDetail(b.k)
   if(b.k===9)detail=L('Counts towards watchtower objectives.','تُحتسب مستوياته ضمن أهداف أبراج المراقبة.')
   if(b.k===41)detail=L('Extra army slots','مقاعد إضافية للجيش')+' · '+8*b.lv
   title=(b.red?rivalLabel(b.red)+' · ':'')+(isSeat(b)?ranks[b.lv-1]:names[b.k])
@@ -314,7 +327,7 @@ function show(d){
    if(b.k===15)body+=actions(btn(b.closed?L('Open gate','فتح البوابة'):L('Close gate','إغلاق البوابة'),'gate'))
    if(postSlots(b))body+=para(L('Order archers here for cover and range. Posts','أرسل الرماة إلى هنا لزيادة الحماية والمدى. المواقع')+' · '+g.u.filter(u=>u.hp>0&&u.post===b.id).length+' / '+postSlots(b))
    if(b.hp<b.max)body+=actions(btn('Repair','repair'),price(fixCost(b)))
-   if(b.lv<3&&b.k!==16)body+=actions(btn(isSeat(b)?'Raise '+ranks[b.lv]:'Upgrade','upgrade','primary'),price(upgradeCost(b)))+para('Upgrades raise durability and increase output, capacity or firepower.')
+   if(b.lv<3&&b.k!==16)body+=actions(btn(isSeat(b)?'Raise '+ranks[b.lv]:'Upgrade','upgrade','primary'),price(upgradeCost(b)))+para(upgradeDetail(b.k))
    body+=actions(b.k===8?btn('Train','army'):b.k===7?btn('Trade','trade'):b.k===0?btn('Council','council'):'',labor[b.k]&&!b.small?btn(b.off?'Resume work':'Suspend','suspend'):'',b.k!==0?btn('Dismantle','remove','danger'):'')
   }
  }else if(d==='remove'){
@@ -432,9 +445,7 @@ function action(a){
  if(act==='refund'){if(g.queue.length)g.earn(trainCost[g.queue.pop().kind]);show('army');return}
  if(act==='train'){if(g.train(i)){show('army');notice(troopNames[i]+' added to training')}else announce();return}
  if(act==='buy'||act==='sell'){
-  let amt=marketBuy[i],val=marketSell[i]
-  let c=Array(6).fill(0);c[i]=10
-  if(act==='buy'){if(g.spend([amt]))g.earn(c)}else if(g.spend(c))g.earn([val])
+  g.trade(i,act==='buy')
   show('trade');return
  }
  if(act==='ration'||act==='tax'){g[act]=i;show('council');return}

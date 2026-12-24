@@ -12,7 +12,11 @@ Follow the objective in the upper corner. Tap it to see the briefing, bonus goal
 
 ## The economy
 
-An unstaffed building produces nothing. Tap a building to suspend work and free workers. Bread needs a field, windmill and bakery. Build a market to exchange materials. Smithies generate steel from timber and gain extra output from mines. For trained infantry armour, pair a smithy with an armourer. Pig farms feed butchers. Hop gardens supply breweries and taverns. A sheep farm, weaver and bazaar earn gold. The stores screen shows the intermediates and lost taxes. A court or guard post reduces theft.
+An unstaffed building produces nothing. Tap a building to suspend work and free workers. Bread needs a field, windmill and bakery. Build a market to exchange materials. A staffed treasury adds 5 gold per harvest for each level matched by an active market level. For trained infantry armour, pair a smithy with an armourer. Pig farms feed butchers. Hop gardens supply breweries and taverns. A sheep farm, weaver and bazaar earn gold. The stores screen shows the intermediates and lost taxes. A court or guard post reduces theft. Classic has no tax theft or freight carts. Elsewhere each bakery sends its own bread, so protect every route.
+
+The hall supplies 2 timber per harvest. Fletchers use timber first, then stockpiles add timber. A forge with a matching mine consumes 1 timber for 3 steel per level. Each smithy level then spends 2 timber for 2 steel. Each active mine level adds 4 steel to one funded smithy batch and can support a forge in the same harvest.
+
+A staffed healer restores 6 health per second to friendly units less than 230 paces away. An infirmary covers 420 paces at the same rate. Upgrades to either building or a warehouse add 120 building health each. Healing and delivery speeds stay the same.
 
 Scenario deliveries of wood, stone, orchard food and bread travel along open ground. Stockpiles, granaries and warehouses shorten the trip. Enemies can intercept shipments and closed gates can stop them. The legacy modes use direct harvest accounting.
 
@@ -87,7 +91,11 @@ On Android, give a new battle time to save. The game updates its current snapsho
 
 ## الاقتصاد
 
-المبنى بلا عمّال لا ينتج شيئًا. علّق العمل في أحد المباني لتحرير العمّال. يحتاج الخبز إلى حقل قمح وطاحونة ومخبز. افتح سوقًا لشراء المواد وبيعها. تحوّل ورش الحدادة الخشب إلى فولاذ وتزيد المناجم إنتاجها. يشغّل الفولاذ ورشة الدروع. تتكامل حظيرة الخنازير مع الجزّار، وحقول الجنجل مع المخمرة والحانة، ومزرعة الأغنام مع النسّاج والبازار. تبيّن المخازن البضائع والضرائب المسروقة. خفّض السرقة ببناء دار للقضاء أو مقر للحرس.
+المبنى بلا عمّال لا ينتج شيئًا. علّق العمل في أحد المباني لتحرير العمّال. يحتاج الخبز إلى حقل قمح وطاحونة ومخبز. افتح سوقًا لشراء المواد وبيعها. يضيف بيت المال 5 قطع ذهبية في كل حصاد لكل مستوى يقابله مستوى سوق يعمل. يشغّل الفولاذ ورشة الدروع. تتكامل حظيرة الخنازير مع الجزّار، وحقول الجنجل مع المخمرة والحانة، ومزرعة الأغنام مع النسّاج والبازار. تبيّن المخازن البضائع والضرائب المسروقة. خفّض السرقة ببناء دار للقضاء أو مقر للحرس. في النمط الكلاسيكي تصل البضائع مباشرةً ولا تُسرق الضرائب. في الأنماط الأخرى يرسل كل مخبز خبزه بعربته، فاحمِ جميع الطرق.
+
+يوفّر المقر وحدتَي خشب في كل حصاد. يأخذ صانع الأقواس حاجته أولًا ثم يضيف المستودع الخشب. يستهلك كل مستوى من المسبك يقابله مستوى منجم وحدة خشب لإنتاج 3 وحدات فولاذ. بعدها يستهلك كل مستوى حدادة وحدتَي خشب لإنتاج وحدتَي فولاذ. يضيف كل مستوى منجم عامل 4 وحدات فولاذ لدفعة حدادة واحدة استهلكت الخشب، ويمكنه دعم المسبك في الحصاد نفسه.
+
+تعيد دار العلاج العاملة 6 نقاط صحة كل ثانية للوحدات الصديقة على مسافة أقل من 230 خطوة. يعالج المستشفى بالمعدّل نفسه على مسافة أقل من 420 خطوة. تزيد كل ترقية لدار العلاج أو المستشفى أو المخزن التجاري متانة المبنى 120 نقطة، وتبقى سرعة العلاج والتوصيل كما هي.
 
 ينقل العمّال الخشب والحجر وثمار البساتين والخبز إلى المخازن في المهمات الجديدة. تختصر المستودعات والصوامع والمخازن التجارية طريقهم. يستطيع الأعداء اعتراض الشحنات وقد تعوق البوابات المغلقة وصولها. تُضاف الموارد مباشرة في الأنماط التقليدية.
 

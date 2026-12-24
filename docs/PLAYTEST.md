@@ -12,7 +12,7 @@
 <a id="audit-status"></a>
 ## حالة الملاحظات عند تسليم 0.4.3-dev • Audit status
 
-**نقطة الاستئناف** — [14 بعد اختبار الدفاعات](#defense-retest). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
+**نقطة الاستئناف** — [20c بعد اختبار الإنتاج والتجارة](#economy-retest). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
 
 | أرقام التقرير | ما ثبت | ما بقي |
 | --- | --- | --- |
@@ -24,9 +24,11 @@
 | 17، 18 | نجح منع التتبّع بعد فقدان الرؤية، وصمد الحرس عند إغلاق البوابة دون تكرار الشحنات. | الاستماع على جهاز فعلي واختبار ازدحام عدد أكبر من العربات. راجع [الأدلة](#fog-freight). |
 | 02، 05 | نجح فتح ثغرات في خرائط الحصار الـ16 والفوز فيها على الصعوبة العادية، وفازت مسارات القصة 10 و18 و24. | قابلية اللعب البشري على شاشات صغيرة وباقي الصعوبات. راجع [اختبار الأسوار](#siege-works). |
 | 15 | استقرت سرعة التلقيم مع تعدّد الطواقم في 48 حالة. | تقييم الطواقم المتحركة مع اللاعبين. راجع [عدد الطلقات](#crew-rate). |
-| 16، 20b | دُمجت [حماية الرماة](#garrison-retest). نجحت [اختبارات الآلات السبع](#engine-retest) في المحاكاة على فرع الإصلاح. | نجح [اختبار الدفاعات والدروع](#defense-retest) على فرع الإصلاح. تبقى تجربة الهاتف والتوازن البشري. |
-| 14، 19a، 19b، 22 | شُغّل مسار فوز لكل مهمة. تكرّر توقيت الفوز في المسار القصير للمهمة 8 على الصعوبات الخمس. | مقارنة 120 حالة للحملة، 22 موجة للبقاء، تكاليف الإنتاج والبيع وتوقيت التحدي الاقتصادي. |
-| 20a، 20c، 20d، 21 | متطلبات الاختبار مدوّنة أدناه. | دورة المقاطعات، المباني الـ45 وترقياتها، الشتاء، اختيارات القصة والمكافآت والنهايات. |
+| 16، 20b | دُمجت [حماية الرماة](#garrison-retest) و[إصلاحات الآلات السبع](#engine-retest) و[الدفاعات والدروع](#defense-retest). | تجربة الهاتف والتوازن البشري. |
+| 14، 22 | نجحت [اختبارات الفولاذ والتجارة](#economy-retest) على فرع الإصلاح. فازت خمس خطط آلية على كل الخرائط. | مقارنة أداء لاعبين مبتدئين ومتمرّسين قبل تغيير الأسعار أو المهلة. |
+| 20c | اختُبرت شحنات المخابز، ومكافأة بيت المال، وعودة إنتاج الطعام بعد تعليق وظائف أخرى. قِيست آثار ترقيات العلاج والتخزين. | تبقى مراجعة خيارات البناء الـ45 وترقياتها، بدءًا بمباني التدريب. |
+| 19a، 19b | شُغّل مسار فوز لكل مهمة. تكرّر توقيت الفوز في المسار القصير للمهمة 8 على الصعوبات الخمس. | مقارنة 120 حالة للحملة و22 موجة للبقاء. |
+| 20a، 20d، 21 | متطلبات الاختبار مدوّنة أدناه. | دورة المقاطعات والشتاء واختيارات القصة والمكافآت والنهايات. |
 
 ### Verification for the handoff
 
@@ -328,4 +330,61 @@ Run `node tests/defenses.cjs` or `node tests/siege.cjs`. All 19 building levels 
 
 Both armies trained every kind with one suit available. Only kinds 0, 3, 4, 5, 6 and 12 consumed it. Previously issued armour remains effective. `tests/languages.cjs` checks the upgraded watchtower and citadel readouts in both languages. Human play and device performance still need verification.
 
-**Next 14.** Compare a smithy alone with the mine and forge combinations in `Realm.harvest` and `produceGoods`. Start with identical households, record the hall's two timber separately and exhaust the available inputs. Require paid inputs on both sides before tuning prices or production.
+**Original 14 test brief.** Compare a smithy alone with the mine and forge combinations in `Realm.harvest` and `produceGoods`. Start with identical households, record the hall's two timber separately and exhaust the available inputs. Require paid inputs on both sides before tuning prices or production.
+
+<a id="economy-retest"></a>
+## 14, 20c and 22 • Production and trade retest
+
+On `c3e2c5b`, start a smithy, iron mine and fletcher with zero timber. The hall grants two timber and the fletcher spends both. The smithy still receives four steel. On `fix/steel-inputs` the same harvest yields one bow and zero steel. A level-three smithy with a level-three mine and just the hall grant now produces six steel, all from one batch. Forge and smithy can share mine capacity but spend separate timber. The armourer still has access to the paid mine bonus on that harvest.
+
+Run `node tests/steel.cjs` for 768 combinations of side, economy rules, opening wood, levels, layouts and one or ten harvests. Additional cases cover coalition households, construction, staffing, suspension, stockpile income and armour timing.
+
+### Ten harvests at a staffed market
+
+Run `node tests/trade.cjs`. Each line builds the named chain and a level-one market, pays for upgrades, then measures recurring cash separately. No army, estate income, raids or route obstruction. Default tax and rations, full housing and six seconds of freight per harvest. Buy all inputs up front. At the end sell the equivalent of the hall's 20 timber, replace consumed food or sell surplus and clear all output in lots of ten. With only the market, 20 tax + 40 market income + 16 timber sales − 36 food purchases gives 40 gold.
+
+Capital is level-one gold / timber / stone / honour including the market. Each non-market building costs an additional 25 / 22 / 14 / 8 for level two and 50 / 44 / 28 / 16 for level three. Input gold is per production level for ten harvests. Staff includes the market. Eight residents consume 40 food except in the cottage rows, where 20 / 32 / 44 residents consume 100 / 160 / 220 food. Cash changes exclude capital.
+
+| Chain | Capital | Staff | Input gold | L1 gold | L2 gold | L3 gold |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Market alone | 15/30/0/0 | 1 | 0 | 40 | 40 | 40 |
+| Wheat to mill and bakery | 15/84/18/0 | 3 | 24 | 122 | 188 | 254 |
+| Smithy | 25/60/15/0 | 3 | 28 | 56 | 72 | 88 |
+| Smithy and mine | 25/95/27/0 | 5 | 28 | 144 | 248 | 352 |
+| Forge and mine | 15/105/27/0 | 5 | 14 | 92 | 144 | 196 |
+| Smithy, forge and mine | 25/135/42/0 | 7 | 42 | 196 | 352 | 508 |
+| Sheep, weaver and bazaar | 15/125/18/0 | 4 | 0 | 180 | 320 | 460 |
+| Pig farm and butcher | 15/76/6/0 | 3 | 0 | 126 | 196 | 266 |
+| Sawmill | 15/55/0/0 | 3 | 0 | 88 | 136 | 184 |
+| Quarry | 15/60/0/0 | 3 | 0 | 92 | 144 | 196 |
+| Two cottages | 15/66/0/0 | 1 | 0 | 16 | 2 | −22 |
+| Two cottages and court | 15/108/32/0 | 3 | 0 | 26 | 12 | −2 |
+
+Specialist trade remains viable. At level one the combined steel line beats wool by 16 gold but ties up three more workers and requires more capital. Larger populations need a food supply. A court saves some taxes without covering imported food. Keep prices unchanged until tested with disruption and human play.
+
+### 20c • Buildings
+
+Run `node tests/bakeries.cjs`. With five flour and two active bakeries, the old first cart carried 22. The new carts carry 18 and 4 from their respective buildings. The same example in winter delivers 9 and 2. All 128 cases passed, including partial production, suspensions, multiple sides and direct Classic credit. Two further checks freed workers for an orchard during starvation and kept the sawmill suspended after reload and recovery. All nine market and treasury level pairs yielded five gold per matched active level in the trade suite. Check both languages for these descriptions and Classic exceptions with `BUNDLE=1 node tests/languages.cjs` after packing.
+
+### 22 • Economic Challenge
+
+Run `TRACE=1 node tests/wealth.cjs` to see each outcome. On all 16 maps, Normal, the five paid openings reached 450 gold and 350 food within 720 seconds. Idle controls lost at the next simulation step. Actions count successful placements and trades. The final columns show remaining gold / timber / food on map 0.
+
+| Opening | Simulated seconds across maps | Actions | Map 0 stores |
+| --- | ---: | ---: | --- |
+| Idle | 720.05 | 0 | 278 / 1099 / 0 |
+| Two orchards and a market | 407.60–425.65 | 3 | 638 / 619 / 350 |
+| Three orchards and three markets | 172.45–185.05 | 6 | 508 / 225 / 350 |
+| Same with timber sales and food purchases | 128.65–134.05 | 30–32 | 452 / 9 / 354 |
+| Four markets, mill, bakery and bought wheat | 170.85–183.80 | 17–18 | 507 / 195 / 350 |
+| Three orchards, market, smithy, mine and steel sales | 172.45–185.05 | 21–23 | 646 / 166 / 350 |
+
+The three-action opening finished placing buildings at second 2. Six placements by second 7 also won with ample time remaining. This confirms long periods without required decisions. Measure human novice and experienced play, including time spent navigating menus, before changing the timer or targets.
+
+### 20c • Healing and warehouse upgrades
+
+Run `node tests/services.cjs`. Pay each upgrade, compare health and measure a simulated second in Classic and Peaceful Kingdom. For each of levels 1–3, the healer (28) restored six health at 229 paces and zero at 230. The infirmary (47) restored six at 419 and zero at 420. Suspension stopped both. In a fixed timber test from (1240, 1280) a staffed warehouse (45) at (1000, 1280) cut travel from 154 to 50 steps of 50 ms. Destination and delivery time remained constant across warehouse levels for timber, stone and food. Classic credited all three instantly. All 24 healing and 36 freight cases passed.
+
+Each upgrade adds 120 building health. The old general upgrade description implied an additional benefit. The panel now specifies durability alone for these buildings, plus the court and caravan post in Classic. Retain current prices and effects pending broader balance evidence.
+
+**Next 20c.** Continue the 45-option inventory with stables (33), archery range (34) and siege workshop (36). Time training at levels 1–3 against a barracks-only control, with active and suspended staff and a partially trained queue. Check actual unit eligibility, caps and the bilingual cards.
