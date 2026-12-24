@@ -2,6 +2,10 @@
 
 ## In development • قيد التطوير
 
+- Only new melee infantry take armour from stores. Armour now reduces defensive arrow damage by 20%. Crossbows still pierce it. Building panels show upgraded range and damage. Campaign objectives specify watchtower levels.
+
+تقتصر الدروع الجديدة على مشاة الاشتباك. تخفّض الدروع ضرر سهام التحصينات بنسبة 20٪، ويظل النشّاب يخترقها. تعرض لوحة المبنى مداه وضرره بعد الترقية، وتحدّد أهداف الحملة مستويات أبراج المراقبة المطلوبة.
+
 - All seven siege engines now need troops to claim or contest an estate. Rams and trebuchets join catapults in preferring visible buildings in range. Direct orders still take priority.
 
 تحتاج آلات الحصار السبع إلى جنود للاستيلاء على إقطاعية أو منع الخصم من احتلالها. تفضّل كباش الاقتحام والمناجيق الثقيلة، مثل المناجيق العادية، المباني الظاهرة في مداها. يظل لأمرك المباشر الأولوية.

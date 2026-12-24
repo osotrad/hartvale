@@ -12,7 +12,7 @@
 <a id="audit-status"></a>
 ## حالة الملاحظات عند تسليم 0.4.3-dev • Audit status
 
-**نقطة الاستئناف** — [20b بعد اختبار 16](#engine-retest). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
+**نقطة الاستئناف** — [14 بعد اختبار الدفاعات](#defense-retest). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
 
 | أرقام التقرير | ما ثبت | ما بقي |
 | --- | --- | --- |
@@ -24,7 +24,7 @@
 | 17، 18 | نجح منع التتبّع بعد فقدان الرؤية، وصمد الحرس عند إغلاق البوابة دون تكرار الشحنات. | الاستماع على جهاز فعلي واختبار ازدحام عدد أكبر من العربات. راجع [الأدلة](#fog-freight). |
 | 02، 05 | نجح فتح ثغرات في خرائط الحصار الـ16 والفوز فيها على الصعوبة العادية، وفازت مسارات القصة 10 و18 و24. | قابلية اللعب البشري على شاشات صغيرة وباقي الصعوبات. راجع [اختبار الأسوار](#siege-works). |
 | 15 | استقرت سرعة التلقيم مع تعدّد الطواقم في 48 حالة. | تقييم الطواقم المتحركة مع اللاعبين. راجع [عدد الطلقات](#crew-rate). |
-| 16، 20b | دُمجت [حماية الرماة](#garrison-retest). نجحت [اختبارات الآلات السبع](#engine-retest) في المحاكاة على فرع الإصلاح. | راجع فحص البطاقات باللغتين. التالي هو 20b لقدرات الدفاع والترقيات والدروع. |
+| 16، 20b | دُمجت [حماية الرماة](#garrison-retest). نجحت [اختبارات الآلات السبع](#engine-retest) في المحاكاة على فرع الإصلاح. | نجح [اختبار الدفاعات والدروع](#defense-retest) على فرع الإصلاح. تبقى تجربة الهاتف والتوازن البشري. |
 | 14، 19a، 19b، 22 | شُغّل مسار فوز لكل مهمة. تكرّر توقيت الفوز في المسار القصير للمهمة 8 على الصعوبات الخمس. | مقارنة 120 حالة للحملة، 22 موجة للبقاء، تكاليف الإنتاج والبيع وتوقيت التحدي الاقتصادي. |
 | 20a، 20c، 20d، 21 | متطلبات الاختبار مدوّنة أدناه. | دورة المقاطعات، المباني الـ45 وترقياتها، الشتاء، اختيارات القصة والمكافآت والنهايات. |
 
@@ -307,4 +307,25 @@ Run `node tests/engines.cjs` or the existing CI entry `node tests/siege.cjs`. Th
 - All 180 combinations of nine unit kinds, two sides, five orders and two visibility states passed. Automatic breach weapons prefer a visible building in reach. A direct shot at the original posted archer leaves 58 HP. Automatic trebuchet fire instead leaves the wall at 60/245 and the archer at 70/70. Both orders survived a JSON round trip.
 - All seven engines are excluded from estate progress, blocking and claimant selection for the player, rival and allied household. The rival selects soldiers for scouting. Rechecked workshop speed and insufficient balances for each charged resource on both sides. No price change. `tests/languages.cjs` compares the seven cards with the charged amounts in Arabic and English in bundled Chromium.
 - The first version preferred an out-of-reach structure over an immediate strike and lost Siege Master map 12. The final rule keeps the existing 30-pace approach only when no troop is within reach. All 16 original strategies won without fixture changes. All 24 story victories passed. Mission completion times changed for 5 (+1 s), 18 (+4 s), 20 (+16 s), 23 (−2 s) and 24 (+5 s). Human balance remains unmeasured.
-- **Next 20b.** Compare garrison eligibility, attachment, firing range and damage, vision, objective credit and destruction across every level. Exercise actual recruitment with armour in stock, including a ram, a scout and infantry. Compare a tower shot with and without armour and preserve the crossbow exception.
+- **20b baseline before the [defense retest](#defense-retest).** Compare garrison eligibility, attachment, firing range and damage, vision, objective credit and destruction across every level. Exercise actual recruitment with armour in stock, including a ram, a scout and infantry. Compare a tower shot with and without armour and preserve the crossbow exception.
+
+<a id="defense-retest"></a>
+### 20b • Defensive buildings and infantry armour
+
+At `3300281`, range below 70 qualified 15 types for armour. The first new assertion failed on the scout. Rams, ladders and mantlets also consumed armour. An unarmoured and an armoured swordsman each lost 14 HP to a level-one watchtower. On the corrected branch they lose 14 and 11.2 HP. Longbows deal 11 and 8.8, crossbows deal 26 to both.
+
+| Building | Posts | Friendly wall junction | Range L1 / L2 / L3 | Arrow damage L1 / L2 / L3 | Sight | Campaign credit |
+| --- | ---: | --- | --- | --- | ---: | --- |
+| Watchtower | 4 | Yes | 215 / 230 / 245 | 14 / 20 / 26 | 565 | Active levels |
+| Gatehouse | 4 | Yes | 150 / 165 / 180 | 14 / 20 / 26 | 415 | Gate for first wall |
+| Stone wall | 4 | Yes | None | None | 415 | Segment for first wall |
+| Round tower | 4 | No | 265 / 280 / 295 | 14 / 20 / 26 | 565 | None |
+| Wooden tower | 4 | No | 154 / 169 / 184 | 14 / 20 / 26 | 415 | None |
+| Citadel | 0 | No | 290 / 305 / 320 | 14 / 20 / 26 | 415 | None |
+| Guard post | 0 | No | 110 / 125 / 140 | 14 / 20 / 26 | 415 | None |
+
+Run `node tests/defenses.cjs` or `node tests/siege.cjs`. All 19 building levels passed locally on Node 24.24.0. Checks include the firing boundary, armour, foundation and finished sight, friendly attachment, all troop types, a fifth reservation, destruction and watchtower credit. A wall has one level and no automatic shot. A junction permits a friendly wall endpoint inside a building footprint. A post takes a longbow, archer or crossbowman. No new slot can be obtained by restoring an unsupported order.
+
+Both armies trained every kind with one suit available. Only kinds 0, 3, 4, 5, 6 and 12 consumed it. Previously issued armour remains effective. `tests/languages.cjs` checks the upgraded watchtower and citadel readouts in both languages. Human play and device performance still need verification.
+
+**Next 14.** Compare a smithy alone with the mine and forge combinations in `Realm.harvest` and `produceGoods`. Start with identical households, record the hall's two timber separately and exhaust the available inputs. Require paid inputs on both sides before tuning prices or production.

@@ -51,6 +51,9 @@ const siegeRoles=new Map([
  [20,'ranged'],[21,'ladder'],[22,'cover']
 ])
 const siegeKinds=[...siegeRoles.keys()]
+const armoredInfantry=new Set([0,3,4,5,6,12])
+// Keep armour already issued in older saves. Crossbow bolts pierce it.
+const armorFactor=(target,kind)=>target.armor&&kind!==8 ? .8 : 1
 function armory(){
  for(let [name,ar,desc,arDesc,wood,stone,jobs] of trades){
   names.push(name);descriptions.push(desc);costs.push([0,wood,stone]);labor.push(jobs);sizes.push(99);health.push(170+stone*5)
@@ -108,8 +111,7 @@ function damageFor(u,t){
  if(t.k!=null)amount=({2:92,6:48,17:154,18:25,19:185,20:54,21:41})[k]||amount
  if([4,5].includes(k)&&[9,10,11,13].includes(t.kind))amount*=2.5
  if([9,11,13].includes(k)&&u.speed>75)amount*=1.65
- if(t.armor&&k!==8)amount*=.8
- return amount
+ return amount*armorFactor(t,k)
 }
 const rivalDrafts=[[5,1,8,0,2],[7,3,0,1,2],[9,4,10,0,2],[0,8,6,1,17],[1,9,4,7,2],[3,3,4,0,2],[4,1,16,0,2],[5,8,11,1,2]]
 function rivalPlan(g,plan){

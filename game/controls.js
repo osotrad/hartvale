@@ -18,8 +18,8 @@ function dragOrder(v,x,y){
  return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,width:clamp(Math.round(dist(a,b)/32)+1,1,picked.size),angle:Math.atan2(b.y-a.y,b.x-a.x)-Math.PI/2}
 }
 function garrisonAt(fort){
- let archers=chosen().filter(u=>[1,7,8].includes(u.kind))
- let seats=4-g.u.filter(u=>u.post===fort.id).length
+ let archers=chosen().filter(u=>postArcher(u)&&u.post!==fort.id)
+ let seats=postSlots(fort)-g.u.filter(u=>u.hp>0&&u.post===fort.id).length
  if(!archers.length||seats<=0){notice(L('Needs archers and an empty post','يلزم رماة وموقع شاغر'));return}
  for(let u of archers.slice(0,seats)){
   let p=at(free(nav(g,false),position(u,fort)))
@@ -125,7 +125,7 @@ function hitObject(p,redOnly=false){
 }
 function orderAt(p,append=false){
  let fort=hitObject(p)
- if(fort&&!fort.red&&fort.active&&[9,15,16,29,30].includes(fort.k)&&chosen().some(u=>[1,7,8].includes(u.kind))){
+ if(fort&&!fort.red&&fort.active&&postSlots(fort)&&chosen().some(postArcher)){
   garrisonAt(fort);return
  }
  let target=hitObject(p,true)

@@ -165,7 +165,7 @@ function advanceFreight(g,dt){
  }
  g.carts=g.carts.filter(c=>!c.done)
 }
-const sightRange=o=>o.kind===9?660:o.k===0||o.k===12?640:o.k===9||o.k===29?565:415
+const sightRange=o=>o.kind===9?660:defenses[o.k]?.sight||415
 function reveal(g){
  if(!g.config?.fog)return
  const objects=[...g.b,...g.u],byId=new Map(objects.map(o=>[o.id,o]))
