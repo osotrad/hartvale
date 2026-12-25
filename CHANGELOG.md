@@ -2,6 +2,10 @@
 
 ## In development • قيد التطوير
 
+- In campaign assaults, defenders keep their orders when a raid comes due. Hard and Brutal opponents retain a reserve. Story and Easy forts in missions 10, 18 and 24 recruit smaller armies. Existing soldiers and paid queues are preserved.
+
+في مهمات الهجوم، يواصل المدافعون حماية المقر عند حلول موعد الغارة. يحتفظ الخصم بقوة احتياطية على «صعب» و«وحشي». انخفض سقف تجنيده في المهمات المحصّنة 10 و18 و24 على «قصصي» و«سهل». تبقى القوات الحالية وطلبات التدريب المدفوعة محفوظة.
+
 - In missions 3, 4, 14, 19 and 23, request an earlier first assault from Objectives after two minutes or shorten the rest between required assaults. In Survival a wealthy rival can pay for one barracks upgrade after wave 12.
 
 في المهمات 3 و4 و14 و19 و23، يمكنك تعجيل الغارة الأولى من الأهداف بعد دقيقتين، أو تقصير الانتظار بين الغارات المطلوبة. في نمط البقاء، يمكن للخصم المقتدر تمويل ترقية واحدة للثكنات بعد الموجة 12.

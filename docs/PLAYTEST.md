@@ -12,7 +12,7 @@
 <a id="audit-status"></a>
 ## حالة الملاحظات بعد إصدار الاختبار 0.4.3 • Audit status
 
-**نقطة الاستئناف** — [توقيت الغارات وتجنيد الخصوم](#e5-pacing) بعد [قياسات E5](#e5) بعد [المرحلة E4 واللمس](#e4) و [المرحلة E3 والصوت](#e3) بعد [أداء الميدان](#e2) و[الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
+**نقطة الاستئناف** — [دفاع الحصون والبقاء](#e5-siege) بعد [توقيت الغارات وتجنيد الخصوم](#e5-pacing) بعد [قياسات E5](#e5) بعد [المرحلة E4 واللمس](#e4) و [المرحلة E3 والصوت](#e3) بعد [أداء الميدان](#e2) و[الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
 
 | أرقام التقرير | ما ثبت | ما بقي |
 | --- | --- | --- |
@@ -655,3 +655,28 @@ Run `node tests/survival.cjs 2 0 0 --recruitment` for Normal, Lord 0, map 0. Rep
 All nine pairs cleared 22 waves each with no remaining raiders. The first 12 waves matched. Aldric and Elara fielded 25.8–27 attackers on average in the last five waves across these runs, up from 21–21.8. Veyron already had three levels and matched the control on each map. Aldric's lowest recorded launch balance in the final five waves was 221 gold. Measure longer sessions and different tiers before further tuning.
 
 **Verification.** Node 24.24.0 passed audio, simulation, campaign, frontiers, siege, crews, march, relief, fairness, convoy, storage, blackwater, story, bakeries, wealth and steel. Campaign includes `tests/raid-pacing.cjs` for deadlines, save compatibility, repeat requests, treaties, resource thresholds and a second expansion attempt after building loss. After packing run `BUNDLE=1 node tests/languages.cjs` for English and Arabic Objective taps, plus the bundled play, menus, deployment and offline checks. Physical Android verification remains open.
+
+<a id="e5-siege"></a>
+## E5 • Campaign assault defense and 32-wave Survival
+
+**19a.** Matched runs on [9292493](https://github.com/osotrad/hartvale/commit/92924931ccd35bef640635f127cbce80110f5156) found 9.1 available defenders near the rival hall on Story versus 3.9 on Brutal at first arrival. In `Realm.think`, a due raid could immediately override the defense order or dispatch the scouts selected earlier in the same turn. Slower opening raids also allowed large Story armies to accumulate.
+
+Limit the change to the primary opponent in M5, M10, M15, M18 and M24. Defer a raid during a visible local threat and exclude freshly assigned scouts. Keep three available soldiers on Hard and five on Brutal. In M10, M18 and M24 limit new recruitment on Story and Easy to eight and twelve slots, subject to existing capacity. No defender spawns, unit removal, queue refunds or save migration. A reserve alone left the M24 Story defeat and produced an Easy defeat in M10. A larger reserve of four and six introduced new defeats in M15 Hard and M5 Brutal. Avoid those settings.
+
+**Reproduce.** Run `node tests/assaults.cjs` with the same test driver against each revision. Compare [the paired records](assault-comparison.csv). Each tier uses the standard script plus an earlier sortie, except M10 which uses a heavier siege train. The first arrival is the first tick with a player soldier inside 620 paces after the first attack order. Count living units of the current rival nearby. Available guards exclude raiders, scouts and active escorts. This is an occupancy measure, independent of troop strength. Times are simulation seconds with a 1,200-second cutoff.
+
+| Difficulty | Mean available guards before / after | Median run seconds before / after |
+| --- | ---: | ---: |
+| Story | 9.1 / 5.3 | 409.4 / 279.4 |
+| Easy | 8.3 / 5.9 | 362.8 / 297.3 |
+| Normal | 6.3 / 6.4 | 319.5 / 320.0 |
+| Hard | 8.5 / 10.4 | 412.8 / 332.0 |
+| Brutal | 3.9 / 9.5 | 271.4 / 297.7 |
+
+The standard strategy won 24/25 instead of 21/25 and the alternative won 25/25 instead of 24/25. M10 Easy fell from 948.20 to 333.85 seconds and M24 Story now wins in 290.20 seconds. Hard still takes longer than Brutal on several runs. M5 Hard reaches the cutoff under standard orders and wins in 229.50 seconds with the rush. Do not infer human difficulty or a monotonic curve from these scripts.
+
+Run `node tests/pacing.cjs --early`. Standard results improved from 114 to 117 of 120. The M5 Hard rush and M7 Hard and Brutal steel openings won the remaining three. All 25 early request scenarios won. All 102 original rows outside the five missions matched the historical [campaign data](campaign-pacing.csv). The older file remains the pre-change control.
+
+**19b.** Run `node tests/survival.cjs 2 0 0 32 --recruitment`. The last positional argument is the target wave count and defaults to 22. The simulation budget now allows 180 seconds per wave plus 300 seconds, retaining the individual wave stall guard. For the [seven runs](survival-32.csv), use Hartvale with Aldric on tiers 0–4, Wolfwood with Elara on Normal and Blackwater with Veyron on Normal. The final time adds rounded launch and clearance times. Gold is sampled at launch. All 224 waves cleared with no remaining raiders. Aldric still held 14,844 gold at wave 32 on Story and Elara held 8,269 on Normal. Compare recruitment cadence and spending before further changes to Survival.
+
+**Verification.** Node 24.24.0 passed audio, simulation, campaign, frontiers, siege, crews, march, relief, fairness, convoy, storage, blackwater, story, bakeries, wealth and steel. Campaign includes `tests/defenders.cjs` for defense orders, hidden threats, treaties, scouts, supply escorts, reserve size and over-cap paid queues after reload. Use Actions for bundled browser and Android package checks. Physical Android and human play remain open.

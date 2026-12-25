@@ -57,6 +57,8 @@ function slots(units,p,form=0){
 // Only the campaign objectives that actually require repelling raids.
 const defenseRaids={3:1,4:2,14:2,19:3,23:5}
 const firstCallAt=120
+const fortifiedMissions=new Set([10,18,24])
+const assaultMissions=new Set([5,15,...fortifiedMissions])
 class Realm{
  constructor(mode=0){
   Object.assign(this,household())
@@ -96,6 +98,10 @@ class Realm{
   let limit=Math.min(110,6+10*this.count(8,red)+8*this.count(41,red))
   if(!red||!this.config?.mission)return limit
   let n=this.config.mission,allied=red!==true
+  // Long opening intervals used to let Story forts accumulate a larger
+  // defense than Brutal. Limit new recruitment, never remove existing units.
+  if(!allied&&fortifiedMissions.has(n)&&this.difficulty<2)
+   return Math.min(limit,this.difficulty===0?8:12)
   let reserve=allied?5:n<=5?8:n<=10?14:18
   return Math.min(limit,reserve+[0,4,12,24,48][this.difficulty])
  }
@@ -487,8 +493,11 @@ class Realm{
    }
   }
   if(this.truce>this.t)return
+  const assault=assaultMissions.has(this.config?.mission)
   if(threat){
    for(let u of reserve)if(dist(u,threat)>145)this.issue(u,{x:threat.x,y:threat.y,cmd:'advance'})
+   // Do not replace a defense order with an outbound raid on this turn.
+   if(assault)return
   }else if(!recovering&&this.t>=this.scout&&reserve.length>=4){
    let i=this.wagon&&!this.wagon.done?1:this.estates.findIndex(e=>e.owner!==-1)
    const scouts=reserve.filter(u=>!siegeRoles.has(u.kind)).slice(0,2)
@@ -505,8 +514,12 @@ class Realm{
    this.reinforceSiege(reserve)
   }
   if(!recovering&&this.t>=this.next&&!this.raiding(true)){
-   if(reserve.length>=2){
-    let n=Math.min(reserve.length,6+this.wave*4+(this.mode===1?4:0))
+   // Scouts may have left since the roster was collected. Hard and
+   // Brutal keep a small reserve from the soldiers already recruited.
+   if(assault)reserve=reserve.filter(u=>!u.scout)
+   const available=reserve.length-(assault?[0,0,0,3,5][this.difficulty]:0)
+   if(available>=2){
+    let n=Math.min(available,6+this.wave*4+(this.mode===1?4:0))
     let siege=reserve.filter(u=>u.kind===2).slice(0,Math.floor((1+this.wave)/2))
     let troops=siege.concat(reserve.filter(u=>u.kind!==2),reserve.filter(u=>u.kind===2&&!siege.includes(u))).slice(0,n)
     this.wave++;this.next=this.t+(this.config?[173,140,110,90,74][this.difficulty]:(this.mode===1?96:130))

@@ -91,6 +91,8 @@ In Skirmish hold all three flags for one minute or eliminate every rival hall. C
 
 At 12/12, choose **New war** and confirm to start with an empty map and no tribute. Cancel or go back to keep the completed map. You keep governor medals, story progress, New Game+ and saved battles. Loading a battle from a previous war lets you play it without changing your current provinces. If saving fails, free space and confirm again.
 
+In campaign missions 5, 10, 15, 18 and 24, an enemy force defending its hall waits to launch a raid. On Hard and Brutal, the lord keeps three or five available troops in reserve. Look for defenders even after an enemy column departs. In fortified missions 10, 18 and 24, the primary opponent can recruit up to eight troops on Story or twelve on Easy, subject to barracks capacity.
+
 **Siege Master** starts with a catapult, ram, trebuchet, crew and guards. Focus a gate or a side wall, then send troops through the breach. Train more engines and archers for long approaches. In mission 10, the main road passes through two gatehouses. Mission 24 ends at a royal keep. Earlier saves retain their original defenses.
 
 Start a fresh match only after saving a battle you want to revisit. Pause and select Saved games. Choose one of three profiles, ten manual slots or three automatic checkpoints. A separate current game resumes on launch. They are local to the device and edition. Clearing application data removes local progress.
@@ -197,6 +199,8 @@ On Android, give a new battle time to save. The game updates its current snapsho
 **حروب الممالك** · تعرض بطاقة كل مقاطعة ما ستكسبه بعد فتحها. تمنحك كل مقاطعة تملكها 20 وحدة من الذهب أو الخشب أو الحجر أو الطعام في بداية كل معركة لاحقة. راجع **مكافأة البداية** قبل اختيار الهدف وقبل بدء المعركة. تشير علامة الصح إلى المقاطعات التي تملكها. عند الهزيمة تخسر آخر مقاطعة فتحتها.
 
 بعد توحيد المقاطعات الاثنتي عشرة، اختر **حرب جديدة** وأكّد البدء للعودة إلى خريطة بلا مقاطعات خاضعة لك وبلا مكافآت بداية. يحفظ الإلغاء أو الرجوع الخريطة المكتملة. تبقى أوسمة الحاكم وتقدّم القصة واللعبة الجديدة الإضافية والمعارك المحفوظة. يمكنك لعب معركة من حرب سابقة دون تغيير مقاطعات الحرب الحالية. إذا تعذّر الحفظ، وفّر مساحة ثم أكّد البدء مجددًا.
+
+في مهمات الحملة 5 و10 و15 و18 و24، يؤجّل الخصم إطلاق الغارة حين يدافع عن مقرّه. يحتفظ بثلاثة جنود متاحين على «صعب» وخمسة على «وحشي»، فتوقّع مقاومة حتى بعد خروج الغارة. في المهمات المحصّنة 10 و18 و24، يبلغ سقف تجنيد الخصم الرئيسي ثمانية جنود على «قصصي» واثني عشر على «سهل» بحسب سعة الثكنات.
 
 في **سيد الحصار** تبدأ بمنجنيق وكبش اقتحام ومنجنيق ثقيل وطاقم وحرس. استهدف بوابة أو جزءًا من السور الجانبي، ثم أرسل جنودك عبر الثغرة. جهّز تعزيزات من الرماة وآلات الحصار للمسافات الطويلة. يمر الطريق الرئيسي في المهمة 10 ببوابتين. تواجه قلعة ملكية في المهمة 24. تحتفظ ملفات الحفظ القديمة بتحصيناتها الأصلية.
 
