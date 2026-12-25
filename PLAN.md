@@ -10,12 +10,12 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
-**E4 • Mobile feedback and Arabic counts** on `fix/e4-mobile-localization`. Await owner approval for merge. No new release.
+**E5 • Food recovery and balance measurements** on `test/e5-balance-baseline`. Await owner review before merge. No release.
 
-- **Baseline.** [PR #10](https://github.com/osotrad/hartvale/pull/10) merged at [e684f32](https://github.com/osotrad/hartvale/commit/e684f320e9d14042982650b44b9a5b4fbd7e5be9). The [0.4.3 preview](https://github.com/osotrad/hartvale/releases/tag/v0.4.3) has APK, AAB and standalone HTML from the [publication run](https://github.com/osotrad/hartvale/actions/runs/51793921131). Android code 9 uses a temporary test key. Preserve installs with saves.
-- **Changes.** See entries 80–81 and [E4 verification](docs/PLAYTEST.md#e4). Cache `hartvale-siege-v9a`. No migration, new Android version or balance tuning.
-- **Verification.** All 13 local Node suites passed on Node 24.24.0. Use the branch checks for bundled browser, offline and Android packaging results. Local Chromium could not run.
-- **Next.** Check squad cancellation and Arabic feedback on a physical device. For E5, measure balance before proposing changes to the owner. Keep Android storage pressure, moving battle FPS, interrupted audio and listening tests open.
+- **Baseline.** [PR #11](https://github.com/osotrad/hartvale/pull/11) merged at [f0f90a5](https://github.com/osotrad/hartvale/commit/f0f90a56227ace6d22969c42e4c9ace433ae56e9) after [E4 verification](https://github.com/osotrad/hartvale/actions/runs/51809153085). Last published preview is [0.4.3](https://github.com/osotrad/hartvale/releases/tag/v0.4.3), Android code 9. Preserve saves and the existing installation.
+- **Changes.** See entries 82–83 and [E5 evidence](docs/PLAYTEST.md#e5). Council can reserve one worker during starvation. Optional `orchardId` needs no migration. Web cache `hartvale-siege-v9b`. Market prices, difficulty, Survival and volley damage rules are unchanged.
+- **Verification.** Node 24.24.0 passed audio, simulation, campaign, frontiers, siege, crews, march, relief, fairness, convoy, storage, blackwater, story, bakeries, wealth, steel and trade. All 120 standard attempts and 66 waves matched the recorded data without intervention. See branch checks for bundled menus, offline and Android packaging.
+- **Next.** Test paid barracks upgrades for Aldric and Elara in an isolated Survival run and compare early assault requests on defense missions. Seek owner approval before shipping balance changes. Physical Android touch, storage, moving battle FPS and audio checks remain open.
 
 ## Current priority • أولويات ما بعد الاختبار
 
@@ -298,6 +298,10 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 80. Verified the 0.4.3 preview publication after PR #10. The merged build branch alone did not publish the three packages. See the publication run in the handoff above.
 
 81. E4 addresses audit items 10–12 and 24. Updated Arabic counts and direction, rival reports, construction feedback, squad gestures, accessible names and volley outcomes. Damage notifications exclude unseen targets and a volley cannot raise a dead target to one HP. Tests cover both languages and preserve 15 honour, 35 seconds, 110 paces and 70 damage. See [E4](docs/PLAYTEST.md#e4).
+
+82. Reproduced the four-resident food stall. Added an optional priority in Realm.staff and Council controls for assigning, releasing or buying food at normal cost. Tested supply routes, winter, reload, suspension and rival isolation. Existing settlements keep their original staffing unless the player opts in.
+
+83. Replayed 19a and 19b, repeated audit 14 market trades and compared lethal volleys in 120 paired trials. Recorded [recruitment](docs/survival-recruitment.csv) and [volley results](docs/volley-study.csv). Both gold-rich lords filled all slots at the final five launches. Lethal volleys changed three outcomes. Kept balance rules intact and clarified the current rule in English and Arabic.
 
 ### Next field test • اختبار الميدان المقبل
 

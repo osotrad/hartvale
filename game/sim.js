@@ -115,11 +115,39 @@ class Realm{
   this.earn(buy?lot:gold)
   return true
  }
+ // Emergency assignment is voluntary. Never switch a suspended site back on.
+ eligibleOrchard(b){
+  return b.red===false&&b.k===14&&b.hp>0&&!b.left&&!b.off
+ }
+ get idleOrchard(){
+  if(this.stock[3]||this.orchardId||this.count(14))return null
+  let best=null
+  for(const b of this.b)if(this.eligibleOrchard(b)&&(!best||b.lv>best.lv))best=b
+  return best
+ }
+ reserveOrchard(enable){
+  if(enable){
+   const orchard=this.idleOrchard
+   if(!orchard)return false
+   this.orchardId=orchard.id
+  }else{
+   if(!this.orchardId)return false
+   delete this.orchardId
+  }
+  this.staff()
+  return true
+ }
  staff(){
   for(let red of this.factions()){
    let h=this.side(red),n=h.stock[6]
    const priority=k=>k===14?0:k===2?1:k===7?2:3
-   const jobs=h.relief?this.b.filter(b=>b.red===red).sort((a,b)=>priority(a.k)-priority(b.k)):this.b
+   let jobs=h.relief?this.b.filter(b=>b.red===red).sort((a,b)=>priority(a.k)-priority(b.k)):this.b
+   if(!red&&this.orchardId){
+    const orchard=this.b.find(b=>b.id===this.orchardId&&this.eligibleOrchard(b))
+    // Keep the original save/build order for all other workplaces.
+    if(orchard)jobs=[orchard,...jobs.filter(b=>b!==orchard)]
+    else delete this.orchardId
+   }
    for(let b of jobs)if(b.red===red){
     const reserve=h.relief&&h.stock[1]<30&&[10,23,35].includes(b.k)
     const was=b.active
@@ -342,7 +370,7 @@ class Realm{
    s[3]=Math.max(0,s[3]-Math.max(1,hunger-2*tally(26)))
    let want=s[3]?83+morale+[13,0,-29][h.tax]+[-24,0,15][h.ration]+tally(11)*12+(h.feast>this.t?25:0):8
    h.loyalty=clamp(h.loyalty+clamp(want-h.loyalty,-8,5),0,100)
-   if(!red&&!s[3])this.msg='Food exhausted · Plant an orchard or buy food'
+   if(!red&&!s[3])this.msg='Food exhausted · Open the council'
    if(h.loyalty>=65&&s[3])s[6]++
    if(h.loyalty<45)s[6]--
    s[6]=clamp(s[6],4,this.beds(red))

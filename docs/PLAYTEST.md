@@ -12,7 +12,7 @@
 <a id="audit-status"></a>
 ## حالة الملاحظات بعد إصدار الاختبار 0.4.3 • Audit status
 
-**نقطة الاستئناف** — [المرحلة E4 واللمس](#e4) بعد [المرحلة E3 والصوت](#e3) بعد [أداء الميدان](#e2) و[الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
+**نقطة الاستئناف** — [المرحلة E5 والتوازن](#e5) بعد [المرحلة E4 واللمس](#e4) و [المرحلة E3 والصوت](#e3) بعد [أداء الميدان](#e2) و[الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
 
 | أرقام التقرير | ما ثبت | ما بقي |
 | --- | --- | --- |
@@ -596,3 +596,47 @@ The E3 [branch](https://github.com/osotrad/hartvale/actions/runs/51785473542) an
 **Verification.** Node 24.24.0 passed all 13 suites listed here with `node tests/<name>.cjs` — audio, simulation, campaign (including round-two), frontiers, siege, crews, march, relief, fairness, convoy, storage, blackwater and story. The direct round-two tests cover count boundaries, repeated direction isolation and volley rules. Run `BUNDLE=1 node tests/menus.cjs` after packing for the new Chromium touch and visibility cases in `tests/mobile-feedback.cjs`. Local Chromium was unavailable. See branch CI for packaged checks.
 
 **Open.** Repeat on a narrow Android phone with TalkBack. Check gesture timing, reading order, device storage failure, moving battle performance and audio interruptions. E5 balance decisions remain with the owner.
+
+<a id="e5"></a>
+## E5 • Food recovery and balance measurements
+
+**Baseline.** [E4 merge f0f90a5](https://github.com/osotrad/hartvale/commit/f0f90a56227ace6d22969c42e4c9ace433ae56e9). Node 24.24.0 reproduced [campaign pacing](campaign-pacing.csv) and [Survival waves](survival.csv) byte for byte before and after the staffing change with no player intervention. Scripted runs measure these strategies only.
+
+### Food recovery
+
+Start with four residents, a sawmill and quarry before an orchard, and zero food. All workers stay occupied and the orchard stays idle. In Council, the player may give one worker priority at the highest-level completed, unsuspended orchard when none are working. Other workplaces keep their relative order. A two-worker job may pause and leave one worker idle. No free stock, extra workers or automatic overrides. Normal staffing is available immediately. The optional saved orchard ID clears on cancellation, suspension, loss or dismantling. Existing saves start without a reservation.
+
+Run `node tests/food-recovery.cjs` for the original stall, Classic credit, normal and winter shipments, reload, voluntary cancellation, workplace removal and coalition isolation. A shipment still needs a clear route. A single orchard may be insufficient for a large force. In `BUNDLE=1 node tests/menus.cjs`, the 640×360 English and Arabic checks use the Council buttons, restore the match and test purchases with eight and nine gold. Validate on Android under storage pressure separately.
+
+### 14 and 22 • Market
+
+Run `node tests/trade.cjs`. All 50 immediate buy and sell pairs lost cash. With the existing level-one production fixture, repeating the same ten harvests ten times in one uninterrupted settlement produced the following recurring differences against a market alone.
+
+| Paid production | Extra gold per minute | Extra gold over ten minutes |
+| --- | ---: | ---: |
+| Bread | 82 | 820 |
+| Smithy | 16 | 160 |
+| Smithy with mine | 104 | 1,040 |
+| Forge with mine | 52 | 520 |
+| Smithy and forge with mine | 156 | 1,560 |
+
+The comparison excludes capital costs, army upkeep and raids. It includes ten-unit lots, paid inputs, sales and restoring food reserves. Keep prices pending a comparison with disrupted production and human play.
+
+### 19a and 24 • Campaign and volley
+
+Run `node tests/pacing.cjs` for 120 standard attempts, six alternate strategies and five M23 challenges. Standard play won 114. All six targeted retries won. In M3, M4, M14, M19 and M23, Story took 2.07–2.35 times as long as Brutal. For M3 the first muster came at 316.65 versus 110.05 seconds. M23 Story dropped from 983.15 to 638.45 with early requests. Next experiment should measure optional earlier assaults separately from attack strength.
+
+Run `node tests/volley-study.cjs` to reproduce the [paired trials](volley-study.csv). The control uses the same standard plan. The experimental instance removes the one-HP floor and credits the usual unit kill and three gold. Protected hits count eligible contacts including repeat targets. The test never changes the shared prototype or live game. All control outcomes and times matched the campaign data.
+
+| Standard plan | Wins | Volleys | Volley kills |
+| --- | ---: | ---: | ---: |
+| Current | 114/120 | 220 | 0 |
+| Lethal trial | 113/120 | 213 | 166 |
+
+Three outcomes changed. M10 Easy went from victory to a 1,200-second timeout. M18 Brutal went from timeout to victory in 585.25 seconds. M20 Brutal went from victory to defeat. These are single deterministic comparisons. Keep the non-lethal rule visible and defer any combat change to the owner.
+
+### 19b • Late Survival
+
+Run `node tests/survival.cjs 2 0 --recruitment` and repeat with lords 1 and 3. Standard output keeps the existing wave format. Standard error records the [recruitment observations](survival-recruitment.csv). Turns and accepted orders cover the interval since the previous launch. Army includes the raiders, queued troops occupy additional slots.
+
+All 66 waves cleared. At launches 18–22 Aldric and Elara each had two staffed barracks levels and 26 of 26 slots occupied including the queue. Four soldiers stayed behind and 20–22 marched. Veyron had three levels and 36 slots, sending 25–28. Extra cash cannot recruit beyond those limits. Next test an affordable barracks upgrade using normal building costs before considering a change to wave size or income.

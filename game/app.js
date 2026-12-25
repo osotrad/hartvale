@@ -285,6 +285,26 @@ function supplyPanel(){
   'ترسل الدورية الجنود المحدّدين أو جنديين متفرّغين على الأكثر. يحمي الحارس أي عربة صديقة ضمن 75 خطوة إذا خلا المسار بينهما من العوائق. يثبت مكانه عند انقطاع الطريق ويستأنف الدورية عند فتحه. لإنهائها اختر «توقف».'))+
   (incidents?'<h2>'+L('Recent ambushes','الكمائن الأخيرة')+'</h2>'+incidents:'')+actions(btn('Stores','store'),btn('Return to field','close'))
 }
+function foodPanel(){
+ if(g.stock[3]&&!g.orchardId)return ''
+ const empty=!g.stock[3],idle=g.idleOrchard
+ let text='',options=[]
+ if(empty)text=para(L('No food in stores','نفد الطعام من المخازن'))
+ if(g.orchardId){
+  text+=para(L('One worker has priority at the orchard.','خُصّص عامل للبستان بالأولوية.'))
+  options.push(btn(L('Restore normal staffing','إلغاء أولوية البستان'),'orchard:0'))
+ }else if(idle){
+  text+=para(L('The orchard has no worker. Giving it priority may pause another workplace.',
+   'البستان بلا عامل. قد تؤدي أولوية البستان إلى توقّف العمل في مبنى آخر.'))
+  options.push(btn(L('Reserve one orchard worker','تخصيص عامل للبستان'),'orchard:1','primary'))
+ }
+ if(empty){
+  if(g.count(7))options.push(btn(L('Buy 10 food','شراء 10 وحدات طعام')+' · '+marketBuy[3]+L(' gold',' ذهب'),'foodBuy'))
+  if(!idle)options.push(btn(L('Plant an orchard','زراعة بستان')+' · '+costs[14][1]+L(' timber',' خشب'),'pick:14'))
+  if(g.config&&g.count(14))options.push(btn(L('Supply lines','خطوط الإمداد'),'supplies'))
+ }
+ return text+actions(...options)
+}
 function show(d){
  let s=g.stock,body='',title='',b=selection,close=true
  $('panel').classList.toggle('construction',d==='build')
@@ -320,6 +340,8 @@ function show(d){
     recruitment(true)+
     actions(btn('Select all · '+g.soldiers.length,'group:99','primary'),btn('Recall all','recall'),g.foe&&visible(g.foe)?btn(L('Assault ','اقتحام ')+rivalLabel(),'assault','danger'):'')+
     actions(btn(g.volley>g.t?'Volley · '+clock(g.volley-g.t):'Arrow volley · 15 honour','volley'),btn('Controls','help'))+
+    para(L('Arrow volley deals up to 70 damage per enemy and cannot kill.',
+     'يُلحق وابل السهام بكل عدو ما يصل إلى 70 نقطة ضرر دون قتله.'))+
     para('Attack move engages targets along the way. Hold blocks pursuit. A direct attack focuses on a single target.')
  }else if(d==='trade'){
   title='Market'
@@ -327,7 +349,7 @@ function show(d){
    row(icon(7,123,'village'))+para('A staffed market lets you buy and sell supplies for gold.')+actions(btn('Place market','pick:7','primary'),price(costs[7]))
  }else if(d==='council'){
   title='Royal council'
-  body=row(icon(12,87),'<div><h2>'+g.loyalty+'% loyalty</h2>'+para(L('Idle','بلا عمل')+' · '+counted(g.idle,'resident')+' · '+s[7]+' honour')+'</div>')+
+  body=foodPanel()+row(icon(12,87),'<div><h2>'+g.loyalty+'% loyalty</h2>'+para(L('Idle','بلا عمل')+' · '+counted(g.idle,'resident')+' · '+s[7]+' honour')+'</div>')+
     ['Taxes','Rations'].map((t,j)=>lineRow('<h3>'+t+'</h3>',actions(...(j?['Half','Full','Extra']:['None','Fair','Heavy']).map((v,i)=>btn(v,(j?'ration:':'tax:')+i,i===g[j?'ration':'tax']?'active':''))))).join('')+
     para('Loyalty above 64 draws settlers. Below 45, people leave. Heavy taxes and scarce food lower loyalty.')+actions(btn(g.feast>g.t?'Feast · '+clock(g.feast-g.t):'Host feast','feast','primary'),price([15,0,0,35]),btn('Stores','store'))+para('A feast boosts loyalty for 60 seconds and earns 15 honour.')
  }else if(d==='supplies'){
@@ -393,6 +415,7 @@ function show(d){
   if(b.red)body+=actions(btn('Intelligence','raid'),btn('Attack with all','strike','danger'))
   else if(b.left)body+=para('Return to the field to finish construction.')
   else {
+   if(b.id===g.orchardId&&b.k===14)body+=para(L('Priority worker · Manage in Council','عامل بالأولوية · يمكنك إدارة الأولوية من المجلس'))
    if(b.k===15)body+=actions(btn(b.closed?L('Open gate','فتح البوابة'):L('Close gate','إغلاق البوابة'),'gate'))
    if(postSlots(b))body+=para(L('Order archers here for cover and range. Posts','أرسل الرماة إلى هنا لزيادة الحماية والمدى. المواقع')+' · '+g.u.filter(u=>u.hp>0&&u.post===b.id).length+' / '+postSlots(b))
    if(b.hp<b.max)body+=actions(btn('Repair','repair'),price(fixCost(b)))
@@ -533,6 +556,12 @@ function action(a){
  if(act==='buy'||act==='sell'){
   g.trade(i,act==='buy')
   show('trade');return
+ }
+ if(act==='orchard'||act==='foodBuy'){
+  if(dialog!=='council')return
+  if(act==='orchard')g.reserveOrchard(i===1)
+  else if(!g.stock[3])g.trade(3,true)
+  show('council');return
  }
  if(act==='ration'||act==='tax'){g[act]=i;show('council');return}
  if(act==='feast'){

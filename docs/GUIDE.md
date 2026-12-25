@@ -16,6 +16,8 @@ Open **Settings** from the title or pause menu. **Audio** mutes both channels an
 
 ## The economy
 
+**Out of food?** Open **Council**. If no orchard is working, choose **Reserve one orchard worker** to give the highest-level available orchard first choice of workers. This can interrupt another workplace. Choose **Restore normal staffing** after supplies recover. The priority stays in saved games until you cancel, suspend or lose that orchard. A staffed market can sell you 10 food for 9 gold. If an orchard is already working, check its supply route or plant another.
+
 An unstaffed building produces nothing. Tap a building to suspend work and free workers. Bread needs a field, windmill and bakery. Build a market to exchange materials. A staffed treasury adds 5 gold per harvest for each level matched by an active market level. For trained infantry armour, pair a smithy with an armourer. Pig farms feed butchers. Hop gardens supply breweries and taverns. A sheep farm, weaver and bazaar earn gold. The stores screen shows the intermediates and lost taxes. A court or guard post reduces theft. Classic has no tax theft or freight carts. Elsewhere each bakery sends its own bread, so protect every route.
 
 The hall supplies 2 timber per harvest. Fletchers use timber first, then stockpiles add timber. A forge with a matching mine consumes 1 timber for 3 steel per level. Each smithy level then spends 2 timber for 2 steel. Each active mine level adds 4 steel to one funded smithy batch and can support a forge in the same harvest.
@@ -59,7 +61,7 @@ Select one soldier, double tap for the type, or hold and drag a box. Tap ground 
 
 The armourer equips new swordsmen, militia, spearmen, pikemen, axemen and royal guards while supplies last. Armour reduces weapon and defensive arrow damage by 20%. Crossbows pierce it. Previously issued armour stays equipped.
 
-**Arrow volley** costs 15 honour and takes 35 seconds to reload. Check the notice for truce time, reload time or available honour. The result counts only visible enemies that lost health. A shot with no visible hits still costs honour.
+**Arrow volley** costs 15 honour and takes 35 seconds to reload. It deals up to 70 damage per enemy and cannot kill. Check the notice for truce time, reload time or available honour. The result counts only visible enemies that lost health. A shot with no visible hits still costs honour.
 
 Check a defense's panel for its current range and base arrow damage. Each upgrade adds 15 paces and 6 damage. Watchtowers, round towers, wooden towers, gates and walls each offer four archer posts. Citadels and guard posts fire independently without archer posts. Only staffed watchtowers count toward watchtower level objectives.
 
@@ -119,6 +121,8 @@ On Android, give a new battle time to save. The game updates its current snapsho
 
 ## الاقتصاد
 
+**نفد الطعام؟** افتح **المجلس**. إذا لم يكن أي بستان يعمل، فاختر **تخصيص عامل للبستان** لإعطاء الأولوية لأعلى البساتين المتاحة مستوى. قد يتوقّف العمل في مبنى آخر. اختر **إلغاء أولوية البستان** بعد تحسّن الإمدادات. تبقى الأولوية في الحفظ حتى تلغيها أو تعلّق العمل في البستان أو تفقده. يمكنك شراء 10 وحدات طعام مقابل 9 ذهب من سوق عامل. إذا كان البستان يعمل بالفعل، فتحقّق من طريق الإمداد أو ازرع بستانًا آخر.
+
 المبنى بلا عمّال لا ينتج شيئًا. علّق العمل في أحد المباني لتحرير العمّال. يحتاج الخبز إلى حقل قمح وطاحونة ومخبز. افتح سوقًا لشراء المواد وبيعها. يضيف بيت المال 5 قطع ذهبية في كل حصاد لكل مستوى يقابله مستوى سوق يعمل. يشغّل الفولاذ ورشة الدروع. تتكامل حظيرة الخنازير مع الجزّار، وحقول الجنجل مع المخمرة والحانة، ومزرعة الأغنام مع النسّاج والبازار. تبيّن المخازن البضائع والضرائب المسروقة. خفّض السرقة ببناء دار للقضاء أو مقر للحرس. في النمط الكلاسيكي تصل البضائع مباشرةً ولا تُسرق الضرائب. في الأنماط الأخرى يرسل كل مخبز خبزه بعربته، فاحمِ جميع الطرق.
 
 يوفّر المقر وحدتَي خشب في كل حصاد. يأخذ صانع الأقواس حاجته أولًا ثم يضيف المستودع الخشب. يستهلك كل مستوى من المسبك يقابله مستوى منجم وحدة خشب لإنتاج 3 وحدات فولاذ. بعدها يستهلك كل مستوى حدادة وحدتَي خشب لإنتاج وحدتَي فولاذ. يضيف كل مستوى منجم عامل 4 وحدات فولاذ لدفعة حدادة واحدة استهلكت الخشب، ويمكنه دعم المسبك في الحصاد نفسه.
@@ -162,7 +166,7 @@ On Android, give a new battle time to save. The game updates its current snapsho
 
 تجهّز ورشة الدروع المجنّدين الجدد من السيّافين والميليشيا والرمّاحين وحملة الحراب ومحاربي الفأس والحرس الملكي ما دام المخزون متاحًا. تخفّض الدروع ضرر الأسلحة وسهام التحصينات بنسبة 20٪، ويخترقها النشّاب. يحتفظ الجنود بدروعهم السابقة.
 
-يكلّف **وابل السهام** 15 نقطة شرف ويحتاج إلى 35 ثانية لإعادة التلقيم. تبيّن الرسالة الوقت المتبقّي للهدنة أو للتلقيم أو رصيد الشرف. تحسب النتيجة الأعداء المرئيين الذين تضرّروا فقط، وتُخصم التكلفة حتى عند غياب الإصابات المرئية.
+يكلّف **وابل السهام** 15 نقطة شرف ويحتاج إلى 35 ثانية لإعادة التلقيم. يُلحق بكل عدو ما يصل إلى 70 نقطة ضرر دون قتله. تبيّن الرسالة الوقت المتبقّي للهدنة أو للتلقيم أو رصيد الشرف. تحسب النتيجة الأعداء المرئيين الذين تضرّروا فقط، وتُخصم التكلفة حتى عند غياب الإصابات المرئية.
 
 تعرض لوحة التحصين المدى الحالي والضرر الأساسي للسهم. تضيف كل ترقية 15 خطوة إلى المدى و6 نقاط إلى الضرر. تتسع أبراج المراقبة والأبراج الدائرية والخشبية والبوابات والأسوار لأربعة رماة لكل منها. يطلق الحصن ومقر الحرس السهام من دون مواقع للرماة. تُحتسب مستويات أبراج المراقبة العاملة وحدها لأهداف الحملة الخاصة بها.
 

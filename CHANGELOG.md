@@ -2,6 +2,10 @@
 
 ## In development • قيد التطوير
 
+- At zero food, open Council to prioritize an unstaffed orchard or buy food at the regular market price. Restore normal staffing at any time. Battle orders now explain that arrow volleys cannot kill.
+
+عند نفاد الطعام، افتح المجلس لتخصيص عامل لبستان متوقّف لنقص العمّال أو لشراء الطعام بسعر السوق المعتاد. يمكنك إلغاء الأولوية في أي وقت. توضّح أوامر المعركة أن وابل السهام لا يقتل.
+
 - Rival reports identify the commander and count active barracks by building. Arabic worker counts, timers and resource labels are clearer. An invalid build location flashes briefly.
 - Slide off a squad button to cancel replacement. Volley notices explain what blocks the shot and report visible hits. A volley no longer revives defeated enemies.
 

@@ -2,20 +2,29 @@
 const R=require('./realm.cjs')
 const assert=require('node:assert/strict')
 const sites=[[14,564,1510],[3,963,1040],[7,717,1083],[8,1000,1210],[14,700,1530],[2,560,1060],[9,1090,1310],[1,861,1088],[4,884,1540],[5,766,1640],[6,1020,1510],[10,830,1420],[9,1088,1120],[11,625,983],[8,1200,900],[1,482,1400],[9,1080,1435],[7,398,1291],[9,938,1420],[8,604,1780]]
-function run(difficulty,lord){
+function run(difficulty,lord,trace){
  const g=R.setupBattle({mode:2,map:0,difficulty,lord})
  let site=0,prior=0,completed=0,started=0,row
  const sizes=[]
+ // Measure recruitment between launches, independently of the standing army.
+ let turns=0,orders=0
+ if(trace)console.error('lord,wave,turns,orders,attackers,army,queued,slots,barracks_levels,gold')
  for(let i=0;i<80000&&!g.end&&completed<22;i++){
   if(g.pending){
    const boon=[1,0,2][g.boons.length]
    g.boons.push(boon);g.pending=false
    if(boon===2)g.earn([180,0,0,0,0,0,0,50])
   }
+  const think=g.thinkAt,draft=g.draft
   g.tick(.05)
+  if(think!==g.thinkAt)turns++
+  orders+=g.draft-draft
   if(g.wave!==prior){
    prior=g.wave;started=g.t
    const group=g.raiders
+   if(trace)console.error([lord,prior,turns,orders,group.length,g.u.filter(u=>u.red===true).length,
+    g.enemy.queue.length,g.slotsFor(true),g.count(8,true),g.enemy.stock[0]].join(','))
+   turns=orders=0
    sizes.push(group.length)
    const roster=units=>units.map(u=>u.kind).sort((a,b)=>a-b).join('/')
    row=[difficulty,lord,prior,Math.round(g.t),g.busy,g.stock[6],g.stock[0],g.enemy.stock[0],g.soldiers.length,group.length,roster(g.soldiers),roster(group)]
@@ -48,4 +57,4 @@ function run(difficulty,lord){
  }
  return completed
 }
-if(require.main===module)assert.equal(run(+(process.argv[2]??2),+(process.argv[3]??0)),22)
+if(require.main===module)assert.equal(run(+(process.argv[2]??2),+(process.argv[3]??0),process.argv.includes('--recruitment')),22)
