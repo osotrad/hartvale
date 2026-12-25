@@ -14,9 +14,9 @@ const missions=[null,
  ['The Merchant’s Bargain','صفقة التاجر','Our convoy departs when a market opens. Clear the central road and keep an escort beside the wagon until it reaches the ford.','تنطلق قافلتنا حين يفتح السوق. أمّن الطريق الأوسط ورافق العربة بجنودك حتى المخاضة.',7,'escort','intact','food120'],
  ['A Crown of Thorns','تاج الشوك','Cedric is held at Amber Fields. Take the estate. Free him for an alliance or seize his treasury. Your decree will stand.','سيدريك أسير في حقول الكهرمان. استولِ عليها ثم أطلق سراحه لقاء تحالف أو صادر خزانته. لن يُنقض مرسومك.',8,'amber','loyalty85','army9'],
  ['Siege of Blackwater','حصار بلاكووتر','The river lord guards the royal accounts behind a double wall. Protect your siege crews and bring down the fortress.','يحرس سيد النهر حسابات الملك وراء سور مزدوج. احمِ طواقم الحصار وأسقط القلعة.',9,'siege','intact','army12'],
- ['The Long Winter','الشتاء الطويل','Snow covers half the crop. Store food for the passes and survive until the thaw.','غطّى الثلج نصف المحصول. خزّن الطعام لسكان الممرات واصمد حتى ذوبان الثلج.',10,'winter','population30','loyalty80'],
- ['The People’s Revolt','ثورة الشعب','The regent taxed the valley twice. Lower taxes, call a feast and rebuild trust before another levy arrives.','جبى الوصي الضريبة مرتين. خفّض الضرائب وأقم وليمة واستعد الثقة قبل وصول الجباة.',11,'peace','gold100','food150'],
- ['Poisoned Wells','آبار مسمومة','The old wells have turned bitter. Build two fresh wells and a healer’s hut, then restore the population.','فسدت مياه الآبار القديمة. شيّد بئرين ودار علاج ثم أعد السكان إلى القرية.',12,'water','loyalty90','wood120'],
+ ['The Long Winter','الشتاء الطويل','Frost halves orchard and bakery deliveries. Honey and meat keep their full yield. Hold 120 food at or after the thaw, three minutes in.','يخفّض الصقيع شحنات البساتين والمخابز إلى النصف. يبقى إنتاج العسل واللحوم كاملًا. ادّخر 120 طعامًا عند ذوبان الثلج بعد ثلاث دقائق أو بعدها.',10,'winter','population30','loyalty80'],
+ ['The People’s Revolt','ثورة الشعب','The regent taxed the valley twice. Lower taxes, feed your people and build cottages. A feast can help restore loyalty.','جبى الوصي الضريبة مرتين. خفّض الضرائب وأطعم السكان وابنِ الأكواخ. تساعدك الوليمة على استعادة الولاء.',11,'peace','gold100','food150'],
+ ['Poisoned Wells','آبار مسمومة','The poisoned wells are closed. Build two separate wells, staff a healer’s hut and bring the village back to 26 residents.','أُغلقت الآبار المسمومة. شيّد بئرين منفصلتين وشغّل دار علاج وأعد عدد السكان إلى 26 نسمة.',12,'water','loyalty90','wood120'],
  ['The Traitor Within','الخائن بيننا','A court clerk is selling patrol routes. Occupy two estates, then hold them through the second raid to trap his messenger.','يبيع كاتب البلاط مسارات الدوريات. سيطر على إقطاعيتين واحتفظ بهما حتى نهاية الغارة الثانية لإيقاف رسوله.',13,'spy','intact','army10'],
  ['The Burning North','الشمال المشتعل','Two northern banners march together. Break their garrison, then take their shared fortress.','تزحف رايتان شماليتان معًا. اهزم الحامية ثم أسقط حصنهما المشترك.',14,'burn','intact','army15'],
  ['Fields of Steel','حقول الفولاذ','Fight on the open plain. Draw the cavalry onto your pikes and protect the archers.','قاتل في السهل المفتوح. استدرج الفرسان نحو رماحك واحمِ الرماة.',5,'kills18','army12','intact'],
@@ -33,12 +33,13 @@ const objectiveLabels={
  population:['Residents','السكان'],wood:['Timber','الخشب'],army:['Serving soldiers','الجنود في الخدمة'],food:['Stored food','مخزون الطعام'],tower:['Watchtower levels','مستويات أبراج المراقبة'],gold:['Gold','الذهب'],loyalty:['Loyalty','الولاء'],kills:['Enemies defeated','الأعداء المهزومون'],bread:['Bake food','إنتاج الخبز'],raid:['Repel attacks','صدّ الهجمات'],
  intact:['Hall at full health','المقر بكامل صحته'],wall:['Gate, two walls and two raids','بوابة وسوران وصدّ غارتين'],ford:['Hold the ford and destroy the rival hall','امتلك المخاضة ودمّر مقر الخصم'],rival:['Reach 30 people and lead by 5','بلغ 30 نسمة وتفوّق بخمسة'],steel:['Hold Pinewatch with 30 steel','امتلك مرصد الصنوبر و30 فولاذًا'],escort:['Escort the wagon to the ford','رافق العربة إلى المخاضة'],amber:['Capture Amber Fields','استولِ على حقول الكهرمان'],siege:['Destroy the enemy hall','دمّر مقر العدو'],winter:['Survive 3 min with 120 food in reserve','اصمد 3 دقائق وادّخر 120 طعامًا'],peace:['Reach 95 loyalty and 24 residents','بلغ 95 ولاءً و24 ساكنًا'],water:['Two wells, healer and 26 residents','بئران ودار علاج و26 ساكنًا'],spy:['Hold 2 estates after 2 raids','امتلك إقطاعيتين بعد غارتين'],burn:['Kill 10 and destroy the hall','اهزم 10 جنود ودمّر المقر'],all:['Hold all three estates','امتلك الإقطاعيات الثلاث'],alliance:['Hold 2 estates and destroy the hall','امتلك إقطاعيتين ودمّر المقر'],capital:['Royal keep and 40 residents','قلعة ملكية و40 ساكنًا'],archives:['Visit all flags and staff a chapel','سيطر على كل علم مرة وشغّل كنيسة'],wealth:['Store 450 gold and 350 food in 12 min','ادّخر 450 ذهبًا و350 طعامًا خلال 12 دقيقة'],skirmish:['Hold 3 flags for 60s or raze the rival hall','احتفظ بالأعلام 60 ثانية أو دمّر المقر'],endless:['Survive the waves','اصمد أمام الموجات']
 }
+const activeWells=g=>g.b.filter(b=>!b.red&&b.k===27&&b.active).length
 function progress(g,id){
  const {stock:s,estates:e}=g,has=i=>e[i].owner===1,held=e.filter(x=>x.owner===1).length
  let key=id.replace(/\d+$/,''),need=Number(id.slice(key.length))||1
  const raids=g.conquered?Math.max(5,g.wave):g.wave-Number(g.raid),fallen=!g.foe||g.foe.hp<=0
  let v=({population:s[6],wood:s[1],food:s[3],gold:s[0],army:g.soldiers.length,loyalty:g.loyalty,tower:g.count(9),kills:g.kills,bread:g.baked||0,raid:raids,
- intact:g.keep.hp===g.keep.max,wall:g.count(15)&&g.count(16)>=2&&raids>=2,ford:has(1)&&fallen,rival:s[6]>=30&&s[6]>=g.enemy.stock[6]+5,steel:has(0)&&s[5]>=30,escort:g.wagon?.done,amber:has(2),siege:fallen,winter:g.t>=180&&s[3]>=120,peace:g.loyalty>=95&&s[6]>=24,water:g.b.filter(b=>!b.red&&b.k===27&&b.active).length>=2&&g.count(28)&&s[6]>=26,spy:held>=2&&raids>=2,burn:g.kills>=10&&fallen,all:held===3,alliance:held>=2&&fallen,capital:g.keep.lv===3&&s[6]>=40,archives:e.every(x=>x.visited)&&g.count(11)>0,wealth:s[0]>=450&&s[3]>=350,skirmish:fallen||g.domination>=60,endless:false})[key]
+ intact:g.keep.hp===g.keep.max,wall:g.count(15)&&g.count(16)>=2&&raids>=2,ford:has(1)&&fallen,rival:s[6]>=30&&s[6]>=g.enemy.stock[6]+5,steel:has(0)&&s[5]>=30,escort:g.wagon?.done,amber:has(2),siege:fallen,winter:g.t>=180&&s[3]>=120,peace:g.loyalty>=95&&s[6]>=24,water:activeWells(g)>=2&&g.count(28)&&s[6]>=26,spy:held>=2&&raids>=2,burn:g.kills>=10&&fallen,all:held===3,alliance:held>=2&&fallen,capital:g.keep.lv===3&&s[6]>=40,archives:e.every(x=>x.visited)&&g.count(11)>0,wealth:s[0]>=450&&s[3]>=350,skirmish:fallen||g.domination>=60,endless:false})[key]
  return {v:Number(v||0),need,key,done:v>=need}
 }
 const lords=[['Aldric','ألدريك'],['Elara','إيلارا'],['Garran','غاران'],['Veyron','فيرون'],['Isolde','إيزولد'],['Oswin','أوزوين'],['Cedric','سيدريك'],['Malrec','مالريك']]
@@ -110,9 +111,10 @@ function setupBattle(config){
   if(perks.includes(0))r.earn([30,40,0,50])
   if(perks.includes(1))r.unit(1,995,1280)
   if(perks.includes(2))r.earn([0,0,55,0,0,6])
+  if(perks.includes(3))r.earn([0,0,0,0,0,0,0,15])
   for(let j of [9,19])if(n>j&&choices[j]!==undefined){
    if(choices[j])r.earn([85,30,0,10])
-   else for(let k=0;k<2;k++)r.unit(k,1020+(j-9)*6,1240+55*k)
+   else for(let k=0;k<2;k++)r.unit(k,1020+(j-9)*6,1240+55*k).selfSupplied=true
   }
  }
  if(mode===6)r.earn(config.tribute)

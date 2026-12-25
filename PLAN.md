@@ -10,12 +10,12 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
-**Continue the seven-agent audit with 20d after checking 20a.** Preserve the [numbered findings](docs/PLAYTEST.md#audit-status). The owner approves merges and releases separately.
+**Continue the seven-agent audit from the [Phase D retest](docs/PLAYTEST.md#phase-d-retest).** Preserve original finding IDs. The owner approves merges and releases separately.
 
-- **Revision.** [PR #4](https://github.com/osotrad/hartvale/pull/4) merged at [fe72b32](https://github.com/osotrad/hartvale/commit/fe72b329afae4f5bb717512362f92748ebecf53d). [Main CI passed](https://github.com/osotrad/hartvale/actions/runs/51730184584). Check the [fix/kingdom-wars PR and its checks](https://github.com/osotrad/hartvale/pulls?q=is%3Apr+head%3Afix%2Fkingdom-wars) before branching. Development 0.4.3-dev, Android code 8. Last recorded release [0.4.2](https://github.com/osotrad/hartvale/releases/tag/v0.4.2).
-- **Change and evidence.** See entry 67 and the [Kingdom Wars retest](docs/PLAYTEST.md#kingdom-retest). Run `node tests/campaign.cjs` and the browser suite. Province grants, battle rules and difficulty are unchanged.
-- **Compatibility.** Cache `hartvale-siege-v8k`. Missing profile and battle `warId` values mean zero. Preserve claims, plain JSON, `HV1:`, old terrain and partial queues. Retain [offline upgrades](README.md#test-the-offline-web-update) and phone checks before release.
-- **Next.** For 20d compare mission 11 food sources to a control, measure idle and active responses in M12 and verify whether M13’s briefing describes the actual win condition. Keep human timing for 22 open.
+- **Revision.** [PR #5](https://github.com/osotrad/hartvale/pull/5) merged at [1f37d6b](https://github.com/osotrad/hartvale/commit/1f37d6ba2a823c440cd22bd216f91d3b23c66451). [Main CI passed](https://github.com/osotrad/hartvale/actions/runs/51731717458). Check [fix/phase-d-campaign and its checks](https://github.com/osotrad/hartvale/pulls?q=is%3Apr+head%3Afix%2Fphase-d-campaign) before continuing. Still 0.4.3-dev, code 8. Last preview 0.4.2.
+- **Evidence.** Entries 68–70 cover 20d, 21, 19a, 19b, 14 and 22. Use the [campaign](docs/campaign-pacing.csv) and [Survival](docs/survival.csv) traces for comparisons. Keep the six unsuccessful standard attempts visible.
+- **Compatibility.** Cache `hartvale-siege-v8l`. Keep existing banner and doctrine indices, legacy honours, war identifiers, old terrain, JSON and HV1 saves. Only new allied grants carry their own rations. An existing M23 save can request an earlier assault after the next repulse. Retain [offline upgrades](README.md#test-the-offline-web-update) and phone checks before release.
+- **Next.** In 19a compare M10 Easy against Normal and M24 against M20 with players, tracking breach and loss times. Check M23 pressure with and without requests and late Survival spending in 19b. In 22 measure novice and experienced openings. Keep the economy unchanged until these checks. See the [register](docs/PLAYTEST.md#audit-status) for remaining hardware and polish work.
 
 ## Current priority • أولويات ما بعد الاختبار
 
@@ -271,9 +271,15 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 
    All 12 local simulation commands in [AGENTS.md](AGENTS.md) passed on Node 24.24.0. All 24 story traces matched the previous revision. The first isolated test harness lacked the snapshot name tables. Supplying them from `tests/realm.cjs` allowed the actual save decoder to run. See [20a evidence](docs/PLAYTEST.md#kingdom-retest) and the branch checks for the browser, offline and Android build results. Direct Git fetch failed certificate validation. Used verified GitHub blobs and the GitHub connector. Local Chromium was unavailable. No physical device, emulator or cross-version web upgrade test this session.
 
+68. Phase D on `fix/phase-d-campaign` from the owner-approved PR #5 merge. Updated winter objectives, delivery cards and bilingual briefings in `game/chronicle.js`, `game/app.js` and `game/hall.js`. Verified 24 delivery cases, five idle/active comparisons and M13 completion boundaries. Removed the food penalty on new alliance grants. Tested all four decision paths, three endings, medal retention across legacy cycles and the three-slot doctrine limit. Added banners through 60 medals and optional Patronage at 20. See [20d and 21](docs/PLAYTEST.md#phase-d-retest).
+
+69. Compared 24 missions on five difficulties using `tests/pacing.cjs`. The standard pass rose from 112 to 114 victories. Six alternative plans by mission and tier completed coverage. M23 now offers an optional earlier muster without bypassing the regroup period or a treaty. In Survival, isolated engines regain orders and existing reserves at a scheduled muster. Repeated 22 waves each against Aldric, Elara and Veyron with identical traces. Tested 96 delayed Economic Challenge openings in addition to the regular five plans and idle control. No price, deadline or default raid schedule changes.
+
+70. All twelve local simulation commands in AGENTS.md plus the standalone trade and wealth checks passed on Node 24.24.0. All 24 default story runs won. M15 changed from 361 to 360 rounded-up seconds and M20 from 472 to 455 with the ration correction. The other story traces matched. Added bilingual browser checks for winter objectives, early muster, the honours hall and switching doctrines. Direct Git fetch failed certificate validation. Verified GitHub text blobs and used the connector. Local Chromium was unavailable. See branch CI for bundled browser, offline and Android package results. No physical phone, emulator, human balance session or previous-version upgrade run here.
+
 ### Next field test • اختبار الميدان المقبل
 
-- Complete the outstanding battle and menu cases in the [playtest register](docs/PLAYTEST.md). Prioritize the remaining building checks in 20c. Retain the gate, fog and breach regressions. Keep phone performance and save continuity as release gates.
+- Complete the outstanding battle and menu cases in the [playtest register](docs/PLAYTEST.md). Prioritize the Phase D comparisons in the handoff. Retain the gate, fog and breach regressions. Keep phone performance and save continuity as release gates.
 
 - March a mixed company through a gate and two bridges, turn it around, then block or destroy the gate during transit. Preserve queued orders, separate troops from carts at the opening and check recovery from a save. Record any stragglers and compare arrival times across speeds.
 - Add distinct turn, walk, charge, strike, reload and fall animations. Check facing and foot contact at normal speed on a phone. Recheck the frame budget with 200 soldiers before adding more effects.

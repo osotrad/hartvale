@@ -330,3 +330,10 @@ header button{min-width:44px;min-height:44px}
  #squad{width:calc(100vw - 235rem)}
  .commanding #map{right:8rem;width:205rem}
 }
+
+.banners{display:flex;flex-wrap:wrap;gap:8rem;justify-content:center}
+#panel .banners button{padding:5rem 10rem;min-width:max(66rem,53px);color:white;font-size:max(12px,16rem)}
+.banners button[aria-pressed=true]{outline:2px solid var(--gold)}
+.crown{background:#101f30;border-bottom:1rem solid #af975d66;padding:0 14rem}
+.crown summary{cursor:pointer;padding:12rem 0;min-height:44px;color:var(--gold)}
+.crown p{padding-bottom:14rem;text-align:start}

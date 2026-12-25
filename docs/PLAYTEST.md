@@ -12,7 +12,7 @@
 <a id="audit-status"></a>
 ## حالة الملاحظات عند تسليم 0.4.3-dev • Audit status
 
-**نقطة الاستئناف** — [20a بعد اختبار حروب الممالك](#kingdom-retest)، ثم 20d. هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
+**نقطة الاستئناف** — [نتائج المرحلة D واختبارات اللاعبين المتبقية](#phase-d-retest). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
 
 | أرقام التقرير | ما ثبت | ما بقي |
 | --- | --- | --- |
@@ -27,9 +27,9 @@
 | 16، 20b | دُمجت [حماية الرماة](#garrison-retest) و[إصلاحات الآلات السبع](#engine-retest) و[الدفاعات والدروع](#defense-retest). | تجربة الهاتف والتوازن البشري. |
 | 14، 22 | نجحت [اختبارات الفولاذ والتجارة](#economy-retest) على فرع الإصلاح. فازت خمس خطط آلية على كل الخرائط. | مقارنة أداء لاعبين مبتدئين ومتمرّسين قبل تغيير الأسعار أو المهلة. |
 | 20c | اختُبرت شحنات المخابز، ومكافأة بيت المال، وعودة إنتاج الطعام بعد تعليق وظائف أخرى. قِيست آثار ترقيات العلاج والتخزين. | شمل [فحص البناء والتدريب](#training-retest) الخيارات الـ45 وترقياتها. راجع نتيجة فحوص الفرع وتجربة القراءة على هاتف فعلي. |
-| 19a، 19b | شُغّل مسار فوز لكل مهمة. تكرّر توقيت الفوز في المسار القصير للمهمة 8 على الصعوبات الخمس. | مقارنة 120 حالة للحملة و22 موجة للبقاء. |
-| 20a | نجحت اختبارات [عوائد المقاطعات وإعادة البدء](#kingdom-retest) وعزل الحفظ القديم على فرع الإصلاح. | راجع فحوص الواجهة وجرّب اللمس والرجوع على هاتف فعلي. |
-| 20d، 21 | متطلبات الاختبار مدوّنة أدناه. | الشتاء واختيارات القصة والمكافآت والنهايات. |
+| 19a، 19b | شمل [القياس](#phase-d-retest) 120 حالة و66 موجة. فازت 114 حالة بالخطة الأساسية و6 بخطط بديلة. اختُبر تعجيل الغارة في المهمة 23. | أزمنة الحصار مع اللاعبين، وتيرة الغارات بعد التعجيل، وإنفاق الذهب في الموجات المتأخرة. |
+| 20a | دُمجت [عوائد المقاطعات وإعادة البدء](#kingdom-retest) وعزل الحفظ القديم في الطلب 5. | جرّب اللمس والرجوع على هاتف فعلي. |
+| 20d، 21 | اختُبرت [شحنات الشتاء وأهداف المهمات وقرارات القصة](#phase-d-retest) والنهايات الثلاث ومكافآت الأوسمة. | راجع فحوص الواجهة وجرّب الخيارات وتبديل المذاهب على الهاتف. |
 
 ### Verification for the handoff
 
@@ -437,4 +437,65 @@ Run `node tests/buildings.cjs`. Both Classic and Peaceful Kingdom completed all 
 - Load plain and compressed pre-restart battles. Win and lose each. The new map must remain unchanged. Pre-existing saves without a war identifier belong to war zero. Starting a new war increments only this profile’s identifier.
 - After packaging, run `BUNDLE=1 node tests/languages.cjs`. Check Arabic and English labels, starting totals and 44 px minimum province targets at 390 × 844, 640 × 360 and 915 × 440. Select the final province and compare the bonus at setup and deployment. Simulate victory, then cancel, use device Back, confirm and reload. The browser test calls the same Back handler as Android. It is not a hardware test.
 
-**Next 20d.** Compare mission 11 to a non-winter control for orchard, bakery, apiary and livestock outputs. Record the M12 idle and active outcomes and compare the M13 objective with its briefing.
+**Follow-up.** See [the winter chapter and reward checks](#phase-d-retest).
+
+<a id="phase-d-retest"></a>
+## Phase D • Campaign and Survival retest
+
+**Baseline 1f37d6b, branch `fix/phase-d-campaign`.** Audit 20d, 21, 19a, 19b and 22. Winter briefings did not identify the affected food sources. With all three original doctrines, M11 used six food on the first harvest after freeing Cedric versus five without his pair. The 120-cell first pass delivered 112 wins, six defeats and two timeouts. A basic Survival economy without replacement buildings fell in wave ten. Distinguish real pressure from stalled artillery. Keep human pacing separate from scripts.
+
+### 20d and 21 • Winter, choices and rewards
+
+Run `node tests/campaign.cjs`. The winter fixtures isolate a single staffed building on identical stock and eight residents. Deduct four food for consumption, then advance deliveries. At levels 1–3, M11 orchards delivered 3 per level against 6 in M12. A full bakery batch of four flour delivered 9 against 18. Honey delivered 4 and livestock 14 per level in both missions. The objective requires both 180 seconds and 120 stored food. The cards and quest panel explain these rules.
+
+Across all five tiers M12 started at 33 loyalty. Doing nothing for 180 seconds left loyalty and population at 8 each. The settlement plan in `tests/story.cjs` lowered taxes, kept standard rations, built food supply and cottages and won at 144.05 seconds with 100 loyalty and 24 residents. No countdown applies. M13 now treats contamination as backstory. A level-three well still counts as one. Two active wells, a staffed healer and 26 residents passed. Suspending the healer or dropping to 25 residents blocked completion.
+
+In M9/10/11/19/20/21/24, compare each of four decision paths to the same deployment without grants. Each earlier decision adds either 85 gold, 30 timber and 10 food or a swordsman and longbow with their own supplies. Neither decision applies to its own mission. The M11 first harvest now consumes five food with or without the pair. Plain and HV1 saves preserve the flag. Existing unmarked soldiers keep their original upkeep because old saves lack recruitment provenance.
+
+With 0 for aid and 1 for treasure, 00 permits the People’s King and United Kingdom, 01 and 10 permit the People’s King and Iron Crown, and 11 permits only Iron Crown. Test repeat choices, reload and New Game+. The hall lists only earned coronations. Retain best stars even on profiles without an honours table. Every five medals unlock another banner through 60. At 20, Patronage grants 15 initial honour and still consumes one of at most three slots. Swapping out Engineering costs 55 starting stone and six steel. Check locked at 19, available at 20 and the final banner at 60.
+
+### 19a • All 120 campaign combinations
+
+Run `node tests/pacing.cjs` or pass one tier from 0 (Story) through 4 (Brutal). [Campaign data](campaign-pacing.csv) includes 120 standard attempts, six targeted alternatives and five M23 comparisons. Use the same per-mission plan across tiers, the deployed lord (including Aldric in M10), the first three doctrines as slots unlock and both aid decisions. The standalone Blackwater regression still uses Elara. Advance 50 ms at a time, issue orders every 1.5 seconds, select harvest, attack and treasury boons in that order. Stop at 1,200 simulated seconds. A timeout leaves the battle unresolved.
+
+Times are simulation seconds. First launch, first raider inside 640 paces of the hall and first boon prompt are separate. Blank means unobserved. Scouts and supply events can happen earlier. Between-raids seconds count ticks without an active raid after the first launch, including productive time. Losses count player soldiers observed dying. Outcomes describe these scripts only.
+
+**After the ration fix** the standard pass won 114/120. Four runs fell and two timed out. The following alternatives were selected after exploration. The final replay used one alternate per unresolved cell and won all six. The 5% first-pass miss rate does not estimate human retries.
+
+| Mission | Tier | Standard | Alternate | Victory in seconds |
+| --- | --- | --- | --- | --- |
+| 5 | Hard | Timeout | Send all 14+ after 120 seconds | 229.50 |
+| 7 | Hard / Brutal | Fell on both | Prioritize steel, advance sooner | 79.85 / 80.60 |
+| 10 | Hard | Fell | Up to six catapults then three trebuchets | 227.30 |
+| 18 | Brutal | Timeout | Send all 14+ after 120 seconds | 552.05 |
+| 24 | Story | Fell | Send all 14+ after 120 seconds | 652.00 |
+
+Normal M2/7/8/9/17/22 ended at 36, 126.05, 36.60, 93.50, 104.20 and 115.05 seconds. None saw a raid reach the hall perimeter. Compare a delayed escort, slower capture and reduced doctrine openings with players. M10 Easy took 948.20 seconds versus 281.85 on Normal. M15 Hard took 468.40 versus 368.15 on Normal. M24 Normal ended at 318.95 versus M20 at 477.50, while the Story fallback for M24 took 652 versus 454.70 for M20. Keep the siege approaches under review before changing strength or rewards.
+
+M23 now offers **Call the next assault early** from objectives between raids. The original opening, standard route and five required repulses remain. A request advances only the next AI muster, with at least 35 seconds from the last repulse. A treaty cancels eligibility until another repulse. No direct spawn, payout or wave increment occurs. Older battles gain the option after a new repulse. Earlier recruitment deadlines can change enemy composition. Check the smaller forces with players before further balance changes.
+
+| Tier | Standard seconds | With requests | Between raids, standard / requested | Kills, standard / requested |
+| --- | ---: | ---: | ---: | ---: |
+| Story | 983.15 | 638.45 | 492.90 / 153.15 | 51 / 39 |
+| Easy | 795.70 | 564.25 | 370.75 / 153.05 | 77 / 58 |
+| Normal | 612.80 | 510.10 | 238.45 / 151.60 | 68 / 50 |
+| Hard | 515.70 | 467.75 | 169.30 / 145.60 | 51 / 41 |
+| Brutal | 475.70 | 475.70 | 142.80 / 142.80 | 40 / 40 |
+
+### 19b • Survival
+
+Run `node tests/survival.cjs 2 0`, then replace 0 with 1 and 3. Each Normal Hartvale run builds a food chain and towers, trades, recruits, upgrades and rebuilds destroyed sites with paid actions. [Wave data](survival.csv) records launch staffing, population, idle gold, forces by unit index separated by slashes, duration and attackers remaining at clearance. All 66 waves cleared with zero unresolved raiders. The scripts stop at 22. They do not establish indefinite survival.
+
+| Lord | Mean attackers, waves 1–5 / 18–22 | Mean clearance seconds | Mean late player / enemy gold |
+| --- | ---: | ---: | ---: |
+| Aldric | 13.6 / 21.2 | 63.2 / 60.6 | 800.8 / 1491.4 |
+| Elara | 14.0 / 21.8 | 60.8 / 69.4 | 1935.8 / 6866.4 |
+| Veyron | 13.6 / 26.4 | 50.4 / 63.4 | 2676.8 / 26.8 |
+
+All three averaged 26 of 26 residents busy late. Forces grew, yet clearance did not consistently slow. Review late spending, especially Elara’s idle treasury. The long runs did not reproduce a natural permanent stall. In isolated fixtures, a lone engine with no orders could keep a raid open. At the next eligible muster, idle engines now receive orders and up to four existing non-siege reserves join them. Repeat after 35 seconds at the earliest. The wave pays once on actual clearance. Test all seven engine types with fog on and off, reload, scout exclusion, truce and mixed raids via `tests/relieve-siege.cjs`.
+
+### 14 and 22 • Economy sensitivity
+
+Re-ran `node tests/trade.cjs` and `node tests/wealth.cjs`. All 36 trading cycles, nine treasury pairs and rejected trades passed. The idle control missed the 720-second deadline on all 16 maps. Five active plans won on each. Two orchards and a market took three orders and 407.60–425.65 seconds. The trading plan took 30–32 actions and 128.65–134.05 seconds.
+
+Delay the three-order opening by 30, 60, 120, 180, 240 or 300 seconds. All 96 additional attempts won. At 300 seconds the finish range was 701.65–719.70, leaving only 0.30 seconds on the slowest map. Results are non-monotonic, with a 120-second delay faster than a 60-second delay. Investigate population, food consumption and recovery before adjusting costs or the deadline. Record actual player actions, spare goods and finish times for novices and experienced players.

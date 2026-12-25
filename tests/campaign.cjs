@@ -1,3 +1,5 @@
+require('./winter.cjs')
+require('./relieve-siege.cjs')
 require('./kingdom.cjs')
 const {missions,setupBattle,progress,types,regions,nav,cell,at}=require('./realm.cjs')
 const assert=require('node:assert/strict')

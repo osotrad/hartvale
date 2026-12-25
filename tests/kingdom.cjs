@@ -6,13 +6,13 @@ const db=new Map()
 let writable=true
 const load=Function('readPref','storePref','localStorage','R',`
 const {Realm,regions,missions,games,setupBattle,selectRegion,names,troopNames,modes}=R
-const L=en=>en,chapterOf=()=>0,$=()=>({}),notice=()=>{}
+const L=en=>en,chapterOf=()=>0,$=()=>({}),notice=()=>{},render=()=>{}
 let g={},dialog='war'
 function show(d){dialog=d}
 ${['records','hall'].map(f=>fs.readFileSync('game/'+f+'.js','utf8')).join('\n')}
 startConfig=cfg=>{g=setupBattle(cfg)}
 return {get book(){return book},get match(){return g},get dialog(){return dialog},
- show,act:hallAction,saveBook,achievements,warTribute,kingdomUnited,packSave,unpackSave,
+ show,act:hallAction,saveBook,achievements,warTribute,kingdomUnited,endings,medalCount,packSave,unpackSave,
  restoreBattle(raw){g=decodeState(JSON.parse(unpackSave(raw)))},
  finish(end){g.end=end;result()}}
 `)
@@ -108,3 +108,66 @@ api=open()
 api.act('newwar');api.act('restartwar')
 assert.deepEqual(open().book.claims,land)
 console.log('12 tribute amounts, war completion, failed write, restart, honours, profiles, old slots and New Game+ passed')
+
+// 21. Exercise the same profile store, including pre-honours profiles.
+for(const a of [0,1])for(const b of [0,1]){
+ db.set(key,JSON.stringify({choices:{9:a,19:b},stars:{24:1}}))
+ api=open()
+ const allowed=a&&b?[1]:a||b?[0,1]:[0,2]
+ assert.deepEqual(api.endings(),allowed)
+ for(const i of [0,1,2,2])api.act('crown',i)
+ api.act('newcycle')
+ assert.deepEqual(open().book.crowns,allowed)
+ assert.equal(open().book.lastCrown,allowed.at(-1))
+ assert.deepEqual(open().book.choices,{})
+}
+const stars=Object.fromEntries(Array.from({length:10},(_,i)=>[i+1,3]))
+db.set(key,JSON.stringify({stars:{...stars,10:1},perks:[0,1]}))
+api=open()
+assert.equal(api.medalCount(),19)
+api.act('perk',3);api.act('banner',4)
+assert.deepEqual(api.book.perks,[0,1])
+assert(!api.book.banner)
+api.book.stars[10]=3
+api.act('perk',3);api.act('banner',4);api.act('perk',2)
+api.act('newcycle')
+api=open()
+assert.equal(api.medalCount(),20)
+assert.deepEqual(api.book.perks,[0,1,3])
+assert.equal(api.book.banner,4)
+api.act('perk',3);api.act('perk',2)
+assert.deepEqual(api.book.perks,[0,1,2])
+for(let i=1;i<=24;i++)api.book.stars[i]=3
+api.book.land=land
+assert.equal(api.medalCount(),60)
+api.act('banner',12)
+assert.equal(open().book.banner,12)
+
+const battle=(mission,choices={},perks=[0,1,2])=>R.setupBattle({mode:1,map:R.missions[mission][4],mission,difficulty:2,lord:0,choices,perks})
+for(const n of [9,10,11,19,20,21,24]){
+ const base=battle(n),stock=base.stock.slice()
+ const patron=battle(n,{},[0,1,3])
+ assert.equal(patron.stock[7],stock[7]+15)
+ assert.equal(patron.stock[2],stock[2]-55)
+ assert.equal(patron.stock[5],stock[5]-6)
+ base.harvest()
+ for(const a of [0,1])for(const b of [0,1]){
+  const g=battle(n,{9:a,19:b})
+  const grants=[a,b].slice(0,Number(n>9)+Number(n>19))
+  const cash=grants.filter(Boolean).length,pairs=grants.length-cash
+  assert.deepEqual(g.stock,stock.map((v,i)=>v+cash*([85,30,0,10][i]||0)))
+  assert.deepEqual(g.soldiers.filter(u=>u.selfSupplied).map(u=>u.kind),Array(pairs).fill([0,1]).flat())
+  assert.equal(g.soldiers.length,base.soldiers.length+2*pairs)
+  g.harvest()
+  assert.equal(g.stock[3],base.stock[3]+cash*10)
+ }
+}
+const allies=battle(24,{9:0,19:0})
+for(let i=0;i<80;i++)allies.unit(0,800,1200)
+const raw=JSON.stringify(allies),compressed=api.packSave(raw)
+assert(compressed.startsWith('HV1:'))
+for(const save of [raw,compressed]){
+ api.restoreBattle(save)
+ assert.equal(api.match.soldiers.filter(u=>u.selfSupplied).length,4)
+}
+console.log('Four decisions, rations, three endings, medal thresholds, legacy cycles and doctrine limits passed')

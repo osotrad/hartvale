@@ -18,17 +18,34 @@ function panorama(n,title){
  const offset=[1.2,25,48,71,97][chapterOf(n)]
  return '<div class="vista chapter" style="--band:'+offset+'%"><strong>'+title+'</strong></div>'
 }
+function choiceEffect(treasure){
+ return treasure?L('85 gold, 30 timber and 10 food','85 ذهبًا و30 خشبًا و10 طعام'):
+  L('One swordsman and one longbow with their own rations','سيّاف ورامي قوس طويل يحملان مؤنهما')
+}
+function winterProgress(state){
+ const line=(en,ar,value,target)=>lineRow(L(en,ar),Math.min(value,target)+' / '+target)
+ const s=state.stock
+ switch(state.config?.mission){
+  case 11:return line('Seconds elapsed','الثواني المنقضية حتى الذوبان',Math.floor(state.t),180)+line('Food','الطعام',s[3],120)
+  case 12:return line('Loyalty','الولاء',state.loyalty,95)+line('Residents','السكان',s[6],24)
+  case 13:return line('Separate wells','الآبار المنفصلة',activeWells(state),2)+line('Staffed healer','دار علاج عاملة',state.count(28),1)+line('Residents','السكان',s[6],26)
+  default:return ''
+ }
+}
 function dossier(n){
  let a=missions[n]
+ const grants=[9,19].filter(j=>n>j&&book.choices[j]!==undefined)
  return panorama(n,label(regions[a[4]]))+para(L(a[2],a[3]))+
  a.slice(5).map((id,i)=>{
   let k=id.replace(/\d+$/,''),q=id.slice(k.length)
   return lineRow(i?'☆':'◆',label(objectiveLabels[k])+' '+q)
- }).join('')+(n>9?para([9,19].filter(j=>n>j).map(j=>book.choices[j]?L('Seized treasure','خزانة مصادرة'):L('Allied reinforcements','تعزيزات الحلفاء')).join(' · ')):'')
+ }).join('')+grants.map(j=>lineRow(L('Mission ','المهمة ')+j,choiceEffect(book.choices[j]))).join('')
 }
 function decision(n){
  return para(n===9?L('Cedric offers his sword. Your choice binds future missions.','يعرض سيدريك سيفه. سيلزمك قرارك في المهمات القادمة.'):L('The council awaits your answer.','ينتظر المجلس قرارك.'))+
- actions(btn(n===9?L('Free Cedric','أطلق سراح سيدريك'):L('Send relief','أرسل الإغاثة'),'vow:'+n+'0','primary'),btn(n===9?L('Seize his gold','صادر ذهبه'):L('Annex the land','ضمّ الأرض'),'vow:'+n+'1','danger'))
+ para(L('In each later mission you receive','تحصل في كل مهمة لاحقة على'))+
+ lineRow(choiceEffect(false),btn(n===9?L('Free Cedric','أطلق سراح سيدريك'):L('Send relief','أرسل الإغاثة'),'vow:'+n+'0','primary'))+
+ lineRow(choiceEffect(true),btn(n===9?L('Seize his gold','صادر ذهبه'):L('Annex the land','ضمّ الأرض'),'vow:'+n+'1','danger'))
 }
 function tributeLabel(resource,amount){
  return '<span class="tribute">'+icon(resource,23)+'<bdi dir="ltr">+'+amount+'</bdi> '+tr(resources[resource])+'</span>'
@@ -60,9 +77,12 @@ function gamePanel(d){
   lineRow(L('Effects','المؤثرات'),actions(btn('−','effects:0'),effectVol+'%',btn('+','effects:1')))+actions(btn('Back','back'))]
  case 'honours':{
   const badges=achievements(),earned=badges.filter(a=>a[1]).length
-  return [L('Hall of honour','قاعة الشرف'),para(earned+' / 60')+actions(...banners.map((color,i)=>'<button class="action" data-a="banner:'+i+'" '+(earned<i*5?'disabled':'')+' style="background:'+color+'">'+((book.banner||0)===i?'✓':i*5+' ◆')+'</button>'))+
-  (book.crowns.length?'<h2>'+L('Coronations','التتويجات')+'</h2>'+para(book.crowns.map(i=>label(coronation[i])).join(' · ')):'')+
-  para(L('Unlock a banner every five medals.','تُفتح راية جديدة كل خمسة أوسمة.'))+actions(btn('Back','back'))+
+  return [L('Hall of honour','قاعة الشرف'),para(earned+' / 60')+'<div class="banners">'+banners.map((color,i)=>'<button class="action" data-a="banner:'+i+'" aria-pressed="'+((book.banner||0)===i)+'" '+(earned<i*5?'disabled':'')+' style="background:'+color+'">'+((book.banner||0)===i?'✓ ':'')+i*5+' ◆</button>').join('')+'</div>'+
+  (book.crowns.length?'<h2>'+L('Coronations','التتويجات')+'</h2>'+book.crowns.map(i=>{
+   const c=coronation[i]
+   return '<details class="crown"><summary>'+label(c)+'</summary>'+para(L(c[2],c[3]))+'</details>'
+  }).join(''):'')+
+  para(L('Unlock a banner every five medals. At 20, unlock the Patronage doctrine.','تُفتح راية جديدة كل خمسة أوسمة. عند 20 وسامًا يُفتح مذهب الرعاية.'))+actions(btn('Back','back'))+
   badges.map(([t,done])=>lineRow(t,done?'<b class="good">◆</b>':'◇')).join('')]
  }
  case 'story':{
@@ -79,9 +99,14 @@ function gamePanel(d){
    (book.times[select]?para(L('Best time','أفضل وقت')+' · '+clock(book.times[select])):'')+
    actions(btn('Back','back'),btn(label(levels[setup.difficulty]),'difficulty:1'),btn(L('Deploy','انطلق'),'deploy','primary'))+replacement()]
  case 'perks':{
-  let left=perkSlots()-book.perks.length
+  let left=perkSlots()-book.perks.length,earned=medalCount()
   return [L('Doctrines','المذاهب'),para(L('Win a new mission to earn a point. Equip up to three doctrines.','اربح مهمة جديدة لكسب نقطة. اختر ثلاثة مذاهب على الأكثر.'))+para(L('Available','المتاح')+' · '+Math.max(0,left))+
-   perks.map((p,i)=>lineRow('<div>'+label(p)+'<small>'+[L('30 gold, 40 timber, 50 food','٣٠ ذهبًا و٤٠ خشبًا و٥٠ طعامًا'),L('One extra longbow','رامٍ إضافي بقوس طويل'),L('55 stone, 6 steel','٥٥ حجرًا و٦ فولاذ')][i]+'</small></div>',chip(book.perks.includes(i)?'✓':'+','perk:'+i,book.perks.includes(i)))).join('')+actions(btn('Back','back'))]
+   perks.map((p,i)=>{
+    const active=book.perks.includes(i),locked=i===3&&earned<patronageCost
+    const effect=[L('30 gold, 40 timber, 50 food','٣٠ ذهبًا و٤٠ خشبًا و٥٠ طعامًا'),L('One extra longbow','رامٍ إضافي بقوس طويل'),L('55 stone, 6 steel','٥٥ حجرًا و٦ فولاذ'),L('15 honour for upgrades or a volley','15 شرفًا للترقيات أو لوابل من السهام')][i]
+    const control=locked&&!active?'<span>'+earned+' / '+patronageCost+' ◆</span>':chip(active?'✓':'+','perk:'+i,active)
+    return lineRow('<div>'+label(p)+'<small>'+effect+'</small></div>',control)
+   }).join('')+actions(btn('Back','back'))]
  }
  case 'cycle':return [L('New Game +','لعبة جديدة +'),para(L('Reset mission stars and decisions? Keep doctrines and endings. Difficulty rises.','هل تعيد النجوم والقرارات إلى البداية؟ تبقى المذاهب والنهايات وترتفع الصعوبة.'))+actions(btn('Back','back'),btn('Begin','newcycle','danger'))]
  case 'ending':return [L('Coronation','التتويج'),endings().map(i=>lineRow(label(coronation[i]),btn('Choose','crown:'+i))).join('')+actions(btn('Back','back'))]
@@ -120,7 +145,9 @@ function gamePanel(d){
  case 'write':return [L('Replace save?','استبدال الحفظ؟'),actions(btn('Back','back'),btn(L('Replace','استبدال'),'overwrite:'+slotId,'danger'))]
  case 'quests':if(g.config){
   let opt=n?missions[n].slice(6).map(id=>lineRow('☆',goalText(id))).join(''):''
-  return [titleOf(g),para(g.goal?goalText(g.goal):tr(modes[3][1]))+opt+(n?para(L(missions[n][2],missions[n][3])):'')+
+  return [titleOf(g),para(g.goal?goalText(g.goal):tr(modes[3][1]))+winterProgress(g)+opt+(n?para(L(missions[n][2],missions[n][3])):'')+
+  (n===23&&g.canChallenge()?para(L('You can shorten the rest. The enemy still needs 35 seconds after each raid to regroup.','يمكنك تقصير الاستراحة. يحتاج الخصم إلى 35 ثانية بعد كل غارة ليعيد تنظيم صفوفه.'))+
+  actions(btn(L('Call the next assault early','عجّل بالغارة التالية'),'challenge')):'')+
   (g.wagon?para(L('Keep troops inside the gold ring. Escort assigns selected troops or up to three idle soldiers. Stop releases them.',
   'أبقِ جنودًا داخل الدائرة الذهبية. تُسند المرافقة إلى الجنود المحدّدين أو ثلاثة متفرغين على الأكثر. ينهي أمر التوقف المرافقة.'))+
   actions(btn(L('Find wagon','موقع العربة'),'wagon'),btn(L('Escort wagon','مرافقة العربة'),'convoy','primary')):'')+
@@ -154,7 +181,7 @@ function hallAction(a,i){
    if(gain)gain.gain.value=vol/100
    storePref('hart.'+a,vol);show('volume');break
   }
-  case 'banner':if(achievements().filter(a=>a[1]).length>=5*i){book.banner=i;saveBook();render();show('honours')}break
+  case 'banner':if(banners[i]&&medalCount()>=5*i){book.banner=i;saveBook();render();show('honours')}break
   case 'chapter':chapter=i;show('story');break
   case 'mission':if(!isLocked(i)){selectedMission=i;chapter=chapterOf(i);show('brief')}break
   case 'deploy':{
@@ -169,14 +196,24 @@ function hallAction(a,i){
   }
   case 'perk':{
    if(book.perks.includes(i))book.perks=book.perks.filter(k=>k!==i)
-   else if(book.perks.length<perkSlots())book.perks.push(i)
+   else if(perks[i]&&(i!==3||medalCount()>=patronageCost)){
+    if(book.perks.length>=perkSlots()){
+     notice(L('Remove a doctrine to free a slot.','أزل مذهبًا لإخلاء خانة.'))
+     break
+    }
+    book.perks.push(i)
+   }
    saveBook();show('perks');break
   }
   case 'crown':if(book.stars[24]&&endings().includes(i)){
    if(!book.crowns.includes(i))book.crowns.push(i)
    book.lastCrown=i;saveBook();show('epilogue')
   }break
-  case 'newcycle':book.stars={};book.choices={};book.times={};book.cycle++;chapter=0;saveBook();show('story');break
+  case 'newcycle':
+   // Legacy profiles may store their only medal evidence in the current run.
+   book.honours??={}
+   for(const [n,stars] of Object.entries(book.stars))book.honours[n]=Math.max(book.honours[n]||0,stars)
+   book.stars={};book.choices={};book.times={};book.cycle++;chapter=0;saveBook();show('story');break
   case 'setup':setup.mode=i;show('setup');break
   case 'fog':setup.fog=!setup.fog;show('setup');break
   case 'rivals':setup.rivals=setup.rivals%3+1;show('setup');break
