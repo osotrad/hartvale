@@ -142,10 +142,34 @@ function save(){
  saveIndicator()
  return !unsaved()
 }
+// The first twelve regions form the war map. Earlier saves belong to war zero.
+const provinceCount=12
+const provinceResource=i=>i%4
+const provinceYield=20
+function warTribute(){
+ const total=[0,0,0,0]
+ for(const i of book.land)total[provinceResource(i)]+=provinceYield
+ return total
+}
+function kingdomUnited(){
+ return book.land.length===provinceCount&&regions.slice(0,provinceCount).every((_,i)=>book.land.includes(i))
+}
+function currentWar(cfg){return (cfg.warId??0)===(book.warId??0)}
+function restartWar(){
+ if(!kingdomUnited())return false
+ // A failed write must leave the completed map intact, even on autosave.
+ const next={...book,land:[],warId:(book.warId??0)+1,
+  claims:[...new Set([...(book.claims||[]),...book.land])]}
+ if(!writeRecord('book',JSON.stringify(next)))return false
+ book=next
+ return true
+}
 function result(){
  const cfg=g.config
  if(!cfg||g.recorded)return
  g.recorded=true
+ // Old slots remain playable without awarding or removing a new war's land.
+ if(cfg.mode===6&&(!currentWar(cfg)||kingdomUnited()))return
  let n=cfg.mission,won=g.end==='Victory'
  if(cfg.mode===2)book.records.survival=Math.max(book.records.survival||0,g.wave-Number(g.raid))
  if(!n&&won)book.records[cfg.mode]=(book.records[cfg.mode]||0)+1
@@ -201,7 +225,7 @@ function achievements(){
   all.push([entry+' · '+L('Victory','النصر'),stars>=1])
   all.push([entry+' · ★★★',stars===3])
  }
- for(let i=0;i<12;i++)all.push([label(regions[i])+' · '+L('Governor','الحاكم'),book.land.includes(i)||book.claims?.includes(i)])
+ for(let i=0;i<provinceCount;i++)all.push([label(regions[i])+' · '+L('Governor','الحاكم'),book.land.includes(i)||book.claims?.includes(i)])
  return all
 }
 function bannerColor(){return banners[book.banner||0]}

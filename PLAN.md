@@ -10,12 +10,12 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
-**Continue the seven-agent audit with 20a after checking the 20c branch.** Preserve the [numbered findings](docs/PLAYTEST.md#audit-status). The owner approves merges and releases separately.
+**Continue the seven-agent audit with 20d after checking 20a.** Preserve the [numbered findings](docs/PLAYTEST.md#audit-status). The owner approves merges and releases separately.
 
-- **Revision.** [PR #3](https://github.com/osotrad/hartvale/pull/3) merged at [3b62262](https://github.com/osotrad/hartvale/commit/3b62262c593d0ad466ad0668904e5973b2438419). [Main CI passed](https://github.com/osotrad/hartvale/actions/runs/51636910680). Review the [fix/training-specialists PR and checks](https://github.com/osotrad/hartvale/pulls?q=is%3Apr+head%3Afix%2Ftraining-specialists) before branching. Development 0.4.3-dev, Android code 8. Last recorded release [0.4.2](https://github.com/osotrad/hartvale/releases/tag/v0.4.2).
-- **Change and evidence.** See entry 66 and [training and construction](docs/PLAYTEST.md#training-retest). Run `node tests/simulation.cjs` and the browser suite. Keep the simulation and recruitment costs unchanged.
-- **Compatibility.** Cache `hartvale-siege-v8j`. No settings or save migration. Preserve plain JSON, `HV1:`, old terrain and partial queues. Retain the [two offline upgrade tests](README.md#test-the-offline-web-update) and phone checks before release.
-- **Next.** Reproduce 20a at 11/12 and 12/12. Compare each province's tribute against deployed resources. Verify restart confirmation and cancellation without losing honours, other profiles or New Game+ progress. Keep human timing for 22 open.
+- **Revision.** [PR #4](https://github.com/osotrad/hartvale/pull/4) merged at [fe72b32](https://github.com/osotrad/hartvale/commit/fe72b329afae4f5bb717512362f92748ebecf53d). [Main CI passed](https://github.com/osotrad/hartvale/actions/runs/51730184584). Check the [fix/kingdom-wars PR and its checks](https://github.com/osotrad/hartvale/pulls?q=is%3Apr+head%3Afix%2Fkingdom-wars) before branching. Development 0.4.3-dev, Android code 8. Last recorded release [0.4.2](https://github.com/osotrad/hartvale/releases/tag/v0.4.2).
+- **Change and evidence.** See entry 67 and the [Kingdom Wars retest](docs/PLAYTEST.md#kingdom-retest). Run `node tests/campaign.cjs` and the browser suite. Province grants, battle rules and difficulty are unchanged.
+- **Compatibility.** Cache `hartvale-siege-v8k`. Missing profile and battle `warId` values mean zero. Preserve claims, plain JSON, `HV1:`, old terrain and partial queues. Retain [offline upgrades](README.md#test-the-offline-web-update) and phone checks before release.
+- **Next.** For 20d compare mission 11 food sources to a control, measure idle and active responses in M12 and verify whether M13’s briefing describes the actual win condition. Keep human timing for 22 open.
 
 ## Current priority • أولويات ما بعد الاختبار
 
@@ -266,6 +266,10 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
    A separate experiment ignoring residual work below 1e-9 in `Realm.produce` changed battle outcomes. Mission 18 timed out at 900 seconds instead of winning at 563. Discarded that experiment. All 12 simulation commands in [AGENTS.md](AGENTS.md) passed on Node 24.24.0 with the original timing. All 24 story traces matched the preceding run. A local check loaded 24 partial queues from both revisions, both sides, all three schools and JSON or packed snapshots. Suspend the barracks after ten steps, reload, resume and verify two recruits in order without extra payment.
 
    Direct Git fetch failed certificate validation. Verified the relevant source and test blobs via GitHub and used the connector for delivery. The local Chromium launcher lacks its executable. Use the linked PR for full browser, offline and Android build evidence. No physical device, emulator or cross-version web upgrade test in this session.
+
+67. Kingdom Wars 20a on `fix/kingdom-wars`, based on the owner-approved PR #4 merge. Reproduced missing tribute and the 12/12 dead end. `warPanel` and deployment in `game/hall.js` share the existing tribute rule with `warTribute` in `game/records.js`. Added an explicit confirmation and a storage check before replacing the active map. Each new war retains earned claims and increments a profile-local identifier so old slots cannot rewrite new ownership. Kept the normal campaign cycle independent. Updated Arabic, English, touch layout and offline cache.
+
+   All 12 local simulation commands in [AGENTS.md](AGENTS.md) passed on Node 24.24.0. All 24 story traces matched the previous revision. The first isolated test harness lacked the snapshot name tables. Supplying them from `tests/realm.cjs` allowed the actual save decoder to run. See [20a evidence](docs/PLAYTEST.md#kingdom-retest) and the branch checks for the browser, offline and Android build results. Direct Git fetch failed certificate validation. Used verified GitHub blobs and the GitHub connector. Local Chromium was unavailable. No physical device, emulator or cross-version web upgrade test this session.
 
 ### Next field test • اختبار الميدان المقبل
 

@@ -385,7 +385,7 @@ function languageButton(){return btn(arabic?'English':'العربية','language
 function action(a){
  let [act,v]=a.split(':'),i=+v,b=selection
  if(act==='retry'){retrySaves();return}
- if(unsaved()&&['profile','deploy','start','launch','loadslot','replay','newcycle','overwrite','writeslot'].includes(act)&&!save()){
+ if(unsaved()&&['profile','deploy','start','launch','loadslot','replay','newcycle','restartwar','overwrite','writeslot'].includes(act)&&!save()){
   notice(L('Free device storage and retry saving first','وفّر مساحة على الجهاز ثم أعد محاولة الحفظ'));return
  }
  if(act==='language'){

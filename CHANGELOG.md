@@ -2,6 +2,10 @@
 
 ## In development • قيد التطوير
 
+- Kingdom Wars shows each province’s tribute and your total starting bonus. After uniting all twelve, you can confirm a new war without losing medals, story progress or saves. Battles from a previous war leave the current map intact.
+
+تعرض حروب الممالك عائد كل مقاطعة وإجمالي مكافأة البداية. بعد توحيد المقاطعات الاثنتي عشرة يمكنك تأكيد بدء حرب جديدة مع الاحتفاظ بالأوسمة وتقدّم القصة وملفات الحفظ. لا تغيّر المعارك المحفوظة من حرب سابقة خريطة الحرب الحالية.
+
 - Recruitment cards now estimate training time with the current barracks and specialist bonuses. The field timer updates as staffing changes. Building descriptions clarify eligibility, tax protection, target loyalty and the cart speed cap. Training rules and costs are unchanged.
 
 تراعي بطاقات التجنيد الآن سرعة الثكنات ومباني التدريب العاملة. يتغيّر مؤقّت الميدان مع توزيع العمّال. توضّح أوصاف المباني الوحدات المستفيدة وحماية الضرائب والولاء المستهدف والحد الأقصى لسرعة العربات. بقيت قواعد التدريب وتكاليفه كما هي.
