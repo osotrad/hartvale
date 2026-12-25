@@ -56,6 +56,10 @@ jobs:
           curl -fsSL https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar -o work/bundletool.jar
           echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  work/bundletool.jar" | sha256sum -c -
           BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0" ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar" bash bundle.sh
+      - name: Verify Android bundle signature and record package checksums
+        run: |
+          jarsigner -verify dist/Hartvale.aab
+          sha256sum dist/Hartvale.apk dist/Hartvale.aab dist/Hartvale.html
       - uses: actions/upload-artifact@v4
         with:
           name: Hartvale-development
@@ -63,6 +67,18 @@ jobs:
             dist/Hartvale.apk
             dist/Hartvale.html
             dist/Hartvale.aab
+      - name: Check the offline update from the last preview
+        if: startsWith(github.ref, 'refs/heads/build/')
+        uses: actions/checkout@v4
+        with:
+          ref: v0.4.2
+          path: work/v042
+          persist-credentials: false
+      - name: Restore previous saves offline
+        if: startsWith(github.ref, 'refs/heads/build/')
+        run: |
+          (cd work/v042 && node pack.cjs)
+          UPGRADE_042=1 node tests/upgrade.cjs
   release:
     if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
     needs: verify

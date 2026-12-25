@@ -1,5 +1,8 @@
 name: Android device smoke
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: ['build/**']
 permissions:
   contents: read
 jobs:

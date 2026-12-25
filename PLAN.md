@@ -10,12 +10,12 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
-**Phase E3 • [Offline audio and controls](docs/PLAYTEST.md#e3).** The owner approves merges and releases separately.
+**0.4.3 test build • Android code 9.** No release tag or production deployment. The owner approves merges and publication separately.
 
-- **Revision.** [PR #8](https://github.com/osotrad/hartvale/pull/8) merged at [2b2054e](https://github.com/osotrad/hartvale/commit/2b2054ed7f17762202f06ab76d2b7988da4bc879). Review [fix/e3-offline-audio](https://github.com/osotrad/hartvale/tree/fix/e3-offline-audio). Still 0.4.3-dev, code 8. Last preview 0.4.2.
-- **Compatibility.** Cache `hartvale-siege-v8o`. Unchanged save format, campaign rules, original OGG tracks and sound preference keys. MP3 files add 1,513,472 bytes before packaging.
-- **Evidence.** Entry 78 and the [E3 register](docs/PLAYTEST.md#e3). Retain the [E2 phone protocol](docs/PLAYTEST.md#e2) and [round-two checks](docs/PLAYTEST.md#round-two).
-- **Next.** Verify offline playback after a call and an app switch on iOS Safari and Android. Listen for loop seams, late effects and hidden raids. Continue E4 Arabic plurals, bidirectional labels and touch feedback. Keep the E1 device storage, upgrade and E2 mobile performance checks open.
+- **Revision.** [PR #9](https://github.com/osotrad/hartvale/pull/9) merged at [c0d9603](https://github.com/osotrad/hartvale/commit/c0d96037b29b8f1c35f47974b2ac8043f477f2dd). The [build/0.4.3 branch](https://github.com/osotrad/hartvale/tree/build/0.4.3) contains the requested versioned packages' source. Previous published preview 0.4.2.
+- **Compatibility.** Cache `hartvale-siege-v9`. No save migration. The CI signing key is temporary. Keep prior installations with saves intact.
+- **Evidence.** Entries 78–79 and [build verification](docs/PLAYTEST.md#build-043). Check the build branch runs for the APK, AAB, HTML, hashes, emulator launch and restart, and offline upgrade. E3 passed [WebKit, Chromium and offline audio checks](https://github.com/osotrad/hartvale/actions/runs/51785514046).
+- **Next.** Continue E4 Arabic plurals, bidirectional labels and touch feedback after testing. Keep physical-device storage pressure, moving battle FPS, audio interruptions and listening tests open.
 
 ## Current priority • أولويات ما بعد الاختبار
 
@@ -292,6 +292,8 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 77. Recorded [E1 and E2 timings](docs/PLAYTEST.md#e2) from two successful packaged Chromium runs. At 210 holding units with fog, the averages were 32.44 and 55.72 FPS. Separate hosted runners limit attribution. Added terrain checks to `node tests/frontiers.cjs`. Local checks matched E1 vegetation for all 48 deployments and stable drawing order in 144 views. Physical Android, sustained fighting and movement remain open.
 
 78. E3 on `fix/e3-offline-audio` from the approved PR #8 merge. Added MP3 alternatives made from both existing project recordings, per-track decoder recovery, instant mute, zero-volume cancellation and camera-aware combat. Added audio tests for simulated failures, packaged browsers and offline startup. See the [E3 register](docs/PLAYTEST.md#e3).
+
+79. Prepared 0.4.3 build 9 from the owner-approved E3 merge. Android and HTML identify the same version. Build branches run the Android emulator and the web upgrade from v0.4.2. Check Android signatures, validate the bundle and compare SHA-256 values against the downloaded files. This build does not publish a release.
 
 ### Next field test • اختبار الميدان المقبل
 
