@@ -18,7 +18,7 @@ The hall supplies 2 timber per harvest. Fletchers use timber first, then stockpi
 
 A staffed healer restores 6 health per second to friendly units less than 230 paces away. An infirmary covers 420 paces at the same rate. Upgrades to either building or a warehouse add 120 building health each. Healing and delivery speeds stay the same.
 
-Scenario deliveries of wood, stone, orchard food and bread travel along open ground. Stockpiles, granaries and warehouses shorten the trip. Enemies can intercept shipments and closed gates can stop them. The legacy modes use direct harvest accounting.
+Scenario deliveries of wood, stone, orchard food and bread travel along open ground. Stockpiles, granaries and warehouses shorten the trip. Each staffed caravan post level adds 25% to cart speed, up to 75% across all posts. Enemies can intercept shipments and closed gates can stop them. The legacy modes use direct harvest accounting.
 
 ### Protect the supply lines
 
@@ -42,6 +42,10 @@ Open **More modes → Skirmish → Change battlefield**. The survey shows your h
 Select at least four soldiers, tap the **Map** label above the minimap and choose **March** or **Attack move**. Tap a destination on the full map. The dotted line tracks the leading soldier. The group enters a bridge in three files and regains its shape on open ground. **Shift** adds another destination. **View** moves the camera. Older saves keep their original terrain, even when the region has a new layout.
 
 ## Commanding the army
+
+Staff a barracks with two workers. Each active barracks level contributes one point of training speed for all units and ten army slots. Each active specialist level adds the same speed for its own units only. Stables cover all mounted units, including scouts and horse archers. The range covers longbows, archers and crossbowmen on foot. The workshop covers the seven engines. Siege crews use the barracks alone.
+
+Recruitment cards estimate the time for one unit at current staffing. A horse archer takes about 6 seconds with one level-one barracks, 3 with a level-one stable and 2 if you upgrade the stable to level two. Earlier recruits add waiting time. Without a working barracks the cards show base times and the queue keeps its progress until work resumes.
 
 Select a mixed force and tap **Longbow** below the orders. Choose **Hold** to keep the archers in place. Tap **Swordsman** and send only the infantry forward. **All** reselects the surviving members of the original group. Swipe the list to see more types or use **[** and **]** on a keyboard. Saving a numbered group while filtering stores only the highlighted troops.
 
@@ -97,7 +101,7 @@ On Android, give a new battle time to save. The game updates its current snapsho
 
 تعيد دار العلاج العاملة 6 نقاط صحة كل ثانية للوحدات الصديقة على مسافة أقل من 230 خطوة. يعالج المستشفى بالمعدّل نفسه على مسافة أقل من 420 خطوة. تزيد كل ترقية لدار العلاج أو المستشفى أو المخزن التجاري متانة المبنى 120 نقطة، وتبقى سرعة العلاج والتوصيل كما هي.
 
-ينقل العمّال الخشب والحجر وثمار البساتين والخبز إلى المخازن في المهمات الجديدة. تختصر المستودعات والصوامع والمخازن التجارية طريقهم. يستطيع الأعداء اعتراض الشحنات وقد تعوق البوابات المغلقة وصولها. تُضاف الموارد مباشرة في الأنماط التقليدية.
+ينقل العمّال الخشب والحجر وثمار البساتين والخبز إلى المخازن في المهمات الجديدة. تختصر المستودعات والصوامع والمخازن التجارية طريقهم. يضيف كل مستوى من محطة قوافل عاملة 25٪ لسرعة العربات بحد أقصى 75٪ لجميع المحطات معًا. يستطيع الأعداء اعتراض الشحنات وقد تعوق البوابات المغلقة وصولها. تُضاف الموارد مباشرة في الأنماط التقليدية.
 
 ### حماية خطوط الإمداد
 
@@ -121,6 +125,10 @@ On Android, give a new battle time to save. The game updates its current snapsho
 حدّد أربعة جنود على الأقل، ثم المس كلمة **الخريطة** فوق الخريطة المصغّرة. اختر **مسير** أو **تقدّم وهاجم** والمس وجهتك. يوضّح الخط المتقطّع مسار الجندي المتقدّم. تعبر الفرقة الجسر في ثلاثة أرتال ثم تستعيد تشكيلها على الأرض المفتوحة. يتيح زر **إضافة** تحديد وجهات متتالية. اختر **عرض** لتحريك الكاميرا. تحتفظ الألعاب المحفوظة سابقًا بتضاريسها الأصلية حتى لو تغيّرت خريطة المنطقة.
 
 ## قيادة الجيش
+
+عيّن عاملين في الثكنة. يضيف كل مستوى من ثكنة عاملة نقطة لسرعة تدريب كل الوحدات و10 مقاعد للجيش. يضيف كل مستوى من مبنى تدريب عامل نقطة سرعة للوحدات المتخصّصة فيه فقط. يشمل الإسطبل كل الفرسان بمن فيهم الكشّافة والرماة الخيّالة. يختصّ ميدان الرماية برماة القوس الطويل والرماة ورماة النشّاب المشاة. تسرّع ورشة الحصار تجهيز الآلات السبع، وتتدرّب طواقمها في الثكنة وحدها.
+
+تقدّر بطاقة التجنيد مدة تدريب وحدة واحدة بحسب العمّال الحاليين. يستغرق تدريب الرامي الخيّال نحو 6 ثوانٍ بثكنة من المستوى الأول، و3 ثوانٍ بإضافة إسطبل من المستوى الأول، وثانيتين عند ترقيته للمستوى الثاني. يُضاف وقت انتظار الوحدات السابقة. إذا توقّفت كل الثكنات تظهر المدة الأساسية وتحتفظ قائمة التدريب بتقدّمها حتى استئناف العمل.
 
 حدّد فرقة تضمّ أكثر من نوع من الجنود، ثم المس **رامي القوس الطويل** أسفل الأوامر واختر **ثبات** ليبقى الرماة في مواقعهم. المس **سيّاف** وأرسل السيّافين وحدهم إلى الأمام. يعيد زر **الكل** تحديد جميع الناجين من الفرقة الأصلية. مرّر القائمة أفقيًا لرؤية بقية الأنواع أو استخدم مفتاحي القوسين المربّعين على لوحة المفاتيح. عند حفظ فرقة مرقّمة، يُحفَظ الجنود المحدّدون فقط.
 

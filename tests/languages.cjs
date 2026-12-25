@@ -178,6 +178,46 @@ const assert=require('node:assert/strict')
  assert(await val("!dialog&&dist(cam,g.wagon)<120"))
  await page.keyboard.press('Control+a');await tap('stop')
  assert(await val("g.soldiers.every(u=>!u.convoy)"))
+ // Audit 20c. Read real cards and the queue timer while the panel pauses play.
+ for(const ar of [false,true]){
+  if(ar){await tap('menu');await tap('language');await tap('close')}
+  const result=await val(`(()=>{
+   selectRegion()
+   changeRealm(new Realm(3))
+   const options=[]
+   for(tab=0;tab<7;tab++){
+    show('build')
+    for(const c of $('panel').querySelectorAll('[data-a^="pick:"]'))options.push(Number(c.dataset.a.split(':')[1]))
+   }
+   const card=(page,kind)=>{
+    recruitPage=page
+    show('army')
+    return $('panel').querySelector('[data-a="train:'+kind+'"] small').innerText.split(' · ').pop()
+   }
+   const times=[card(2,10)]
+   const barracks=g.add(8,1050,1280),stable=g.add(33,1050,1100)
+   g.add(34,1050,1460);g.add(36,1250,1280);g.staff()
+   times.push(card(2,10),card(1,8),card(4,19),card(3,15))
+   g.upgrade(stable)
+   times.push(card(2,10))
+   g.train(10);hud()
+   const active=$('training').textContent
+   for(let i=0;i<10;i++)g.produce(.05)
+   stable.off=true;g.staff();hud()
+   const partial=$('training').textContent
+   times.push(card(2,10))
+   barracks.off=true;g.staff();hud()
+   const paused=$('training').textContent
+   closePanel()
+   return {times,active,partial,paused,options}
+  })()`)
+  const sec=ar?' ث':'s'
+  assert.deepEqual(result.times,[(ar?'الأساس ':'Base ')+'6'+sec,...[3,3,7.5,5,2,6].map(n=>n+sec)])
+  assert(result.active.includes('2'+sec)&&result.partial.includes('4.5'+sec),JSON.stringify(result))
+  assert(result.paused.includes(ar?'انتظار':'Waiting'))
+  const options=Array.from({length:47},(_,i)=>i+1).filter(i=>i!==12&&i!==13)
+  assert.deepEqual(result.options.sort((a,b)=>a-b),options)
+ }
  assert.deepEqual(err,[]);assert.deepEqual(missing,[])
  console.log('Both languages, campaign victory, profile isolation, manual save, progression and province capture passed')
  }finally{await browser.close()}

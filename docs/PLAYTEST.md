@@ -12,7 +12,7 @@
 <a id="audit-status"></a>
 ## حالة الملاحظات عند تسليم 0.4.3-dev • Audit status
 
-**نقطة الاستئناف** — [20c بعد اختبار الإنتاج والتجارة](#economy-retest). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
+**نقطة الاستئناف** — [20c بعد فحص المباني والتدريب](#training-retest)، ثم 20a. هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
 
 | أرقام التقرير | ما ثبت | ما بقي |
 | --- | --- | --- |
@@ -26,7 +26,7 @@
 | 15 | استقرت سرعة التلقيم مع تعدّد الطواقم في 48 حالة. | تقييم الطواقم المتحركة مع اللاعبين. راجع [عدد الطلقات](#crew-rate). |
 | 16، 20b | دُمجت [حماية الرماة](#garrison-retest) و[إصلاحات الآلات السبع](#engine-retest) و[الدفاعات والدروع](#defense-retest). | تجربة الهاتف والتوازن البشري. |
 | 14، 22 | نجحت [اختبارات الفولاذ والتجارة](#economy-retest) على فرع الإصلاح. فازت خمس خطط آلية على كل الخرائط. | مقارنة أداء لاعبين مبتدئين ومتمرّسين قبل تغيير الأسعار أو المهلة. |
-| 20c | اختُبرت شحنات المخابز، ومكافأة بيت المال، وعودة إنتاج الطعام بعد تعليق وظائف أخرى. قِيست آثار ترقيات العلاج والتخزين. | تبقى مراجعة خيارات البناء الـ45 وترقياتها، بدءًا بمباني التدريب. |
+| 20c | اختُبرت شحنات المخابز، ومكافأة بيت المال، وعودة إنتاج الطعام بعد تعليق وظائف أخرى. قِيست آثار ترقيات العلاج والتخزين. | شمل [فحص البناء والتدريب](#training-retest) الخيارات الـ45 وترقياتها. راجع نتيجة فحوص الفرع وتجربة القراءة على هاتف فعلي. |
 | 19a، 19b | شُغّل مسار فوز لكل مهمة. تكرّر توقيت الفوز في المسار القصير للمهمة 8 على الصعوبات الخمس. | مقارنة 120 حالة للحملة و22 موجة للبقاء. |
 | 20a، 20d، 21 | متطلبات الاختبار مدوّنة أدناه. | دورة المقاطعات والشتاء واختيارات القصة والمكافآت والنهايات. |
 
@@ -387,4 +387,31 @@ Run `node tests/services.cjs`. Pay each upgrade, compare health and measure a si
 
 Each upgrade adds 120 building health. The old general upgrade description implied an additional benefit. The panel now specifies durability alone for these buildings, plus the court and caravan post in Classic. Retain current prices and effects pending broader balance evidence.
 
-**Next 20c.** Continue the 45-option inventory with stables (33), archery range (34) and siege workshop (36). Time training at levels 1–3 against a barracks-only control, with active and suspended staff and a partially trained queue. Check actual unit eligibility, caps and the bilingual cards.
+**Original training brief.** Continue the 45-option inventory with stables (33), archery range (34) and siege workshop (36). Time training at levels 1–3 against a barracks-only control, with active and suspended staff and a partially trained queue. Check actual unit eligibility, caps and the bilingual cards.
+
+<a id="training-retest"></a>
+## 20c and M5 • Training retest
+
+**Reproduced on 3b62262, assigned to `fix/training-specialists`.** With one staffed level-one barracks, open Mounted and inspect Horse archer. The card still said 6s with a staffed level-one or level-two stable. The queue finished in 61 or 40 simulation steps respectively. Expect an estimate of 3s or 2s, reverting to 6s on suspension.
+
+
+Run `node tests/training.cjs`. The 5,244 timing checks use 23 kinds × two sides × two rule sets × three barracks levels × 19 setups (control and three schools at three levels, active or suspended). Each check pays for a recruit and advances production in 50 ms steps. The permitted difference from the mathematical ceiling is one step for floating-point residue. Additional checks cover worker shortages, suspension mid-queue, resumption, stacking, the eight-entry queue and the army limit.
+
+| Staffed building | Eligible kinds | Example with one level-one barracks | Estimated seconds at building levels 0 / 1 / 2 / 3 |
+| --- | --- | --- | --- |
+| Stables (33) | 9, 10, 11, 13 | Horse archer | 6 / 3 / 2 / 1.5 |
+| Archery range (34) | 1, 7, 8 | Crossbowman | 6 / 3 / 2 / 1.5 |
+| Siege workshop (36) | 2, 17–22 | Trebuchet | 15 / 7.5 / 5 / 3.8 |
+| Barracks only | 0, 3–6, 12, 14–16 | Siege crew | 5 / 5 / 5 / 5 |
+
+The card and HUD use the current rate, rounded to a tenth of a simulated second. A card excludes earlier recruits. With no staffed barracks the card labels the base duration and a paid queue waits. For a bilingual retest run `BUNDLE=1 node tests/languages.cjs` after packaging. Check both languages at 915 × 440. Start a horse archer at rate three, advance ten steps and suspend the stable. The timer should read 4.5 seconds while a new card reads 6. Suspend the barracks to see the waiting state.
+
+### Construction inventory
+
+Run `node tests/buildings.cjs`. Both Classic and Peaceful Kingdom completed all 45 paid placements, IDs 1–11 and 14–47. Each set covers 44 buildings at three levels plus the single-level wall (16), giving 266 level checks. Verify payment, construction, staffing, suspension for jobs, durability, rejected upgrades, housing and citadel capacity. The browser test checks menu membership separately.
+
+- 330 isolated harvests cover 28 production and morale options at each level, including suspension where possible. Deduct passive income and rations. Use high tax so the largest loyalty target falls below 100. A first fixture used normal tax and incorrectly expected 107 loyalty from a level-two chapel. The simulation correctly capped it at 100.
+- Courts and guard posts reduce tax losses by up to three and one gold per level respectively. Caravan posts add 25% speed per active level up to 75%. Classic has direct delivery and zero tax theft. Wells add three to target loyalty per level. The M13 objective still counts separate wells.
+- Use the [defense](#defense-retest), [economy and service](#economy-retest) and training suites for specialized behavior. The inventory covers build and upgrade mechanics. It does not certify balance or readability on a physical phone.
+
+**Next 20a.** Inspect Kingdom Wars before and after 12/12 on a disposable profile. Compare each province's displayed tribute with the next army's opening stock. Verify cancellation, retained honours, profile isolation and New Game+ before changing the restart flow.
