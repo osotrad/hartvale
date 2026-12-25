@@ -10,15 +10,15 @@
 نبدأ بحماية التقدّم وإتاحة الأوامر وتحسين أداء المعارك. نخصّص مرحلة مستقلة لتصميم القوائم بالعربية والإنجليزية. نصحّح قواعد القتال والتحالفات قبل تعديل صعوبة الحملة. الأرقام تشير إلى تقرير الإصدار 0.4.0، وأعدنا اختبار مجموعة من المشكلات في الإصدار 0.4.1. تحتفظ الجداول بالأدلة الأصلية. راجع نتائج التحقق اللاحقة لكل حالة قبل اعتبارها مفتوحة أو مغلقة.
 
 <a id="audit-status"></a>
-## حالة الملاحظات عند تسليم 0.4.3-dev • Audit status
+## حالة الملاحظات بعد إصدار الاختبار 0.4.3 • Audit status
 
-**نقطة الاستئناف** — [المرحلة E3 والصوت](#e3) بعد [أداء الميدان](#e2) و[الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
+**نقطة الاستئناف** — [المرحلة E4 واللمس](#e4) بعد [المرحلة E3 والصوت](#e3) بعد [أداء الميدان](#e2) و[الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
 
 | أرقام التقرير | ما ثبت | ما بقي |
 | --- | --- | --- |
 | 01، 23 | سجّل [اختبار E2](#e2) في Chromium مع 210 جنود ثابتين 59.92 إطارًا في الثانية دون ضباب و55.72 معه، خلال دقيقة لكل حالة. | قياس 30 إطارًا على الهاتف، استجابة التحكم، الرسم وحركة التشكيلات أثناء القتال. |
 | 07، 08، 09 | نجحت استعادة المذاهب والحفظ عند ضغط التخزين واختبارات اللمس والرجوع باللغتين في المتصفح. | تخزين Android شبه الممتلئ، انقطاع الكتابة، القوائم الكبيرة وأطراف الشاشة على جهاز فعلي. |
-| 10–12، 24 | تحسّنت التقارير العربية والأرقام ومؤقّت التدريب ووصف مكافأة الضرر. | صيغ الجمع والأسماء المتغيرة والتغذية الراجعة للبناء والصوت ونتائج الرشقة. راجع [M1–M7](#menu-redesign). |
+| 10–12، 24 | تغطي [E4](#e4) صيغ العدد والتقارير ورسائل البناء ونتيجة الوابل واستبدال الفرق. | تحقّق على هاتف فعلي من اللمس والقراءة والصوت. راجع [M1–M7](#menu-redesign). |
 | 03، 04 | تزامنت غارات ثلاثة خصوم. حصل مالك واحد على دخل كل إقطاعية. | انسحاب الغارات عند إغلاق المعبر وسقوط القائد والنتائج المتزامنة وتجارب اللاعبين. |
 | 06، 13 | نجحت اختبارات الهدنة المتبادلة ومرافقة عربة المهمة 8 والوصول الفعلي للمخاضة على الصعوبات الخمس. | تقييم المرافقة بفرق أكبر والتوازن في 19a. |
 | 17، 18 | نجح منع التتبّع بعد فقدان الرؤية، وصمد الحرس عند إغلاق البوابة دون تكرار الشحنات. | الاستماع على جهاز فعلي واختبار ازدحام عدد أكبر من العربات. راجع [الأدلة](#fog-freight). |
@@ -581,3 +581,18 @@ The most repeatable saving is skipping the terrain paint for the same battlefiel
 ## 0.4.3 • Build 9 verification
 
 The E3 [branch](https://github.com/osotrad/hartvale/actions/runs/51785473542) and [PR](https://github.com/osotrad/hartvale/actions/runs/51785514046) runs both passed the embedded fallback test with WebKit and Chromium, mute restoration and offline MP3 playback. The 0.4.3 build increments Android code 8 to 9 and identifies the standalone HTML in its version metadata. Check the build commit's Hartvale job for APK verification, bundle validation, checksums and the v0.4.2 offline upgrade. Check Android device smoke for both launch and restart. Temporary CI signatures may differ across jobs. These tests do not establish an in-place Android update with a previous key or speaker output on a physical device.
+
+<a id="e4"></a>
+## E4 • Mobile feedback and localization
+
+**Scope.** Audit 10–12 and 24. The 0.4.3 preview remains the baseline. English and Arabic use the same save format. Existing event records retain the original lord where recorded. A level-three active barracks counts as one building in intelligence. Training speed still uses levels.
+
+**Reproduction and acceptance.**
+
+- In both languages open a single-worker building and a multi-rival report. Check one, two and larger quantities, the recorded lord, and signed values, fractions and timers after repeated HUD refreshes. Switch languages during targeting and inspect button names.
+- Try a blocked wall start. Confirm the marker disappears after 900 ms or cancellation. Try volley during a truce, reload and insufficient honour. Start a truce while aiming. Expect no charge. On a successful shot count only visible enemies whose HP decreased. Hidden units cannot be inferred from the count.
+- Store a numbered squad. Select one soldier, slide off the slot and wait. Recall the original group, then hold inside to replace. Test keyboard recall and saving an empty selection. Verify a failed write never reports a successful save.
+
+**Verification.** Node 24.24.0 passed all 13 suites listed here with `node tests/<name>.cjs` — audio, simulation, campaign (including round-two), frontiers, siege, crews, march, relief, fairness, convoy, storage, blackwater and story. The direct round-two tests cover count boundaries, repeated direction isolation and volley rules. Run `BUNDLE=1 node tests/menus.cjs` after packing for the new Chromium touch and visibility cases in `tests/mobile-feedback.cjs`. Local Chromium was unavailable. See branch CI for packaged checks.
+
+**Open.** Repeat on a narrow Android phone with TalkBack. Check gesture timing, reading order, device storage failure, moving battle performance and audio interruptions. E5 balance decisions remain with the owner.

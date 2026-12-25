@@ -73,8 +73,8 @@ function gamePanel(d){
  switch(d){
  case 'volume':return [L('Settings','الإعدادات'),
   lineRow(L('Language','اللغة'),languageButton())+lineRow(L('Audio','الصوت'),btn(sound?'Sound on':'Sound off','audio',sound?'active':''))+
-  lineRow(L('Music','الموسيقى'),actions(btn('−','music:0'),musicVol+'%',btn('+','music:1')))+
-  lineRow(L('Effects','المؤثرات'),actions(btn('−','effects:0'),effectVol+'%',btn('+','effects:1')))+actions(btn('Back','back'))]
+  lineRow(L('Music','الموسيقى'),actions(btn('−','music:0','',L('Lower music volume','خفض صوت الموسيقى')),musicVol+'%',btn('+','music:1','',L('Raise music volume','رفع صوت الموسيقى'))))+
+  lineRow(L('Effects','المؤثرات'),actions(btn('−','effects:0','',L('Lower effects volume','خفض صوت المؤثرات')),effectVol+'%',btn('+','effects:1','',L('Raise effects volume','رفع صوت المؤثرات'))))+actions(btn('Back','back'))]
  case 'honours':{
   const badges=achievements(),earned=badges.filter(a=>a[1]).length
   return [L('Hall of honour','قاعة الشرف'),para(earned+' / 60')+'<div class="banners">'+banners.map((color,i)=>'<button class="action" data-a="banner:'+i+'" aria-pressed="'+((book.banner||0)===i)+'" '+(earned<i*5?'disabled':'')+' style="background:'+color+'">'+((book.banner||0)===i?'✓ ':'')+i*5+' ◆</button>').join('')+'</div>'+
@@ -162,7 +162,7 @@ function gamePanel(d){
   result()
   let won=g.end==='Victory'
   let body=(n?panorama(n,titleOf(g)):'<div class="vista"><strong>'+titleOf(g)+'</strong></div>')+
-  para((g.stars?'★'.repeat(g.stars)+'☆'.repeat(3-g.stars)+' · ':'')+clock(g.t)+' · '+g.kills+' '+L('enemies defeated','عدو مهزوم')+' · '+counted(g.wave,'wave'))+
+  para((g.stars?'★'.repeat(g.stars)+'☆'.repeat(3-g.stars)+' · ':'')+clock(g.t)+' · '+L('Defeated','المهزومون')+' · '+counted(g.kills,'enemy')+' · '+counted(g.wave,'wave'))+
   (n?missions[n].slice(5).map(id=>lineRow(progress(g,id).done?'✓':'◇',goalText(id,g,false))).join(''):'')
   if(won&&[9,19].includes(n)&&book.choices[n]===undefined)body+=decision(n)
   else if(n&&won)body+=actions(btn(n===24?L('Coronation','التتويج'):L('Next mission','المهمة التالية'),n===24?'ending':'mission:'+(n+1),'primary'),btn(L('Doctrines','المذاهب'),'perks'))

@@ -10,12 +10,12 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
-**0.4.3 test build • Android code 9.** No release tag or production deployment. The owner approves merges and publication separately.
+**E4 • Mobile feedback and Arabic counts** on `fix/e4-mobile-localization`. Await owner approval for merge. No new release.
 
-- **Revision.** [PR #9](https://github.com/osotrad/hartvale/pull/9) merged at [c0d9603](https://github.com/osotrad/hartvale/commit/c0d96037b29b8f1c35f47974b2ac8043f477f2dd). The [build/0.4.3 branch](https://github.com/osotrad/hartvale/tree/build/0.4.3) contains the requested versioned packages' source. Previous published preview 0.4.2.
-- **Compatibility.** Cache `hartvale-siege-v9`. No save migration. The CI signing key is temporary. Keep prior installations with saves intact.
-- **Evidence.** Entries 78–79 and [build verification](docs/PLAYTEST.md#build-043). Check the build branch runs for the APK, AAB, HTML, hashes, emulator launch and restart, and offline upgrade. E3 passed [WebKit, Chromium and offline audio checks](https://github.com/osotrad/hartvale/actions/runs/51785514046).
-- **Next.** Continue E4 Arabic plurals, bidirectional labels and touch feedback after testing. Keep physical-device storage pressure, moving battle FPS, audio interruptions and listening tests open.
+- **Baseline.** [PR #10](https://github.com/osotrad/hartvale/pull/10) merged at [e684f32](https://github.com/osotrad/hartvale/commit/e684f320e9d14042982650b44b9a5b4fbd7e5be9). The [0.4.3 preview](https://github.com/osotrad/hartvale/releases/tag/v0.4.3) has APK, AAB and standalone HTML from the [publication run](https://github.com/osotrad/hartvale/actions/runs/51793921131). Android code 9 uses a temporary test key. Preserve installs with saves.
+- **Changes.** See entries 80–81 and [E4 verification](docs/PLAYTEST.md#e4). Cache `hartvale-siege-v9a`. No migration, new Android version or balance tuning.
+- **Verification.** All 13 local Node suites passed on Node 24.24.0. Use the branch checks for bundled browser, offline and Android packaging results. Local Chromium could not run.
+- **Next.** Check squad cancellation and Arabic feedback on a physical device. For E5, measure balance before proposing changes to the owner. Keep Android storage pressure, moving battle FPS, interrupted audio and listening tests open.
 
 ## Current priority • أولويات ما بعد الاختبار
 
@@ -294,6 +294,10 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 78. E3 on `fix/e3-offline-audio` from the approved PR #8 merge. Added MP3 alternatives made from both existing project recordings, per-track decoder recovery, instant mute, zero-volume cancellation and camera-aware combat. Added audio tests for simulated failures, packaged browsers and offline startup. See the [E3 register](docs/PLAYTEST.md#e3).
 
 79. Prepared 0.4.3 build 9 from the owner-approved E3 merge. Android and HTML identify the same version. Build branches run the Android emulator and the web upgrade from v0.4.2. Check Android signatures, validate the bundle and compare SHA-256 values against the downloaded files. This build does not publish a release.
+
+80. Verified the 0.4.3 preview publication after PR #10. The merged build branch alone did not publish the three packages. See the publication run in the handoff above.
+
+81. E4 addresses audit items 10–12 and 24. Updated Arabic counts and direction, rival reports, construction feedback, squad gestures, accessible names and volley outcomes. Damage notifications exclude unseen targets and a volley cannot raise a dead target to one HP. Tests cover both languages and preserve 15 honour, 35 seconds, 110 paces and 70 damage. See [E4](docs/PLAYTEST.md#e4).
 
 ### Next field test • اختبار الميدان المقبل
 

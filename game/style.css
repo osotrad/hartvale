@@ -345,3 +345,6 @@ header button{min-width:44px;min-height:44px}
 #overlay:has(+ #saveStatus:not([hidden])){padding-bottom:54px}
 #overlay.withNotice{padding-top:var(--notice-space)}
 #overlay.withNotice:not([hidden])~#toast{top:4px;bottom:auto;width:max-content;max-width:94vw}
+
+#teams button.holding{outline:2px solid #ffdc89;background:#235b7b}
+#teams button:focus-visible,.ordersRow button:focus-visible{outline:2px solid #ffe49e;outline-offset:-3px}

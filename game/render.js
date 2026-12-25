@@ -1,6 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id), canvas=$('field'), c=canvas.getContext('2d')
 const sheets={},cam={x:804,y:center,z:1},tau=Math.PI*2
+let rejectedSite=null
 let W,H,Z,D,time=0,selection=null,mode='',start=null,ghost=null
 const getPic=async name=>{
  let img=new Image()
@@ -350,6 +351,13 @@ function render(){
    if(range)oval(x,y,range,range,color,2)
    if(pick!==16)stamp(buildingSheet(pick),x,y+w*.18,w)
    c.globalAlpha=1
+  }
+  if(rejectedSite&&performance.now()<rejectedSite.until){
+   const {x,y}=rejectedSite,r=9/Z
+   for(const sign of [-1,1]){
+    line(x-r,y-r*sign,x+r,y+r*sign,'#36100b',6/Z)
+    line(x-r,y-r*sign,x+r,y+r*sign,'#ffddaa',3/Z)
+   }
   }
  }
  if(g.config&&g.started){

@@ -52,13 +52,15 @@ function updateSquad(){
  if(!us.length&&activeKind!==-1&&company().length){filterCompany(-1);return}
  let on=!!us.length,el=$('squad')
  document.body.classList.toggle('commanding',on)
- document.querySelector('[data-a=select]').classList.toggle('active',boxTool)
+ const select=document.querySelector('[data-a=select]')
+ select.classList.toggle('active',boxTool)
+ select.setAttribute('aria-pressed',String(boxTool))
  el.hidden=!on;updateTeams()
  if(!on)return
  let members=company(),counts=troopNames.map(()=>0)
  for(let u of members)counts[u.kind]++
  const labels={
-  center:L('Center on selection','توسيط الكاميرا على القوات المحددة'),
+  center:L('Center on selection','توسيط الكاميرا على القوات المحددة')+' · '+counted(us.length,'soldier'),
   face:L('Draw front rank','رسم الصف الأمامي'),
   retreat:L('Retreat to the keep','الانسحاب إلى القلعة'),
   clear:L('Clear selection','إلغاء التحديد')
@@ -171,29 +173,72 @@ function updateTeams(){
  let container=$('teams')
  let groups=[1,2,3].map(n=>g.soldiers.filter(u=>g.groups[n]?.includes(u.id)))
  container.hidden=!picked.size&&!groups.some(team=>team.length)
- let content=groups.map((team,i)=>'<button class="plate" data-team="'+(i+1)+'">'+(i+1)+' <span>'+(team.length||'+')+'</span></button>').join('')
+ let content=groups.map((team,i)=>{
+  const label=L('Squad ','الفرقة ')+(i+1)+' · '+(team.length?
+   counted(team.length,'soldier')+L(' · Tap to recall, hold to replace',' · المس للاستدعاء واضغط مطوّلًا للاستبدال'):
+   L('Save selected soldiers','حفظ الجنود المحدّدين'))
+  return '<button class="plate" data-team="'+(i+1)+'" aria-label="'+label+'">'+(i+1)+' <span>'+(team.length||'+')+'</span></button>'
+ }).join('')
  if(container.dataset.state!==content){container.innerHTML=content;container.dataset.state=content}
 }
+function saveSquad(n){
+ const units=chosen()
+ if(!units.length){notice(L('Select soldiers first','حدّد جنودًا أولًا'));return}
+ g.groups[n]=units.map(u=>u.id)
+ const saved=save()
+ updateTeams()
+ notice(L('Squad ','الفرقة ')+n+' · '+counted(units.length,'soldier')+' · '+
+  (saved?L('Saved','تم الحفظ'):L('Not saved yet','لم تُحفظ بعد')))
+}
+function recallSquad(n){
+ const members=g.soldiers.filter(u=>g.groups[n]?.includes(u.id))
+ if(!members.length){saveSquad(n);return}
+ selectUnits(members);focusGroup()
+ notice(L('Squad ','الفرقة ')+n+' · '+counted(members.length,'soldier'))
+}
 function bindInput(){
- let teamTimer,stored=false
- $('teams').onpointerdown=e=>{
-  let n=e.target.closest('button')?.dataset.team
-  if(!n)return
-  stored=false;clearTimeout(teamTimer)
-  teamTimer=setTimeout(()=>{if(picked.size){
-    g.groups[n]=[...picked];stored=true;save();updateTeams();notice('Squad '+n+' saved')
-  }},430)
+ const teams=$('teams')
+ let press
+ function clearPress(){
+  if(!press)return
+  clearTimeout(press.timer)
+  press.button.classList.remove('holding')
+  press=null
  }
- $('teams').onpointercancel=()=>clearTimeout(teamTimer)
- $('teams').oncontextmenu=e=>e.preventDefault()
- $('teams').onpointerup=e=>{
-  clearTimeout(teamTimer)
-  let n=e.target.closest('button')?.dataset.team
-  if(!n||stored)return
-  let team=g.soldiers.filter(u=>g.groups[n]?.includes(u.id))
-  if(!team.length&&picked.size){g.groups[n]=[...picked];save();updateTeams();notice('Squad '+n+' saved')}
-  else if(team.length){selectUnits(team);focusGroup()}
+ function validPress(e){
+  if(!press||press.id!==e.pointerId)return false
+  if(!dialog&&press.realm===g&&press.button.contains(document.elementFromPoint(e.clientX,e.clientY)))return true
+  clearPress();return false
  }
+ teams.onpointerdown=e=>{
+  clearPress()
+  const button=e.target.closest('button')
+  if(!button||e.button!==0||!e.isPrimary)return
+  teams.setPointerCapture(e.pointerId)
+  press={button,realm:g,id:e.pointerId}
+  if(picked.size){
+   button.classList.add('holding')
+   press.timer=setTimeout(()=>{
+    clearPress()
+    if(!dialog&&!document.hidden&&button.isConnected)saveSquad(button.dataset.team)
+   },430)
+  }
+ }
+ teams.onpointermove=validPress
+ teams.onpointercancel=teams.onlostpointercapture=clearPress
+ teams.oncontextmenu=e=>e.preventDefault()
+ teams.onpointerup=e=>{
+  if(!validPress(e))return
+  const n=press.button.dataset.team
+  clearPress();recallSquad(n)
+ }
+ // Native keyboard and assistive clicks do not send a touch sequence.
+ teams.onclick=e=>{
+  const n=e.target.closest('button')?.dataset.team
+  if(n&&e.detail===0)recallSquad(n)
+ }
+ window.addEventListener('blur',clearPress)
+ document.addEventListener('visibilitychange',clearPress)
 
  canvas.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault()},{passive:false})
  canvas.oncontextmenu=e=>e.preventDefault()
@@ -236,7 +281,7 @@ function bindInput(){
    linePreview=null;deployLine=false;advance=false;updateSquad();save()
   }else if(drag==='box'){
    selectUnits(g.soldiers.filter(withinBox),e.shiftKey||additive)
-   box=null;notice(picked.size?picked.size+' selected':'No soldiers in selection')
+   box=null;notice(picked.size?L('Selected','التحديد')+' · '+counted(picked.size,'soldier'):'No soldiers in selection')
   }else if(!drag&&!dialog){fieldTap(e);save()}
   ghost=null
  }
@@ -261,6 +306,7 @@ function bindInput(){
  window.onkeydown=e=>{
   if(e.key==='Escape'){e.preventDefault();window.back();return}
   if(dialog)return
+  if(e.code==='Space'&&e.target.closest?.('button'))return
   keys.add(e.code)
   if(e.repeat)return
   if(picked.size&&!e.ctrlKey&&!e.metaKey&&['BracketLeft','BracketRight'].includes(e.code)){
@@ -274,7 +320,7 @@ function bindInput(){
   if(/^[1-9]$/.test(n)){
    e.preventDefault()
    if(e.ctrlKey||e.metaKey){
-    g.groups[n]=[...picked];notice('Group '+n+' · '+picked.size+' troops');save()
+    saveSquad(n)
    }else if(g.groups[n]){
     selectUnits(g.soldiers.filter(u=>g.groups[n].includes(u.id)),e.shiftKey)
     if(performance.now()-lastGroup[n]<400)focusGroup()

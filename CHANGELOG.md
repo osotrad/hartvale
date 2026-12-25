@@ -1,5 +1,14 @@
 # Hartvale releases
 
+## In development • قيد التطوير
+
+- Rival reports identify the commander and count active barracks by building. Arabic worker counts, timers and resource labels are clearer. An invalid build location flashes briefly.
+- Slide off a squad button to cancel replacement. Volley notices explain what blocks the shot and report visible hits. A volley no longer revives defeated enemies.
+
+تعرض التقارير اسم القائد وعدد مباني الثكنات العاملة. تحسّنت صيغ أعداد العمّال وعرض المؤقّتات وتسميات الموارد، وتظهر علامة مؤقتة على موقع البناء المرفوض.
+
+اسحب إصبعك خارج زر الفرقة لإلغاء استبدالها. يوضّح وابل السهام سبب تعذّر الإطلاق ويعرض الإصابات المرئية، ولم يعد يعيد الأعداء المهزومين إلى الحياة.
+
 ## 0.4.3 • Test build 9 • نسخة الاختبار 9
 
 - Both music tracks now have offline MP3 alternatives. One unavailable track no longer silences the other. Muting stops queued effects, and zero music volume stops playback. Combat effects follow the camera.
