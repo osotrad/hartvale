@@ -178,9 +178,14 @@ html[dir=rtl] body :is(h1,h2,h3,#brand,#dock button,.action,#task strong,#raid s
 #squad small{max-width:620rem;white-space:normal}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:12rem;padding:6rem}
 .choices button{display:flex;align-items:center;gap:15rem;text-align:start;font-size:18rem;min-height:75rem}
-.choices button:first-child,.mission:first-child{background:linear-gradient(110deg,#2b5880,#203752);border-color:var(--gold)}
+.choices:not(.provinces) button:first-child,.mission:first-child{background:linear-gradient(110deg,#2b5880,#203752);border-color:var(--gold)}
 .choices.provinces{grid-template-columns:repeat(3,1fr)}
-.provinces button{min-height:46rem;justify-content:center;text-align:center}
+.provinces button{flex-direction:column;gap:3rem;justify-content:center;text-align:center;padding:8rem 5rem;overflow-wrap:anywhere}
+.provinces button:disabled{opacity:1;background:#142e29;border-color:#61877a;color:#b8dece}
+.tribute,.warBonus{display:flex;align-items:center;justify-content:center;gap:5rem}
+.tribute{color:var(--gold);font:max(12px,16rem) Georgia,serif;letter-spacing:0}
+.warBonus{flex-wrap:wrap;gap:6rem 14rem;padding:9rem;background:#081925a6;border-radius:5rem}
+#panel[data-view=war] .provinces button{font-size:max(13px,18rem)}
 .mission{display:flex;align-items:center;gap:19rem;width:100%;padding:12rem 25rem;background:linear-gradient(100deg,#263e54,#17273b);border:1rem solid #997b54;border-radius:4rem;margin:8rem auto;font:19rem var(--font);text-align:start}
 .mission b{color:var(--gold);font-size:24rem}
 .mission em{height:auto;margin-inline-start:auto;background:none;border:0;color:var(--gold);font-style:normal;white-space:nowrap}

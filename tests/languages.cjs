@@ -218,6 +218,49 @@ const assert=require('node:assert/strict')
   const options=Array.from({length:47},(_,i)=>i+1).filter(i=>i!==12&&i!==13)
   assert.deepEqual(result.options.sort((a,b)=>a-b),options)
  }
+ // Isolated legacy profile, no warId or claims. Verify the map and the
+ // confirmation flow with the same taps and Back action used by players.
+ for(const ar of [false,true]){
+  await val(`show('war');if(arabic!==${ar})action('language')
+   book.land=Array.from({length:11},(_,i)=>i)
+   delete book.claims;delete book.warId
+   saveBook();show('war')`)
+  const goods=ar?['ذهب','خشب','حجر','طعام']:['Gold','Timber','Stone','Food']
+  // Ignore bidi isolation marks around signed numbers in the Arabic UI.
+  const tribute=async selector=>(await page.locator(selector+' .tribute').allTextContents()).map(t=>t.replace(/[\u2066\u2069]/g,''))
+  const bonuses=await tribute('.provinces')
+  assert.deepEqual(bonuses,Array.from({length:12},(_,i)=>'+20 '+goods[i%4]))
+  assert.equal(await page.locator('.provinces button:disabled').count(),11)
+  assert.equal(await page.locator('[data-a=newwar]').count(),0)
+  const total=await tribute('.warBonus')
+  assert.deepEqual(total,goods.map((name,i)=>(i===3?'+40 ':'+60 ')+name))
+  for(const [width,height] of [[390,844],[640,360],[915,440]]){
+   await page.setViewportSize({width,height})
+   await val('layout();document.fonts.ready')
+   assert(await val(`[$('panel'),...document.querySelectorAll('.provinces button')].every(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().height>=44)`))
+  }
+  await tap('province:11')
+  assert.deepEqual(await tribute('.warBonus'),total)
+  await val("action('launch');show('menu')")
+  assert.deepEqual(await val('g.stock.slice(0,4)'),[168,205,92,116])
+  await val("g.end='Victory';show('end');save()")
+  await tap('war')
+  assert.equal(await page.locator('.provinces button:disabled').count(),12)
+  const completed=await val('readPref(profileKey()+"book")')
+  await tap('newwar')
+  assert.equal(await val('dialog'),'newwar')
+  if(ar)assert(!/[a-z]/i.test(await val('$("panel").innerText')))
+  await tap('back')
+  assert.equal(await val('dialog'),'war')
+  await tap('newwar');await val('window.back()')
+  assert.equal(await val('dialog'),'war')
+  assert.equal(await val('readPref(profileKey()+"book")'),completed)
+  await tap('newwar');await tap('restartwar')
+  assert.equal(await page.locator('.provinces button:enabled').count(),12)
+  assert(await val('book.warId===1&&!book.land.length&&achievements().slice(-12).every(a=>a[1])'))
+  await page.reload();await page.waitForFunction(()=>document.getElementById('loading').hidden&&dialog==='end')
+  assert(await val('book.warId===1&&!book.land.length&&book.claims.length===12'))
+ }
  assert.deepEqual(err,[]);assert.deepEqual(missing,[])
  console.log('Both languages, campaign victory, profile isolation, manual save, progression and province capture passed')
  }finally{await browser.close()}

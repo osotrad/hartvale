@@ -1,3 +1,4 @@
+require('./kingdom.cjs')
 const {missions,setupBattle,progress,types,regions,nav,cell,at}=require('./realm.cjs')
 const assert=require('node:assert/strict')
 assert.equal(missions.length,25)

@@ -12,7 +12,7 @@
 <a id="audit-status"></a>
 ## حالة الملاحظات عند تسليم 0.4.3-dev • Audit status
 
-**نقطة الاستئناف** — [20c بعد فحص المباني والتدريب](#training-retest)، ثم 20a. هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
+**نقطة الاستئناف** — [20a بعد اختبار حروب الممالك](#kingdom-retest)، ثم 20d. هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
 
 | أرقام التقرير | ما ثبت | ما بقي |
 | --- | --- | --- |
@@ -28,7 +28,8 @@
 | 14، 22 | نجحت [اختبارات الفولاذ والتجارة](#economy-retest) على فرع الإصلاح. فازت خمس خطط آلية على كل الخرائط. | مقارنة أداء لاعبين مبتدئين ومتمرّسين قبل تغيير الأسعار أو المهلة. |
 | 20c | اختُبرت شحنات المخابز، ومكافأة بيت المال، وعودة إنتاج الطعام بعد تعليق وظائف أخرى. قِيست آثار ترقيات العلاج والتخزين. | شمل [فحص البناء والتدريب](#training-retest) الخيارات الـ45 وترقياتها. راجع نتيجة فحوص الفرع وتجربة القراءة على هاتف فعلي. |
 | 19a، 19b | شُغّل مسار فوز لكل مهمة. تكرّر توقيت الفوز في المسار القصير للمهمة 8 على الصعوبات الخمس. | مقارنة 120 حالة للحملة و22 موجة للبقاء. |
-| 20a، 20d، 21 | متطلبات الاختبار مدوّنة أدناه. | دورة المقاطعات والشتاء واختيارات القصة والمكافآت والنهايات. |
+| 20a | نجحت اختبارات [عوائد المقاطعات وإعادة البدء](#kingdom-retest) وعزل الحفظ القديم على فرع الإصلاح. | راجع فحوص الواجهة وجرّب اللمس والرجوع على هاتف فعلي. |
+| 20d، 21 | متطلبات الاختبار مدوّنة أدناه. | الشتاء واختيارات القصة والمكافآت والنهايات. |
 
 ### Verification for the handoff
 
@@ -414,4 +415,26 @@ Run `node tests/buildings.cjs`. Both Classic and Peaceful Kingdom completed all 
 - Courts and guard posts reduce tax losses by up to three and one gold per level respectively. Caravan posts add 25% speed per active level up to 75%. Classic has direct delivery and zero tax theft. Wells add three to target loyalty per level. The M13 objective still counts separate wells.
 - Use the [defense](#defense-retest), [economy and service](#economy-retest) and training suites for specialized behavior. The inventory covers build and upgrade mechanics. It does not certify balance or readability on a physical phone.
 
-**Next 20a.** Inspect Kingdom Wars before and after 12/12 on a disposable profile. Compare each province's displayed tribute with the next army's opening stock. Verify cancellation, retained honours, profile isolation and New Game+ before changing the restart flow.
+**Original 20a brief.** Inspect Kingdom Wars before and after 12/12 on a disposable profile. Compare each province's displayed tribute with the next army's opening stock. Verify cancellation, retained honours, profile isolation and New Game+ before changing the restart flow.
+
+<a id="kingdom-retest"></a>
+## 20a • Kingdom Wars
+
+**Reproduced on fe72b32, assigned to `fix/kingdom-wars`.** Give an isolated profile provinces 0–10. Oakmarket is the only selectable province. No amounts appear, although the next opening gains 60 gold, 60 timber, 60 stone and 40 food. Win Oakmarket. At 12/12 all province buttons are disabled and the only action below them is Back. Expect visible tribute before selection and an explicit, cancellable fresh war that preserves earned honours.
+
+
+**Retest.** Run `node tests/kingdom.cjs` or `node tests/campaign.cjs`. The twelve existing grants remain unchanged. Each held province supplies 20 units on every subsequent deployment.
+
+| Resource | Provinces |
+| --- | --- |
+| Gold | Hartvale, King’s Reach, Amber Fields |
+| Timber | Millbrook, Roseplain, Blackwater |
+| Stone | Wolfwood, Iron Pass, Frostmere |
+| Food | Fenwatch, Salt Harbour, Oakmarket |
+
+- Compare each grant to an unmodified opening of 108 gold, 145 timber, 32 stone and 76 food. With provinces 0–10, deploy at Oakmarket with 168, 205, 92 and 116 respectively. The selected target pays nothing until captured. Lose a battle in the new war to verify that the latest province and its tribute leave together.
+- At 12/12 try a direct restart without the confirmation screen. Then force a failed storage write during confirmation. Both paths must keep the completed map. Confirm with storage available and reload. Expect no land or tribute, all twelve governor medals, unchanged story, crowns, banner, records, manual slot and second profile. New Game+ must leave war ownership unchanged. Also start from a legacy full map missing claims.
+- Load plain and compressed pre-restart battles. Win and lose each. The new map must remain unchanged. Pre-existing saves without a war identifier belong to war zero. Starting a new war increments only this profile’s identifier.
+- After packaging, run `BUNDLE=1 node tests/languages.cjs`. Check Arabic and English labels, starting totals and 44 px minimum province targets at 390 × 844, 640 × 360 and 915 × 440. Select the final province and compare the bonus at setup and deployment. Simulate victory, then cancel, use device Back, confirm and reload. The browser test calls the same Back handler as Android. It is not a hardware test.
+
+**Next 20d.** Compare mission 11 to a non-winter control for orchard, bakery, apiary and livestock outputs. Record the M12 idle and active outcomes and compare the M13 objective with its briefing.

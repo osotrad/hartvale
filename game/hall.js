@@ -30,6 +30,27 @@ function decision(n){
  return para(n===9?L('Cedric offers his sword. Your choice binds future missions.','يعرض سيدريك سيفه. سيلزمك قرارك في المهمات القادمة.'):L('The council awaits your answer.','ينتظر المجلس قرارك.'))+
  actions(btn(n===9?L('Free Cedric','أطلق سراح سيدريك'):L('Send relief','أرسل الإغاثة'),'vow:'+n+'0','primary'),btn(n===9?L('Seize his gold','صادر ذهبه'):L('Annex the land','ضمّ الأرض'),'vow:'+n+'1','danger'))
 }
+function tributeLabel(resource,amount){
+ return '<span class="tribute">'+icon(resource,23)+'<bdi dir="ltr">+'+amount+'</bdi> '+tr(resources[resource])+'</span>'
+}
+function startingBonus(){
+ const goods=warTribute().map((amount,i)=>amount?tributeLabel(i,amount):'').join('')
+ return '<div class="warBonus">'+L('Starting bonus','مكافأة البداية')+' · '+(goods||L('None','لا شيء'))+'</div>'
+}
+function warPanel(){
+ const united=kingdomUnited()
+ const provinces=regions.slice(0,provinceCount).map((region,i)=>{
+  const held=book.land.includes(i)
+  const content='<strong>'+(held?'✓ ':'')+label(region)+'</strong>'+tributeLabel(provinceResource(i),provinceYield)
+  return held?'<button disabled class="action">'+content+'</button>':btn(content,'province:'+i)
+ }).join('')
+ const count='<bdi dir="ltr">'+book.land.length+' / '+provinceCount+'</bdi>'
+ const status=united?L('The twelve provinces are united.','اتّحدت المقاطعات الاثنتا عشرة.'):L('Provinces held','المقاطعات الخاضعة لك')
+ return [label(games[6]),'<h2>'+status+' · '+count+'</h2>'+
+  (united?actions(btn(L('New war','حرب جديدة'),'newwar','primary')):
+   para(L('Held provinces supply every battle. Win to add the tribute shown. Defeat costs the last province taken.','تمنحك كل مقاطعة تفتحها المورد الموضّح في بداية كل معركة لاحقة. عند الهزيمة تخسر آخر مقاطعة فتحتها.'))+startingBonus())+
+  '<div class="choices provinces">'+provinces+'</div>'+actions(btn('Back','new'))]
+}
 function gamePanel(d){
  let n=g.config?.mission||0,select=selectedMission
  switch(d){
@@ -69,8 +90,11 @@ function gamePanel(d){
   return [label(a),panorama(24,label(a))+para(L(a[2],a[3]))+actions(btn('Story campaign','story'),btn('Main menu','title'))]
  }
  case 'new':return [L('Play','العب'),'<div class="choices">'+[['Story campaign','حملة القصة'],...games].map((a,i)=>'<button class="action" data-a="'+(i===0?'story':i===7?'war':'setup:'+(i-1))+'">'+icon([11,13,9,15,1,10,0,7][i],52)+label(a)+'</button>').join('')+'</div>'+actions(btn(L('Saved games','الألعاب المحفوظة'),'saves'),btn(L('Classic rules','القواعد الأصلية'),'classic'),btn('Main menu','title'))]
- case 'war':return [label(games[6]),para(L('Each province supplies your next battle. Defeat costs the most recent province.','تمدّك كل مقاطعة بمؤن للمعركة التالية. تخسر آخر مقاطعة عند الهزيمة.'))+
-  '<div class="choices provinces">'+regions.slice(0,12).map((a,i)=>book.land.includes(i)?'<button disabled class="action">✓ '+label(a)+'</button>':btn(label(a),'province:'+i)).join('')+'</div>'+para(book.land.length===12?L('The twelve provinces are united.','اتّحدت المقاطعات الاثنتا عشرة.'):(book.land.length+' / 12'))+actions(btn('Back','new'))]
+ case 'war':return warPanel()
+ case 'newwar':return [L('Start a new war?','بدء حرب جديدة؟'),
+  para(L('You will give up all 12 provinces and their starting bonuses. You keep your honours, story progress and saved battles. Battles from the previous war cannot change the new map.',
+  'ستتخلّى عن المقاطعات الاثنتي عشرة ومكافآت البداية. تحتفظ بأوسمتك وتقدّم القصة ومعاركك المحفوظة. لن تغيّر معارك الحرب السابقة الخريطة الجديدة.'))+
+  actions(btn('Cancel','back'),btn(L('Start new war','ابدأ حربًا جديدة'),'restartwar','danger'))]
  case 'setup':{
   let {mode,map,lord,difficulty}=setup
   let details=[['Hold every estate for one minute or destroy the rival hall.','احتفظ بالإقطاعيات لدقيقة أو دمّر مقر الخصم.'],['Destroy the rival hall.','دمّر مقر الخصم.'],['Repel ever stronger armies.','صدّ جيوشًا تزداد قوة.'],['Build freely without enemies.','ابنِ بحرية دون أعداء.'],['Breach a fortified castle with a siege army.','اقتحم قلعة محصّنة بجيش حصار.'],objectiveLabels.wealth,['Take the province by destroying its hall.','استولِ على المقاطعة بتدمير مقرّها.']]
@@ -87,7 +111,7 @@ function gamePanel(d){
    '<div class="key"><span>'+L('Your hall','مقرّك')+'</span>'+(safe?'':'<span>'+L('Enemy','العدو')+'</span>')+'<span>'+L('Estates','الإقطاعيات')+'</span></div>'+
    '<strong>'+kind+' · <bdi dir="ltr">'+f.w+' × '+f.h+'</bdi></strong>'+para(label(tip))+'</section>'
   return [label(games[mode]),'<div class="briefing">'+surveyPanel+'<section class="options">'+para(label(details[mode]))+
-   (mode===6?'':btn(L('Change battlefield','تغيير الميدان'),'maps','changeMap'))+
+   (mode===6?startingBonus():btn(L('Change battlefield','تغيير الميدان'),'maps','changeMap'))+
    (!safe?lineRow(L('Fog of war','ضباب الحرب'),chip(setup.fog?L('On','مفعّل'):L('Off','مغلق'),'fog',setup.fog))+([0,1].includes(mode)?lineRow(L('Allied opponents','الخصوم المتحالفون'),btn(rivals,'rivals')):'')+lineRow(L('Opponent','الخصم'),btn(label(lords[lord]),'lord'))+lineRow(L('Difficulty','الصعوبة'),btn(label(levels[difficulty]),'difficulty:0')):'')+
    actions(btn('Back',mode===6?'war':'new'),btn('Begin','launch','primary'))+(g.started&&!g.end?replacement():'')+'</section></div>']
  }
@@ -110,7 +134,10 @@ function gamePanel(d){
   (n?missions[n].slice(5).map(id=>lineRow(progress(g,id).done?'✓':'◇',goalText(id))).join(''):'')
   if(won&&[9,19].includes(n)&&book.choices[n]===undefined)body+=decision(n)
   else if(n&&won)body+=actions(btn(n===24?L('Coronation','التتويج'):L('Next mission','المهمة التالية'),n===24?'ending':'mission:'+(n+1),'primary'),btn(L('Doctrines','المذاهب'),'perks'))
-  if(g.config.mode===6)body+=actions(btn(label(games[6]),'war','primary'))
+  if(g.config.mode===6){
+   if(!currentWar(g.config))body+=para(L('Previous war. Your current provinces are unchanged.','معركة من حرب سابقة. لم تتغيّر مقاطعاتك الحالية.'))
+   body+=actions(btn(label(games[6]),'war','primary'))
+  }
   if(g.config.mode===2)body+=para(L('Record','الرقم القياسي')+' · '+book.records.survival)
   body+=actions(g.config.mode===6?'':btn('Play again','replay'),btn('Main menu','title'))
   return [won?L('Victory','النصر'):L('Defeat','الهزيمة'),body,false]
@@ -156,10 +183,26 @@ function hallAction(a,i){
   case 'lord':setup.lord=(setup.lord+1)%8;show('setup');break
   case 'difficulty':setup.difficulty=(setup.difficulty+1)%5;show(i?'brief':'setup');break
   case 'region':setup.map=i;show('setup');break
-  case 'province':setup.mode=6;setup.map=i;setup.lord=i%8;show('setup');break
+  case 'newwar':
+   if(dialog==='war'&&kingdomUnited())show('newwar')
+   break
+  case 'restartwar':
+   if(dialog!=='newwar'||!kingdomUnited())break
+   if(!restartWar()){
+    notice(L('Could not save. Your provinces are unchanged. Free space and try again.','تعذّر الحفظ. لم تتغيّر مقاطعاتك. وفّر مساحة ثم أعد المحاولة.'))
+    break
+   }
+   show('war')
+   break
+  case 'province':
+   if(!Number.isInteger(i)||i<0||i>=provinceCount||book.land.includes(i))break
+   setup.mode=6;setup.map=i;setup.lord=i%8;show('setup');break
   case 'launch':{
    let cfg={...setup,rivals:[0,1].includes(setup.mode)?setup.rivals:1}
-   if(cfg.mode===6)cfg.tribute=[0,1,2,3].map(j=>book.land.filter(k=>k%4===j).length*20)
+   if(cfg.mode===6){
+    cfg.tribute=warTribute()
+    cfg.warId=book.warId??0
+   }
    startConfig(cfg);break
   }
   case 'replay':startConfig(g.config);break
