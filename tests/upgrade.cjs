@@ -7,7 +7,7 @@ const {extname}=require('node:path')
 const assert=require('node:assert/strict')
 const court=process.env.UPGRADE_042==='1'
 let directory=court?'work/v042/dist/site':'work/prior/dist/site'
-const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webmanifest':'application/manifest+json','.ttf':'font/ttf','.webp':'image/webp','.png':'image/png','.ogg':'audio/ogg'}
+const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webmanifest':'application/manifest+json','.ttf':'font/ttf','.webp':'image/webp','.png':'image/png','.ogg':'audio/ogg','.mp3':'audio/mpeg'}
 const server=createServer((req,res)=>{
  const file=req.url==='/'?'/index.html':req.url
  if(!/^\/[a-z0-9_./-]+$/i.test(file)||file.includes('..')||!mime[extname(file)]||!existsSync(directory+file)){

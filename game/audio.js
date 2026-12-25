@@ -6,21 +6,54 @@ function volumePref(key,fallback){
 }
 let musicGain,effectGain,musicVol=volumePref('hart.music',60),effectVol=volumePref('hart.effects',80)
 let audio,mix,sound=readPref('hart.sound')!=='off'
-function wake(){
- if(!sound||!window.AudioContext)return
+const activeEffects=new Set()
+let musicSession
+function stopEffects(){
+ for(const node of activeEffects){node.stop();node.disconnect()}
+ activeEffects.clear()
+}
+async function pauseAudio(){
+ if(!audio)return
+ // Silence immediately even if the browser refuses or delays suspension.
+ mix.gain.value=0;stopEffects()
+ try{await audio.suspend()}catch{}
+}
+async function wake(){
+ if(!sound||document.hidden)return
+ const Context=window.AudioContext||window.webkitAudioContext
+ if(!Context)return
  if(!audio){
-  audio=new AudioContext()
-  mix=audio.createGain();mix.gain.value=.38;mix.connect(audio.destination)
+  try{audio=new Context()}catch{return}
+  mix=audio.createGain();mix.connect(audio.destination)
   musicGain=audio.createGain();musicGain.connect(mix);musicGain.gain.value=musicVol/100
-  effectGain=audio.createGain();effectGain.connect(mix);effectGain.gain.value=effectVol/100;score()
+  effectGain=audio.createGain();effectGain.connect(mix);effectGain.gain.value=effectVol/100
  }
- if(audio.state==='suspended')audio.resume()
+ const resume=audio.state!=='running'||mix.gain.value===0
+ mix.gain.value=.38
+ if(resume){
+  // A gesture can retry after an interruption or a blocked page restore.
+  try{await audio.resume()}catch{return}
+ }
+ if(sound&&!document.hidden)startScore()
+}
+function setVolume(channel,value){
+ if(channel==='music'){
+  musicVol=value
+  if(musicGain)musicGain.gain.value=value/100
+  if(value)startScore();else stopScore()
+ }else{
+  effectVol=value
+  if(effectGain)effectGain.gain.value=value/100
+  if(!value)stopEffects()
+ }
+ storePref('hart.'+channel,value)
 }
 function play(hz,duration,volume,wave='sine',after=0,end=hz){
- if(!sound||!audio||audio.state!=='running')return
+ if(!sound||!effectVol||!audio||document.hidden||audio.state!=='running')return
  let t=audio.currentTime+after,os=audio.createOscillator(),env=audio.createGain()
  os.type=wave;os.frequency.value=hz;os.frequency.exponentialRampToValueAtTime(end,t+duration)
  env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(volume,t+Math.min(.05,duration*.15));env.gain.exponentialRampToValueAtTime(.0001,t+duration)
+ activeEffects.add(os);os.onended=()=>activeEffects.delete(os)
  os.connect(env);env.connect(effectGain);os.start(t);os.stop(t+duration)
 }
 function cue(kind){
@@ -29,30 +62,67 @@ function cue(kind){
  else if(kind==='win'||kind==='lost'){(kind==='win'?[294,370,440,587,740]:[294,220,196,147]).forEach((f,i)=>play(f,2,.18,'triangle',i*.2))}
  else {play(650,.1,.08,'triangle',0,370);play(175,.14,.15,'sine',0,50)}
 }
-async function score(){
- const layers=[]
- try{
-  for(let name of ['marches','siege']){
-   const response=await fetch('assets/'+name+'.ogg')
-   const data=await audio.decodeAudioData(await response.arrayBuffer())
+async function loadTrack(name,session){
+ // Treat the codec hint as a preference. Actual decoding decides support.
+ const formats=document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"')?['ogg','mp3']:['mp3','ogg']
+ for(const ext of formats){
+  if(session!==musicSession)return
+  try{
+   const path='assets/'+name+'.'+ext
+   const response=await fetch(typeof bundle==='undefined'?path:bundle[path],{signal:session.controller.signal})
+   if(!response.ok)continue
+   const bytes=await response.arrayBuffer()
+   if(session!==musicSession)return
+   const buffer=await new Promise((resolve,reject)=>{
+    // Some WebKit versions provide only the callback interface.
+    audio.decodeAudioData(bytes,resolve,reject)?.then(resolve,reject)
+   })
+   if(session!==musicSession)return
    const source=audio.createBufferSource(),level=audio.createGain()
-   source.buffer=data;source.loop=true;level.gain.value=0
+   source.buffer=buffer;source.loop=true;level.gain.value=0
    source.connect(level);level.connect(musicGain);source.start()
-   layers.push(level)
+   return {source,level,ext}
+  }catch{
+   // One missing file or unsupported decoder must not disable the other track.
   }
-  let current
-  function crossfade(){
-   let track=g.end?-1:g.spottedRaid?1:0
-   if(current===track)return
-   current=track
-   layers.forEach((node,i)=>node.gain.setTargetAtTime(track===i?.55:0,audio.currentTime,.56))
-  }
-  crossfade();setInterval(crossfade,300)
- }catch(err){console.warn('Score unavailable',err)}
+ }
 }
-let lastHit=0
-function combatSound(kind){
- if(!audio||!sound||audio.currentTime-lastHit<.16)return
+function updateScore(){
+ if(!musicSession||!sound||document.hidden)return
+ const {tracks}=musicSession
+ if(!tracks.length)return
+ let next=g.end?-1:g.spottedRaid?1:0
+ if(next>=0&&!tracks[next])next=tracks[1-next]?1-next:-1
+ if(next===musicSession.current)return
+ musicSession.current=next
+ tracks.forEach((track,i)=>track?.level.gain.setTargetAtTime(i===next?.55:0,audio.currentTime,.56))
+}
+async function startScore(){
+ if(!audio||!musicVol||!sound||document.hidden||musicSession)return
+ const session=musicSession={controller:new AbortController(),current:-1,tracks:[]}
+ // Sequential decoding bounds peak memory on phones. Keep each finished source
+ // reachable so zero volume can stop it even while the second file is loading.
+ for(const name of ['marches','siege']){
+  const track=await loadTrack(name,session)
+  if(session!==musicSession){stopTrack(track);return}
+  session.tracks.push(track)
+  updateScore()
+ }
+}
+function stopTrack(track){
+ if(!track)return
+ track.source.stop();track.source.disconnect();track.level.disconnect()
+}
+function stopScore(){
+ if(!musicSession)return
+ musicSession.controller.abort()
+ musicSession.tracks.forEach(stopTrack)
+ musicSession=null
+}
+let lastHit=-1
+function combatSound(kind,attacker,target){
+ if(!audio||!sound||!effectVol||audio.currentTime-lastHit<.16)return
+ if(!inView(attacker,0)&&!inView(target,0))return
  lastHit=audio.currentTime
  if(kind===2)play(145,.4,.32,'triangle',0,32)
  else if(kind===1)play(980,.085,.045,'sine',0,320)

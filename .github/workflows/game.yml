@@ -32,8 +32,9 @@ jobs:
           node tests/story.cjs
           node pack.cjs
           npm install --no-save playwright@1.56.1
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit
           echo "CHROMIUM=$(node -p "require('playwright').chromium.executablePath()")" >> "$GITHUB_ENV"
+      - run: node tests/web-audio.cjs
       - run: BUNDLE=1 node tests/play.cjs
       - run: BUNDLE=1 node tests/languages.cjs
       - run: BUNDLE=1 node tests/menus.cjs

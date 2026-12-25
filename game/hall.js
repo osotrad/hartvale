@@ -181,10 +181,7 @@ function hallAction(a,i){
  switch(a){
   case 'music':case 'effects':{
    let vol=clamp((a==='music'?musicVol:effectVol)+(i?10:-10),0,100)
-   if(a==='music')musicVol=vol;else effectVol=vol
-   let gain=a==='music'?musicGain:effectGain
-   if(gain)gain.gain.value=vol/100
-   storePref('hart.'+a,vol);show('volume');break
+   setVolume(a,vol);show('volume');break
   }
   case 'banner':if(banners[i]&&medalCount()>=5*i){book.banner=i;saveBook();render();show('honours')}break
   case 'chapter':chapter=i;show('story');break

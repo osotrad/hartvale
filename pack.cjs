@@ -3,7 +3,7 @@ fs.mkdirSync('dist',{recursive:true})
 const read=path=>fs.readFileSync('game/'+path,'utf8')
 const assets={}
 for(let file of fs.readdirSync('game/assets')){
- const type={ttf:'font/ttf',ogg:'audio/ogg',webp:'image/webp'}[file.split('.')[1]]
+ const type={ttf:'font/ttf',ogg:'audio/ogg',mp3:'audio/mpeg',webp:'image/webp'}[file.split('.')[1]]
  if(type)assets['assets/'+file]='data:'+type+';base64,'+fs.readFileSync('game/assets/'+file).toString('base64')
 }
 const data=JSON.stringify(assets)
@@ -12,7 +12,6 @@ let html=read('index.html').replace(/<link rel="stylesheet".+>/,()=>'<style>'+cs
 html=html.replace(/<script src="(.+?)"><\/script>/g,(_,file)=>{
  let code=read(file)
  .replace("img.src='assets/'+name+'.webp'","img.src=bundle['assets/'+name+'.webp']")
- .replace("fetch('assets/'+name+'.ogg')","fetch(bundle['assets/'+name+'.ogg'])")
  .replace("background-image:url(assets/'+bank+'.webp)","background-image:var(--'+bank+')")
  return '<script>'+code+'</script>'
 })

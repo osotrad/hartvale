@@ -497,7 +497,7 @@ function action(a){
  if(act==='cancel'){cancel();return}
  if(act==='speed'){speed=({1:2,2:3,3:.5,.5:1})[speed];hud();return}
  if(act==='menu'&&!dialog)save()
- if(act==='audio'){sound=!sound;storePref('hart.sound',sound?'on':'off');if(sound)wake();else audio?.suspend();show('volume');return}
+ if(act==='audio'){sound=!sound;storePref('hart.sound',sound?'on':'off');if(sound)wake();else pauseAudio();show('volume');return}
  if(act==='start'){
   selectRegion(0);let state=new Realm(i);state.started=true;changeRealm(state);return
  }
@@ -607,7 +607,8 @@ document.addEventListener('click',e=>{
  }
  if(!a)return
  const wasPlaying=!dialog
- if(wasPlaying||a==='close'&&dialog==='title')engage();else wake()
+ if(wasPlaying||a==='close'&&dialog==='title')engage()
+ else if(a!=='audio')wake()
  action(a);cue();announce();hud()
  if((wasPlaying||!dialog)&&a!=='retry')save()
 })
@@ -616,8 +617,8 @@ for(let e of document.querySelectorAll('[aria-label]'))e.dataset.alt=e.getAttrib
 bindInput()
 window.onresize=layout
 document.onvisibilitychange=()=>{
- if(document.hidden){save();audio?.suspend();if(ready&&!dialog&&g.started)show('menu')}
- else {last=0;if(sound)audio?.resume()}
+ if(document.hidden){save();pauseAudio();if(ready&&!dialog&&g.started)show('menu')}
+ else {last=0;if(audio)wake()}
 }
 function frame(ms){
  let dt=last?Math.min((ms-last)/1000,.15):0;last=ms
@@ -648,6 +649,6 @@ Promise.all(['village','people','valley','icons','grass','frontier','march','arm
  reserveSpace();ready=true;hud();render();$('loading').hidden=true
  if(g.end||g.pending)closePanel()
  else show(g.started?'menu':'title')
- setInterval(()=>{if(!dialog)hud()},350);setInterval(save,4000)
+ setInterval(()=>{if(!dialog)hud();updateScore()},350);setInterval(save,4000)
  requestAnimationFrame(frame)
 }).catch(err=>{$('loading').innerText=tr('Loading failed. Reopen the game.');console.error(err)})

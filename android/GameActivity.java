@@ -82,6 +82,7 @@ public final class GameActivity extends Activity {
         if(f.endsWith(".css")) return "text/css";
         if(f.endsWith(".ttf")) return "font/ttf";
         if(f.endsWith(".ogg")) return "audio/ogg";
+        if(f.endsWith(".mp3")) return "audio/mpeg";
         if(f.endsWith(".webp")) return "image/webp";
         return null;
     }

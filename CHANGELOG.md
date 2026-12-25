@@ -2,6 +2,10 @@
 
 ## In development • قيد التطوير
 
+- Both music tracks now have offline MP3 alternatives. One unavailable track no longer silences the other. Muting stops queued effects, and zero music volume stops playback. Combat effects follow the camera.
+
+أصبح لكل مقطوعة بديل بصيغة MP3 يعمل دون اتصال، ويستمر تشغيل المقطوعة المتاحة عند تعذّر تشغيل الأخرى. يوقف الكتم المؤثرات المعلّقة، ويوقف خفض الموسيقى إلى الصفر تشغيلها. تتبع أصوات الاشتباك موضع الكاميرا.
+
 - Both maps and estate flags distinguish rival armies. The full map identifies known coalition lords by color. Reopening the same battlefield reuses its terrain, and stationary sight sources reuse the fog mask.
 
 تتميّز جيوش الخصوم بألوانها على الخريطتين ورايات الإقطاعيات. يعرض مفتاح الخريطة الكاملة أسماء قادة التحالف الذين اكتشفت قلاعهم. تحتفظ اللعبة برسم التضاريس عند إعادة فتح الميدان نفسه، وتعيد استخدام قناع الضباب حين تبقى مصادر الرؤية ثابتة.

@@ -10,12 +10,12 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
-**Phase E2 • [Field rendering and map entry](docs/PLAYTEST.md#e2).** The owner approves merges and releases separately.
+**Phase E3 • [Offline audio and controls](docs/PLAYTEST.md#e3).** The owner approves merges and releases separately.
 
-- **Revision.** [PR #7](https://github.com/osotrad/hartvale/pull/7) merged at [f9d382b](https://github.com/osotrad/hartvale/commit/f9d382bfa40540ccdc1ee596b9ebd233df57df8a). Follow [perf/e2-battlefield](https://github.com/osotrad/hartvale/tree/perf/e2-battlefield). Still 0.4.3-dev, code 8. Last preview 0.4.2.
-- **Compatibility.** Cache `hartvale-siege-v8n`. Rendering caches stay out of saves. The 50 ms simulation, sight rules, terrain seed, old orders, slot contents, JSON and HV1 are unchanged.
-- **Evidence.** Entries 74–77 and the [E2 protocol](docs/PLAYTEST.md#e2). Keep [NEW-01 through NEW-14](docs/PLAYTEST.md#round-two) distinct from the original findings. Retain [Phase D](docs/PLAYTEST.md#phase-d-retest) for balance comparisons.
-- **Next.** Run the [E2 phone protocol](docs/PLAYTEST.md#e2) for movement, fighting and fog. Check wall ends and rival markers. The next code pass is E3 audio compatibility, including Safari decoding and mute behavior. Repeat E1 storage pressure, treaty exits and previous-version upgrade there. Leave balance changes pending human comparisons for missions 14, 19 and 22.
+- **Revision.** [PR #8](https://github.com/osotrad/hartvale/pull/8) merged at [2b2054e](https://github.com/osotrad/hartvale/commit/2b2054ed7f17762202f06ab76d2b7988da4bc879). Review [fix/e3-offline-audio](https://github.com/osotrad/hartvale/tree/fix/e3-offline-audio). Still 0.4.3-dev, code 8. Last preview 0.4.2.
+- **Compatibility.** Cache `hartvale-siege-v8o`. Unchanged save format, campaign rules, original OGG tracks and sound preference keys. MP3 files add 1,513,472 bytes before packaging.
+- **Evidence.** Entry 78 and the [E3 register](docs/PLAYTEST.md#e3). Retain the [E2 phone protocol](docs/PLAYTEST.md#e2) and [round-two checks](docs/PLAYTEST.md#round-two).
+- **Next.** Verify offline playback after a call and an app switch on iOS Safari and Android. Listen for loop seams, late effects and hidden raids. Continue E4 Arabic plurals, bidirectional labels and touch feedback. Keep the E1 device storage, upgrade and E2 mobile performance checks open.
 
 ## Current priority • أولويات ما بعد الاختبار
 
@@ -290,6 +290,8 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 76. Added a bilingual map key limited to known coalition seats and matched the setup preview colors. Display calls read the surviving estate claimant without modifying saved ownership. All twelve Node suites passed again on Node 24.24.0. Packaged CI uses short frame samples by default. The [E2 protocol](docs/PLAYTEST.md#e2) retains full minute runs.
 
 77. Recorded [E1 and E2 timings](docs/PLAYTEST.md#e2) from two successful packaged Chromium runs. At 210 holding units with fog, the averages were 32.44 and 55.72 FPS. Separate hosted runners limit attribution. Added terrain checks to `node tests/frontiers.cjs`. Local checks matched E1 vegetation for all 48 deployments and stable drawing order in 144 views. Physical Android, sustained fighting and movement remain open.
+
+78. E3 on `fix/e3-offline-audio` from the approved PR #8 merge. Added MP3 alternatives made from both existing project recordings, per-track decoder recovery, instant mute, zero-volume cancellation and camera-aware combat. Added audio tests for simulated failures, packaged browsers and offline startup. See the [E3 register](docs/PLAYTEST.md#e3).
 
 ### Next field test • اختبار الميدان المقبل
 
