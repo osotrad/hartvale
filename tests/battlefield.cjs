@@ -2,6 +2,7 @@
 // The time series is diagnostic, never an absolute threshold on hosted runners.
 const assert=require('node:assert/strict')
 module.exports=async function battlefield(browser,seconds=60){
+ assert(Number.isFinite(seconds)&&seconds>0,'E2_SECONDS must be a positive duration')
  const page=await browser.newPage({viewport:{width:1280,height:800},deviceScaleFactor:1,locale:'en-US'})
  try{
   const errors=[]
@@ -80,10 +81,22 @@ module.exports=async function battlefield(browser,seconds=60){
     const x=wall.b.x-X-dx*.08,y=wall.b.y-Y-dy*.08-33
     check(el.getContext('2d').getImageData(Math.round(x*2),Math.round(y*2),1,1).data[3]>220,'wall cap missed endpoint')
    }
+   for(const id of [true,2,3])g.seat(id).exposed=g.seat(id).discovered=false
+   show('world')
+   check(!document.querySelector('.mapLegend'),'unknown castles in legend')
+   g.seat(2).discovered=true;show('world')
+   check(document.querySelector('.mapLegend')?.textContent===rivalLabel(2),'remembered castle missing')
+   g.config.fog=false
+   for(const lang of [false,true]){
+    arabic=lang;direction();show('world')
+    const markers=[...document.querySelectorAll('.mapLegend span')]
+    check(markers.length===3&&markers.every((m,i)=>m.textContent===rivalLabel([true,2,3][i])),'wrong map key')
+   }
+   closePanel();g.config.fog=true
    const original=g
    try{
     const scout={kind:9,hp:10,x:1000,y:1000}
-    g={config:{fog:true},b:[],u:[scout],estates:[]}
+    g=Object.assign(Object.create(original),{b:[],u:[scout],estates:[]})
     const alpha=x=>fogLayer.mask.getContext('2d').getImageData(x/10,100,1,1).data[3]
     fogLayer()
     check(alpha(1000)===0&&alpha(1450)<10,'missing scout sight')
@@ -93,8 +106,15 @@ module.exports=async function battlefield(browser,seconds=60){
     check(alpha(1000)>180&&alpha(2500)===0,'stale position')
     scout.hp=0;fogLayer()
     check(alpha(2500)>180,'stale sight after death')
+    const tower={k:9,hp:40,x:1000,y:1000,left:1}
+    g.b.push(tower);fogLayer()
+    check(alpha(1000)>180,'construction granted sight')
+    tower.left=0;fogLayer()
+    check(alpha(1000)===0,'completed tower missing sight')
+    tower.red=2;fogLayer()
+    check(alpha(1000)>180,'rival tower granted sight')
     g.u=[true,2,3].map((red,i)=>({x:800+600*i,y:800,kind:0,red,exposed:true}))
-    g.b=[{x:2600,y:800,k:1,red:2,discovered:true}]
+    g.b=[{x:2600,y:800,k:1,red:2,discovered:true},original.seat(3)]
     g.estates=[{x:3200,y:800,owner:-1,lord:3}]
     const map=document.createElement('canvas')
     map.width=672;map.height=384

@@ -196,7 +196,8 @@ function scenery(list){
  }
  for(let [i,e] of g.estates.entries()){
   if(!inView(e,210))continue
-  let col=e.owner>0?bannerColor():e.owner<0?factionColor(e.lord||true):'#dfc488'
+  const owner=g.estateClaimant(e)
+  let col=e.owner>0?bannerColor():e.owner<0?factionColor(owner||true):'#dfc488'
   oval(e.x,e.y,118,118,col+'23');oval(e.x,e.y,118,118,col+'b9',2)
   list.push({y:e.y,draw:()=>{
    shadow(e.x,e.y,70);stamp(sheets.icons[estateRes[i]],e.x,e.y+5,46)
@@ -204,7 +205,7 @@ function scenery(list){
    c.font='bold 17px '+L('Georgia','naskh');c.textAlign='center'
    c.fillStyle='#112031df';c.fillRect(e.x-77,e.y+16,154,29)
    c.fillStyle='#fff1c2';c.fillText(tr(estateNames[i]),e.x,e.y+36)
-   if(e.meter)bar(e.x,e.y+44,Math.abs(e.meter),1,e.meter<0&&(e.lord||true),138)
+   if(e.meter)bar(e.x,e.y+44,Math.abs(e.meter),1,e.meter<0&&(owner||true),138)
   }})
  }
  for(let b of g.b)if(visible(b)&&b.k!==16&&inView(b,230)){
@@ -267,5 +268,5 @@ function survey(canvas,f,rivals){
  }
  f.estates.forEach((e,i)=>token(e.x,e.y,'#694b20',sheets.icons[estateRes[i]],19))
  token(760,f.h/2,'#17497c',sheets.frontier[0],32)
- for(let i=0;i<rivals;i++)token(f.w-760,[f.h/2,450,f.h-450][i],'#8d281d',sheets.frontier[1],32)
+ for(let i=0;i<rivals;i++)token(f.w-760,[f.h/2,450,f.h-450][i],factionColor(i+1),sheets.frontier[1],32)
 }

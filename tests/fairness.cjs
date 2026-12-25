@@ -72,6 +72,8 @@ for(let n=1;n<=3;n++){
   for(const id of ids)assert.equal(g.side(id).stock[resource]-other.side(id).stock[resource],id===owner?yieldSize:0)
   if(n>1){
    g.seat(owner).hp=0
+   assert.equal(g.estateClaimant(e),true)
+   assert.equal(e.lord,owner,'reading an estate for display must not change the save')
    assert.equal(g.estateLord(e),true)
    delete e.lord
    assert.equal(g.estateLord(e),true)

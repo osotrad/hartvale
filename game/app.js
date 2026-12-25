@@ -114,6 +114,17 @@ function hud(){
  chart($('mini'),true);updateSquad();localize($('hud'))
 }
 let mapOrder=''
+function mapLegend(){
+ if(!g.allies)return ''
+ const markers=[]
+ for(const id of g.factions()){
+  if(!id)continue
+  const seat=g.seat(id)
+  if(!seat||!visible(seat)&&!seat.discovered)continue
+  markers.push('<span style="--side:'+factionColor(id)+'">'+rivalLabel(id)+'</span>')
+ }
+ return markers.length?'<div class="mapLegend">'+markers.join('')+'</div>':''
+}
 function chart(el,mini){
  if(!atlas)return
  let ctx=el.getContext('2d'),w=el.width,h=el.height
@@ -121,7 +132,7 @@ function chart(el,mini){
  ctx.drawImage(atlas,0,0,MW,MH)
  ctx.fillStyle='#0d192a59';ctx.fillRect(0,0,MW,MH)
  for(let [i,e] of g.estates.entries()){
-  ctx.fillStyle=e.owner===1?'#72bcff':e.owner<0?factionColor(e.lord||true):'#ffdc77'
+  ctx.fillStyle=e.owner===1?'#72bcff':e.owner<0?factionColor(g.estateClaimant(e)||true):'#ffdc77'
   ctx.beginPath();ctx.arc(e.x,e.y,mini?65:43,0,Math.PI*2);ctx.fill()
   if(!mini){
    ctx.fillStyle='#112031df';ctx.fillRect(e.x-MW*.093,e.y-MW*.044,MW*.186,MW*.029)
@@ -353,13 +364,13 @@ function show(d){
  }else if(d==='estates'){
   title='River estates'
   body=para('Send a swordsman or archer to the flag and hold the circle uncontested. A captured estate supplies goods every six seconds and lets you build within 470 paces.')+
-   g.estates.map((e,i)=>lineRow(row(icon(estateRes[i],42),estateNames[i]),(e.owner>0?'Hartvale':e.owner<0?rivalLabel(g.estateLord(e)):'Neutral')+' · +'+(i===1?4:7)+' '+resources[estateRes[i]],btn('Travel','estate:'+i))).join('')+actions(btn('Full map','world'))
+   g.estates.map((e,i)=>lineRow(row(icon(estateRes[i],42),estateNames[i]),(e.owner>0?'Hartvale':e.owner<0?rivalLabel(g.estateClaimant(e)):'Neutral')+' · +'+(i===1?4:7)+' '+resources[estateRes[i]],btn('Travel','estate:'+i))).join('')+actions(btn('Full map','world'))
  }else if(d==='world'){
   title=label(regions[regionId])
   const selected=chosen().length
   const hint=mapOrder?L('Choose a destination','حدّد الوجهة')+' · '+counted(selected,'soldier'):'Tap to travel. Amber flags mark unclaimed estates.'
   const orders=selected?actions(chip(L('View','عرض'),'maporder:view',!mapOrder),chip('March','maporder:move',mapOrder==='move'),chip('Attack move','maporder:advance',mapOrder==='advance')):''
-  body='<canvas id="overview" class="'+(mapOrder?'aiming':'')+'" width="1008" height="576"></canvas>'+para(hint)+orders+actions(btn('Home','home'),g.foe&&(visible(g.foe)||g.foe.discovered)?btn(rivalLabel(),'rival'):'',btn('Estates','estates'),btn('Zoom in','in'),btn('Zoom out','out'))
+  body='<canvas id="overview" class="'+(mapOrder?'aiming':'')+'" width="1008" height="576"></canvas>'+mapLegend()+para(hint)+orders+actions(btn('Home','home'),g.foe&&(visible(g.foe)||g.foe.discovered)?btn(rivalLabel(),'rival'):'',btn('Estates','estates'),btn('Zoom in','in'),btn('Zoom out','out'))
  }else if(d==='building'){
   let detail=buildingDetail(b.k)
   if(b.k===9)detail=L('Counts towards watchtower objectives.','تُحتسب مستوياته ضمن أهداف أبراج المراقبة.')

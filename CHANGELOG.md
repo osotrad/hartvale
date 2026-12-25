@@ -2,9 +2,9 @@
 
 ## In development • قيد التطوير
 
-- Both maps and estate flags distinguish rival armies. Reopening the same battlefield reuses its terrain, and stationary sight sources reuse the fog mask.
+- Both maps and estate flags distinguish rival armies. The full map identifies known coalition lords by color. Reopening the same battlefield reuses its terrain, and stationary sight sources reuse the fog mask.
 
-تتميّز جيوش الخصوم بألوانها على الخريطتين ورايات الإقطاعيات. تحتفظ اللعبة برسم التضاريس عند إعادة فتح الميدان نفسه، وتعيد استخدام قناع الضباب حين تبقى مصادر الرؤية ثابتة.
+تتميّز جيوش الخصوم بألوانها على الخريطتين ورايات الإقطاعيات. يعرض مفتاح الخريطة الكاملة أسماء قادة التحالف الذين اكتشفت قلاعهم. تحتفظ اللعبة برسم التضاريس عند إعادة فتح الميدان نفسه، وتعيد استخدام قناع الضباب حين تبقى مصادر الرؤية ثابتة.
 
 - Mission 8 pauses the wagon during peace. New assaults are blocked until combat resumes. Failed manual saves retry the original snapshot. You can cancel the pending copy without deleting an existing save.
 

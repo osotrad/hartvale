@@ -226,6 +226,9 @@ html[dir=rtl] body :is(h1,h2,h3,#brand,#dock button,.action,#task strong,#raid s
 .territories h2{margin:9rem 0}
 @media(orientation:portrait){.briefing{grid-template-columns:1fr;gap:8rem}.territories{grid-template-columns:1fr 1fr}}
 #panel.warMap{padding-bottom:9rem}
+.mapLegend{display:flex;flex-wrap:wrap;justify-content:center;gap:3rem 18rem;margin-top:6rem}
+.mapLegend span{display:inline-flex;align-items:center;gap:6rem}
+.mapLegend span::before{content:'';width:11rem;height:11rem;background:var(--side);border:1rem solid #130d09}
 .warMap header{height:50rem;margin-bottom:8rem}
 .warMap p,.warMap .actions{margin:6rem 0}
 .warMap .action{padding:6rem 18rem;min-height:45rem}
