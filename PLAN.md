@@ -14,8 +14,8 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 - **Revision.** [PR #7](https://github.com/osotrad/hartvale/pull/7) merged at [f9d382b](https://github.com/osotrad/hartvale/commit/f9d382bfa40540ccdc1ee596b9ebd233df57df8a). Follow [perf/e2-battlefield](https://github.com/osotrad/hartvale/tree/perf/e2-battlefield). Still 0.4.3-dev, code 8. Last preview 0.4.2.
 - **Compatibility.** Cache `hartvale-siege-v8n`. Rendering caches stay out of saves. The 50 ms simulation, sight rules, terrain seed, old orders, slot contents, JSON and HV1 are unchanged.
-- **Evidence.** Entries 74–76 and the [E2 protocol](docs/PLAYTEST.md#e2). Keep [NEW-01 through NEW-14](docs/PLAYTEST.md#round-two) distinct from the original findings. Retain [Phase D](docs/PLAYTEST.md#phase-d-retest) for balance comparisons.
-- **Next.** Check E2 timings, wall ends, rival markers and fog on Android. Repeat E1 storage pressure, treaty exits and previous-version upgrade there. Leave balance changes pending human comparisons for missions 14, 19 and 22.
+- **Evidence.** Entries 74–77 and the [E2 protocol](docs/PLAYTEST.md#e2). Keep [NEW-01 through NEW-14](docs/PLAYTEST.md#round-two) distinct from the original findings. Retain [Phase D](docs/PLAYTEST.md#phase-d-retest) for balance comparisons.
+- **Next.** Run the [E2 phone protocol](docs/PLAYTEST.md#e2) for movement, fighting and fog. Check wall ends and rival markers. The next code pass is E3 audio compatibility, including Safari decoding and mute behavior. Repeat E1 storage pressure, treaty exits and previous-version upgrade there. Leave balance changes pending human comparisons for missions 14, 19 and 22.
 
 ## Current priority • أولويات ما بعد الاختبار
 
@@ -288,6 +288,8 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 75. E2 reuses the current landscape, merges sorted vegetation with moving objects and invalidates fog on exact sight inputs. Both maps and captured estates distinguish rival colors. Added browser pixel checks for issues 01, 23 and round-two visual findings. All twelve Node suites passed locally. See [field checks](docs/PLAYTEST.md#e2).
 
 76. Added a bilingual map key limited to known coalition seats and matched the setup preview colors. Display calls read the surviving estate claimant without modifying saved ownership. All twelve Node suites passed again on Node 24.24.0. Packaged CI uses short frame samples by default. The [E2 protocol](docs/PLAYTEST.md#e2) retains full minute runs.
+
+77. Recorded [E1 and E2 timings](docs/PLAYTEST.md#e2) from two successful packaged Chromium runs. At 210 holding units with fog, the averages were 32.44 and 55.72 FPS. Separate hosted runners limit attribution. Added terrain checks to `node tests/frontiers.cjs`. Local checks matched E1 vegetation for all 48 deployments and stable drawing order in 144 views. Physical Android, sustained fighting and movement remain open.
 
 ### Next field test • اختبار الميدان المقبل
 

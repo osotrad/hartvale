@@ -34,3 +34,6 @@ for(let map=0;map<R.regions.length;map++){
  for(let b of g.b.filter(b=>b.k!==16))assert(R.ground(b,30),'blocked siege site in '+map)
 }
 console.log('All 16 siege maps have complete wall rings and clear starting plots')
+
+// Check that terrain caching and depth merging preserve each deployment.
+require('./terrain.cjs')
