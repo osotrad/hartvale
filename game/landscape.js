@@ -1,23 +1,32 @@
 'use strict'
 // Rebuild the same landscape on every device. Only the visible part of the
 // forest is submitted to the field renderer, even at maximum zoom.
-let groves=[],surface,atlas
+let groves=[],surface,atlas,paintedField,paintedScale
 function landscape(){
+ const res=Math.min(innerWidth<950?.61:.86,3980/MW)
+ // selectRegion replaces the field on changes to layout, camps or fortifications.
+ if(paintedField===field&&paintedScale===res)return
  groves=[];let seed=591+regionId*491
  const rnd=()=>((seed=seed*16807%2147483647)/2147483647)
  const pick=(a,b)=>a+rnd()*(b-a)
  surface=document.createElement('canvas')
- const res=Math.min(innerWidth<950?.61:.86,3980/MW)
  surface.width=Math.ceil(MW*res);surface.height=Math.ceil(MH*res)
  let p=surface.getContext('2d')
  p.scale(res,res)
  p.save()
  p.scale(.51,.47);p.fillStyle=p.createPattern(sheets.grass,'repeat')
  p.fillRect(0,0,MW/.39,MH/.36);p.restore()
+ // Reuse the same soft shading at different radii without changing the seed.
+ const pools=new Map()
  function pool(x,y,r,color){
-  let g=p.createRadialGradient(x,y,0,x,y,r)
-  g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00')
-  p.fillStyle=g;p.fillRect(x-r,y-r,r*2,r*2)
+  let tile=pools.get(color)
+  if(!tile){
+   tile=document.createElement('canvas');tile.width=tile.height=192
+   const q=tile.getContext('2d'),shade=q.createRadialGradient(96,96,0,96,96,96)
+   shade.addColorStop(0,color);shade.addColorStop(1,color.slice(0,7)+'00')
+   q.fillStyle=shade;q.fillRect(0,0,192,192);pools.set(color,tile)
+  }
+  p.drawImage(tile,x-r,y-r,r*2,r*2)
  }
  for(let i=0;i<490;i++)pool(rnd()*MW,rnd()*MH,pick(52,334),['#40633459','#ecb04a52','#96b14c70','#346a5252','#ffdc8152'][i%5])
  function trail(pts,width){
@@ -143,6 +152,7 @@ function landscape(){
  let ctx=atlas.getContext('2d')
  ctx.scale(atlas.width/MW,atlas.height/MH);ctx.drawImage(surface,0,0,MW,MH)
  for(let t of groves)ctx.drawImage(sheets.frontier[t.i],t.x-t.w*.5,t.y-.85*t.h,t.w,t.h)
+ paintedField=field;paintedScale=res
 }
 function banner(x,y,col,h=58){
  line(x,y,x,y-h,'#3d2411',4);line(x-1,y,x-1,y-h,'#e1b46a',1.6)
@@ -153,25 +163,41 @@ function banner(x,y,col,h=58){
  c.closePath();c.fillStyle=col;c.fill();c.strokeStyle='#e2bc68';c.lineWidth=1;c.stroke()
  oval(x,y-h,3,3,'#ffd78e')
 }
+// Trees are already sorted. Merge visible trees with moving objects, keeping
+// the previous tree-first order at equal depth without allocating a draw per tree.
+function drawInDepth(list){
+ list.sort((a,b)=>a.y-b.y)
+ let i=0
+ const dx=W/Z*.5+165,dy=H/Z*.5+165
+ for(const t of groves){
+  if(t.y<=cam.y-dy)continue
+  if(t.y>=cam.y+dy)break
+  if(Math.abs(cam.x-t.x)>=dx)continue
+  while(i<list.length&&list[i].y<t.y)list[i++].draw()
+  stamp(sheets.frontier[t.i],t.x,t.y+t.h*.13,t.w,t.h)
+ }
+ while(i<list.length)list[i++].draw()
+}
 function scenery(list){
  c.drawImage(surface,0,0,MW,MH)
- for(let t of groves)if(inView(t,165))list.push({y:t.y,draw:()=>stamp(sheets.frontier[t.i],t.x,t.y+t.h*.13,t.w,t.h)})
+ const halfW=W/Z*.5+26,halfH=H/Z*.5+4
  if(field.layout===2&&cam.y-H/Z/2<800){
   for(let i=0;i<240;i++){
    let x=i*31%MW,y=field.shore(x)-12-((i*109+time*7)%103)
-   if(y>0)line(x,y,x+17+6*Math.sin(i+time),y-2,'#c3f9ff61',2)
+   if(y>0&&Math.abs(cam.x-x)<halfW&&Math.abs(cam.y-y)<halfH)line(x,y,x+17+6*Math.sin(i+time),y-2,'#c3f9ff61',2)
   }
  }
  for(let [j,crossings] of field.channels.entries())if(Math.abs(cam.x-field.stream(center,j))<W/Z/2+630){
   const river=y=>field.stream(y,j)
   for(let i=0;i<330;i++){
    let y=(i*181+time*31)%MH,x=river(y)+Math.sin(i*47)*59
-   if(y>field.shore(x)&&!crossings.some(a=>Math.abs(a-y)<68))line(x,y,x+5+Math.sin(i)*4,y-.5,'rgba(217,255,248,'+(.27+.25*Math.sin(time*3+i))+')',1.65)
+   if(Math.abs(cam.x-x)<halfW&&Math.abs(cam.y-y)<halfH&&y>field.shore(x)&&!crossings.some(a=>Math.abs(a-y)<68))line(x,y,x+5+Math.sin(i)*4,y-.5,'rgba(217,255,248,'+(.27+.25*Math.sin(time*3+i))+')',1.65)
   }
  }
  for(let [i,e] of g.estates.entries()){
   if(!inView(e,210))continue
-  let col=e.owner>0?bannerColor():e.owner<0?'#bd3427':'#dfc488'
+  const owner=g.estateClaimant(e)
+  let col=e.owner>0?bannerColor():e.owner<0?factionColor(owner||true):'#dfc488'
   oval(e.x,e.y,118,118,col+'23');oval(e.x,e.y,118,118,col+'b9',2)
   list.push({y:e.y,draw:()=>{
    shadow(e.x,e.y,70);stamp(sheets.icons[estateRes[i]],e.x,e.y+5,46)
@@ -179,7 +205,7 @@ function scenery(list){
    c.font='bold 17px '+L('Georgia','naskh');c.textAlign='center'
    c.fillStyle='#112031df';c.fillRect(e.x-77,e.y+16,154,29)
    c.fillStyle='#fff1c2';c.fillText(tr(estateNames[i]),e.x,e.y+36)
-   if(e.meter)bar(e.x,e.y+44,Math.abs(e.meter),1,e.meter<0,138)
+   if(e.meter)bar(e.x,e.y+44,Math.abs(e.meter),1,e.meter<0&&(owner||true),138)
   }})
  }
  for(let b of g.b)if(visible(b)&&b.k!==16&&inView(b,230)){
@@ -242,5 +268,5 @@ function survey(canvas,f,rivals){
  }
  f.estates.forEach((e,i)=>token(e.x,e.y,'#694b20',sheets.icons[estateRes[i]],19))
  token(760,f.h/2,'#17497c',sheets.frontier[0],32)
- for(let i=0;i<rivals;i++)token(f.w-760,[f.h/2,450,f.h-450][i],'#8d281d',sheets.frontier[1],32)
+ for(let i=0;i<rivals;i++)token(f.w-760,[f.h/2,450,f.h-450][i],factionColor(i+1),sheets.frontier[1],32)
 }

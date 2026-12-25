@@ -110,6 +110,9 @@ const assert=require('node:assert/strict')
    await val("show('world')")
    assert.equal(await page.locator('#panel [data-a=rival]').count(),Number(known))
   }
+  await val("g.config.fog=false;show('world')")
+  assert.equal(await page.locator('.mapLegend span').count(),3)
+  assert(await val("arabic&&$('panel').scrollWidth<=$('panel').clientWidth+1"))
   assert(await val(`
    g.config.fog=false;g.seat(true).hp=0;show('raid')
    $('panel').querySelector('h1').innerText.includes(label(lords[g.side(2).lord]))`))

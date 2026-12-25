@@ -99,5 +99,6 @@ const assert=require('node:assert/strict')
   assert.deepEqual(bad,[])
  }
  assert.deepEqual(errors,[]);console.log('Viewport sweep passed')
+ if(process.env.BUNDLE)await require('./battlefield.cjs')(browser,Number(process.env.E2_SECONDS||3))
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

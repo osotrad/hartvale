@@ -12,11 +12,11 @@
 <a id="audit-status"></a>
 ## حالة الملاحظات عند تسليم 0.4.3-dev • Audit status
 
-**نقطة الاستئناف** — [المرحلة E1 وإعادة اختبار الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
+**نقطة الاستئناف** — [المرحلة E2 وأداء الميدان](#e2) بعد [الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
 
 | أرقام التقرير | ما ثبت | ما بقي |
 | --- | --- | --- |
-| 01، 23 | تحسّن الرسم. بلغ متوسط 0.4.2 على Chromium مع 210 جنود 22.43 إطارًا في الثانية خلال دقيقة. | قياس 30 إطارًا على الهاتف، استجابة التحكم، الرسم وحركة التشكيلات أثناء القتال. |
+| 01، 23 | سجّل [اختبار E2](#e2) في Chromium مع 210 جنود ثابتين 59.92 إطارًا في الثانية دون ضباب و55.72 معه، خلال دقيقة لكل حالة. | قياس 30 إطارًا على الهاتف، استجابة التحكم، الرسم وحركة التشكيلات أثناء القتال. |
 | 07، 08، 09 | نجحت استعادة المذاهب والحفظ عند ضغط التخزين واختبارات اللمس والرجوع باللغتين في المتصفح. | تخزين Android شبه الممتلئ، انقطاع الكتابة، القوائم الكبيرة وأطراف الشاشة على جهاز فعلي. |
 | 10–12، 24 | تحسّنت التقارير العربية والأرقام ومؤقّت التدريب ووصف مكافأة الضرر. | صيغ الجمع والأسماء المتغيرة والتغذية الراجعة للبناء والصوت ونتائج الرشقة. راجع [M1–M7](#menu-redesign). |
 | 03، 04 | تزامنت غارات ثلاثة خصوم. حصل مالك واحد على دخل كل إقطاعية. | انسحاب الغارات عند إغلاق المعبر وسقوط القائد والنتائج المتزامنة وتجارب اللاعبين. |
@@ -529,3 +529,39 @@ The independent 0.4.3-dev report on [8784f22](https://github.com/osotrad/hartval
 **Related polish.** Check named captors and notifications, bidirectional numbers, objective ticks, count forms, the settlement shortcut and build failure reasons. Verify invalid volume recovery and mute behavior. Inspect near-vertical wall ends, two coalition colors on basic troops and tiled ground grain. The tile replaces 88,000 small canvas draws while retaining the random sequence for later scenery. No timing gain or phone FPS is assumed.
 
 **Remaining.** Compare map entry times, fog performance and touch layouts on real devices. Retest quota exhaustion and interrupted writes on Android. Keep cross-version offline updates and Safari audio compatibility open. Market pricing, volley lethality, starvation recovery, campaign difficulty inversion and late Survival spending require separate balance decisions. Recheck the remaining plural forms and accessibility with players.
+
+<a id="e2"></a>
+## E2 • Field rendering and map entry
+
+Baseline on the E1 merge `f9d382b`. After packaging, run `E2_SECONDS=60 BUNDLE=1 node tests/play.cjs`. The isolated browser context uses a 1280×800 viewport at scale 1. Record cold startup and the time from map selection to two animation callbacks. Compare first entry and immediate re-entry to King's Reach, then coast, twin rivers and the original valley. Compare two stationary ranks of 105 mixed soldiers in Skirmish with and without fog. No AI recruitment during sampling. Simulation, sight, drawing, HUD and autosaves remain active. Also sample 18 units and full-map placement. Hosted runner timings are diagnostic. Repeat on the same physical phone for release.
+
+**01 and 23 • E2 changes.** In `game/landscape.js`, reuse one field at the same raster scale, draw soft ground patches from reusable tiles, skip offscreen water glints and merge the sorted trees at their original depth. In `game/logistics.js`, compare every live friendly sight source and mask dimensions before reusing fog pixels. Reuse never decides detection. Check six upright or nearly upright wall directions, both map palettes, hidden units, remembered structures, scout range, movement and death in `tests/battlefield.cjs`. Compare fog on and off while marching on a physical phone as well. Watch for clipping, seams, delayed visibility or a forest drawn over troops in the wrong order.
+
+**03 and 04 • Read-only ownership.** The full map displays coalition names only for living seats that are visible or already discovered. Check English and Arabic with three seats, one remembered seat and none known. In `tests/fairness.cjs`, verify a defeated estate owner resolves to a surviving lord without a render changing the saved owner. The harvest still pays one account. The short packaged smoke samples three seconds per scene. Set `E2_SECONDS=60` for comparisons.
+
+**Reference.** [Packaged E1 run](https://github.com/osotrad/hartvale/actions/runs/51777179936) at `932289c` passed. The benchmark commit changes tests and documentation only. Chromium 141.0.7390.37 recorded 43.64 FPS without fog and 32.44 FPS with it. Re-entering King's Reach took 531 ms through two callbacks.
+
+**[E2 measurement](https://github.com/osotrad/hartvale/actions/runs/51777795398) at `6d6dd0e`.** The packaged run passed on the same Chromium version. This comparison precedes the follow-up map key and read-only estate lookup. Run the full protocol again after future renderer changes.
+
+| Active Chromium scene | E1 FPS | E2 FPS | E1 p95 interval (ms) | E2 p95 interval (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| 18 units, 3 s | 58.86 | 59.94 | 19.8 | 18.8 |
+| 210 units, 60 s | 43.64 | 59.92 | 27.1 | 19 |
+| 210 units with fog, 60 s | 32.44 | 55.72 | 35.6 | 20.9 |
+| 18 units placing a building, 3 s | 32.95 | 47.21 | 34.2 | 25.4 |
+
+| Scene | E1 entry (ms) | E2 entry (ms) | E1 through two frames (ms) | E2 through two frames (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| King’s Reach | 453 | 309 | 706 | 518 |
+| King’s Reach again | 513 | 5 | 531 | 33 |
+| Salt Harbour | 487 | 340 | 1024 | 366 |
+| Iron Pass | 502 | 327 | 544 | 367 |
+| Hartvale | 579 | 371 | 618 | 402 |
+
+Entry measures the synchronous realm switch. The last two columns include setup, the switch and two animation callbacks. Cold navigation took 3240 ms on E1 and 2464 ms on E2. Both 60-second samples retained all 210 visible units on both builds. Different hosted VMs, one run per build. Treat small differences and one-off startup timings cautiously. These numbers do not establish phone performance or sustained combat frame rates.
+
+The most repeatable saving is skipping the terrain paint for the same battlefield. In the measured re-entry, the synchronous switch fell from 513 ms to 5 ms. First visits still had a 309–371 ms synchronous switch. Measure long tasks on a phone before moving work off the main thread.
+
+**Depth and compatibility.** Run `node tests/frontiers.cjs` to include `tests/terrain.cjs`. The canvas stub checks geometry and ordering only. All 16 regions at one, two and three rival camps produced identical vegetation positions and sizes on the two raster scales. A separate local comparison against E1 matched all 48 deployments. The new merge matched stable tree-first sorting in 144 views at zoom 0.15, 1 and 2.7. The browser run checked six wall directions, both map palettes and fog invalidation.
+
+**Next field pass.** On the same Android phone, record a minute of movement through a crossing and a minute of actual combat at 210 units, each with fog off and on. Collect FPS, p95 intervals, first entry and repeated entry. Check responsiveness, transitions from hidden to visible, the map key after a castle falls, old saves and offline upgrades. Keep the 30 FPS device target open.

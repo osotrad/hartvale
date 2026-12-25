@@ -204,16 +204,29 @@ function visible(o){return !g.config?.fog||!o.red||o.exposed}
 function fogLayer(){
  if(!g.config?.fog)return
  const mask=fogLayer.mask??=document.createElement('canvas')
- if(mask.width!==MW/10){mask.width=MW/10;mask.height=MH/10}
- let p=mask.getContext('2d')
- p.globalCompositeOperation='source-over';p.clearRect(0,0,mask.width,mask.height)
- p.fillStyle='#071425bc';p.fillRect(0,0,mask.width,mask.height)
- p.globalCompositeOperation='destination-out'
- for(let o of [...g.b,...g.u])if(!o.red&&o.hp>0&&!o.left){
-  let r=sightRange(o)/10
-  let x=o.x/10,y=o.y/10,f=p.createRadialGradient(x,y,r*.7,x,y,r)
-  f.addColorStop(0,'black');f.addColorStop(1,'transparent')
-  p.fillStyle=f;p.fillRect(x-r,y-r,2*r,2*r)
+ // Cache only the rendering inputs. Visibility and discovery still run on
+ // every simulation tick. A move, death, conversion or range change invalidates.
+ const sources=fogLayer.sources??=[]
+ const w=Math.floor(MW/10),h=Math.floor(MH/10)
+ let dirty=mask.width!==w||mask.height!==h,i=0
+ for(const group of [g.b,g.u])for(const o of group)if(!o.red&&o.hp>0&&!o.left){
+  const r=sightRange(o)
+  if(sources[i]!==o.x||sources[i+1]!==o.y||sources[i+2]!==r)dirty=true
+  sources[i++]=o.x;sources[i++]=o.y;sources[i++]=r
+ }
+ if(i!==sources.length){dirty=true;sources.length=i}
+ if(dirty){
+  if(mask.width!==w||mask.height!==h){mask.width=w;mask.height=h}
+  const p=mask.getContext('2d')
+  p.globalCompositeOperation='source-over';p.clearRect(0,0,w,h)
+  p.fillStyle='#071425bc';p.fillRect(0,0,w,h)
+  p.globalCompositeOperation='destination-out'
+  for(let j=0;j<i;j+=3){
+   const x=sources[j]/10,y=sources[j+1]/10,r=sources[j+2]/10
+   const f=p.createRadialGradient(x,y,r*.7,x,y,r)
+   f.addColorStop(0,'black');f.addColorStop(1,'transparent')
+   p.fillStyle=f;p.fillRect(x-r,y-r,2*r,2*r)
+  }
  }
  c.drawImage(mask,0,0,MW,MH)
 }

@@ -39,6 +39,8 @@ Open **More modes → Skirmish → Change battlefield**. The survey shows your h
 | Salt Harbour · Coastal pass | 5320 × 3040 | Guard the narrow route between the bay and the first bridge. |
 | Iron Pass · Twin rivers | 5880 × 3360 | Secure the island before advancing across the second set of bridges. |
 
+On both maps, rival armies use red, purple and orange. The full map pairs each color with a lord’s name in coalition battles. With fog enabled, scout each castle to add it to the key. Captured estates fly the owner’s color. Previously seen buildings outside sight appear grey under fog.
+
 Select at least four soldiers, tap the **Map** label above the minimap and choose **March** or **Attack move**. Tap a destination on the full map. The dotted line tracks the leading soldier. The group enters a bridge in three files and regains its shape on open ground. **Shift** adds another destination. **View** moves the camera. Older saves keep their original terrain, even when the region has a new layout.
 
 ## Commanding the army
@@ -133,6 +135,8 @@ On Android, give a new battle time to save. The game updates its current snapsho
 | أرض الملك · التخوم العليا | 6160 × 3520 | أرسل الكشّافة عبر الفجوات بين التلال قبل تحريك آلات الحصار. |
 | ميناء الملح · الممر الساحلي | 5320 × 3040 | احمِ الممر الضيّق بين الخليج والجسر الأول. |
 | ممر الحديد · النهران | 5880 × 3360 | أمّن الجزيرة قبل عبور جسور النهر الثاني. |
+
+تظهر جيوش الخصوم بالأحمر والبنفسجي والبرتقالي على الخريطتين. في معارك التحالف، يعرض مفتاح الخريطة الكاملة اسم كل قائد بجوار لونه. عند تفعيل الضباب، استكشف قلعته ليظهر اسمه. تحمل كل إقطاعية راية مالكها، وتظهر المباني التي اكتشفتها ثم غابت عن الرؤية بالرمادي في ضباب الحرب.
 
 حدّد أربعة جنود على الأقل، ثم المس كلمة **الخريطة** فوق الخريطة المصغّرة. اختر **مسير** أو **تقدّم وهاجم** والمس وجهتك. يوضّح الخط المتقطّع مسار الجندي المتقدّم. تعبر الفرقة الجسر في ثلاثة أرتال ثم تستعيد تشكيلها على الأرض المفتوحة. يتيح زر **إضافة** تحديد وجهات متتالية. اختر **عرض** لتحريك الكاميرا. تحتفظ الألعاب المحفوظة سابقًا بتضاريسها الأصلية حتى لو تغيّرت خريطة المنطقة.
 

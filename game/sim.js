@@ -258,10 +258,13 @@ class Realm{
  }
  // Legacy saves only recorded the coalition. A missing or defeated
  // owner passes the grant to the first surviving household.
+ estateClaimant(e){
+  if(e.owner!==-1)return null
+  return e.lord&&this.seat(e.lord)?e.lord:this.foe?.red
+ }
  estateLord(e){
   if(e.owner!==-1)return null
-  if(!e.lord||!this.seat(e.lord))e.lord=this.foe?.red
-  return e.lord
+  return e.lord=this.estateClaimant(e)
  }
  // M23 only. Let the player shorten a long rest without bypassing the
  // 35-second regroup, a treaty, AI spending or the actual raid resolution.
