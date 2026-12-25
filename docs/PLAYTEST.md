@@ -12,7 +12,7 @@
 <a id="audit-status"></a>
 ## حالة الملاحظات عند تسليم 0.4.3-dev • Audit status
 
-**نقطة الاستئناف** — [المرحلة E1 وإعادة اختبار الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
+**نقطة الاستئناف** — [المرحلة E2 وأداء الميدان](#e2) بعد [الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
 
 | أرقام التقرير | ما ثبت | ما بقي |
 | --- | --- | --- |
@@ -534,3 +534,5 @@ The independent 0.4.3-dev report on [8784f22](https://github.com/osotrad/hartval
 ## E2 • Field rendering and map entry
 
 Baseline on the E1 merge `f9d382b`. After packaging, run `E2_SECONDS=60 BUNDLE=1 node tests/play.cjs`. The isolated browser context uses a 1280×800 viewport at scale 1. Record cold startup and the time from map selection to two animation callbacks. Compare first entry and immediate re-entry to King's Reach, then coast, twin rivers and the original valley. Compare two stationary ranks of 105 mixed soldiers in Skirmish with and without fog. No AI recruitment during sampling. Simulation, sight, drawing, HUD and autosaves remain active. Also sample 18 units and full-map placement. Hosted runner timings are diagnostic. Repeat on the same physical phone for release.
+
+**01 and 23 • E2 changes.** In `game/landscape.js`, reuse one field at the same raster scale, draw soft ground patches from reusable tiles, skip offscreen water glints and merge the sorted trees at their original depth. In `game/logistics.js`, compare every live friendly sight source and mask dimensions before reusing fog pixels. Reuse never decides detection. Check six upright or nearly upright wall directions, both map palettes, hidden units, remembered structures, scout range, movement and death in `tests/battlefield.cjs`. Compare fog on and off while marching on a physical phone as well. Watch for clipping, seams, delayed visibility or a forest drawn over troops in the wrong order.

@@ -10,12 +10,12 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
-**Phase E1 • [Round-two retest](docs/PLAYTEST.md#round-two).** Keep NEW-01 through NEW-14 distinct from the original findings. The owner approves merges and releases separately.
+**Phase E2 • [Field rendering and map entry](docs/PLAYTEST.md#e2).** The owner approves merges and releases separately.
 
-- **Revision.** [PR #6](https://github.com/osotrad/hartvale/pull/6) merged at [8784f22](https://github.com/osotrad/hartvale/commit/8784f2216ab43ad854ecc7f0ab3b833b4dca66c1). Review [fix/round-two-e1 and its checks](https://github.com/osotrad/hartvale/pulls?q=is%3Apr+head%3Afix%2Fround-two-e1). Still 0.4.3-dev, code 8. Last preview 0.4.2.
-- **Compatibility.** Cache `hartvale-siege-v8m`. Retain earlier orders during peace, old unmarked soldiers, terrain layouts, war identifiers, slot contents, JSON and HV1. Manual cancellation discards only the uncommitted snapshot. No automatic slot deletion.
-- **Evidence.** Entries 71–73 and the [round-two register](docs/PLAYTEST.md#round-two). Use [Phase D](docs/PLAYTEST.md#phase-d-retest) for the baseline campaign and Survival data.
-- **Next.** Verify E1 on Android with low storage, both treaty exits, crowded small screens and a previous-version upgrade. For E2 measure map loading and 210 units with and without fog, inspect vertical walls and allied colors. Keep human comparisons for 14, 19 and 22 open before changing prices, difficulty or Survival spending.
+- **Revision.** [PR #7](https://github.com/osotrad/hartvale/pull/7) merged at [f9d382b](https://github.com/osotrad/hartvale/commit/f9d382bfa40540ccdc1ee596b9ebd233df57df8a). Follow [perf/e2-battlefield](https://github.com/osotrad/hartvale/tree/perf/e2-battlefield). Still 0.4.3-dev, code 8. Last preview 0.4.2.
+- **Compatibility.** Cache `hartvale-siege-v8n`. Rendering caches stay out of saves. The 50 ms simulation, sight rules, terrain seed, old orders, slot contents, JSON and HV1 are unchanged.
+- **Evidence.** Entries 74–75 and the [E2 protocol](docs/PLAYTEST.md#e2). Keep [NEW-01 through NEW-14](docs/PLAYTEST.md#round-two) distinct from the original findings. Retain [Phase D](docs/PLAYTEST.md#phase-d-retest) for balance comparisons.
+- **Next.** Check E2 timings, wall ends, rival markers and fog on Android. Repeat E1 storage pressure, treaty exits and previous-version upgrade there. Leave balance changes pending human comparisons for missions 14, 19 and 22.
 
 ## Current priority • أولويات ما بعد الاختبار
 
@@ -284,6 +284,8 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 73. All twelve simulation commands in AGENTS.md passed locally on Node 24.24.0. Replayed all 131 Phase D campaign rows and 66 Survival waves with identical CSV results. The original convoy and quota checks had missed both high-priority regressions. Added focused tests, nine browser viewports and more bilingual flows. Direct Git fetch failed certificate validation. Used the GitHub connector and verified 58 source, test and documentation blobs against main. Local Chromium lacked its binary. Check the PR runs for packaged UI, offline and Android builds. Physical device, Safari, cross-version upgrade and human balance checks remain open.
 
 74. E2 baseline on `perf/e2-battlefield` from the owner-approved PR #7 merge. Added an active Chromium field fixture and entry timing to the packaged play checks. See [E2 protocol](docs/PLAYTEST.md#e2).
+
+75. E2 reuses the current landscape, merges sorted vegetation with moving objects and invalidates fog on exact sight inputs. Both maps and captured estates distinguish rival colors. Added browser pixel checks for issues 01, 23 and round-two visual findings. All twelve Node suites passed locally. See [field checks](docs/PLAYTEST.md#e2).
 
 ### Next field test • اختبار الميدان المقبل
 

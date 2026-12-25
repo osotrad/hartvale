@@ -2,6 +2,10 @@
 
 ## In development • قيد التطوير
 
+- Both maps and estate flags distinguish rival armies. Reopening the same battlefield reuses its terrain, and stationary sight sources reuse the fog mask.
+
+تتميّز جيوش الخصوم بألوانها على الخريطتين ورايات الإقطاعيات. تحتفظ اللعبة برسم التضاريس عند إعادة فتح الميدان نفسه، وتعيد استخدام قناع الضباب حين تبقى مصادر الرؤية ثابتة.
+
 - Mission 8 pauses the wagon during peace. New assaults are blocked until combat resumes. Failed manual saves retry the original snapshot. You can cancel the pending copy without deleting an existing save.
 
 تتوقف عربة المهمة 8 أثناء الهدنة وتُمنع أوامر الهجوم الجديدة حتى عودة القتال. يُعاد حفظ اللقطة الأصلية عند فشل الحفظ اليدوي، ويمكن إلغاء المحاولة المعلّقة مع الاحتفاظ بالحفظ السابق.

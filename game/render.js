@@ -330,7 +330,7 @@ function render(){
    stamp(sheets.icons[cargo],x,y-32,18,18)
   }})
  }
- list.sort((a,b)=>a.y-b.y).forEach(e=>e.draw())
+ drawInDepth(list)
  fogLayer()
  if(g.rally)banner(g.rally.x,g.rally.y,bannerColor(),46)
  for(let f of g.fx)drawEffect(f)

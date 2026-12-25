@@ -65,6 +65,51 @@ module.exports=async function battlefield(browser,seconds=60){
    assert(row.frames>0&&row.simulated>0)
    assert.equal(row.visible,count)
   }
+  await page.evaluate(()=>{
+   const check=(ok,msg)=>{if(!ok)throw Error(msg)}
+   const previous=surface,oldAtlas=atlas
+   landscape()
+   check(surface===previous&&atlas===oldAtlas,'unchanged terrain was repainted')
+   changeRealm(setupBattle({mode:0,map:0,difficulty:2,lord:0,fog:true,rivals:3}))
+   check(surface!==previous&&atlas!==oldAtlas,'different battlefield reused stale terrain')
+   // Read the cached wall at the far end, where accumulated drift is greatest.
+   for(const dx of [-12,0,12])for(const dy of [-300,300]){
+    const wall={a:{x:400,y:500},b:{x:400+dx,y:500+dy}}
+    stone(wall)
+    const {el,X,Y}=masonry.get(wall)
+    const x=wall.b.x-X-dx*.08,y=wall.b.y-Y-dy*.08-33
+    check(el.getContext('2d').getImageData(Math.round(x*2),Math.round(y*2),1,1).data[3]>220,'wall cap missed endpoint')
+   }
+   const original=g
+   try{
+    const scout={kind:9,hp:10,x:1000,y:1000}
+    g={config:{fog:true},b:[],u:[scout],estates:[]}
+    const alpha=x=>fogLayer.mask.getContext('2d').getImageData(x/10,100,1,1).data[3]
+    fogLayer()
+    check(alpha(1000)===0&&alpha(1450)<10,'missing scout sight')
+    scout.kind=0;fogLayer()
+    check(alpha(1450)>180,'stale scout radius')
+    scout.x=2500;fogLayer()
+    check(alpha(1000)>180&&alpha(2500)===0,'stale position')
+    scout.hp=0;fogLayer()
+    check(alpha(2500)>180,'stale sight after death')
+    g.u=[true,2,3].map((red,i)=>({x:800+600*i,y:800,kind:0,red,exposed:true}))
+    g.b=[{x:2600,y:800,k:1,red:2,discovered:true}]
+    g.estates=[{x:3200,y:800,owner:-1,lord:3}]
+    const map=document.createElement('canvas')
+    map.width=672;map.height=384
+    const rgb=x=>Array.from(map.getContext('2d').getImageData(x*map.width/MW,800*map.height/MH,1,1).data.slice(0,3)).join(',')
+    for(const mini of [true,false]){
+     chart(map,mini)
+     check(rgb(800)==='255,84,60'&&rgb(1400)==='199,115,255'&&rgb(2000)==='255,171,72','coalition colors')
+     check(rgb(2600)==='184,167,148'&&rgb(3200)==='255,171,72','hidden building or estate color')
+     g.u[1].exposed=false;chart(map,mini)
+     check(rgb(1400)!=='199,115,255','hidden unit on map')
+     g.u[1].exposed=true
+    }
+   }finally{g=original}
+  })
+  console.log('E2 terrain reuse, six wall directions, fog invalidation and both map palettes passed')
   assert.deepEqual(errors,[])
  }finally{await page.close()}
 }
