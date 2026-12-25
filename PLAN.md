@@ -283,6 +283,8 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 
 73. All twelve simulation commands in AGENTS.md passed locally on Node 24.24.0. Replayed all 131 Phase D campaign rows and 66 Survival waves with identical CSV results. The original convoy and quota checks had missed both high-priority regressions. Added focused tests, nine browser viewports and more bilingual flows. Direct Git fetch failed certificate validation. Used the GitHub connector and verified 58 source, test and documentation blobs against main. Local Chromium lacked its binary. Check the PR runs for packaged UI, offline and Android builds. Physical device, Safari, cross-version upgrade and human balance checks remain open.
 
+74. E2 baseline on `perf/e2-battlefield` from the owner-approved PR #7 merge. Added an active Chromium field fixture and entry timing to the packaged play checks. See [E2 protocol](docs/PLAYTEST.md#e2).
+
 ### Next field test • اختبار الميدان المقبل
 
 - Complete the outstanding battle and menu cases in the [playtest register](docs/PLAYTEST.md). Prioritize the round-two device checks in the handoff. Retain the gate, fog and breach regressions. Keep phone performance and save continuity as release gates.

@@ -529,3 +529,8 @@ The independent 0.4.3-dev report on [8784f22](https://github.com/osotrad/hartval
 **Related polish.** Check named captors and notifications, bidirectional numbers, objective ticks, count forms, the settlement shortcut and build failure reasons. Verify invalid volume recovery and mute behavior. Inspect near-vertical wall ends, two coalition colors on basic troops and tiled ground grain. The tile replaces 88,000 small canvas draws while retaining the random sequence for later scenery. No timing gain or phone FPS is assumed.
 
 **Remaining.** Compare map entry times, fog performance and touch layouts on real devices. Retest quota exhaustion and interrupted writes on Android. Keep cross-version offline updates and Safari audio compatibility open. Market pricing, volley lethality, starvation recovery, campaign difficulty inversion and late Survival spending require separate balance decisions. Recheck the remaining plural forms and accessibility with players.
+
+<a id="e2"></a>
+## E2 • Field rendering and map entry
+
+Baseline on the E1 merge `f9d382b`. After packaging, run `E2_SECONDS=60 BUNDLE=1 node tests/play.cjs`. The isolated browser context uses a 1280×800 viewport at scale 1. Record cold startup and the time from map selection to two animation callbacks. Compare first entry and immediate re-entry to King's Reach, then coast, twin rivers and the original valley. Compare two stationary ranks of 105 mixed soldiers in Skirmish with and without fog. No AI recruitment during sampling. Simulation, sight, drawing, HUD and autosaves remain active. Also sample 18 units and full-map placement. Hosted runner timings are diagnostic. Repeat on the same physical phone for release.
