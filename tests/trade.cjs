@@ -26,9 +26,13 @@ function fixture(kinds,level){
 }
 function cycle(kinds,level,input,units){
  const {g,capital}=fixture(kinds,level)
- const s=g.stock,staff=g.busy
+ return {capital,...minute(g,kinds,level,input,units)}
+}
+function minute(g,kinds,level,input,units){
+ const s=g.stock,staff=g.busy,opening=s[0]
+ const delivered=g.freight?.delivered.slice()||[0,0,0,0]
  for(let i=0;i<units*level;i++)assert(g.trade(input,true))
- const bought=1000-s[0]
+ const bought=opening-s[0]
  let eaten=0
  for(let i=0;i<10;i++){
   eaten+=Math.ceil(s[6]*.48)
@@ -40,9 +44,9 @@ function cycle(kinds,level,input,units){
   assert.equal(s[6],g.capacity)
  }
  const shipped=g.freight?.delivered||[]
- if(kinds.includes(6))assert.equal(shipped[3],180*level)
- if(kinds.includes(2))assert.equal(shipped[1],60*level)
- if(kinds.includes(3))assert.equal(shipped[2],40*level)
+ if(kinds.includes(6))assert.equal(shipped[3]-delivered[3],180*level)
+ if(kinds.includes(2))assert.equal(shipped[1]-delivered[1],60*level)
+ if(kinds.includes(3))assert.equal(shipped[2]-delivered[2],40*level)
  assert.equal(s[4],0)
  assert.equal(g.flour,0)
  assert.equal(s[1],20+(kinds.includes(2)?60*level:0))
@@ -55,7 +59,7 @@ function cycle(kinds,level,input,units){
   while(s[i]>=reserve+10)assert(g.trade(i,false))
   assert.equal(s[i],reserve)
  }
- return {capital,staff,residents:s[6],eaten,bought,gold:s[0]-1000}
+ return {staff,residents:s[6],eaten,bought,gold:s[0]-opening}
 }
 // Name, production buildings, input resource, ten-unit lots per level,
 // expected gold after inputs, food replacement and sales (excluding capital).
@@ -103,3 +107,26 @@ for(const market of [1,2,3])for(const treasury of [1,2,3]){
  assert.deepEqual(g.stock,before)
 }
 console.log('36 market cycles, 9 treasury pairs and rejected transactions passed')
+
+// E5. Separate immediate resale from paid production. Repeat ten times
+// in the same settlement without resetting stock, shipments or cash.
+for(let resource=1;resource<=5;resource++){
+ const {g}=fixture([],1)
+ const before=g.stock.slice()
+ for(let i=0;i<10;i++){
+  const cash=g.stock[0]
+  assert(g.trade(resource,true)&&g.trade(resource,false))
+  assert(g.stock[0]<cash)
+  assert.deepEqual(g.stock.slice(1),before.slice(1))
+ }
+}
+for(const [name,kinds,input,units,expected] of lines){
+ if(!units&&name!=='Market')continue
+ const {g}=fixture(kinds,1)
+ for(let i=1;i<=10;i++){
+  assert.equal(minute(g,kinds,1,input,units).gold,expected[0],name)
+  assert.equal(g.stock[0],1000+expected[0]*i)
+ }
+ if(require.main===module)console.log(name,'ten-minute difference from market',g.stock[0]-1000-10*lines[0][4][0])
+}
+console.log('E5 immediate resale and repeated processing checks passed')

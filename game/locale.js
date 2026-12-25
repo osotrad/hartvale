@@ -39,6 +39,7 @@ lex('Stables|Archery range|Forge|Siege workshop|Caravan post|Treasury|Monastery|
 lex('Keep the wagon route clear|Choose open land away from water and trees|Build closer to your hall or a held estate|Leave room around the flag|Choose a wall length of 32–380 paces|Keep the entire wall on open land you control|Choose another site',
  'اترك طريق العربة مفتوحًا|اختر أرضًا خالية بعيدًا عن المياه والأشجار|ابنِ بالقرب من مقرّك أو إقطاعية تملكها|اترك مساحة حول العلم|اختر طولًا للسور بين 32 و380 خطوة|يجب أن يقع السور بأكمله على أرض خالية تملكها|اختر موقعًا آخر')
 lex('Attack blocked by truce','لا يمكن إصدار أمر هجوم أثناء الهدنة')
+lex('Food exhausted · Open the council','نفد الطعام · افتح المجلس')
 const lookup=new Map(Array.from(words,([k,v])=>[k.toLowerCase(),v]))
 const phrases=new RegExp('\\b(?:'+[...lookup.keys()].sort((a,b)=>b.length-a.length).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![a-z])','gi')
 // Short counts in the HUD, intelligence panel and end screen.
