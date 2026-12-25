@@ -54,6 +54,9 @@ function slots(units,p,form=0){
   return {u,x:clamp(p.x-depth*dx-lateral*dy,100,MW-100),y:clamp(p.y-depth*dy+lateral*dx,110,MH-110)}
  })
 }
+// Only the campaign objectives that actually require repelling raids.
+const defenseRaids={3:1,4:2,14:2,19:3,23:5}
+const firstCallAt=120
 class Realm{
  constructor(mode=0){
   Object.assign(this,household())
@@ -294,16 +297,25 @@ class Realm{
   if(e.owner!==-1)return null
   return e.lord=this.estateClaimant(e)
  }
- // M23 only. Let the player shorten a long rest without bypassing the
- // 35-second regroup, a treaty, AI spending or the actual raid resolution.
+ // A request changes one deadline. Spending, orders and objectives still
+ // go through the normal AI turn. A failed muster keeps its retry delay.
+ get defenseTarget(){return defenseRaids[this.config?.mission]||0}
+ get challengeTime(){
+  if(this.wave>=this.defenseTarget||!this.foe||this.end||this.raid||this.pending||
+     this.truce>this.t||this.calledWave===this.wave)return null
+  // A truce clears eligibility until the next repulse. Old mid-wave
+  // saves without a recorded regroup deadline must also wait.
+  if(this.wave?!(this.regroupBy>0):this.regroupBy===0)return null
+  const at=Math.max(this.t,this.wave?this.regroupBy:firstCallAt)
+  return this.next>at?at:null
+ }
  canChallenge(){
-  return this.config?.mission===23&&this.wave>0&&this.wave<5&&!!this.foe&&
-   !this.end&&!this.raid&&!this.pending&&!(this.truce>this.t)&&
-   this.regroupBy>0&&this.next>Math.max(this.t,this.regroupBy)
+  return this.challengeTime!==null&&(this.wave>0||this.t>=firstCallAt)
  }
  challenge(){
   if(!this.canChallenge())return false
-  this.next=Math.max(this.t,this.regroupBy)
+  this.next=this.challengeTime
+  this.calledWave=this.wave
   return true
  }
  canTruce(){
@@ -319,7 +331,7 @@ class Realm{
   return true
  }
  deferRaids(){
-  if(this.config?.mission===23)this.regroupBy=0
+  if(this.defenseTarget)this.regroupBy=0
   for(const h of [this,...Object.values(this.allies||{})])h.next=Math.max(h.next,this.truce+5)
  }
  endTruce(){
@@ -414,12 +426,27 @@ class Realm{
  record(text,lord){
   this.report.unshift({at:Math.floor(this.t),text,lord});this.report.length=Math.min(7,this.report.length)
  }
+ // One paid upgrade in late Survival. Keep reserves for food, rebuilding
+ // and timber purchases. Never buy an army or replace lost levels for free.
+ expandSurvivalArmy(){
+  const h=this.enemy,s=h.stock
+  if(this.config?.mode!==2||this.config.mission||this.wave<12||this.raid||
+     this.end||this.pending||this.truce>this.t||h.relief||h.expandedArmy||
+     s[0]<1000||s[3]<60||this.count(8,true)!==2)return false
+  const b=this.b.find(b=>b.red===true&&b.k===8&&b.lv===1&&b.active&&b.hp>0)
+  if(!b)return false
+  const cost=upgradeCost(b)
+  if(s[1]-cost[1]<30||s[2]-cost[2]<28||!this.upgrade(b))return false
+  h.expandedArmy=true
+  return true
+ }
  think(){
   let h=this.enemy,s=h.stock,home=this.foe
   const recovering=manageSupplies(this,true)
   let roster=this.b.filter(b=>b.red===true),reserve=this.u.filter(u=>u.red===true&&!u.raid&&!u.scout&&!(u.escortUntil>this.t))
   let have=k=>roster.filter(b=>b.k===k).length
   let threat=this.soldiers.filter(u=>(!this.config?.fog||u.exposed)&&dist(u,home)<620).sort((a,b)=>dist(a,home)-dist(b,home))[0]
+  if(!threat&&!recovering)this.expandSurvivalArmy()
   let plan=[14,3,7,8,14,1,2,9,4,5,6,10,1,11,8,9,15,7,3,1,9,8,9,7]
   if(threat&&have(8))plan=[14,3,8,9,2,...plan.filter(k=>k!==9),9,9,9]
   plan=rivalPlan(this,plan)
@@ -764,7 +791,7 @@ class Realm{
   if(attacks&&!this.end)for(const id of attacks)if(!this.raiding(id)){
    const h=id===true?this:this.side(id)
    h.next=Math.max(h.next,this.t+35)
-   if(this.config?.mission===23)this.regroupBy=this.t+35
+   if(this.defenseTarget)this.regroupBy=this.t+35
    if(this.allies)this.repelled=(this.repelled||0)+1
    this.earn([35,25,15,15,0,0,0,12]);this.msg='Raid repelled · Supplies recovered'
    if(this.mode===0&&this.wave===4)this.end='Victory'

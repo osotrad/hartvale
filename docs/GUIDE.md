@@ -81,7 +81,9 @@ Each aid decision adds a swordsman and a longbow with their own rations to later
 
 In mission 11, orchards and bakeries deliver half their usual food. Meat and honey are unaffected. Keep 120 food in store at or after three minutes. Open objectives to track loyalty and population in mission 12 and two separate wells, a staffed healer and 26 residents in mission 13.
 
-Between assaults in mission 23, open objectives to call the next one early when available. The enemy needs at least 35 seconds to regroup. You still have to repel five assaults. In Survival, watch for fresh guards joining isolated siege engines.
+In missions 3, 4, 14, 19 and 23, open **Objectives** at 2:00 to request the first assault if it is still scheduled later. After a repulse, you can request the next required assault when the button appears. The enemy needs at least 35 seconds to regroup and enough available troops. A truce suspends this option until another assault is repelled. Ignore the button to keep the original schedule.
+
+In Survival, watch for fresh guards joining isolated siege engines. After wave 12, a wealthy opponent with two staffed barracks levels can pay for one extra level. This adds ten troop slots. Recruits still cost supplies and take time to train.
 
 In Skirmish hold all three flags for one minute or eliminate every rival hall. Conquest requires the halls. Survival records waves. Peaceful kingdom removes hostiles. Siege Master grants equipment and a fortified opponent. Economic challenge gives twelve minutes to stock 450 gold and 350 food. Toggle fog when configuring combat. Rival intelligence offers deals, including a paid ceasefire when neither army is attacking.
 
@@ -186,7 +188,9 @@ On Android, give a new battle time to save. The game updates its current snapsho
 
 في المهمة 11 تنخفض شحنات البساتين والمخابز إلى النصف، ويظل إنتاج اللحوم والعسل كاملًا. احتفظ بمخزون 120 طعامًا عند مرور ثلاث دقائق أو بعدها. افتح الأهداف لمتابعة الولاء والسكان في المهمة 12، ثم بناء بئرين منفصلتين وتشغيل دار علاج وبلوغ 26 ساكنًا في المهمة 13.
 
-في المهمة 23، افتح الأهداف بين الغارات لتعجيل الغارة التالية حين يتاح الخيار. يحتاج الخصم إلى 35 ثانية على الأقل لإعادة تنظيم صفوفه. عليك صدّ خمس غارات. وفي نمط البقاء انتبه إلى وصول حرّاس لدعم آلات الحصار المعزولة.
+في المهمات 3 و4 و14 و19 و23، افتح **الأهداف** عند الدقيقة الثانية لتعجيل الغارة الأولى إذا كان موعدها لاحقًا. بعد صدّ الغارة يمكنك طلب الغارة التالية المطلوبة عند ظهور الزر. يحتاج الخصم إلى 35 ثانية على الأقل لإعادة تنظيم صفوفه وإلى عدد كافٍ من الجنود. يتوقف خيار التعجيل عند عقد هدنة حتى تصدّ غارة أخرى. اترك الزر دون لمس للاحتفاظ بالمواعيد الأصلية.
+
+في نمط البقاء، انتبه إلى وصول حرّاس لدعم آلات الحصار المعزولة. بعد الموجة 12، يمكن للخصم الذي يملك فائضًا من الموارد ومستويين عاملين من الثكنات أن يدفع تكلفة ترقية واحدة. تضيف الترقية عشرة مقاعد للجيش، ويظل تدريب الجنود بحاجة إلى موارد ووقت.
 
 في المناوشة امتلك الأعلام الثلاثة لدقيقة أو دمّر كل مقرات الخصوم. يقتضي الفتح تدمير المقرات. يسجّل البقاء عدد الموجات. تتيح المملكة الآمنة البناء بلا أعداء. تواجه في سيد الحصار قلعة محصّنة بمعدات إضافية. ادّخر في التحدي الاقتصادي 450 ذهبًا و350 طعامًا خلال 12 دقيقة. يمكنك تفعيل ضباب الحرب وعقد صفقات مع الخصم، ومنها هدنة مدفوعة خارج القتال.
 

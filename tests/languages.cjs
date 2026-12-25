@@ -308,6 +308,24 @@ const assert=require('node:assert/strict')
     assert(await val('!dialog&&g.next===g.regroupBy&&g.wave===1'))
    }
   }
+  // Opening requests use a real tap. Keep the AI turn beyond this UI
+  // assertion so a successful muster cannot race the browser.
+  await page.evaluate(()=>{
+   startConfig({mission:3,map:missions[3][4],mode:1,difficulty:0,lord:1})
+   show('quests')
+  })
+  const call=page.locator('#panel [data-a=challenge]')
+  assert((await val("$('panel').innerText")).includes('2:00'))
+  assert.equal(await call.count(),0)
+  await val("g.t=120;g.thinkAt=180;show('quests')")
+  assert((await call.innerText()).includes(ar?'الأولى':'first assault'))
+  await call.tap()
+  assert(await val('!dialog&&g.next===120&&g.calledWave===0&&!g.wave'))
+  await val("show('quests')")
+  assert.equal(await call.count(),0)
+  await val("startConfig({mission:3,map:missions[3][4],mode:1,difficulty:4,lord:1});show('quests')")
+  assert.equal(await call.count(),0)
+  assert(!(await val("$('panel').innerText")).includes('2:00'))
  }
  // Use the real toast, intelligence panel and fog preview renderer.
  assert(await val(`(()=>{

@@ -10,12 +10,12 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
-**E5 • Food recovery and balance measurements** on `test/e5-balance-baseline`. Await owner review before merge. No release.
+**E5 • Optional early assaults and Survival recruitment** on `fix/e5-raid-pacing`. Await owner review before merge. No release.
 
-- **Baseline.** [PR #11](https://github.com/osotrad/hartvale/pull/11) merged at [f0f90a5](https://github.com/osotrad/hartvale/commit/f0f90a56227ace6d22969c42e4c9ace433ae56e9) after [E4 verification](https://github.com/osotrad/hartvale/actions/runs/51809153085). Last published preview is [0.4.3](https://github.com/osotrad/hartvale/releases/tag/v0.4.3), Android code 9. Preserve saves and the existing installation.
-- **Changes.** See entries 82–83 and [E5 evidence](docs/PLAYTEST.md#e5). Council can reserve one worker during starvation. Optional `orchardId` needs no migration. Web cache `hartvale-siege-v9b`. Market prices, difficulty, Survival and volley damage rules are unchanged.
-- **Verification.** Node 24.24.0 passed audio, simulation, campaign, frontiers, siege, crews, march, relief, fairness, convoy, storage, blackwater, story, bakeries, wealth, steel and trade. All 120 standard attempts and 66 waves matched the recorded data without intervention. See branch checks for bundled menus, offline and Android packaging.
-- **Next.** Test paid barracks upgrades for Aldric and Elara in an isolated Survival run and compare early assault requests on defense missions. Seek owner approval before shipping balance changes. Physical Android touch, storage, moving battle FPS and audio checks remain open.
+- **Baseline.** [PR #12](https://github.com/osotrad/hartvale/pull/12) merged at [a4c2352](https://github.com/osotrad/hartvale/commit/a4c23521fe36274794e220edae56d82d028094db) after [E5 verification](https://github.com/osotrad/hartvale/actions/runs/51816150340). Published preview remains [0.4.3](https://github.com/osotrad/hartvale/releases/tag/v0.4.3), Android code 9.
+- **Changes.** Entries 84–85 and [test details](docs/PLAYTEST.md#e5-pacing). Optional saved fields `calledWave` and `enemy.expandedArmy` need no migration. Web cache `hartvale-siege-v9c`. Preserve default campaign timing, treaties, normal costs and recruitment.
+- **Verification.** Node 24.24.0 matched the previous campaign CSV, won 25 optional early runs, and cleared 198 waves each before and after the Survival change. See branch checks for browser taps, packaging and offline playback.
+- **Next.** Compare the uneven siege outcomes on M5, M10, M15, M18 and M24 using matched strategies before changing difficulty. Retest Survival beyond wave 22 and on other tiers. Defer market and volley changes pending feedback. Physical Android touch, storage pressure, moving battle FPS and audio tests remain open.
 
 ## Current priority • أولويات ما بعد الاختبار
 
@@ -302,6 +302,10 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 82. Reproduced the four-resident food stall. Added an optional priority in Realm.staff and Council controls for assigning, releasing or buying food at normal cost. Tested supply routes, winter, reload, suspension and rival isolation. Existing settlements keep their original staffing unless the player opts in.
 
 83. Replayed 19a and 19b, repeated audit 14 market trades and compared lethal volleys in 120 paired trials. Recorded [recruitment](docs/survival-recruitment.csv) and [volley results](docs/volley-study.csv). Both gold-rich lords filled all slots at the final five launches. Lethal volleys changed three outcomes. Kept balance rules intact and clarified the current rule in English and Arabic.
+
+84. Extended voluntary raid requests to the five defense missions. Kept the original pacing script and added an early-request variant. Of 25 matched pairs, 21 ended sooner and four tied, with the same required wave counts. See [defense results](docs/defense-pacing.csv).
+
+85. Added a single affordable rival barracks upgrade after wave 12 in Survival. Raised the pilot cash threshold to preserve recruitment reserves. Compared three lords on three maps over 22 waves each. See [Survival results](docs/survival-expansion.csv).
 
 ### Next field test • اختبار الميدان المقبل
 

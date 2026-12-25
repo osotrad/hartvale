@@ -1,3 +1,4 @@
+require('./raid-pacing.cjs')
 require('./food-recovery.cjs')
 require('./round-two.cjs')
 require('./winter.cjs')
