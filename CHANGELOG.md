@@ -1,6 +1,6 @@
 # Hartvale releases
 
-## In development • قيد التطوير
+## 0.4.3 • Test build 9 • نسخة الاختبار 9
 
 - Both music tracks now have offline MP3 alternatives. One unavailable track no longer silences the other. Muting stops queued effects, and zero music volume stops playback. Combat effects follow the camera.
 
