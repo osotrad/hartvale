@@ -24,7 +24,7 @@ Scenario deliveries of wood, stone, orchard food and bread travel along open gro
 
 Tap the resource bar and open **Supply lines**, or press **L**. The ledger counts cargo units delivered, lost or seized since this match started tracking shipments. **Travel** revisits any of the last six ambushes. On the field, gold dashes show unguarded routes, green dashes show assigned patrols and red crosses mark losses during the last minute.
 
-Choose **Patrol** next to a producer. Selected field troops take the order. With no selection, up to two idle soldiers volunteer. Siege engines and garrisons stay behind. A patrol blocks theft while a guard is within 75 paces of that route’s cart. A distant patrol cannot protect a shipment. Select the guards and press **Stop** to end their patrol. A new destination replaces the patrol. A blocked route makes its patrol hold position until the path opens. Walls block both protection and theft. Suspending production releases the guards. Clear troops and carts before closing a gate.
+Choose **Patrol** next to a producer. Selected field troops take the order. With no selection, up to two idle soldiers volunteer. Siege engines and garrisons stay behind. A patrol protects any friendly cart within 75 paces along a clear path, even if it came from another producer. A distant patrol cannot protect a shipment. Select the guards and press **Stop** to end their patrol. A new destination replaces the patrol. A blocked route makes its patrol hold position until the path opens. Walls block both protection and theft. Suspending production releases the guards. Clear troops and carts before closing a gate.
 
 Try raiding a rival sawmill in Skirmish and withdrawing before reinforcements arrive. Watch for an orchard or sawmill on the far side of the hall. Rivals use their own supplies and can buy food or timber from staffed markets. No side can steal cargo during a truce.
 
@@ -83,11 +83,13 @@ At 12/12, choose **New war** and confirm to start with an empty map and no tribu
 
 Start a fresh match only after saving a battle you want to revisit. Pause and select Saved games. Choose one of three profiles, ten manual slots or three automatic checkpoints. A separate current game resumes on launch. They are local to the device and edition. Clearing application data removes local progress.
 
+A failed manual save keeps the requested snapshot in memory for the next save attempt, even if you keep playing. To abandon that copy, open **Saved games → Cancel save** and confirm. The previous slot and your running battle stay intact. Cancellation cannot recover space for other writes.
+
 If a **Retry** warning appears, pause, free device space without clearing Hartvale data and tap **Retry**. Wait for the warning to disappear before closing. A slot marked **Damaged save** cannot be loaded. Try an automatic checkpoint before overwriting it. Large games saved in 0.4.2 use a format older builds cannot read.
 
 **Mission 8 · The Merchant’s Bargain** — Open a staffed market. Tap the objective and choose **Find wagon** or **Escort wagon**. Select your own escort first or let the game send up to three idle field troops. The first three guards take the lead and both flanks. They close ranks at narrow gates and spread out again beyond them. The gold route leads to King’s Ford. Keep at least one soldier within 215 paces. Stop cancels a guard's escort order. If the ring turns red, open a gate or clear a path. Keep enemies at least 130 paces away once the wagon departs. Closing the market stops movement and leaves it vulnerable. One of the rival’s starting soldiers scouts the ford. The wagon must get within 30 paces of the flag.
 
-A truce costs 75 gold and lasts 60 seconds. The negotiating lord receives the fee once. Both armies must withdraw at least 670 paces from all opposing halls and wait for raids to end. Dashed gold rings show protected ground around visible halls. Orders into a protected area wait at the perimeter. Tap **End truce** to resume combat early. No lord can launch a new raid before five seconds after the original expiry.
+A truce costs 75 gold and lasts 60 seconds. The negotiating lord receives the fee once. Both armies must withdraw at least 670 paces from all opposing halls and wait for raids to end. Dashed gold rings show protected ground around visible halls. New attacks are blocked. Previous orders wait at the perimeter. In mission 8 the wagon stops during peace and resumes with its escort and active market when peace ends. Tap **End truce** to resume combat early. No lord can launch a new raid before five seconds after the original expiry.
 
 During a truce the three flags and the domination timer stay where they were. Keep troops away from every enemy hall to negotiate. Each enemy estate pays one household. Under fog, scout a keep before travelling to its last known location. **Assault** requires current sight. When a target disappears, troops advance to its last sighted position and keep subsequent orders. A cart stuck at a closed route still needs guards.
 
@@ -117,7 +119,7 @@ On Android, give a new battle time to save. The game updates its current snapsho
 
 المس شريط الموارد واختر **خطوط الإمداد** أو اضغط **L**. يعرض السجل كميات السلع التي وصلت أو فُقدت أو غنمتها منذ بدء تسجيل الشحنات في المعركة. يعيدك زر **انتقال** إلى موقع أيّ من الكمائن الستة الأخيرة. تبيّن الخطوط الذهبية الطرق التي لا تحرسها دوريات والخضراء طرق الدوريات. تشير العلامات الحمراء إلى خسائر الدقيقة الأخيرة.
 
-اختر **دورية** بجوار موقع الإنتاج لإرسال الجنود المحدّدين. إن لم تحدّد أحدًا، ينطلق جنديان متفرّغان على الأكثر. تبقى الحاميات وآلات الحصار في أماكنها. يحمي الحارس عربة طريقه من النهب ما دام على مسافة لا تتجاوز ٧٥ خطوة منها. حدّد الحرس واختر **توقف** أو أعطهم أمرًا جديدًا لإنهاء الدورية. يثبت الحرس في مكانهم عند انقطاع الطريق ويستأنفون الدورية عند فتحه. يمنع السور الحماية والنهب عبره. ينتهي التكليف إذا علّقت الإنتاج. أخلِ البوابة من الجنود والعربات قبل إغلاقها.
+اختر **دورية** بجوار موقع الإنتاج لإرسال الجنود المحدّدين. إن لم تحدّد أحدًا، ينطلق جنديان متفرّغان على الأكثر. تبقى الحاميات وآلات الحصار في أماكنها. يحمي الحارس أي عربة صديقة على مسافة تقل عن 75 خطوة إذا كان الطريق خاليًا، حتى لو جاءت من منتج آخر. حدّد الحرس واختر **توقف** أو أعطهم أمرًا جديدًا لإنهاء الدورية. يثبت الحرس في مكانهم عند انقطاع الطريق ويستأنفون الدورية عند فتحه. يمنع السور الحماية والنهب عبره. ينتهي التكليف إذا علّقت الإنتاج. أخلِ البوابة من الجنود والعربات قبل إغلاقها.
 
 جرّب مداهمة منشرة خصمك في المناوشة ثم انسحب قبل وصول التعزيزات. راقب الجهة المقابلة من المقرّ بحثًا عن بستان أو منشرة جديدة. يعيد الخصوم البناء من مواردهم، ويمكنهم شراء الطعام أو الخشب من سوق يعمل فيه العمّال. لا يمكن نهب الشحنات أثناء الهدنة.
 
@@ -176,11 +178,13 @@ On Android, give a new battle time to save. The game updates its current snapsho
 
 احفظ معركتك قبل بدء أخرى عبر الإيقاف المؤقت ثم الألعاب المحفوظة. توجد ثلاثة ملفات لكل منها عشر خانات يدوية وثلاث تلقائية وحفظ مستقل للمعركة الحالية. يخصّ الحفظ الجهاز والنسخة الحالية ويؤدي مسح بيانات التطبيق إلى حذفه.
 
+إذا فشل الحفظ اليدوي، تبقى اللقطة المطلوبة في الذاكرة لإعادة المحاولة عند الحفظ التالي، حتى إذا واصلت اللعب. للتخلّي عن هذه النسخة فقط، افتح **الألعاب المحفوظة** واختر **إلغاء الحفظ** ثم أكّد. تبقى الخانة السابقة والمعركة الحالية كما هما. الإلغاء لا يحرّر مساحة لحفظ بيانات أخرى.
+
 إذا ظهر زر **إعادة المحاولة** فأوقف اللعب مؤقتًا ووفّر مساحة على الجهاز من دون مسح بيانات هارتفيل ثم اضغط الزر. انتظر حتى يختفي التنبيه قبل الإغلاق. إذا ظهرت عبارة **حفظ تالف** فجرّب نقطة استعادة تلقائية قبل استبدال الخانة. لا تقرأ الإصدارات القديمة ملفات اللعب الكبيرة التي ضُغطت في إصدار 0.4.2.
 
 **المهمة الثامنة · صفقة التاجر** — شغّل السوق ثم المس هدف المهمة واختر **موقع العربة** أو **مرافقة العربة**. حدّد الحرس بنفسك أو اترك اللعبة ترسل ثلاثة جنود متفرغين على الأكثر. يتوزع أول ثلاثة حراس على المقدمة والجانبين. يضيق التشكيل عند البوابات ثم يتّسع بعد عبورها. يتجه المسار الذهبي إلى مخاضة الملك. أبقِ جنديًا واحدًا على الأقل ضمن ٢١٥ خطوة. يُلغي أمر التوقف تكليف الحارس. إذا احمرّت الدائرة فافتح البوابة أو أزِل العائق. أبعد العدو ١٣٠ خطوة على الأقل بعد انطلاق العربة. إغلاق السوق يوقفها ويُبقيها عرضة للهجوم. يستطلع أحد جنود الخصم المخاضة من البداية. يتحقق الهدف حين تقترب العربة إلى مسافة ٣٠ خطوة من العلم.
 
-تكلف الهدنة ٧٥ قطعة ذهبية لمدة ٦٠ ثانية، ويتقاضاها الحاكم المفاوض مرة واحدة. يجب انتهاء الغارات وابتعاد الجيشين ٦٧٠ خطوة على الأقل عن جميع مقرات الخصم. تبيّن الدوائر الذهبية المتقطعة حدود الحماية حول المقرات المرئية. تنتظر القوات عند الحدود حتى انتهاء الهدنة. المس **إنهاء الهدنة** لاستئناف القتال مبكرًا. لا تبدأ غارة جديدة قبل مرور خمس ثوانٍ على موعد الانتهاء الأصلي.
+تكلف الهدنة ٧٥ قطعة ذهبية لمدة ٦٠ ثانية، ويتقاضاها الحاكم المفاوض مرة واحدة. يجب انتهاء الغارات وابتعاد الجيشين ٦٧٠ خطوة على الأقل عن جميع مقرات الخصم. تبيّن الدوائر الذهبية المتقطعة حدود الحماية حول المقرات المرئية. تُمنع الهجمات الجديدة وتنتظر القوات ذات الأوامر السابقة عند الحدود حتى انتهاء الهدنة. في المهمة 8 تتوقف العربة أثناء الهدنة وتستأنف السير بعدها مع الحراسة والسوق العاملة. المس **إنهاء الهدنة** لاستئناف القتال مبكرًا. لا تبدأ غارة جديدة قبل مرور خمس ثوانٍ على موعد الانتهاء الأصلي.
 
 تتجمّد حالة الأعلام ومؤقّت السيطرة خلال الهدنة. أبعد جنودك عن كل مقرات الخصوم للتفاوض. تدفع الإقطاعية عائدها لحاكم واحد. في الضباب يجب استطلاع المقر قبل الانتقال إلى آخر موقع معروف له، ويتطلّب الاقتحام رؤية المقر حاليًا. إذا اختفى الهدف يتقدّم الجنود إلى آخر موضع شوهد فيه وتبقى الأوامر التالية محفوظة. احرس العربات العالقة أيضًا.
 

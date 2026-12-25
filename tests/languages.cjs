@@ -245,6 +245,12 @@ const assert=require('node:assert/strict')
   assert.deepEqual(await val('g.stock.slice(0,4)'),[168,205,92,116])
   await val("g.end='Victory';show('end');save()")
   await tap('war')
+  // NEW-04. Return to the invoking battle result without granting it twice.
+  const earned=await val('JSON.stringify(book)')
+  await tap('back')
+  assert.equal(await val('dialog'),'end')
+  await tap('war')
+  assert.equal(await val('JSON.stringify(book)'),earned)
   assert.equal(await page.locator('.provinces button:disabled').count(),12)
   const completed=await val('readPref(profileKey()+"book")')
   await tap('newwar')
@@ -284,6 +290,9 @@ const assert=require('node:assert/strict')
    const info=await val('$("panel").innerText')
    if(ar)assert(!/[a-z]{2}/i.test(info),info)
    if(n===11){
+    await val("selection=g.b.find(b=>b.k===1);show('remove')")
+    assert.equal(await page.locator('#panel [data-a=building]').innerText(),ar?'إبقاء':'Keep')
+    await val("show('quests')")
     assert(info.includes('180')&&info.includes('120'),info)
     await tap('build');await tap('tab:1')
     for(const [k,term] of [[14,ar?'3 طعام':'3 food'],[6,ar?'9 طعام':'9 food']]){
@@ -295,10 +304,29 @@ const assert=require('node:assert/strict')
    if(n===13)assert(info.includes(ar?'الآبار المنفصلة':'Separate wells'),info)
    if(n===23){
     await tap('challenge')
+    assert((await val("$('toast').textContent")).includes(ar?'تعجيل':'requested'))
     assert(await val('!dialog&&g.next===g.regroupBy&&g.wave===1'))
    }
   }
  }
+ // Use the real toast, intelligence panel and fog preview renderer.
+ assert(await val(`(()=>{
+  startConfig({mode:0,map:0,rivals:3,lord:1,difficulty:2,fog:true})
+  show('raid')
+  notice('Decree fulfilled · +20 gold  +12 timber  +8 stone')
+  if(!$('toast').textContent.includes('\u2066+20\u2069')||
+    $('toast').getBoundingClientRect().bottom>$('panel').getBoundingClientRect().top)return false
+  g.record('Amber Fields taken by Redspire',g.side(2).lord)
+  g.msg=g.report[0].text;announce()
+  if(!$('toast').textContent.includes(rivalLabel(2)))return false
+  closePanel();mode='place';ghost={x:717,y:1083}
+  const draw=oval,rings=[]
+  try{
+   oval=(x,y,w,h,...args)=>{if(x===ghost.x&&y===ghost.y&&w===h)rings.push(w);draw(x,y,w,h,...args)}
+   for(pick of [29,30,41,46])render()
+  }finally{oval=draw;cancel()}
+  return [265,154,290,110].every(r=>rings.includes(r))
+ })()`))
  assert.deepEqual(err,[]);assert.deepEqual(missing,[])
  console.log('Both languages, campaign victory, profile isolation, manual save, progression and province capture passed')
  }finally{await browser.close()}

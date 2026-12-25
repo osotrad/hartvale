@@ -78,6 +78,12 @@ class Realm{
  get raiders(){return this.u.filter(u=>u.red&&u.raid)}
  raiding(id){return this.u.some(u=>u.red===id&&u.raid)}
  get raid(){return this.u.some(u=>u.red&&u.raid)}
+ get nextMuster(){
+  // The original lord uses the realm clock. Successors keep their own.
+  const id=this.foe?.red
+  if(!id||id===true)return {at:this.next,lane:this.lane}
+  return {at:this.side(id).next,lane:id===2?0:2}
+ }
  get spottedRaid(){return this.u.some(u=>u.red&&u.raid&&(!this.config?.fog||u.exposed))}
  get soldiers(){return this.u.filter(u=>!u.red)}
  get capacity(){return this.beds(false)}
@@ -131,26 +137,39 @@ class Realm{
  owns(p,red=false){
   return dist(p,this.seat(red))<980||this.estates.some(e=>e.owner===(red?-1:1)&&dist(p,e)<470)
  }
- valid(k,p,start,red=false,staticOnly=false){
-  if(!staticOnly&&this.wagon&&dist(this.wagon,start?nearby(this.wagon,start,p):p)<sizes[k]*.42+26)return false
-  if(!ground(p,sizes[k]*.33)||!this.owns(p,red)||this.estates.some(e=>dist(e,p)<70))return false
+ // A preview uses only visible obstacles. Actual construction always
+ // checks the full realm, even if the player cannot see the obstruction.
+ preview(k,p,start=null,staticOnly=false){
+  return this.valid(k,p,start,false,staticOnly,!!this.config?.fog)
+ }
+ valid(k,p,start,red=false,staticOnly=false,visibleOnly=false){
+  return !this.placementError(k,p,start,red,staticOnly,visibleOnly)
+ }
+ placementError(k,p,start,red=false,staticOnly=false,visibleOnly=false){
+  if(!staticOnly&&this.wagon&&dist(this.wagon,start?nearby(this.wagon,start,p):p)<sizes[k]*.42+26)return 'Keep the wagon route clear'
+  if(!ground(p,sizes[k]*.33))return 'Choose open land away from water and trees'
+  if(!this.owns(p,red))return 'Build closer to your hall or a held estate'
+  if(this.estates.some(e=>dist(e,p)<70))return 'Leave room around the flag'
   if(start){
    let l=dist(p,start)
-   if(l<32||l>380)return false
+   if(l<32||l>380)return 'Choose a wall length of 32–380 paces'
    for(let i=0;i<l;i+=18){
     let q={x:start.x+(p.x-start.x)*i/l,y:start.y+(p.y-start.y)*i/l}
-    if(!ground(q)||!this.owns(q,red)||this.estates.some(e=>dist(e,q)<60))return false
+    if(!ground(q)||!this.owns(q,red)||this.estates.some(e=>dist(e,q)<60))return 'Keep the entire wall on open land you control'
    }
   }
   for(let b of this.b){
+   if(visibleOnly&&b.red&&!b.exposed)continue
    if(k===16&&defenses[b.k]?.junction&&red===b.red)continue
    let a=start?nearby(b,start,p):p
-   if(edge(a,b)<sizes[k]*.42+12)return false
+   if(edge(a,b)<sizes[k]*.42+12)return 'Choose another site'
   }
-  return staticOnly||!this.u.some(u=>!!u.red!==!!red&&dist(u,p)<145)
+  if(!staticOnly&&this.u.some(u=>!!u.red!==!!red&&(!visibleOnly||u.exposed)&&dist(u,p)<145))return 'Choose another site'
+  return ''
  }
  build(k,p,start=null,red=false){
-  if((k===16&&!start)||!this.valid(k,p,start,red)){if(!red)this.msg='Build on clear land near your hall or a held estate';return false}
+  const reason=k===16&&!start?'Start on open ground':this.placementError(k,p,start,red)
+  if(reason){if(!red)this.msg=reason;return false}
   let c=k===16?[0,0,6*Math.ceil(dist(p,start)/60)]:costs[k]
   if(!this.spend(c,red))return false
   let b=this.add(k,p.x,p.y,red)
@@ -206,8 +225,19 @@ class Realm{
   u.home={x:job.x,y:job.y};u.cmd=job.cmd;u.focus=job.focus||0;u.pace=job.pace||marchSpeeds[u.kind]
   u.path=[];u.aim=0;u.scan=0;u.plan=null;u.walk=false;u.waitPath=0
  }
+ blocksOrder(p,cmd,focus){
+  if(!(this.truce>this.t))return false
+  // Keep previous queues intact, but never arm a fresh assault under cover
+  // of a treaty. Ground marches remain subject to the protected perimeter.
+  if(cmd==='attack'||focus||cmd==='advance'&&this.b.some(b=>
+    b.red&&isSeat(b)&&b.hp>0&&(!this.config?.fog||b.discovered||b.exposed)&&dist(p,b)<truceRadius)){
+   this.msg='Attack blocked by truce'
+   return true
+  }
+  return false
+ }
  order(us,p,cmd='move',formation=0,append=false,focus=0){
-  if(!us.length)return
+  if(!us.length||!us[0].red&&this.blocksOrder(p,cmd,focus))return
   let pace=Math.min(...us.map(u=>marchSpeeds[u.kind]))
   // A moving target can change banks during pursuit. Only bind ground orders
   // and stationary objectives to a planned crossing.
@@ -350,8 +380,8 @@ class Realm{
    if(!red)this.msg=troopNames[u.kind]+' ready'
   }
  }
- record(text){
-  this.report.unshift({at:Math.floor(this.t),text});this.report.length=Math.min(7,this.report.length)
+ record(text,lord){
+  this.report.unshift({at:Math.floor(this.t),text,lord});this.report.length=Math.min(7,this.report.length)
  }
  think(){
   let h=this.enemy,s=h.stock,home=this.foe
@@ -413,7 +443,7 @@ class Realm{
    }
    this.scout=this.t+115
   }
-  if(!recovering&&this.t>=this.next&&this.goal==='endless'&&this.raiding(true)){
+  if(!recovering&&this.t>=this.next&&this.mode===2&&this.raiding(true)){
    this.reinforceSiege(reserve)
   }
   if(!recovering&&this.t>=this.next&&!this.raiding(true)){
@@ -429,7 +459,7 @@ class Realm{
     }
     if(!this.config?.fog){
      this.msg='Redspire marches · '+n+' troops via '+estateNames[i]
-     this.record(this.msg)
+     this.record(this.msg,this.lord)
     }
     this.lane=[0,1,2].filter(l=>l!==i).sort((a,b)=>this.danger(a)-this.danger(b))[0]
    }else this.next=this.t+12
@@ -459,7 +489,7 @@ class Realm{
  }
  danger(i){
   let e=this.estates[i]
-  return this.soldiers.filter(u=>(!this.config?.fog||u.exposed)&&dist(u,e)<410).length+3*this.b.filter(b=>!b.red&&(!this.config?.fog||b.exposed)&&b.k===9&&dist(b,e)<480).length
+  return this.soldiers.filter(u=>(!this.config?.fog||u.exposed)&&dist(u,e)<410).length+3*this.b.filter(b=>!b.red&&(!this.config?.fog||b.exposed)&&!isSeat(b)&&fortRange(b)>0&&dist(b,e)<480).length
  }
  capture(dt){
   if(this.truce>this.t)return
@@ -477,7 +507,7 @@ class Realm{
    if(e.owner*e.meter<0){e.owner=0;delete e.lord}
    if(Math.abs(e.meter)===1&&e.owner!==sign){
     e.owner=sign;e.lord=captor?.red;this.msg=estateNames[i]+(sign===1?' secured':' taken by Redspire')
-    this.record(this.msg)
+    this.record(this.msg,sign===1?undefined:e.lord===true?this.lord:this.side(e.lord).lord)
    }
   }
  }
@@ -519,6 +549,11 @@ class Realm{
    if(b.k!=null)this.msg=(b.red?'Enemy ':'Your ')+names[b.k].toLowerCase()+' destroyed'
   }
  }
+ strike(u,target,range=types[u.kind][1]){
+  const damage=damageFor(u,target)*(!u.red&&this.boons.includes(1)?1.3:1)
+  const shot=u.kind===2||u.kind===19?2:range>=75?1:0
+  this.hit(u,target,damage,shot,types[u.kind][3])
+ }
  walkTo(u,dest,m,dt){
   let goal=cell(dest.x,dest.y)
   const peace=this.truce>this.t
@@ -557,7 +592,7 @@ class Realm{
   if(obstacle&&!m[cell(u.x,u.y)]){
    if(obstacle>1){
     let wall=this.b.find(b=>b.id===obstacle-1)
-    if(wall&&wall.hp>0&&u.wait<=0)this.hit(u,wall,damageFor(u,wall),u.kind===2?2:types[u.kind][1]>70?1:0,types[u.kind][3])
+    if(wall&&wall.hp>0&&u.wait<=0)this.strike(u,wall)
    }else u.plan=null
    return
   }
@@ -649,10 +684,7 @@ class Realm{
    let reach=target?edge(u,target):Infinity
    if(target&&reach<=range&&target.hp>0){
     if(Math.abs(dest.x-u.x)>1)u.face=dest.x>u.x?1:-1
-    if(u.wait<=0){
-     let damage=damageFor(u,target)*(red?1:this.boons.includes(1)?1.3:1)
-     this.hit(u,target,damage,kind===2||kind===19?2:range>75?1:0,types[kind][3])
-    }
+    if(u.wait<=0)this.strike(u,target,range)
    }else if(u.cmd!=='hold'){
     if(!target&&(dist(u,dest)<(marker?29:10)||u.plan&&u.plan.rev===this.rev&&u.plan.goal===cell(dest.x,dest.y)&&!u.path.length&&dist(u,dest)<85)){
      if(marker){
@@ -670,9 +702,13 @@ class Realm{
    }
   }
   for(let army of armies)for(let i=0;i<army.length;i++){
-   let u=army[i],m=troopGrid(this,u.red)
+   let u=army[i]
+   if(u.garrison)continue
+   const m=troopGrid(this,u.red)
    for(let j=0;j<i;j++){
-    let v=army[j],dx=u.x-v.x,dy=u.y-v.y,r=dx*dx+dy*dy
+    let v=army[j]
+    if(v.garrison)continue
+    let dx=u.x-v.x,dy=u.y-v.y,r=dx*dx+dy*dy
     if(r>=529)continue
     if(!r){dx=1;r=1}
     let f=Math.min(2,(23/Math.sqrt(r)-1)*dt*4)

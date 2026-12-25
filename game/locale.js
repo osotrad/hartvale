@@ -36,8 +36,26 @@ lex('Raze Redspire under relentless attacks.|Build or upgrade a barracks for mor
 lex('Militia|Spearman|Pikeman|Axeman|Archer|Crossbowman|Scout|Horse archer|Knight|Royal guard|Heavy knight|Engineer|Siege crew|Medic|Battering ram|Siege tower','ميليشيا|رمّاح|حامل حربة|محارب بالفأس|رامٍ|رامي نشّاب|كشّاف|رامٍ خيّال|فارس|حارس ملكي|فارس مدرّع|مهندس|طاقم حصار|مسعف|كبش اقتحام|برج حصار')
 lex('Pig farm|Butcher|Hop garden|Brewery|Tavern|Iron mine|Fletcher|Armourer|Stockpile|Granary|Well|Healer|Round tower|Wooden tower|Apiary|Court','حظيرة خنازير|جزّار|حقل الجنجل|مخمرة|حانة|منجم حديد|صانع أقواس|صانع دروع|مستودع|صومعة|بئر|دار علاج|برج دائري|برج خشبي|منحل|دار القضاء')
 lex('Stables|Archery range|Forge|Siege workshop|Caravan post|Treasury|Monastery|Fairground|Citadel|Sheep farm|Weaver|Bazaar|Warehouse|Guard post|Infirmary|Trebuchet|Ballista|Assault ladder|Mantlet','إسطبل|ميدان الرماية|مسبك|ورشة حصار|محطة قوافل|بيت المال|دير|ساحة الاحتفالات|حصن|مزرعة أغنام|نسّاج|بازار|مخزن تجاري|مقر الحرس|مستشفى|منجنيق ثقيل|عرّادة|سلم اقتحام|ساتر متحرك')
+lex('Keep the wagon route clear|Choose open land away from water and trees|Build closer to your hall or a held estate|Leave room around the flag|Choose a wall length of 32–380 paces|Keep the entire wall on open land you control|Choose another site',
+ 'اترك طريق العربة مفتوحًا|اختر أرضًا خالية بعيدًا عن المياه والأشجار|ابنِ بالقرب من مقرّك أو إقطاعية تملكها|اترك مساحة حول العلم|اختر طولًا للسور بين 32 و380 خطوة|يجب أن يقع السور بأكمله على أرض خالية تملكها|اختر موقعًا آخر')
+lex('Attack blocked by truce','لا يمكن إصدار أمر هجوم أثناء الهدنة')
 const lookup=new Map(Array.from(words,([k,v])=>[k.toLowerCase(),v]))
 const phrases=new RegExp('\\b(?:'+[...lookup.keys()].sort((a,b)=>b.length-a.length).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![a-z])','gi')
+// Short counts in the HUD, intelligence panel and end screen.
+const countForms={
+ soldier:['soldier','soldiers','جندي','جنديان','جنود','جنديًا'],
+ site:['site','sites','موقع','موقعان','مواقع','موقعًا'],
+ wave:['wave','waves','موجة','موجتان','موجات','موجة'],
+ resident:['villager','villagers','ساكن','ساكنان','سكان','ساكنًا']
+}
+function counted(n,kind){
+ const [one,many,singular,dual,plural,accusative]=countForms[kind]
+ if(!arabic)return n+' '+(n===1?one:many)
+ if(n===1)return singular+' '+(kind==='wave'?'واحدة':'واحد')
+ if(n===2)return dual
+ const last=n%100
+ return n+' '+(last>=3&&last<=10?plural:last>=11?accusative:singular)
+}
 function tr(text){
  if(!arabic||!/[a-z]/i.test(text))return text
  const s=text.replace(/\u00a0/g,' ').trim()

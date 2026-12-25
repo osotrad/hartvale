@@ -149,6 +149,7 @@ function escortWagon(g,selected=[]){
 function convoyStatus(g){
  const w=g.wagon
  if(w.done)return 'arrived'
+ if(g.truce>g.t)return 'peace'
  if(!g.count(7))return 'market'
  if(w.blocked)return 'blocked'
  if(!g.soldiers.some(u=>u.hp>0&&!u.garrison&&dist(w,u)<escortRadius))return 'waiting'
@@ -180,7 +181,7 @@ function advanceConvoy(g,dt){
  if(!w||w.done)return
  if(w.rev!==g.rev||!w.route)planConvoy(g)
  const ready=g.count(7)>0,peace=g.truce>g.t
- if(ready)w.departed=true
+ if(ready&&!peace)w.departed=true
  if(!peace&&w.departed&&g.u.some(u=>u.red&&u.hp>0&&dist(w,u)<130)){
   w.hp=Math.max(0,w.hp-dt*7)
   if(!w.hp){g.end='Fallen';return}

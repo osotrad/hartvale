@@ -12,7 +12,7 @@
 <a id="audit-status"></a>
 ## حالة الملاحظات عند تسليم 0.4.3-dev • Audit status
 
-**نقطة الاستئناف** — [نتائج المرحلة D واختبارات اللاعبين المتبقية](#phase-d-retest). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
+**نقطة الاستئناف** — [المرحلة E1 وإعادة اختبار الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
 
 | أرقام التقرير | ما ثبت | ما بقي |
 | --- | --- | --- |
@@ -499,3 +499,33 @@ All three averaged 26 of 26 residents busy late. Forces grew, yet clearance did 
 Re-ran `node tests/trade.cjs` and `node tests/wealth.cjs`. All 36 trading cycles, nine treasury pairs and rejected trades passed. The idle control missed the 720-second deadline on all 16 maps. Five active plans won on each. Two orchards and a market took three orders and 407.60–425.65 seconds. The trading plan took 30–32 actions and 128.65–134.05 seconds.
 
 Delay the three-order opening by 30, 60, 120, 180, 240 or 300 seconds. All 96 additional attempts won. At 300 seconds the finish range was 701.65–719.70, leaving only 0.30 seconds on the slowest map. Results are non-monotonic, with a 120-second delay faster than a 60-second delay. Investigate population, food consumption and recovery before adjusting costs or the deadline. Record actual player actions, spare goods and finish times for novices and experienced players.
+
+<a id="round-two"></a>
+## Phase E1 • Round-two verification
+
+The independent 0.4.3-dev report on [8784f22](https://github.com/osotrad/hartvale/commit/8784f2216ab43ad854ecc7f0ab3b833b4dca66c1) found the original nine P0 cases resolved, eight P1 cases resolved and 11, 14 and 19 partially resolved. Its 27.1 FPS for 210 units and 21.6 FPS with fog were Chrome results. The hardware gate remains open. Keep the following NEW identifiers separate from the original numbering. Its local screenshot paths are not repository assets.
+
+**Reproduction before changes.** On all five difficulty levels, building the market at (717,1083), signing peace when it opened and assigning the starting escort won M8 in 33.40 seconds with 160 HP, no kills and 32.65 seconds of peace left. Without peace the same route finished at 139.35 HP with one kill. A failed slot write followed by restored storage still returned false from ordinary save. Only explicit Retry committed the snapshot. The original convoy and storage suites passed with both defects present.
+
+**Branch checks.** Run `node tests/campaign.cjs` (includes `tests/round-two.cjs`), `node tests/storage.cjs`, `node tests/fairness.cjs`, `node tests/convoy.cjs` and `node tests/relief.cjs`. The Node 24.24.0 checks passed. Run the packaged `tests/menus.cjs` and `tests/languages.cjs` in Chromium and use the exact PR checks for browser status.
+
+| ID | Change and acceptance test | Evidence |
+| --- | --- | --- |
+| NEW-01 | Stop the wagon throughout peace, including a mid-truce reload. Restore movement after expiry or early termination with a staffed market and escort. | 5 tiers × 2 endings of peace, no movement, damage or win during peace. |
+| NEW-02 | Retry the exact pending manual snapshot through ordinary save. Cancel only the pending copy from Saved games after confirmation. Never erase an older slot. | Quota fixture checks old slot, later manual snapshot and newer current battle separately. Menus checks profile guard, Back and cancellation. |
+| NEW-03 | Exclude garrisons from both sides of friendly separation. | 20 nearby units over 60 steps, both array orders. Zero displacement. |
+| NEW-04 | Return from Kingdom Wars to its actual caller. | Languages repeats end → map → Back → map. Expect unchanged profile and twelve occupied provinces. |
+| NEW-05 | Preview and gold sites use visible blockers. Construction still checks the full simulation. | Hidden and exposed building and troop fixtures. No spending on rejected builds. A failed placement can still indicate that a location is unavailable. |
+| NEW-06 | Use defense ranges for previews and lane risk. | Check 9, 15, 29, 30, 41 and 46 in fog. Browser measures rings of 265, 154, 290 and 110 for the four missed types. |
+| NEW-07 | Wrap ten commands into two rows on narrow screens. | Menus measures scroll width and three touch points per command in both languages. Added 568×320, 639×360, 621×900 and 700×1000 to five existing viewports. |
+| NEW-08 | Direct hits and blocked movement share damage and projectile selection. | Swordsman, catapult and trebuchet with and without the 30% boon. |
+| NEW-09 | Include Classic Last Stand when an isolated engine needs reserves. | Classic fixture plus seven Survival engine types and single-payout checks. |
+| NEW-10 | An assigned guard can protect a neighboring shipment on the same side within 75 paces and with a clear path. | Adjacent producer, withdrawal, gate and succession fixtures. |
+| NEW-11 | Read the surviving lord’s clock and lane in intelligence. Show regrouping if overdue. | Both successors launch and retain their own deadlines on reload. |
+| NEW-12 | Reject new direct and queued assaults during a treaty, including attack moves into known protected halls. Keep pre-treaty orders and ordinary marches. | Rejected orders leave the previous command intact. Existing fairness fixtures check bilateral boundaries and resumption. |
+| NEW-13 | Display a localized acknowledgment after an accepted M23 request. | Languages checks text and actual next muster in both languages. |
+| NEW-14 | Give the dismantling cancellation action its own Arabic label. | Languages checks إبقاء and Keep independently of the building noun. |
+
+**Related polish.** Check named captors and notifications, bidirectional numbers, objective ticks, count forms, the settlement shortcut and build failure reasons. Verify invalid volume recovery and mute behavior. Inspect near-vertical wall ends, two coalition colors on basic troops and tiled ground grain. The tile replaces 88,000 small canvas draws while retaining the random sequence for later scenery. No timing gain or phone FPS is assumed.
+
+**Remaining.** Compare map entry times, fog performance and touch layouts on real devices. Retest quota exhaustion and interrupted writes on Android. Keep cross-version offline updates and Safari audio compatibility open. Market pricing, volley lethality, starvation recovery, campaign difficulty inversion and late Survival spending require separate balance decisions. Recheck the remaining plural forms and accessibility with players.

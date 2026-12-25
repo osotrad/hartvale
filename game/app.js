@@ -42,8 +42,32 @@ function card(i,name,desc,action,c,bank='village'){
  return '<button class="card" data-a="'+action+'">'+icon(i===16&&bank==='village'?2:i,76,i===16&&bank==='village'?'icons':bank)+'<h3>'+name+'</h3>'+(c?price(c):'')+'<small>'+desc+'</small></button>'
 }
 function grid(items){return '<div class="grid">'+items.join('')+'</div>'}
-function notice(msg){$('toast').textContent=tr(msg);$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,2350)}
-function announce(){if(g.msg){notice(g.msg);g.msg=''}}
+function reportText(text,lord){
+ const name=lords[lord]?label(lords[lord]):rivalLabel()
+ return tr(text.replace(/(\d+) troops\b/g,(_,n)=>counted(+n,'soldier'))).replace(/Redspire|ريدسباير/g,name)
+}
+function hideNotice(){
+ $('toast').style.opacity=0
+ $('overlay').classList.remove('withNotice')
+}
+function notice(msg,lord){
+ const toast=$('toast'),overlay=$('overlay')
+ toast.textContent=reportText(msg,lord)
+ localize(toast)
+ toast.style.opacity=1
+ if(dialog){
+  overlay.classList.add('withNotice')
+  overlay.style.setProperty('--notice-space',toast.offsetHeight+8+'px')
+ }
+ clearTimeout(toastTimer)
+ toastTimer=setTimeout(hideNotice,2350)
+}
+function announce(){
+ if(!g.msg)return
+ const event=g.report?.[0]
+ notice(g.msg,event?.text===g.msg?event.lord:undefined)
+ g.msg=''
+}
 function clock(sec){sec=Math.max(0,Math.ceil(sec));return Math.floor(sec/60)+':'+('0'+sec%60).slice(-2)}
 function layout(){
  document.documentElement.style.fontSize=Math.min(1.34,innerWidth/(innerWidth<innerHeight?620:innerWidth/innerHeight<=1.3?950:1210),innerHeight/510)+'px'
@@ -68,7 +92,7 @@ function hud(){
  $('happy').textContent=g.loyalty+'%';$('bar').style.width=g.loyalty+'%'
  $('day').textContent='Day '+(1+Math.floor(g.t/60));$('speed').textContent=speed+'×'
  $('task').innerHTML=icon(11,48)+'<div><strong>'+(g.tasks<rules.length?'Royal Decree':'Final decree')+'</strong><small>'+(rules[g.tasks]||['Defend the keep','Raze Redspire','Hold the valley','Grow your realm'][g.mode])+'  ›</small></div>'
- $('raid').innerHTML=icon(9,38)+'<div><strong>'+(g.mode===3?'Free build':g.raid?'On the march':'Redspire')+'</strong><span>'+(g.mode===3?'Peace':g.raid?g.raiders.length+' troops':g.b.filter(b=>b.red&&!b.left).length+' sites')+'</span></div>'
+ $('raid').innerHTML=icon(9,38)+'<div><strong>'+(g.mode===3?'Free build':g.raid?'On the march':'Redspire')+'</strong><span>'+(g.mode===3?'Peace':g.raid?counted(g.raiders.length,'soldier'):counted(g.b.filter(b=>b.red&&!b.left).length,'site'))+'</span></div>'
  if(g.config){
   $('task').innerHTML=icon(11,42)+'<div><strong>'+titleOf(g)+'</strong><small>'+ (g.goal?goalText(g.goal):label(regions[regionId]))+'</small></div>'
   if(g.config.fog&&g.foe){
@@ -76,7 +100,10 @@ function hud(){
    $('raid').querySelector('strong').textContent=rivalLabel()
   }
   if(g.truce>g.t)$('raid').querySelector('span').textContent=clock(g.truce-g.t)
-  if(!g.foe&&g.goal)$('raid').querySelector('strong').textContent=L('Settlement','المستوطنة')
+  if(!g.foe&&g.goal){
+   $('raid').querySelector('strong').textContent=L('Settlement','المستوطنة')
+   $('raid').querySelector('span').textContent=L('Objectives ›','الأهداف ‹')
+  }
   if(g.foe&&!g.raid)$('raid').querySelector('strong').textContent=rivalLabel()
  }
  $('training').hidden=!g.queue.length
@@ -133,7 +160,7 @@ function chart(el,mini){
  ctx.strokeStyle='#fff5c6';ctx.lineWidth=mini?18:7;ctx.strokeRect(cam.x-W/(2*Z),cam.y-H/(2*Z),W/Z,H/Z)
 }
 const trail=[]
-const sections=new Set(['title','menu','story','brief','perks','honours','cycle','ending','epilogue','new','classic','confirm','setup','maps','war','help','saves','write','volume','newwar'])
+const sections=new Set(['title','menu','story','brief','perks','honours','cycle','ending','epilogue','new','classic','confirm','setup','maps','war','help','saves','write','cancelwrite','volume','newwar'])
 function goBack(){
  if(dialog==='boon'||dialog==='end')return
  if(trail.length)show(trail.at(-1).d)
@@ -172,6 +199,8 @@ function saveMenu(){
  const when=saved?new Date(saved).toLocaleString(L('en-GB','ar-EG'),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''
  let html=actions(...[1,2,3].map(i=>chip(L('Profile ','ملف ')+i,'profile:'+i,i===profile)))+
   (unsaved()?para(L('Unsaved changes','تغييرات غير محفوظة')):when?para(L('Last save · ','آخر حفظ · ')+when):'')
+ if(pendingSlot)html+=lineRow(L('Pending save in slot ','حفظ معلّق في الخانة ')+(pendingSlot.i+1),
+  btn(L('Cancel save','إلغاء الحفظ'),'cancelwrite:'+pendingSlot.i))
  for(let auto of [false,true]){
   html+='<h2>'+ (auto?L('Automatic checkpoints','نقاط الاستعادة التلقائية'):L('Manual saves','الحفظ اليدوي'))+'</h2><div class="slots">'
   for(let i=auto?10:0;i<(auto?13:10);i++){
@@ -230,8 +259,8 @@ function supplyPanel(){
  return lineRow('<span>'+status+'</span>',btn(g.showSupply?L('Hide routes','إخفاء الطرق'):L('Show routes','إظهار الطرق'),'routes','primary'))+
   totals+'<h2>'+L('Route patrols','دوريات الطرق')+'</h2>'+
   (routes||para(L('Staff a sawmill, quarry, orchard or bakery to open a route.','عيّن عمّالًا في منشرة أو محجر أو بستان أو مخبز لفتح طريق.')))+
-  para(L('Patrol sends selected troops or up to two idle soldiers. Guards protect carts within 75 paces on a clear path. They hold when blocked and resume when the route opens. Stop ends the patrol.',
-  'ترسل الدورية الجنود المحدّدين أو جنديين متفرّغين على الأكثر. يحمي الحارس عربة طريقه ضمن ٧٥ خطوة إذا خلا المسار بينهما من العوائق. يثبت مكانه عند انقطاع الطريق ويستأنف الدورية عند فتحه. لإنهائها اختر «توقف».'))+
+  para(L('Patrol sends selected troops or up to two idle soldiers. Guards protect any friendly cart within 75 paces on a clear path. They hold when blocked and resume when the route opens. Stop ends the patrol.',
+  'ترسل الدورية الجنود المحدّدين أو جنديين متفرّغين على الأكثر. يحمي الحارس أي عربة صديقة ضمن 75 خطوة إذا خلا المسار بينهما من العوائق. يثبت مكانه عند انقطاع الطريق ويستأنف الدورية عند فتحه. لإنهائها اختر «توقف».'))+
   (incidents?'<h2>'+L('Recent ambushes','الكمائن الأخيرة')+'</h2>'+incidents:'')+actions(btn('Stores','store'),btn('Return to field','close'))
 }
 function show(d){
@@ -242,7 +271,7 @@ function show(d){
  let same=dialog===d,scroll=previous?.scroll||0
  $('panel').dataset.view=d
  $('hud').inert=true
- if(!same)$('toast').style.opacity=0
+ if(!same)hideNotice()
  if(!same)mapOrder=''
  $('panel').classList.toggle('warMap',d==='world')
  dialog=d
@@ -280,7 +309,7 @@ function show(d){
     ['Taxes','Rations'].map((t,j)=>lineRow('<h3>'+t+'</h3>',actions(...(j?['Half','Full','Extra']:['None','Fair','Heavy']).map((v,i)=>btn(v,(j?'ration:':'tax:')+i,i===g[j?'ration':'tax']?'active':''))))).join('')+
     para('Loyalty above 64 draws settlers. Below 45, people leave. Heavy taxes and scarce food lower loyalty.')+actions(btn(g.feast>g.t?'Feast · '+clock(g.feast-g.t):'Host feast','feast','primary'),price([15,0,0,35]),btn('Stores','store'))+para('A feast boosts loyalty for 60 seconds and earns 15 honour.')
  }else if(d==='supplies'){
-  $('toast').style.opacity=0
+  hideNotice()
   title=L('Supply lines','خطوط الإمداد');body=supplyPanel()
  }else if(d==='store'){
   title='Royal stores'
@@ -299,13 +328,16 @@ function show(d){
  }else if(d==='raid'){
   title=g.foe?g.config?rivalLabel():'Redspire intelligence':'Peaceful valley'
   let h=g.foe?g.side(g.foe.red):g.enemy
+  const muster=g.nextMuster
   body=para(g.config&&g.goal?goalText(g.goal):modes[g.mode][1])+(g.foe?
-   row(icon(15,85),'<div><h2>'+ranks[g.foe.lv-1]+'</h2>'+para(g.u.filter(u=>u.red===g.foe.red).length+' soldiers · '+h.stock[6]+' villagers · '+g.count(8,g.foe.red)+' active barracks')+'</div>')+
+   row(icon(15,85),'<div><h2>'+ranks[g.foe.lv-1]+'</h2>'+para(counted(g.u.filter(u=>u.red===g.foe.red).length,'soldier')+' · '+counted(h.stock[6],'resident')+' · '+g.count(8,g.foe.red)+' active barracks')+'</div>')+
    row(...[0,1,2,3].map(i=>icon(i,32)+h.stock[i]))+
-   para(g.raid?'Marching on Hartvale · '+g.raiders.length+' troops':'Next muster in '+clock(g.next-g.t)+' · '+estateNames[g.lane])+
+   para(g.raid?L('Marching on your hall','يتقدّمون نحو مقرّك')+' · '+counted(g.raiders.length,'soldier'):
+    muster.at>g.t?'Next muster in '+clock(muster.at-g.t)+' · '+estateNames[muster.lane]:
+    L('Regrouping','إعادة تجميع القوات'))+
    actions(btn('View rival','rival','primary'),g.raid?btn('Find column','find'):btn('Orders','orders'),btn('Estates','estates'))+
    para('Raids repelled · '+(g.repelled??Math.max(0,g.wave-Number(g.raid)))+' &nbsp; / &nbsp; Raiders defeated · '+g.kills)+
-   g.report.map(r=>lineRow('<bdi>'+clock(r.at)+'</bdi>',tr(r.text).replace(/Redspire|ريدسباير/g,rivalLabel()))).join(''):'')
+   g.report.map(r=>lineRow('<bdi>'+clock(r.at)+'</bdi>',reportText(r.text,r.lord))).join(''):'')
   if(g.config&&!g.config.fog)for(let id of g.factions().filter(Boolean)){
    const side=g.side(id)
    if(g.seat(id)&&side.relief)body+=lineRow(label(lords[id===true?g.lord:side.lord]),L('Securing supplies','تأمين الإمدادات'),btn('Travel','visit:'+g.seat(id).id))
@@ -313,7 +345,9 @@ function show(d){
   if(g.allies&&!g.config?.fog)body+=g.b.filter(b=>b.k===12).map(b=>lineRow(label(lords[b.red===true?g.lord:g.side(b.red).lord]),g.side(b.red).stock[6]+' '+tr('villagers'),btn('Travel','visit:'+b.id))).join('')
   if(g.config?.fog&&g.foe)body=para(L('Send a scout to reveal enemy forces. Grey markers show previously sighted buildings.','أرسل كشّافًا لكشف قوات العدو. تشير العلامات الرمادية إلى مبانٍ شوهدت سابقًا.'))+actions(btn('Estates','estates'),btn('Orders','orders'))
   if(g.foe&&g.config)body+=para(L('Diplomacy','الدبلوماسية'))+
-   para(L('During peace, troops stay 670 paces from opposing halls. Ending peace early resumes combat immediately.','أثناء الهدنة تبتعد القوات ٦٧٠ خطوة عن مقرات الخصم. عند إنهائها مبكرًا يُستأنف القتال فورًا.'))+actions(
+   para(L('Stay 670 paces from opposing halls. New assaults are blocked. Earlier orders resume when peace ends.',
+   'ابتعد 670 خطوة عن مقرات الخصم. تُمنع أوامر الهجوم الجديدة وتُستأنف الأوامر السابقة عند نهاية الهدنة.'))+
+   (g.wagon?para(L('The wagon stops during a truce.','تتوقف العربة أثناء الهدنة.')):'')+actions(
    g.truce>g.t?btn(L('End truce','إنهاء الهدنة')+' · '+clock(g.truce-g.t),'warNow'):btn(L('Truce 60s · 75 gold','هدنة 60 ثانية · 75 ذهبًا'),'cease'),
    btn(L('Buy 20 food for 25 gold','شراء 20 طعامًا مقابل 25 ذهبًا'),'treaty'))
  }else if(d==='estates'){
@@ -323,7 +357,7 @@ function show(d){
  }else if(d==='world'){
   title=label(regions[regionId])
   const selected=chosen().length
-  const hint=mapOrder?L('Choose a destination','حدّد الوجهة')+' · '+selected+' '+tr('troops'):'Tap to travel. Amber flags mark unclaimed estates.'
+  const hint=mapOrder?L('Choose a destination','حدّد الوجهة')+' · '+counted(selected,'soldier'):'Tap to travel. Amber flags mark unclaimed estates.'
   const orders=selected?actions(chip(L('View','عرض'),'maporder:view',!mapOrder),chip('March','maporder:move',mapOrder==='move'),chip('Attack move','maporder:advance',mapOrder==='advance')):''
   body='<canvas id="overview" class="'+(mapOrder?'aiming':'')+'" width="1008" height="576"></canvas>'+para(hint)+orders+actions(btn('Home','home'),g.foe&&(visible(g.foe)||g.foe.discovered)?btn(rivalLabel(),'rival'):'',btn('Estates','estates'),btn('Zoom in','in'),btn('Zoom out','out'))
  }else if(d==='building'){
@@ -344,12 +378,13 @@ function show(d){
    body+=actions(b.k===8?btn('Train','army'):b.k===7?btn('Trade','trade'):b.k===0?btn('Council','council'):'',labor[b.k]&&!b.small?btn(b.off?'Resume work':'Suspend','suspend'):'',b.k!==0?btn('Dismantle','remove','danger'):'')
   }
  }else if(d==='remove'){
-  title='Dismantle '+names[b.k]+'?';body=para('Recover half the base materials. This cannot be undone.')+actions(btn('Keep','building'),btn('Dismantle','demolish','danger'))
+  title='Dismantle '+names[b.k]+'?';body=para('Recover half the base materials. This cannot be undone.')+actions(btn(L('Keep','إبقاء'),'building'),btn('Dismantle','demolish','danger'))
  }else if(d==='menu'){
   title='Paused';body=pauseMenu()
  }else if(d==='help'){
   title='The steward’s guide'
-  body=para('Build an orchard, then a quarry and a barracks. The first tap starts the clock. Panels pause it. Tap your hall to upgrade. Tap Redspire for rival reports.')+
+  body=para(L('Build an orchard, a quarry and a barracks. Tap to start the clock. Panels pause it. Tap your hall to upgrade or the rival badge for reports.',
+   'ابنِ بستانًا ومحجرًا وثكنة. يبدأ الوقت باللمس ويتوقف عند فتح النوافذ. المس مقرّك للترقية أو شارة الخصم لقراءة التقارير.'))+
    '<h3>Touch</h3>'+para('Drag to pan. Pinch to zoom. Tap a soldier to select, double tap for its type, or hold and drag a box. Tap ground to march or an enemy to attack. Shift adds troops and queues orders. Tap a numbered + to save a squad, hold to replace it. Tap the minimap to travel.')+
    '<h3>Mouse & keyboard</h3>'+para('Left drag selects. Right click moves or attacks. Shift queues moves or adds soldiers. Drag with the middle or right button to pan. Use WASD or arrows and the wheel. Ctrl + 1–9 saves a squad. Press its number to recall. Ctrl + A selects all.')+
    para('Q attack move · T patrol · F formation · X stop · H hold · Space center · Home hall · P pause · B build · R recruit')+
@@ -383,12 +418,22 @@ function show(d){
   let rivals=[0,1].includes(setup.mode)?setup.rivals:1
   survey($('survey'),geography(setup.map,rivals,layouts[setup.map],setup.mode===4?siegeLayout:false),[3,5].includes(setup.mode)?0:rivals)
  }
- if(d==='world'){$('toast').style.opacity=0;chart($('overview'),false)}
+ if(d==='world'){hideNotice();chart($('overview'),false)}
 }
 function languageButton(){return btn(arabic?'English':'العربية','language','lang')}
 function action(a){
  let [act,v]=a.split(':'),i=+v,b=selection
  if(act==='retry'){retrySaves();return}
+ if(act==='cancelwrite'){
+  if(dialog==='saves'&&pendingSlot?.i===i){slotId=i;show('cancelwrite')}
+  return
+ }
+ if(act==='discardwrite'){
+  if(dialog==='cancelwrite'&&pendingSlot?.i===i&&slotId===i){
+   pendingSlot=null;saveIndicator();show('saves')
+  }
+  return
+ }
  if(unsaved()&&['profile','deploy','start','launch','loadslot','replay','newcycle','restartwar','overwrite','writeslot'].includes(act)&&!save()){
   notice(L('Free device storage and retry saving first','وفّر مساحة على الجهاز ثم أعد محاولة الحفظ'));return
  }
@@ -397,11 +442,12 @@ function action(a){
   for(let [id,html] of hudTemplate)$(id).innerHTML=html
   for(let e of document.querySelectorAll('[data-alt]'))e.setAttribute('aria-label',tr(e.dataset.alt))
   $('squad').dataset.state=''
-  $('toast').style.opacity=0
+  hideNotice()
   drawDock();hud();render();show(dialog);return
  }
  if(hallAction(act,i))return
- if(act==='challenge'){if(dialog==='quests'&&g.challenge()){closePanel();save()}return}
+ if(act==='challenge'){if(dialog==='quests'&&g.challenge()){closePanel();notice(L('Earlier assault requested','طُلب تعجيل الغارة التالية'))}return}
+ if(act==='raid'&&!g.foe&&g.goal){show('quests');return}
  if(act==='routes'){g.showSupply=!g.showSupply;closePanel();return}
  if(g.wagon&&(act==='wagon'||act==='convoy')){
   if(act==='convoy'){
@@ -480,7 +526,7 @@ function action(a){
  }
  if(act==='cease'||act==='treaty'){
   let cease=act==='cease'
-  if(cease&&!g.canTruce()){notice(L('Wait for raids to end and both armies to withdraw 670 paces','انتظر انتهاء الغارات وابتعاد الجيشين ٦٧٠ خطوة'));return}
+  if(cease&&!g.canTruce()){notice(L('Wait for raids to end and both armies to withdraw 670 paces','انتظر انتهاء الغارات وابتعاد الجيشين 670 خطوة'));return}
   if(cease){
    if(!g.signTruce())return
   }else{
@@ -520,7 +566,7 @@ function tap(p){
  if(mode==='volley'){if(g.barrage(p)){cue('build');cancel()}else{cancel();notice('Volley unavailable')}return}
  if(mode==='place'){
   if(pick===16&&!start){
-   if(g.valid(16,p)){start=p;command()}else notice('Start on open ground')
+   if(g.preview(16,p)){start=p;command()}else notice('Start on open ground')
   }else if(g.build(pick,p,start)){cue('build');cancel()}
   announce();hud();return
  }
@@ -551,7 +597,7 @@ document.addEventListener('click',e=>{
  if(!a)return
  const wasPlaying=!dialog
  if(wasPlaying||a==='close'&&dialog==='title')engage();else wake()
- cue();action(a);announce();hud()
+ action(a);cue();announce();hud()
  if((wasPlaying||!dialog)&&a!=='retry')save()
 })
 const hudTemplate=['brand','lord'].map(id=>[id,$(id).innerHTML])

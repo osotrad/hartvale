@@ -135,6 +135,7 @@ function orderAt(p,append=false){
   p=q
  }
  if(patrol){
+  if(g.blocksOrder(p,'advance',target?.id)){patrol=false;announce();return}
   for(let {u,x,y} of slots(chosen(),p,formation)){
    g.issue(u,{x,y,cmd:'advance'})
    u.patrol=[{x:u.x,y:u.y},{x,y}]

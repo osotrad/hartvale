@@ -52,7 +52,7 @@ sc.fillStyle=grad;sc.fillRect(0,0,160,160)
 function shadow(x,y,w){c.drawImage(shade,x-w*.55,y-w*.24,w*1.35,w*.58)}
 function bar(x,y,hp,max,red,w){
  c.fillStyle='#171416';c.fillRect(x-w/2-1,y-1,w+2,6)
- c.fillStyle=red?'#ef5038':'#92cf62';c.fillRect(x-w/2,y,w*clamp(hp/max,0,1),4)
+ c.fillStyle=red?factionColor(red):'#92cf62';c.fillRect(x-w/2,y,w*clamp(hp/max,0,1),4)
 }
 function smoke(x,y){
  for(let i=0;i<9;i++){
@@ -70,14 +70,15 @@ function stone(b){
   cx.scale(2,2);cx.translate(a.x-X,a.y-Y)
   let dx=end.x-a.x,dy=end.y-a.y,L=Math.hypot(dx,dy),n=Math.ceil(L/12),w=L/n
   // The wall faces follow the segment while the masonry courses stay vertical.
-  let sx=dx/L,sy=dy/L
-  if(Math.abs(sx)<.19)sx=.19*Math.sign(sx||1)
+  const sx=dx/L,sy=dy/L
+  // Give an edge-on wall some thickness without moving either endpoint.
+  const shear=Math.abs(sx)<.19?-Math.sign((sx||1)*sy)*(.19-Math.abs(sx)):0
   let light=dx*dy>0
   let seed=37
   function rand(){seed=seed*16807%2147483647;return seed/2147483647}
   cx.strokeStyle='#21120363';cx.lineWidth=20
   cx.beginPath();cx.moveTo(9,4);cx.lineTo(dx+9,dy+4);cx.stroke()
-  cx.save();cx.transform(sx,sy,0,1,0,0)
+  cx.save();cx.transform(sx,sy,shear,1,0,0)
   cx.fillStyle='#4d3f34';cx.fillRect(0,-35,L,36)
   for(let j=0;j<7;j++)for(let i=0;i<n+(j%2);i++){
    let x=Math.max(0,(i-j%2*.5)*w),y=-35+j*5,wide=Math.min(L-x,i===0&&j%2?w*.5:w)-.7
@@ -145,14 +146,15 @@ function factionSprite(src,side,building=false){
 }
 const sitesByRealm=new WeakMap()
 function drawBuildSites(){
- const key=[g.rev,pick,...g.estates.map(e=>e.owner)].join('/')
+ const exposed=g.config?.fog?g.b.filter(b=>b.red&&visible(b)).map(b=>b.id):[]
+ const key=[g.rev,pick,...g.estates.map(e=>e.owner),...exposed].join('/')
  let data=sitesByRealm.get(g)
  if(data?.key!==key){
   const points=[]
   // Limit static tests to owned land. Troops can still move between frames.
   for(let x=96;x<MW;x+=48)for(let y=96;y<MH;y+=48){
    const p={x,y}
-   if(g.owns(p)&&g.valid(pick,p,null,false,true))points.push(p)
+   if(g.owns(p)&&g.preview(pick,p,null,true))points.push(p)
   }
   data={key,points};sitesByRealm.set(g,data)
  }
@@ -187,6 +189,7 @@ function structure(b){
   smoke(x,y-48)
  }
 }
+const factionColor=side=>side===2?'#c773ff':side===3?'#ffab48':side?'#ff543c':'#389fff'
 function person(u){
  let {kind,x,y,red,walk,face}=u
  if(u.garrison){
@@ -203,19 +206,20 @@ function person(u){
   oval(x,y,w,h,'#93ef903f');oval(x,y,w,h,'#162f18',4);oval(x,y,w,h,'#c3ff8d',2.3)
  }
  if(kind===2){
-  oval(x,y,24,9,red?'#ae3016ad':'#0369a4bc')
+  oval(x,y,24,9,red?factionColor(red)+'bf':'#0369a4bc')
   stamp(sheets.village[13],x,y+6,55,49,face)
  }else if(kind>=3){
   let size=kind>=17?76:kind>=9&&kind<=13&&kind!==12?62:45
   const sprite=kind>=19?sheets.citadel[kind-19]:sheets.army[kind-3]
   stamp(factionSprite(sprite,red),x+(act?4*face:0),y+2+(walk?Math.sin(u.stride*.5)*2:0),size,size,face)
-  const color=red===2?'#c773ff':red===3?'#ffab48':red?'#ff543c':'#389fff'
-  oval(x,y-size+5,6,3,color,'#251805',1)
+  oval(x,y-size+5,6,3,factionColor(red),'#251805',1)
  }else if(walk&&!act){
-  stamp(sheets.march[(red?8:0)+kind*4+step],x,y+2-(step%2)*1.7,42,43,face)
+  const sprite=red>1?factionSprite(sheets.march[kind*4+step],red):sheets.march[(red?8:0)+kind*4+step]
+  stamp(sprite,x,y+2-(step%2)*1.7,42,43,face)
  }else{
   let i=red?8+kind*2+Number(act):kind*4+(act?3:0)
-  stamp(sheets.people[i],x+face*(act?4:0),y+2+Math.sin(time*2+u.id)*.6,42,43,face*(red?-1:1))
+  const sprite=red>1?factionSprite(sheets.people[kind*4+(act?3:0)],red):sheets.people[i]
+  stamp(sprite,x+face*(act?4:0),y+2+Math.sin(time*2+u.id)*.6,42,43,face*(red===true?-1:1))
  }
  if(u.hp<u.max||red||selected&&!u.via)bar(x,y-48,u.hp,u.max,red,28)
 }
@@ -304,7 +308,7 @@ function render(){
  }
  for(let b of g.b){
   if(!visible(b)||!inView(b,245))continue
-  if(mode==='place'&&[9,15].includes(pick)&&[9,0,15,12].includes(b.k)){
+  if(mode==='place'&&defenses[pick]?.range&&fortRange(b)>0){
    let r=fortRange(b);oval(b.x,b.y,r,r,b.red?'#df463130':'#ffcf6030');oval(b.x,b.y,r,r,'#ffe4a7a0',2)
   }
   list.push({y:b.k===16?b.y-24:b.y,draw:()=>structure(b)})
@@ -339,10 +343,11 @@ function render(){
   drawBuildSites()
   if(start)oval(start.x,start.y,10,10,'#ffe289')
   if(ghost){
-   let {x,y}=ghost,w=sizes[pick]||42,color=g.valid(pick,ghost,start)?'#b0fa78':'#ff5950'
+   let {x,y}=ghost,w=sizes[pick]||42,color=g.preview(pick,ghost,start)?'#b0fa78':'#ff5950'
    oval(x,y,w*.62,w*.34,color,4);c.globalAlpha=.77
    if(start)line(start.x,start.y,x,y,color,13)
-   if(pick===9||pick===15)oval(x,y,pick===9?215:150,pick===9?215:150,color,2)
+   const range=defenses[pick]?.range
+   if(range)oval(x,y,range,range,color,2)
    if(pick!==16)stamp(buildingSheet(pick),x,y+w*.18,w)
    c.globalAlpha=1
   }

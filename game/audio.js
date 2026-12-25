@@ -1,5 +1,10 @@
 'use strict'
-let musicGain,effectGain,musicVol=+readPref('hart.music','60'),effectVol=+readPref('hart.effects','80')
+function volumePref(key,fallback){
+ const raw=readPref(key,'')
+ const value=Number(raw)
+ return raw.trim()&&Number.isFinite(value)?Math.max(0,Math.min(100,value)):fallback
+}
+let musicGain,effectGain,musicVol=volumePref('hart.music',60),effectVol=volumePref('hart.effects',80)
 let audio,mix,sound=readPref('hart.sound')!=='off'
 function wake(){
  if(!sound||!window.AudioContext)return
