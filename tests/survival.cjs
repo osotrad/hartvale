@@ -1,9 +1,12 @@
-// Audit 19b. A defensive economy on Hartvale. All builds, upgrades, trades and recruitment use the normal rules.
+// Audit 19b. A defensive economy on Hartvale, Wolfwood and Blackwater. All builds, upgrades, trades and recruitment use the normal rules.
 const R=require('./realm.cjs')
 const assert=require('node:assert/strict')
-const sites=[[14,564,1510],[3,963,1040],[7,717,1083],[8,1000,1210],[14,700,1530],[2,560,1060],[9,1090,1310],[1,861,1088],[4,884,1540],[5,766,1640],[6,1020,1510],[10,830,1420],[9,1088,1120],[11,625,983],[8,1200,900],[1,482,1400],[9,1080,1435],[7,398,1291],[9,938,1420],[8,604,1780]]
-function run(difficulty,lord,trace){
- const g=R.setupBattle({mode:2,map:0,difficulty,lord})
+const hartvale=[[14,564,1510],[3,963,1040],[7,717,1083],[8,1000,1210],[14,700,1530],[2,560,1060],[9,1090,1310],[1,861,1088],[4,884,1540],[5,766,1640],[6,1020,1510],[10,830,1420],[9,1088,1120],[11,625,983],[8,1200,900],[1,482,1400],[9,1080,1435],[7,398,1291],[9,938,1420],[8,604,1780]]
+function run(difficulty,lord,trace,map){
+ assert([0,2,9].includes(map),'No build plan for this map')
+ // The last Hartvale barracks site is blocked in Blackwater.
+ const sites=map===9?[...hartvale.slice(0,-1),[8,1190,1400]]:hartvale
+ const g=R.setupBattle({mode:2,map,lord,difficulty})
  let site=0,prior=0,completed=0,started=0,row
  const sizes=[]
  // Measure recruitment between launches, independently of the standing army.
@@ -57,4 +60,8 @@ function run(difficulty,lord,trace){
  }
  return completed
 }
-if(require.main===module)assert.equal(run(+(process.argv[2]??2),+(process.argv[3]??0),process.argv.includes('--recruitment')),22)
+if(require.main===module){
+ const args=process.argv.slice(2).filter(v=>v!=='--recruitment')
+ const [difficulty=2,lord=0,map=0]=args.map(Number)
+ assert.equal(run(difficulty,lord,process.argv.includes('--recruitment'),map),22)
+}

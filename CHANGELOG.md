@@ -2,6 +2,10 @@
 
 ## In development • قيد التطوير
 
+- In missions 3, 4, 14, 19 and 23, request an earlier first assault from Objectives after two minutes or shorten the rest between required assaults. In Survival a wealthy rival can pay for one barracks upgrade after wave 12.
+
+في المهمات 3 و4 و14 و19 و23، يمكنك تعجيل الغارة الأولى من الأهداف بعد دقيقتين، أو تقصير الانتظار بين الغارات المطلوبة. في نمط البقاء، يمكن للخصم المقتدر تمويل ترقية واحدة للثكنات بعد الموجة 12.
+
 - At zero food, open Council to prioritize an unstaffed orchard or buy food at the regular market price. Restore normal staffing at any time. Battle orders now explain that arrow volleys cannot kill.
 
 عند نفاد الطعام، افتح المجلس لتخصيص عامل لبستان متوقّف لنقص العمّال أو لشراء الطعام بسعر السوق المعتاد. يمكنك إلغاء الأولوية في أي وقت. توضّح أوامر المعركة أن وابل السهام لا يقتل.

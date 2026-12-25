@@ -12,7 +12,7 @@
 <a id="audit-status"></a>
 ## حالة الملاحظات بعد إصدار الاختبار 0.4.3 • Audit status
 
-**نقطة الاستئناف** — [المرحلة E5 والتوازن](#e5) بعد [المرحلة E4 واللمس](#e4) و [المرحلة E3 والصوت](#e3) بعد [أداء الميدان](#e2) و[الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
+**نقطة الاستئناف** — [توقيت الغارات وتجنيد الخصوم](#e5-pacing) بعد [قياسات E5](#e5) بعد [المرحلة E4 واللمس](#e4) و [المرحلة E3 والصوت](#e3) بعد [أداء الميدان](#e2) و[الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
 
 | أرقام التقرير | ما ثبت | ما بقي |
 | --- | --- | --- |
@@ -640,3 +640,18 @@ Three outcomes changed. M10 Easy went from victory to a 1,200-second timeout. M1
 Run `node tests/survival.cjs 2 0 --recruitment` and repeat with lords 1 and 3. Standard output keeps the existing wave format. Standard error records the [recruitment observations](survival-recruitment.csv). Turns and accepted orders cover the interval since the previous launch. Army includes the raiders, queued troops occupy additional slots.
 
 All 66 waves cleared. At launches 18–22 Aldric and Elara each had two staffed barracks levels and 26 of 26 slots occupied including the queue. Four soldiers stayed behind and 20–22 marched. Veyron had three levels and 36 slots, sending 25–28. Extra cash cannot recruit beyond those limits. Next test an affordable barracks upgrade using normal building costs before considering a change to wave size or income.
+
+<a id="e5-pacing"></a>
+## E5 • Defense timing and Survival recruitment
+
+**19a.** In M3, M4, M14, M19 and M23 the first request is available at 120 seconds if the scheduled muster is later. Subsequent requests respect the 35-second regroup deadline. A request changes one AI deadline and never spawns troops, resolves a wave or pays a reward. A failed muster retains its retry delay. A truce cancels eligibility until another repulse. A mid-campaign save without a recorded regroup deadline waits for the next repulse. Standard schedules are unchanged.
+
+Run `node tests/pacing.cjs --early` on Node 22 or newer. Excluding rows marked `early`, all 131 rows matched [the control](campaign-pacing.csv), including the original between-wave-only M23 script. In [25 pairs](defense-pacing.csv) the early strategy requests every eligible assault. All 25 won with the same wave counts. Twenty-one were faster and four unchanged. Story M23 took 549.60 seconds compared with 983.15 normally or 638.45 with only between-wave requests. Earlier attacks changed troop counts and losses. These are scripted results.
+
+**19b.** The exploratory Hartvale policy triggered above 180 gold and left Aldric with just 78.4 gold on average at the last five launches. Use 1,000 gold and 60 food as entry thresholds. Check for two active barracks levels, retain 30 timber and 28 stone after paying the ordinary upgrade cost, and skip expansion during an assault, truce, pending choice, recovery or nearby threat. Only one level-one barracks can be upgraded this way per Survival match. The normal queue, slots and training rules still apply. Classic, campaign and coalition AI keep their previous rules.
+
+Run `node tests/survival.cjs 2 0 0 --recruitment` for Normal, Lord 0, map 0. Repeat with lord IDs 0, 1 and 3 on maps 0, 2 and 9. Use the same test driver against [the control game](https://github.com/osotrad/hartvale/tree/a4c23521fe36274794e220edae56d82d028094db/game) and the branch. Blackwater moves the last barracks to an open site in both runs. [Comparison](survival-expansion.csv) shows the first launch with an additional active level, mean attackers, opponent gold and clearance time for waves 18–22, plus minimum gold at those launches.
+
+All nine pairs cleared 22 waves each with no remaining raiders. The first 12 waves matched. Aldric and Elara fielded 25.8–27 attackers on average in the last five waves across these runs, up from 21–21.8. Veyron already had three levels and matched the control on each map. Aldric's lowest recorded launch balance in the final five waves was 221 gold. Measure longer sessions and different tiers before further tuning.
+
+**Verification.** Node 24.24.0 passed audio, simulation, campaign, frontiers, siege, crews, march, relief, fairness, convoy, storage, blackwater, story, bakeries, wealth and steel. Campaign includes `tests/raid-pacing.cjs` for deadlines, save compatibility, repeat requests, treaties, resource thresholds and a second expansion attempt after building loss. After packing run `BUNDLE=1 node tests/languages.cjs` for English and Arabic Objective taps, plus the bundled play, menus, deployment and offline checks. Physical Android verification remains open.

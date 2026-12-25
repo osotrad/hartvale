@@ -8,6 +8,15 @@ function changeRealm(state){
  cancel();g=state;speed=1;acc=0;formation=0;lastArchive=g.t;recruitPage=0
  selectUnits([]);landscape();resetView();hud();render();closePanel();save()
 }
+function challengePanel(){
+ if(g.challengeTime===null)return ''
+ if(!g.canChallenge())return para(L('Return to Objectives at ','عُد إلى الأهداف عند ')+clock(firstCallAt)+
+  L(' to call the first assault early.',' لتعجيل الغارة الأولى.'))
+ return para(g.wave?
+  L('The enemy needs at least 35 seconds after each assault to regroup.','يحتاج الخصم إلى 35 ثانية على الأقل بعد كل غارة لإعادة تنظيم صفوفه.'):
+  L('Call the first assault when your defenses are ready.','عجّل بالغارة الأولى عندما تصبح دفاعاتك جاهزة.'))+
+  actions(btn(g.wave?L('Call the next assault early','عجّل بالغارة التالية'):L('Call the first assault early','عجّل بالغارة الأولى'),'challenge'))
+}
 function startConfig(cfg){
  let state=setupBattle(cfg)
  state.started=true
@@ -150,8 +159,7 @@ function gamePanel(d){
  case 'quests':if(g.config){
   let opt=n?missions[n].slice(6).map(id=>lineRow('☆',goalText(id))).join(''):''
   return [titleOf(g),para(g.goal?goalText(g.goal):tr(modes[3][1]))+winterProgress(g)+opt+(n?para(L(missions[n][2],missions[n][3])):'')+
-  (n===23&&g.canChallenge()?para(L('You can shorten the rest. The enemy still needs 35 seconds after each raid to regroup.','يمكنك تقصير الاستراحة. يحتاج الخصم إلى 35 ثانية بعد كل غارة ليعيد تنظيم صفوفه.'))+
-  actions(btn(L('Call the next assault early','عجّل بالغارة التالية'),'challenge')):'')+
+  challengePanel()+
   (g.wagon?para(L('The wagon stops during a truce and resumes when peace ends.','تتوقف العربة أثناء الهدنة وتتابع السير عند انتهائها.'))+
   para(L('Keep troops inside the gold ring. Escort assigns selected troops or up to three idle soldiers. Stop releases them.',
   'أبقِ جنودًا داخل الدائرة الذهبية. تُسند المرافقة إلى الجنود المحدّدين أو ثلاثة متفرغين على الأكثر. ينهي أمر التوقف المرافقة.'))+

@@ -7,7 +7,8 @@ function attempt(mission,difficulty,strategy='standard'){
  const round=t=>t==null?'':Math.round(t*20)/20
  function observe(g){
   end=g
-  if(strategy==='challenge')g.challenge()
+  // Preserve the M23 between-wave control and measure opening calls separately.
+  if(strategy==='early'||(strategy==='challenge'&&g.wave))g.challenge()
   if(g.wave)launch??=g.t
   if(g.pending)reward??=g.t
   if(!contact&&g.raiders.some(u=>Math.hypot(u.x-g.keep.x,u.y-g.keep.y)<640))contact=g.t
@@ -22,12 +23,21 @@ function attempt(mission,difficulty,strategy='standard'){
  assert(end&&end.difficulty===difficulty)
  return [mission,difficulty,strategy,end.end||'timeout',round(end.t),round(launch),round(contact),round(reward),round(wait/20),losses,end.wave,end.kills]
 }
-const tiers=process.argv.length>2?process.argv.slice(2).map(Number):[0,1,2,3,4]
+const early=process.argv.includes('--early')
+const args=process.argv.slice(2).filter(a=>a!=='--early')
+const tiers=args.length?args.map(Number):[0,1,2,3,4]
 for(const d of tiers){
  assert(Number.isInteger(d)&&d>=0&&d<=4)
  for(let m=1;m<=24;m++){
   const row=attempt(m,d)
   console.log(row.join(','))
+  if(early&&[3,4,14,19,23].includes(m)){
+   const quick=attempt(m,d,'early')
+   console.log(quick.join(','))
+   assert.equal(quick[3],'Victory')
+   assert.equal(quick[10],row[10])
+   assert(quick[4]<=row[4])
+  }
   if(m===23){
    const quick=attempt(m,d,'challenge')
    console.log(quick.join(','))
