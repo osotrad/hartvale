@@ -12,7 +12,7 @@
 <a id="audit-status"></a>
 ## حالة الملاحظات عند تسليم 0.4.3-dev • Audit status
 
-**نقطة الاستئناف** — [المرحلة E2 وأداء الميدان](#e2) بعد [الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
+**نقطة الاستئناف** — [المرحلة E3 والصوت](#e3) بعد [أداء الميدان](#e2) و[الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
 
 | أرقام التقرير | ما ثبت | ما بقي |
 | --- | --- | --- |
@@ -565,3 +565,14 @@ The most repeatable saving is skipping the terrain paint for the same battlefiel
 **Depth and compatibility.** Run `node tests/frontiers.cjs` to include `tests/terrain.cjs`. The canvas stub checks geometry and ordering only. All 16 regions at one, two and three rival camps produced identical vegetation positions and sizes on the two raster scales. A separate local comparison against E1 matched all 48 deployments. The new merge matched stable tree-first sorting in 144 views at zoom 0.15, 1 and 2.7. The browser run checked six wall directions, both map palettes and fog invalidation.
 
 **Next field pass.** On the same Android phone, record a minute of movement through a crossing and a minute of actual combat at 210 units, each with fog off and on. Collect FPS, p95 intervals, first entry and repeated entry. Check responsiveness, transitions from hidden to visible, the map key after a castle falls, old saves and offline upgrades. Keep the 30 FPS device target open.
+
+<a id="e3"></a>
+## E3 • Offline audio and controls
+
+**M7, 17 and 24.** The former loader started both loops at zero gain and waited for both decodes before fading in. One rejection skipped the fade entirely. The new loader tries the preferred codec and retries with the other format after a fetch or decode failure. It starts each available track independently. The first available track covers both states until the other is ready. A spotted raid changes the mix. Hidden attacks stay behind the simulation's existing sight check. The effects path now checks the camera before reserving the hit cooldown.
+
+**Assets.** Converted the project's two OGG recordings with FFmpeg and libmp3lame at quality 5. Both stereo 44.1 kHz MP3 files decode to the same sample counts as their sources, 3,645,130 frames for marches and 1,532,563 for siege. The conversion is lossy. Check the loops by ear. The app keeps the current save and volume keys. `pack.cjs` embeds both formats and the PWA caches both. Android and the upgrade test serve MP3 as `audio/mpeg`.
+
+**Tests.** All twelve local regression suites and the new audio fixture passed on Node 24.24.0. Run `node tests/audio.cjs` for callback-only decoding, one or both tracks missing, interrupted audio, zero-volume cancellation and offscreen hits. After packing, `node tests/web-audio.cjs` uses Playwright WebKit and `BUNDLE=1 node tests/play.cjs` uses Chromium. The embedded tests reject OGG input, decode the real MP3 files, operate settings and restore a muted session. Serve the site and run `node tests/offline.cjs` to exercise MP3 startup with the network disabled.
+
+**Device gate.** In Arabic and English, repeat on Safari and Android after installing online and relaunching offline. Mute while an alert plays, change effects at zero music, reload, restore volume, switch apps and return after an interruption. Verify that no old alerts resume. Keep a raid hidden and then reveal it. Check both loops, actual speaker output and a prior-version upgrade with existing saves.

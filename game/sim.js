@@ -526,7 +526,7 @@ class Realm{
   let target=position(a,b)
   const seen=!this.config?.fog||(!a.red||a.exposed)&&(!b.red||b.exposed)
   if(seen){
-   if(typeof combatSound==='function')combatSound(kind)
+   if(typeof combatSound==='function')combatSound(kind,a,target)
    if(kind)this.effect(kind===2?'rock':'arrow',{x:a.x,y:a.y-(a.k!=null?53:17)},kind===2?.66:.24,{x:target.x,y:target.y-12})
    else this.effect('cut',target,.24)
   }
