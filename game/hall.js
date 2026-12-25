@@ -66,7 +66,7 @@ function warPanel(){
  return [label(games[6]),'<h2>'+status+' · '+count+'</h2>'+
   (united?actions(btn(L('New war','حرب جديدة'),'newwar','primary')):
    para(L('Held provinces supply every battle. Win to add the tribute shown. Defeat costs the last province taken.','تمنحك كل مقاطعة تفتحها المورد الموضّح في بداية كل معركة لاحقة. عند الهزيمة تخسر آخر مقاطعة فتحتها.'))+startingBonus())+
-  '<div class="choices provinces">'+provinces+'</div>'+actions(btn('Back','new'))]
+  '<div class="choices provinces">'+provinces+'</div>'+actions(btn('Back','back'))]
 }
 function gamePanel(d){
  let n=g.config?.mission||0,select=selectedMission
@@ -103,7 +103,7 @@ function gamePanel(d){
   return [L('Doctrines','المذاهب'),para(L('Win a new mission to earn a point. Equip up to three doctrines.','اربح مهمة جديدة لكسب نقطة. اختر ثلاثة مذاهب على الأكثر.'))+para(L('Available','المتاح')+' · '+Math.max(0,left))+
    perks.map((p,i)=>{
     const active=book.perks.includes(i),locked=i===3&&earned<patronageCost
-    const effect=[L('30 gold, 40 timber, 50 food','٣٠ ذهبًا و٤٠ خشبًا و٥٠ طعامًا'),L('One extra longbow','رامٍ إضافي بقوس طويل'),L('55 stone, 6 steel','٥٥ حجرًا و٦ فولاذ'),L('15 honour for upgrades or a volley','15 شرفًا للترقيات أو لوابل من السهام')][i]
+    const effect=[L('30 gold, 40 timber, 50 food','30 ذهبًا و40 خشبًا و50 طعامًا'),L('One extra longbow','رامٍ إضافي بقوس طويل'),L('55 stone, 6 steel','55 حجرًا و6 فولاذ'),L('15 honour for upgrades or a volley','15 شرفًا للترقيات أو لوابل من السهام')][i]
     const control=locked&&!active?'<span>'+earned+' / '+patronageCost+' ◆</span>':chip(active?'✓':'+','perk:'+i,active)
     return lineRow('<div>'+label(p)+'<small>'+effect+'</small></div>',control)
    }).join('')+actions(btn('Back','back'))]
@@ -142,13 +142,18 @@ function gamePanel(d){
  }
  case 'maps':return [L('Battlefield','الميدان'),'<div class="territories">'+layoutNames.map((style,j)=>'<section><h2>'+label(style)+'</h2>'+regions.map((r,i)=>layouts[i]===j?chip(label(r),'region:'+i,i===setup.map):'').join('')+'</section>').join('')+'</div>'+actions(btn('Back','setup:'+setup.mode))]
  case 'saves':return [L('Saved games','الألعاب المحفوظة'),saveMenu()]
+ case 'cancelwrite':return [L('Cancel this save?','إلغاء محاولة الحفظ؟'),
+  para(L('Only the pending copy will be lost. Your current battle and the previous contents of this slot will stay intact.',
+   'ستفقد النسخة المعلّقة فقط. ستبقى المعركة الحالية ومحتويات الخانة السابقة كما هي.'))+
+  actions(btn('Back','back'),btn(L('Cancel save','إلغاء الحفظ'),'discardwrite:'+slotId,'danger'))]
  case 'write':return [L('Replace save?','استبدال الحفظ؟'),actions(btn('Back','back'),btn(L('Replace','استبدال'),'overwrite:'+slotId,'danger'))]
  case 'quests':if(g.config){
   let opt=n?missions[n].slice(6).map(id=>lineRow('☆',goalText(id))).join(''):''
   return [titleOf(g),para(g.goal?goalText(g.goal):tr(modes[3][1]))+winterProgress(g)+opt+(n?para(L(missions[n][2],missions[n][3])):'')+
   (n===23&&g.canChallenge()?para(L('You can shorten the rest. The enemy still needs 35 seconds after each raid to regroup.','يمكنك تقصير الاستراحة. يحتاج الخصم إلى 35 ثانية بعد كل غارة ليعيد تنظيم صفوفه.'))+
   actions(btn(L('Call the next assault early','عجّل بالغارة التالية'),'challenge')):'')+
-  (g.wagon?para(L('Keep troops inside the gold ring. Escort assigns selected troops or up to three idle soldiers. Stop releases them.',
+  (g.wagon?para(L('The wagon stops during a truce and resumes when peace ends.','تتوقف العربة أثناء الهدنة وتتابع السير عند انتهائها.'))+
+  para(L('Keep troops inside the gold ring. Escort assigns selected troops or up to three idle soldiers. Stop releases them.',
   'أبقِ جنودًا داخل الدائرة الذهبية. تُسند المرافقة إلى الجنود المحدّدين أو ثلاثة متفرغين على الأكثر. ينهي أمر التوقف المرافقة.'))+
   actions(btn(L('Find wagon','موقع العربة'),'wagon'),btn(L('Escort wagon','مرافقة العربة'),'convoy','primary')):'')+
   lineRow(L('Next decree','المرسوم التالي'),tr(rules[g.tasks]||'Complete'))+actions(btn('Construction','build'),btn('Estates','estates'),btn('How to play','help'))]
@@ -157,8 +162,8 @@ function gamePanel(d){
   result()
   let won=g.end==='Victory'
   let body=(n?panorama(n,titleOf(g)):'<div class="vista"><strong>'+titleOf(g)+'</strong></div>')+
-  para((g.stars?'★'.repeat(g.stars)+'☆'.repeat(3-g.stars)+' · ':'')+clock(g.t)+' · '+g.kills+' '+L('enemies defeated','عدو مهزوم')+' · '+g.wave+' '+L('waves','موجات'))+
-  (n?missions[n].slice(5).map(id=>lineRow(progress(g,id).done?'✓':'◇',goalText(id))).join(''):'')
+  para((g.stars?'★'.repeat(g.stars)+'☆'.repeat(3-g.stars)+' · ':'')+clock(g.t)+' · '+g.kills+' '+L('enemies defeated','عدو مهزوم')+' · '+counted(g.wave,'wave'))+
+  (n?missions[n].slice(5).map(id=>lineRow(progress(g,id).done?'✓':'◇',goalText(id,g,false))).join(''):'')
   if(won&&[9,19].includes(n)&&book.choices[n]===undefined)body+=decision(n)
   else if(n&&won)body+=actions(btn(n===24?L('Coronation','التتويج'):L('Next mission','المهمة التالية'),n===24?'ending':'mission:'+(n+1),'primary'),btn(L('Doctrines','المذاهب'),'perks'))
   if(g.config.mode===6){

@@ -81,9 +81,9 @@ function saveSlot(i){
  saveIndicator()
 }
 function retrySaves(){
- if(pendingSlot&&writeRecord('slot'+pendingSlot.i,pendingSlot.raw))pendingSlot=null
  save()
- if(dialog==='saves'||dialog==='menu')show(dialog)
+ if(dialog==='cancelwrite'&&!pendingSlot)show('saves')
+ else if(dialog==='saves'||dialog==='menu')show(dialog)
  if(!unsaved())notice(L('Game saved','حُفظت اللعبة'))
 }
 function progressBook(){
@@ -128,6 +128,8 @@ function restore(){
 }
 function save(){
  if(pendingBook&&!saveBook())return false
+ // Retry the original manual snapshot, even if play continued meanwhile.
+ if(pendingSlot&&writeRecord('slot'+pendingSlot.i,pendingSlot.raw))pendingSlot=null
  if(g?.started){
   const raw=JSON.stringify(g)
   pendingMatch=!writeRecord('current',raw)
@@ -201,21 +203,21 @@ function endings(){
 }
 const label=a=>L(a[0],a[1])
 const titleOf=s=>s.config?.mission?label(missions[s.config.mission]):s.config?label(games[s.config.mode]):tr(modes[s.mode][0])
-function goalText(id,state=g){
+function goalText(id,state=g,mark=true){
  const {v,need,key,done}=progress(state,id)
  let t=label(objectiveLabels[key])
  if(need>1)t+=' · '+Math.min(need,v)+' / '+need
  if(id==='escort'){
   const start={x:930,y:center},goal=state.estates[1],w=state.wagon
   const percent=Math.floor(clamp(1-dist(w,goal)/dist(start,goal),0,.99)*100)
-  const status={market:L('Build a market','ابنِ سوقًا'),waiting:L('Needs escort','تحتاج حراسة'),
+  const status={peace:L('Stopped for truce','متوقفة أثناء الهدنة'),market:L('Build a market','ابنِ سوقًا'),waiting:L('Needs escort','تحتاج حراسة'),
    blocked:L('Road blocked','الطريق مغلق'),moving:percent+'%',arrived:'100%'}
   t+=' · '+status[convoyStatus(state)]
  }
  if(id==='wealth')t+=' · '+clock(720-g.t)
  if(id==='skirmish')t+=' · '+Math.floor(g.domination)+' / 60'
  if(id==='endless')t+=' · '+g.wave
- return (done?'✓ ':'')+t
+ return (mark&&done?'✓ ':'')+t
 }
 // Preserve the four original indices. The last banner requires all 60 medals.
 const banners=['#3189de','#078474','#9533cc','#da9220','#007396','#8c4779','#496730',

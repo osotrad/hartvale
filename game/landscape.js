@@ -46,10 +46,18 @@ function landscape(){
   trail([[x-280*d,center-84],[x-243*d,center-33],[x-135*d,center+17],[x-54*d,center+29]],12)
   pool(x,center+30,133,'#d7af709c')
  }
- for(let i=0;i<88000;i++){
-  let x=pick(0,MW),y=pick(0,MH)
-  p.fillStyle=i%3?'#2a281611':'#fffad135';p.fillRect(x,y,pick(1,5),pick(1,2))
+ // Match the previous speckle density with a single tiled draw. Advance
+ // the same random stream so every tree, bridge and shore keeps its place.
+ const grain=document.createElement('canvas')
+ grain.width=grain.height=512
+ const texture=grain.getContext('2d')
+ const flecks=Math.round(88000*grain.width*grain.height/(MW*MH))
+ for(let i=0;i<flecks;i++){
+  texture.fillStyle=i%3?'#2a281611':'#fffad135'
+  texture.fillRect(pick(0,grain.width),pick(0,grain.height),pick(1,5),pick(1,2))
  }
+ for(let i=flecks*4;i<88000*4;i++)rnd()
+ p.fillStyle=p.createPattern(grain,'repeat');p.fillRect(0,0,MW,MH)
  function plant(i,x,y,w,h=w){
   if(field.layout===2&&y<field.shore(x))return
   groves.push({i,x,y,w,h})

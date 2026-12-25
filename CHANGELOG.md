@@ -2,6 +2,14 @@
 
 ## In development • قيد التطوير
 
+- Mission 8 pauses the wagon during peace. New assaults are blocked until combat resumes. Failed manual saves retry the original snapshot. You can cancel the pending copy without deleting an existing save.
+
+تتوقف عربة المهمة 8 أثناء الهدنة وتُمنع أوامر الهجوم الجديدة حتى عودة القتال. يُعاد حفظ اللقطة الأصلية عند فشل الحفظ اليدوي، ويمكن إلغاء المحاولة المعلّقة مع الاحتفاظ بالحفظ السابق.
+
+- Fixed garrison drift, hidden enemies affecting previews, defense rings, obstacle attacks, Classic siege support, neighboring cart protection, coalition muster times and Kingdom Wars navigation. Updated touch controls, Arabic labels, alerts, wall rendering, terrain detail and faction colors.
+
+أُصلح انزلاق الرماة وكشف الأعداء المخفيين في معاينة البناء ومدى الدفاعات وضرب العوائق ودعم الحصار التقليدي وحماية العربات المجاورة وتوقيت غارات الحلفاء والرجوع في حروب الممالك. تحسّنت أوامر اللمس والتعريب والتنبيهات ورسم الأسوار والأرض وألوان الفصائل.
+
 - Winter cards show actual yields and objectives track recovery. Newly granted allies bring rations. The Hall of honour shows earned endings and banners through 60 medals. Patronage unlocks at 20 medals and uses one doctrine slot.
 
 تظهر بطاقات الشتاء الإنتاج الفعلي وتعرض الأهداف تقدّم التعافي. يحمل الحلفاء الجدد مؤنهم. تعرض قاعة الشرف النهايات المكتسبة ورايات حتى 60 وسامًا. يُفتح مذهب الرعاية عند 20 وسامًا ويشغل خانة واحدة.

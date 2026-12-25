@@ -1,3 +1,4 @@
+require('./round-two.cjs')
 require('./winter.cjs')
 require('./relieve-siege.cjs')
 require('./kingdom.cjs')

@@ -20,7 +20,7 @@ const assert=require('node:assert/strict')
    await tap('volume');await page.keyboard.press('Escape')
    assert.equal(await val('dialog'),'title')
    await tap('story')
-   for(const [width,height] of [[844,390],[390,844],[768,1024],[1280,712],[640,360]]){
+   for(const [width,height] of [[844,390],[390,844],[768,1024],[1280,712],[640,360],[568,320],[621,900],[700,1000],[639,360]]){
     await page.setViewportSize({width,height})
     await val('layout();document.fonts.ready')
     const issues=await val(()=>{
@@ -35,6 +35,8 @@ const assert=require('node:assert/strict')
      if(p.querySelectorAll('.slots section').length!==13)issues.push('missing slots')
      closePanel();selectUnits(g.soldiers);hud()
      const buttons=[...document.querySelectorAll('.ordersRow button,#map b')]
+     const orders=document.querySelector('.ordersRow')
+     if(orders.scrollWidth>orders.clientWidth+1)issues.push('command overflow')
      if(buttons.length!==11)issues.push('missing command')
      for(const b of buttons){
       const r=b.getBoundingClientRect()
@@ -111,7 +113,26 @@ const assert=require('node:assert/strict')
   assert(await val(`
    g.config.fog=false;g.seat(true).hp=0;show('raid')
    $('panel').querySelector('h1').innerText.includes(label(lords[g.side(2).lord]))`))
+  // NEW-02. Only the pending snapshot can be discarded. A retry should
+  // write the original manual save even if normal play has resumed.
+  await val(`show('saves');g.t=101;saveSlot(8)
+   window.oldSlot=readPref(profileKey()+'slot8')
+   window.oldSet=Storage.prototype.setItem
+   Storage.prototype.setItem=function(k,v){
+    if(k===profileKey()+'slot8')throw new DOMException('Quota','QuotaExceededError')
+    return oldSet.call(this,k,v)
+   }
+   g.t=102;saveSlot(8);show('saves')`)
+  assert(await val("pendingSlot.i===8&&!save()"))
+  await tap('profile:2')
+  assert(await val("profile===1&&pendingSlot.i===8"))
+  await tap('cancelwrite:8');await tap('back')
+  assert(await val("dialog==='saves'&&!!pendingSlot"))
+  await tap('cancelwrite:8');await tap('discardwrite:8')
+  assert(await val("dialog==='saves'&&!pendingSlot&&readPref(profileKey()+'slot8')===oldSlot&&g.t===102"))
+  assert(await val(`saveSlot(8);g.t=103;Storage.prototype.setItem=oldSet
+   save()&&!pendingSlot&&readData(profileKey()+'slot8').t===102&&readData(profileKey()+'current').t===103`))
   assert.deepEqual(errors,[])
-  console.log('English and Arabic menu navigation, five viewports, touch commands, doctrine slots and storage recovery passed')
+  console.log('English and Arabic menu navigation, nine viewports, touch commands, doctrine slots and storage recovery passed')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

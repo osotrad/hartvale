@@ -50,3 +50,18 @@ limit=5242880
 assert(api.save()&&!api.unsaved())
 assert.equal(api.readData(key+'book').stars[2],2)
 console.log('42 snapshots, 200 units, exact patrol/march replay, quota and retry passed.',raw.length,'→',packed.length)
+
+// NEW-02. A failed manual write preserves the old slot and retries the
+// requested snapshot through ordinary save(), even after play continues.
+g.tick(.05)
+const requested=JSON.stringify(g)
+limit=0
+api.saveSlot(0)
+assert(api.unsaved()&&!api.save())
+assert.equal(db.get(key+'slot0'),manual)
+g.tick(.05)
+limit=5242880
+assert(api.save()&&!api.unsaved())
+assert.equal(JSON.stringify(api.readData(key+'slot0')),requested)
+assert.equal(JSON.stringify(api.readData(key+'current')),JSON.stringify(g))
+console.log('Pending manual save retried with the original snapshot')

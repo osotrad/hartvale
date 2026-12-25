@@ -156,7 +156,7 @@ function advanceFreight(g,dt){
   const nearby=(u,r)=>dist(cart,u)<r&&clearLine(nav(g,red),cart,u)
   const raider=!(g.truce>g.t)&&g.u.find(u=>u.hp>0&&!!u.red!==!!red&&nearby(u,50))
   // An escort has to be close to this actual shipment to screen it.
-  if(raider&&!g.u.some(u=>u.red===red&&u.hp>0&&(u.supplyPost===cart.source||u.escortUntil>g.t)&&nearby(u,75))){
+  if(raider&&!g.u.some(u=>u.red===red&&u.hp>0&&(u.supplyPost||u.escortUntil>g.t)&&nearby(u,75))){
    g.side(raider.red).stock[cargo]+=cart.amount
    logFreight(g,red,cart,'lost');logFreight(g,raider.red,cart,'taken')
    supplyAlarm(g,red,cart,cargo)

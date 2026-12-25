@@ -205,7 +205,6 @@ html[dir=rtl] body :is(h1,h2,h3,#brand,#dock button,.action,#task strong,#raid s
 @media(orientation:landscape) and (max-height:540px){
  #squad{padding-block:3rem;bottom:9rem}
  #squad .roster{padding-top:1rem}
- #squad>button{height:52rem}
 }
 #panel.deployment{width:min(1010rem,95vw);padding:0 22rem 14rem}
 .deployment header{height:54rem;margin-bottom:8rem}
@@ -312,7 +311,7 @@ header button{min-width:44px;min-height:44px}
  .commanding #quick{bottom:calc(max(158px,184rem) + 127rem)}
  .commanding #teams{bottom:calc(max(158px,184rem) + 190rem)}
 }
-@media(max-width:620px) and (orientation:portrait){
+@media(max-width:768px) and (max-aspect-ratio:13/10),(max-width:710px) and (orientation:landscape){
  #squad .ordersRow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
  #squad .ordersRow button{font-size:11px;padding:1px}
  #squad .ordersRow button:nth-child(-n+5){border-bottom:1px solid #bc9d5966}
@@ -329,6 +328,8 @@ header button{min-width:44px;min-height:44px}
  #squad .ordersRow button:first-child .sprite{display:none}
  #squad{width:calc(100vw - 235rem)}
  .commanding #map{right:8rem;width:205rem}
+ .commanding #quick{bottom:155px}
+ .commanding #teams{bottom:calc(155px + 60rem)}
 }
 
 .banners{display:flex;flex-wrap:wrap;gap:8rem;justify-content:center}
@@ -337,3 +338,7 @@ header button{min-width:44px;min-height:44px}
 .crown{background:#101f30;border-bottom:1rem solid #af975d66;padding:0 14rem}
 .crown summary{cursor:pointer;padding:12rem 0;min-height:44px;color:var(--gold)}
 .crown p{padding-bottom:14rem;text-align:start}
+
+#overlay:has(+ #saveStatus:not([hidden])){padding-bottom:54px}
+#overlay.withNotice{padding-top:var(--notice-space)}
+#overlay.withNotice:not([hidden])~#toast{top:4px;bottom:auto;width:max-content;max-width:94vw}
