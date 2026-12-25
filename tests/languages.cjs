@@ -261,6 +261,44 @@ const assert=require('node:assert/strict')
   await page.reload();await page.waitForFunction(()=>document.getElementById('loading').hidden&&dialog==='end')
   assert(await val('book.warId===1&&!book.land.length&&book.claims.length===12'))
  }
+ // Audit 20d, 21 and 19a. Use isolated completed profiles and real taps.
+ for(const ar of [false,true]){
+  await val(`show('story');if(arabic!==${ar})action('language')
+   book.stars=Object.fromEntries(Array.from({length:10},(_,i)=>[i+1,3]))
+   book.honours={};book.land=[];book.claims=[];book.crowns=[0,1,2]
+   book.perks=[0,1,2];show('honours')`)
+  assert.equal(await page.locator('.banners button:enabled').count(),5)
+  assert.equal(await page.locator('.crown summary').count(),3)
+  await page.locator('.crown summary').first().tap()
+  assert(await page.locator('.crown p').first().isVisible())
+  if(ar)assert(!/[a-z]{2}/i.test(await val('$("panel").innerText')))
+  await tap('banner:4')
+  assert.equal(await val('book.banner'),4)
+  await val("show('perks')")
+  await tap('perk:2');await tap('perk:3')
+  assert.deepEqual(await val('book.perks'),[0,1,3])
+  for(const n of [11,12,13,23]){
+   await val(`startConfig({mission:${n},map:missions[${n}][4],mode:1,difficulty:2,lord:7})
+    if(${n}===23){g.wave=1;g.regroupBy=g.t+35;g.next=g.t+100}
+    show('quests')`)
+   const info=await val('$("panel").innerText')
+   if(ar)assert(!/[a-z]{2}/i.test(info),info)
+   if(n===11){
+    assert(info.includes('180')&&info.includes('120'),info)
+    await tap('build');await tap('tab:1')
+    for(const [k,term] of [[14,ar?'3 طعام':'3 food'],[6,ar?'9 طعام':'9 food']]){
+     const text=await page.locator('[data-a="pick:'+k+'"] small').innerText()
+     assert(text.includes(term),text)
+    }
+   }
+   if(n===12)assert(info.includes('95')&&info.includes('24'),info)
+   if(n===13)assert(info.includes(ar?'الآبار المنفصلة':'Separate wells'),info)
+   if(n===23){
+    await tap('challenge')
+    assert(await val('!dialog&&g.next===g.regroupBy&&g.wave===1'))
+   }
+  }
+ }
  assert.deepEqual(err,[]);assert.deepEqual(missing,[])
  console.log('Both languages, campaign victory, profile isolation, manual save, progression and province capture passed')
  }finally{await browser.close()}

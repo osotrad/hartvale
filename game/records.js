@@ -190,7 +190,7 @@ function result(){
 function isLocked(n){
  return n>1&&(!book.stars[n-1]||[9,19].some(i=>n>i&&book.choices[i]===undefined))
 }
-const perks=[['Stewardship · stores','الإدارة · مؤن'],['Warfare · archer','الحرب · رامٍ'],['Engineering · stone and steel','الهندسة · حجر وفولاذ']]
+const perks=[['Stewardship · stores','الإدارة · مؤن'],['Warfare · archer','الحرب · رامٍ'],['Engineering · stone and steel','الهندسة · حجر وفولاذ'],['Patronage · honour','الرعاية · شرف']]
 const coronation=[
  ['The People’s King','ملك الشعب','A shepherd takes the first seat on your council. No village will pay for the court’s wars without a vote.','يجلس راعٍ في أول مقاعد مجلسك. لن تموّل قرية حروب البلاط دون تصويت.'],
  ['The Iron Crown','التاج الحديدي','You melt the five seals into one. The roads are safe again, but no banner may fly above your own.','تصهر الأختام الخمسة في ختم واحد. عادت الطرق آمنة، لكن لا راية تعلو رايتك.'],
@@ -217,7 +217,11 @@ function goalText(id,state=g){
  if(id==='endless')t+=' · '+g.wave
  return (done?'✓ ':'')+t
 }
-const banners=['#3189de','#078474','#9533cc','#da9220']
+// Preserve the four original indices. The last banner requires all 60 medals.
+const banners=['#3189de','#078474','#9533cc','#da9220','#007396','#8c4779','#496730',
+ '#5457a9','#b85a22','#247048','#796136','#474f6a','#806310']
+const medalCount=()=>achievements().filter(a=>a[1]).length
+const patronageCost=20
 function achievements(){
  let all=[]
  for(let n=1;n<=24;n++){

@@ -233,6 +233,18 @@ class Realm{
   if(!e.lord||!this.seat(e.lord))e.lord=this.foe?.red
   return e.lord
  }
+ // M23 only. Let the player shorten a long rest without bypassing the
+ // 35-second regroup, a treaty, AI spending or the actual raid resolution.
+ canChallenge(){
+  return this.config?.mission===23&&this.wave>0&&this.wave<5&&!!this.foe&&
+   !this.end&&!this.raid&&!this.pending&&!(this.truce>this.t)&&
+   this.regroupBy>0&&this.next>Math.max(this.t,this.regroupBy)
+ }
+ challenge(){
+  if(!this.canChallenge())return false
+  this.next=Math.max(this.t,this.regroupBy)
+  return true
+ }
  canTruce(){
   if(this.raid||!this.foe||this.truce>this.t)return false
   const keeps=this.b.filter(b=>b.k===12&&b.hp>0)
@@ -246,6 +258,7 @@ class Realm{
   return true
  }
  deferRaids(){
+  if(this.config?.mission===23)this.regroupBy=0
   for(const h of [this,...Object.values(this.allies||{})])h.next=Math.max(h.next,this.truce+5)
  }
  endTruce(){
@@ -292,7 +305,7 @@ class Realm{
    let morale=produceGoods(this,red,h,s,tally)
    s[0]+=Math.floor(s[6]*[0,.32,.59][h.tax])+4*tally(7)
    s[7]+=tally(11)+(h.loyalty>=85?1:0)
-   let hunger=Math.ceil((s[6]+this.u.filter(u=>u.red===red).length*.42)*[.24,.48,.75][h.ration])
+   let hunger=Math.ceil((s[6]+this.u.filter(u=>u.red===red&&!u.selfSupplied).length*.42)*[.24,.48,.75][h.ration])
    s[3]=Math.max(0,s[3]-Math.max(1,hunger-2*tally(26)))
    let want=s[3]?83+morale+[13,0,-29][h.tax]+[-24,0,15][h.ration]+tally(11)*12+(h.feast>this.t?25:0):8
    h.loyalty=clamp(h.loyalty+clamp(want-h.loyalty,-8,5),0,100)
@@ -400,6 +413,9 @@ class Realm{
    }
    this.scout=this.t+115
   }
+  if(!recovering&&this.t>=this.next&&this.goal==='endless'&&this.raiding(true)){
+   this.reinforceSiege(reserve)
+  }
   if(!recovering&&this.t>=this.next&&!this.raiding(true)){
    if(reserve.length>=2){
     let n=Math.min(reserve.length,6+this.wave*4+(this.mode===1?4:0))
@@ -418,6 +434,16 @@ class Realm{
     this.lane=[0,1,2].filter(l=>l!==i).sort((a,b)=>this.danger(a)-this.danger(b))[0]
    }else this.next=this.t+12
   }
+ }
+ // An isolated engine can hold the wave open far from the hall. At the
+ // next muster, use existing reserves, without counting a second wave.
+ reinforceSiege(reserve){
+  const engines=this.raiders
+  if(!engines.length||!engines.every(u=>siegeRoles.has(u.kind)))return
+  for(const u of engines)if(!u.aim&&!u.jobs.length&&!u.path.length)this.sendRaid(u,this.lane)
+  const guards=reserve.filter(u=>!siegeRoles.has(u.kind)).slice(0,4)
+  for(const u of guards)this.sendRaid(u,this.lane)
+  this.next=this.t+35
  }
  sendRaid(u,lane,offset=0){
   u.raid=true;u.scout=false
@@ -671,6 +697,7 @@ class Realm{
   if(attacks&&!this.end)for(const id of attacks)if(!this.raiding(id)){
    const h=id===true?this:this.side(id)
    h.next=Math.max(h.next,this.t+35)
+   if(this.config?.mission===23)this.regroupBy=this.t+35
    if(this.allies)this.repelled=(this.repelled||0)+1
    this.earn([35,25,15,15,0,0,0,12]);this.msg='Raid repelled · Supplies recovered'
    if(this.mode===0&&this.wave===4)this.end='Victory'

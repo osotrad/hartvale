@@ -67,6 +67,12 @@ On a PC use left drag to select and right click to move or attack. Right drag wi
 
 Each scenario starts a new settlement. Stars record your best result. Equip up to three doctrines. Missions 9 and 19 offer binding decisions between allied troops and a treasury bonus. The final choice depends on these decisions. New Game Plus resets the chapter path and increases difficulty. Honours persist.
 
+Each aid decision adds a swordsman and a longbow with their own rations to later deployments. Each treasury decision adds 85 gold, 30 timber and 10 food instead. Open the Hall of honour to read earned endings and select banners unlocked every five medals. At 20 medals, swap one doctrine for Patronage to start with 15 extra honour.
+
+In mission 11, orchards and bakeries deliver half their usual food. Meat and honey are unaffected. Keep 120 food in store at or after three minutes. Open objectives to track loyalty and population in mission 12 and two separate wells, a staffed healer and 26 residents in mission 13.
+
+Between assaults in mission 23, open objectives to call the next one early when available. The enemy needs at least 35 seconds to regroup. You still have to repel five assaults. In Survival, watch for fresh guards joining isolated siege engines.
+
 In Skirmish hold all three flags for one minute or eliminate every rival hall. Conquest requires the halls. Survival records waves. Peaceful kingdom removes hostiles. Siege Master grants equipment and a fortified opponent. Economic challenge gives twelve minutes to stock 450 gold and 350 food. Toggle fog when configuring combat. Rival intelligence offers deals, including a paid ceasefire when neither army is attacking.
 
 **Kingdom Wars** · Each province card shows what you will gain after taking it. Each held province adds 20 gold, timber, stone or food to every subsequent opening. Check **Starting bonus** before you choose a target and again before you begin. The check mark identifies a province you hold. Defeat costs the last one taken.
@@ -153,6 +159,12 @@ On Android, give a new battle time to save. The game updates its current snapsho
 ## الحملة والأنماط
 
 تبدأ كل مهمة بمستوطنة جديدة. تُحفظ أفضل نتيجة ويمكنك اختيار ثلاثة مذاهب. في المهمتين 9 و19 تختار بين دعم الحلفاء والذهب. تؤثر قراراتك في نهايات القصة. تعيد اللعبة الجديدة الإضافية مسار الفصول وترفع الصعوبة وتحفظ الأوسمة.
+
+يمنحك كل قرار إغاثة سيّافًا ورامي قوس طويل يحملان مؤنهما في المهمات التالية. ويمنحك كل قرار بمصادرة المال 85 ذهبًا و30 خشبًا و10 طعام. افتح قاعة الشرف لقراءة النهايات التي حققتها واختيار راية جديدة كل خمسة أوسمة. عند 20 وسامًا يمكنك استبدال أحد مذاهبك بمذهب الرعاية لتبدأ برصيد إضافي قدره 15 نقطة شرف.
+
+في المهمة 11 تنخفض شحنات البساتين والمخابز إلى النصف، ويظل إنتاج اللحوم والعسل كاملًا. احتفظ بمخزون 120 طعامًا عند مرور ثلاث دقائق أو بعدها. افتح الأهداف لمتابعة الولاء والسكان في المهمة 12، ثم بناء بئرين منفصلتين وتشغيل دار علاج وبلوغ 26 ساكنًا في المهمة 13.
+
+في المهمة 23، افتح الأهداف بين الغارات لتعجيل الغارة التالية حين يتاح الخيار. يحتاج الخصم إلى 35 ثانية على الأقل لإعادة تنظيم صفوفه. عليك صدّ خمس غارات. وفي نمط البقاء انتبه إلى وصول حرّاس لدعم آلات الحصار المعزولة.
 
 في المناوشة امتلك الأعلام الثلاثة لدقيقة أو دمّر كل مقرات الخصوم. يقتضي الفتح تدمير المقرات. يسجّل البقاء عدد الموجات. تتيح المملكة الآمنة البناء بلا أعداء. تواجه في سيد الحصار قلعة محصّنة بمعدات إضافية. ادّخر في التحدي الاقتصادي 450 ذهبًا و350 طعامًا خلال 12 دقيقة. يمكنك تفعيل ضباب الحرب وعقد صفقات مع الخصم، ومنها هدنة مدفوعة خارج القتال.
 

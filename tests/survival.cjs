@@ -1,0 +1,51 @@
+// Audit 19b. A defensive economy on Hartvale. All builds, upgrades, trades and recruitment use the normal rules.
+const R=require('./realm.cjs')
+const assert=require('node:assert/strict')
+const sites=[[14,564,1510],[3,963,1040],[7,717,1083],[8,1000,1210],[14,700,1530],[2,560,1060],[9,1090,1310],[1,861,1088],[4,884,1540],[5,766,1640],[6,1020,1510],[10,830,1420],[9,1088,1120],[11,625,983],[8,1200,900],[1,482,1400],[9,1080,1435],[7,398,1291],[9,938,1420],[8,604,1780]]
+function run(difficulty,lord){
+ const g=R.setupBattle({mode:2,map:0,difficulty,lord})
+ let site=0,prior=0,completed=0,started=0,row
+ const sizes=[]
+ for(let i=0;i<80000&&!g.end&&completed<22;i++){
+  if(g.pending){
+   const boon=[1,0,2][g.boons.length]
+   g.boons.push(boon);g.pending=false
+   if(boon===2)g.earn([180,0,0,0,0,0,0,50])
+  }
+  g.tick(.05)
+  if(g.wave!==prior){
+   prior=g.wave;started=g.t
+   const group=g.raiders
+   sizes.push(group.length)
+   const roster=units=>units.map(u=>u.kind).sort((a,b)=>a-b).join('/')
+   row=[difficulty,lord,prior,Math.round(g.t),g.busy,g.stock[6],g.stock[0],g.enemy.stock[0],g.soldiers.length,group.length,roster(g.soldiers),roster(group)]
+  }
+  if(!g.raid&&completed<prior&&!g.end){
+   completed=prior;console.log([...row,Math.round(g.t-started),g.raiders.length].join(','))
+  }
+  if(i%40||g.end)continue
+  const b=sites[site]
+  if(b&&g.build(b[0],{x:b[1],y:b[2]}))site++
+  if(i>2400&&g.keep.lv<3)g.upgrade(g.keep)
+  if(site===sites.length){
+   if(g.count(7)&&g.stock[0]>180){
+    for(const j of [1,2,3])if(g.stock[j]<65)g.trade(j,true)
+   }
+   for(const b of g.b)if(!b.red&&[8,9,14,6].includes(b.k)&&b.lv<3&&g.stock[0]>150&&g.upgrade(b))break
+   for(const [k,x,y] of sites)if(!g.b.some(b=>b.x===x&&b.y===y)&&g.build(k,{x,y}))break
+  }
+  if(i>540&&g.queue.length<2)g.train(g.soldiers.length%3?1:0)
+  const raider=g.raiders.find(u=>R.dist(u,g.keep)<640)
+  if(raider)g.barrage(raider)
+  if(i%120===0)assert(g.stock.concat(g.enemy.stock).every(x=>Number.isFinite(x)&&x>=0))
+  if(g.raid&&g.t-started>300)break
+ }
+ if(completed<22)console.error('end',g.end||'-',Math.round(g.t),'completed',completed,'built',site,'foe',g.enemy.stock,'unresolved',g.raiders.map(u=>[u.kind,~~u.x,~~u.y,u.cmd,u.aim,u.wait,u.jobs.length,u.path.length]))
+ if(completed===22){
+  assert(!g.raid&&!g.end)
+  const sum=list=>list.reduce((a,b)=>a+b,0)
+  assert(sum(sizes.slice(-5))>sum(sizes.slice(0,5)))
+ }
+ return completed
+}
+if(require.main===module)assert.equal(run(+(process.argv[2]??2),+(process.argv[3]??0)),22)

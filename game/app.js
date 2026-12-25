@@ -17,6 +17,10 @@ function lineRow(...items){
 }
 function para(txt){return '<p>'+txt+'</p>'}
 function buildingDetail(k){
+ if(g.config?.mission===11){
+  if(k===14)return L('Winter yield per level · 3 food per harvest','إنتاج الشتاء لكل مستوى · 3 طعام في الحصاد')
+  if(k===6)return L('Winter yield per level · 4 flour makes 9 food','إنتاج الشتاء لكل مستوى · 4 دقيق تعطي 9 طعام')
+ }
  if(!g.config){
   if(k===32)return L('No tax theft in Classic.','لا تُسرق الضرائب في النمط الكلاسيكي.')
   if(k===37||k===45)return L('No carts in Classic. Goods arrive directly.','لا عربات في النمط الكلاسيكي. تصل البضائع مباشرةً.')
@@ -251,7 +255,7 @@ function show(d){
  }else if(d==='build'){
   title='Construction'
   body=actions(...['Village','Food','Military',L('Industry','الصناعة'),L('Town','البلدة'),L('Guilds','النقابات'),L('Royal','ملكي')].map((t,i)=>btn(t,'tab:'+i,tab===i?'active':'')))+
-    grid([[1,2,3,7,11],[14,4,5,6],[8,9,10,15,16,29,30],[17,18,19,20,21,22,23,24],[25,26,27,28,31,32,45,46,47],[33,34,35,36,37,42,43,44],[38,39,40,41]][tab].map(i=>card(i,names[i],i>=17?buildingDetail(i)+(labor[i]?' · '+labor[i]+' '+tr('workers'):''):descriptions[i]+(labor[i]?' · '+labor[i]+' worker'+(labor[i]===1?'':'s'):''),'pick:'+i,costs[i])))+
+    grid([[1,2,3,7,11],[14,4,5,6],[8,9,10,15,16,29,30],[17,18,19,20,21,22,23,24],[25,26,27,28,31,32,45,46,47],[33,34,35,36,37,42,43,44],[38,39,40,41]][tab].map(i=>card(i,names[i],buildingDetail(i)+(labor[i]?' · '+labor[i]+' '+tr(labor[i]===1?'worker':'workers'):''),'pick:'+i,costs[i])))+
     para('Idle workers  '+g.idle+' / '+s[6]+' &nbsp; · &nbsp; Tap open land near your hall or a captured estate.')
  }else if(d==='army'){
   title='Muster troops'
@@ -397,6 +401,7 @@ function action(a){
   drawDock();hud();render();show(dialog);return
  }
  if(hallAction(act,i))return
+ if(act==='challenge'){if(dialog==='quests'&&g.challenge()){closePanel();save()}return}
  if(act==='routes'){g.showSupply=!g.showSupply;closePanel();return}
  if(g.wagon&&(act==='wagon'||act==='convoy')){
   if(act==='convoy'){

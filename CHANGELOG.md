@@ -2,6 +2,14 @@
 
 ## In development • قيد التطوير
 
+- Winter cards show actual yields and objectives track recovery. Newly granted allies bring rations. The Hall of honour shows earned endings and banners through 60 medals. Patronage unlocks at 20 medals and uses one doctrine slot.
+
+تظهر بطاقات الشتاء الإنتاج الفعلي وتعرض الأهداف تقدّم التعافي. يحمل الحلفاء الجدد مؤنهم. تعرض قاعة الشرف النهايات المكتسبة ورايات حتى 60 وسامًا. يُفتح مذهب الرعاية عند 20 وسامًا ويشغل خانة واحدة.
+
+- In mission 23 you can shorten the rest between assaults. In Survival, isolated siege engines can resume their advance with guards from the existing reserves.
+
+يمكنك تقصير الاستراحة بين غارات المهمة 23. وفي نمط البقاء تستطيع آلات الحصار المعزولة استئناف التقدّم مع حرّاس من الاحتياط.
+
 - Kingdom Wars shows each province’s tribute and your total starting bonus. After uniting all twelve, you can confirm a new war without losing medals, story progress or saves. Battles from a previous war leave the current map intact.
 
 تعرض حروب الممالك عائد كل مقاطعة وإجمالي مكافأة البداية. بعد توحيد المقاطعات الاثنتي عشرة يمكنك تأكيد بدء حرب جديدة مع الاحتفاظ بالأوسمة وتقدّم القصة وملفات الحفظ. لا تغيّر المعارك المحفوظة من حرب سابقة خريطة الحرب الحالية.
