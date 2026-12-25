@@ -25,6 +25,8 @@ function buildingDetail(k){
  return k>=17?L(trades[k-17][2],trades[k-17][3]):descriptions[k]
 }
 function upgradeDetail(k){
+ if([33,34,36].includes(k))
+  return L('Each staffed level adds the speed of one barracks level for these units. A working barracks is required.','كل مستوى عامل يضيف لهذه الوحدات سرعة مستوى واحد من الثكنة. يلزم وجود ثكنة عاملة.')
  if([28,45,47].includes(k)||(!g.config&&(k===32||k===37)))
   return L('This upgrade adds 120 building health only.','تضيف الترقية 120 نقطة لمتانة المبنى فقط.')
  return 'Upgrades raise durability and increase output, capacity or firepower.'
@@ -42,6 +44,13 @@ function clock(sec){sec=Math.max(0,Math.ceil(sec));return Math.floor(sec/60)+':'
 function layout(){
  document.documentElement.style.fontSize=Math.min(1.34,innerWidth/(innerWidth<innerHeight?620:innerWidth/innerHeight<=1.3?950:1210),innerHeight/510)+'px'
  resize()
+}
+// A card estimates one recruit at current staffing, excluding the queue ahead.
+function trainingTime(kind,left){
+ const rate=g.trainingRate(kind)
+ if(!rate)return left==null?L('Base ','الأساس ')+types[kind][8]+L('s',' ث'):L('Waiting','انتظار')
+ const seconds=Math.max(.1,Math.round(10*(left??types[kind][8])/rate)/10)
+ return seconds+L('s',' ث')
 }
 function hud(){
  let s=g.stock
@@ -68,8 +77,8 @@ function hud(){
  }
  $('training').hidden=!g.queue.length
  if(g.queue.length){
-  const q=g.queue[0],rate=g.trainingRate(q.kind)
-  $('training').innerHTML=troopNames[q.kind]+' · '+(rate?Math.ceil(q.left/rate)+'s':'Waiting')+' · '+g.queue.length+' queued'
+  const q=g.queue[0]
+  $('training').innerHTML=troopNames[q.kind]+' · '+trainingTime(q.kind,q.left)+' · '+g.queue.length+' queued'
  }
  chart($('mini'),true);updateSquad();localize($('hud'))
 }
@@ -188,7 +197,7 @@ function recruitment(orders){
  (recruitPage===4?para(L('Send soldiers to claim or contest estates. Catapults, rams and trebuchets prefer buildings in range unless given a direct target.','أرسل جنودًا للاستيلاء على الإقطاعيات أو منع الخصم من احتلالها. تفضّل المناجيق وكباش الاقتحام ضرب المباني ضمن مداها ما لم تحدّد لها هدفًا مباشرًا.')):'')+
  grid(ids.map(i=>{
   let t=types[i]
-  let desc=orders?g.soldiers.filter(u=>u.kind===i).length+' ready':L('HP ','صحة ')+t[0]+L(' · Reach ',' · مدى ')+t[1]+L(' · Hit ',' · ضرر ')+t[2]+' · '+t[8]+L('s',' ث')
+  let desc=orders?g.soldiers.filter(u=>u.kind===i).length+' ready':L('HP ','صحة ')+t[0]+L(' · Reach ',' · مدى ')+t[1]+L(' · Hit ',' · ضرر ')+t[2]+' · '+trainingTime(i)
   return card(i>=3?i:[13,14,13][i],troopNames[i],desc,(orders?'group:':'train:')+i,orders?null:trainCost[i],i>=3?'army':i===2?'village':'icons')
  }))
 }
@@ -249,7 +258,7 @@ function show(d){
   body=para(g.count(8)?'Army '+g.soldiers.length+' / '+g.limit+' &nbsp; · &nbsp; '+g.queue.length+' in training':'Build a barracks and assign two workers to train troops.')+
    recruitment(false)+
    (g.queue.length?para('Training &nbsp; '+g.queue.map(q=>troopNames[q.kind]).join(' · ')):'')+
-   actions(g.queue.length?btn('Cancel last','refund'):btn('Build barracks','pick:8'),btn('Rally point','rally'),btn('Give orders','orders','primary'))+para('Training continues on the field. Each staffed barracks speeds it up.')
+   actions(g.queue.length?btn('Cancel last','refund'):btn('Build barracks','pick:8'),btn('Rally point','rally'),btn('Give orders','orders','primary'))+para(L('Times are per unit at current staffing, excluding the queue. Training resumes on the field.','المدة لكل وحدة بحسب العمال الحاليين، ولا تشمل انتظار الدور. يُستأنف التدريب في الميدان.'))
  }else if(d==='orders'){
   title='Battle orders'
   body=para('Select a company or drag a box around soldiers. Use the command bar for formations and stances.')+

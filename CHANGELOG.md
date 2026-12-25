@@ -2,6 +2,10 @@
 
 ## In development • قيد التطوير
 
+- Recruitment cards now estimate training time with the current barracks and specialist bonuses. The field timer updates as staffing changes. Building descriptions clarify eligibility, tax protection, target loyalty and the cart speed cap. Training rules and costs are unchanged.
+
+تراعي بطاقات التجنيد الآن سرعة الثكنات ومباني التدريب العاملة. يتغيّر مؤقّت الميدان مع توزيع العمّال. توضّح أوصاف المباني الوحدات المستفيدة وحماية الضرائب والولاء المستهدف والحد الأقصى لسرعة العربات. بقيت قواعد التدريب وتكاليفه كما هي.
+
 - Mines now boost only smithy batches that consumed timber. Each bakery sends its own bread cart. Building panels explain matched treasury levels and which effects apply in Classic. The healer and infirmary show their actual range and healing rate. Durability-only upgrades for these buildings and the warehouse are labelled. Prices and Economic Challenge goals are unchanged.
 
 تزيد المناجم إنتاج دفعات الحدادة التي استهلكت الخشب فقط. يرسل كل مخبز عربته الخاصة. توضّح لوحات المباني كيفية احتساب مكافأة بيت المال والآثار المتاحة في النمط الكلاسيكي. تظهر الآن مسافة العلاج ومعدّله، وتوضّح اللعبة أن ترقيات دار العلاج والمستشفى والمخزن التجاري تزيد المتانة فقط. بقيت الأسعار وأهداف التحدي الاقتصادي كما هي.
