@@ -755,14 +755,17 @@ class Realm{
    u.inRank=false;u.cmd='guard';u.plan=null;u.path=[];u.focus=0;u.scan=0
   }
  }
- barrage(p){
+ barrage(p,onDamage){
   if(this.truce>this.t||this.volley>this.t||!this.spend([0,0,0,0,0,0,0,15]))return false
   this.volley=this.t+35;this.effect('volley',p,1.2)
   for(let i=0;i<26;i++){
    let x=p.x+Math.sin(i*7)*i*4,y=p.y+Math.cos(i*7)*i*4
    this.effect('arrow',{x:x-180,y:y-300},.4+i*.022,{x,y})
   }
-  for(let u of this.u)if(u.red&&dist(u,p)<=110)u.hp=Math.max(1,u.hp-70)
+  for(let u of this.u)if(u.red&&u.hp>1&&dist(u,p)<=110){
+   u.hp=Math.max(1,u.hp-70)
+   onDamage?.(u)
+  }
   return true
  }
  tick(dt){

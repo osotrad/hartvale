@@ -46,15 +46,24 @@ const countForms={
  soldier:['soldier','soldiers','جندي','جنديان','جنود','جنديًا'],
  site:['site','sites','موقع','موقعان','مواقع','موقعًا'],
  wave:['wave','waves','موجة','موجتان','موجات','موجة'],
+ worker:['worker','workers','عامل','عاملان','عمّال','عاملًا'],
+ enemy:['enemy','enemies','عدو','عدوّان','أعداء','عدوًا'],
+ raider:['raider','raiders','مغير','مغيران','مغيرون','مغيرًا'],
+ barracks:['barracks','barracks','ثكنة','ثكنتان','ثكنات','ثكنة'],
  resident:['villager','villagers','ساكن','ساكنان','سكان','ساكنًا']
 }
 function counted(n,kind){
  const [one,many,singular,dual,plural,accusative]=countForms[kind]
  if(!arabic)return n+' '+(n===1?one:many)
- if(n===1)return singular+' '+(kind==='wave'?'واحدة':'واحد')
+ if(n===1)return singular+' '+(kind==='wave'||kind==='barracks'?'واحدة':'واحد')
  if(n===2)return dual
  const last=n%100
  return n+' '+(last>=3&&last<=10?plural:last>=11?accusative:singular)
+}
+// Repeated HUD updates must leave existing directional isolates intact.
+function isolateNumbers(text){
+ return text.replace(/\u2066[^\u2069]*\u2069|[+\-]\d+(?:\.\d+)?[%٪]?|\d+(?:\.\d+)?[%٪]|\d+ *\/ *\d+|\d+:\d{2}|\d+–\d+/g,
+  value=>value.startsWith('\u2066')?value:'\u2066'+value+'\u2069')
 }
 function tr(text){
  if(!arabic||!/[a-z]/i.test(text))return text
@@ -66,8 +75,8 @@ function localize(root){
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
  let n
  while(n=walker.nextNode()){
-  const t=tr(n.data).replace(/(?<!\u2066)(?<![+\-0-9])([+\-]\d+|\d+[%٪]|\d+ *\/ *\d+)/g,'\u2066$1\u2069')
+  const t=isolateNumbers(tr(n.data))
   if(n.data!==t)n.data=t
  }
- for(let e of root.querySelectorAll('[title],[aria-label]'))for(let k of ['title','aria-label'])if(e.hasAttribute(k))e.setAttribute(k,tr(e.getAttribute(k)))
+ for(let e of root.querySelectorAll('[title],[aria-label]'))for(let k of ['title','aria-label'])if(e.hasAttribute(k))e.setAttribute(k,isolateNumbers(tr(e.getAttribute(k))))
 }

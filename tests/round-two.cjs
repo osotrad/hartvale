@@ -159,3 +159,45 @@ console.log('Round two convoy, garrison, fog, defense, breach, Classic, patrol a
   assert.equal(api.counted(10,'soldier'),ar?'10 جنود':'10 soldiers')
  }
 }
+
+// E4. Run the same number boundaries in both languages and verify a second
+// HUD localization pass cannot nest direction markers or split a signed value.
+{
+ const source=require('node:fs').readFileSync('game/locale.js','utf8')
+ const display=Function('document','navigator','localStorage',source+'\nreturn {counted,isolateNumbers,countForms}')
+ const get=language=>display({documentElement:{}},{language},{getItem:()=>null})
+ const ar=get('ar'),en=get('en')
+ const cases=[0,1,2,3,10,11,100]
+ assert.deepEqual(cases.map(n=>ar.counted(n,'worker')),['0 عامل','عامل واحد','عاملان','3 عمّال','10 عمّال','11 عاملًا','100 عامل'])
+ assert.equal(ar.counted(2,'barracks'),'ثكنتان')
+ assert.equal(ar.counted(1,'barracks'),'ثكنة واحدة')
+ assert.equal(ar.counted(2,'enemy'),'عدوّان')
+ assert.equal(en.counted(1,'raider'),'1 raider')
+ assert.equal(en.counted(2,'raider'),'2 raiders')
+ for(const kind of Object.keys(ar.countForms))for(const n of cases){
+  assert(!/[a-z]/i.test(ar.counted(n,kind)))
+  assert(en.counted(n,kind).startsWith(n+' '))
+ }
+ const values=['+20','-4','-7.5%','64%','3 / 12','2:09','32–380']
+ const expected=values.map(v=>'\u2066'+v+'\u2069').join(' · ')
+ assert.equal(ar.isolateNumbers(values.join(' · ')),expected)
+ assert.equal(ar.isolateNumbers(expected),expected)
+ assert.equal(ar.isolateNumbers('4.5 ث'),'4.5 ث')
+ console.log('E4 count boundaries and repeated RTL number isolation passed')
+}
+
+// Damage observers must not change cost, cooldown, radius or non-lethality.
+{
+ const g=match(),p={x:1500,y:100},hits=[]
+ g.stock[7]=15
+ const foes=[0,110,111,10,20].map(dx=>g.unit(0,p.x+dx,p.y,true))
+ foes[0].hp=10;foes[3].hp=1;foes[4].hp=0
+ const friend=g.unit(0,p.x,p.y)
+ assert(g.barrage(p,u=>hits.push(u.id)))
+ assert.deepEqual(hits,[foes[0].id,foes[1].id])
+ assert.deepEqual(foes.map(u=>u.hp),[1,Math.max(1,foes[1].max-70),foes[2].max,1,0])
+ assert.equal(friend.hp,friend.max)
+ assert.equal(g.stock[7],0)
+ assert.equal(g.volley,g.t+35)
+ assert(!g.barrage(p,()=>assert.fail('cooldown')))
+}

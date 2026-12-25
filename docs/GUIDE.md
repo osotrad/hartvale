@@ -55,9 +55,11 @@ Recruitment cards estimate the time for one unit at current staffing. A horse ar
 
 Select a mixed force and tap **Longbow** below the orders. Choose **Hold** to keep the archers in place. Tap **Swordsman** and send only the infantry forward. **All** reselects the surviving members of the original group. Swipe the list to see more types or use **[** and **]** on a keyboard. Saving a numbered group while filtering stores only the highlighted troops.
 
-Select one soldier, double tap for the type, or hold and drag a box. Tap ground to march, or a hostile unit to focus fire. Attack move engages enemies along the route. Shift appends orders and adds soldiers. Tap a numbered plus to store a group, tap the number to recall, and hold to replace. Drag with ↔ active to set the front line. Reverse the drag to reverse facing. ↩ recalls the selected troops. Tap the map to travel, pinch to zoom and tap the castle to go home.
+Select one soldier, double tap for the type, or hold and drag a box. Tap ground to march, or a hostile unit to focus fire. Attack move engages enemies along the route. Shift appends orders and adds soldiers. Tap a numbered plus to store a group, tap the number to recall, and hold to replace. Slide off the button before the hold completes to cancel. An empty selection never overwrites a group. Drag with ↔ active to set the front line. Reverse the drag to reverse facing. ↩ recalls the selected troops. Tap the map to travel, pinch to zoom and tap the castle to go home.
 
 The armourer equips new swordsmen, militia, spearmen, pikemen, axemen and royal guards while supplies last. Armour reduces weapon and defensive arrow damage by 20%. Crossbows pierce it. Previously issued armour stays equipped.
+
+**Arrow volley** costs 15 honour and takes 35 seconds to reload. Check the notice for truce time, reload time or available honour. The result counts only visible enemies that lost health. A shot with no visible hits still costs honour.
 
 Check a defense's panel for its current range and base arrow damage. Each upgrade adds 15 paces and 6 damage. Watchtowers, round towers, wooden towers, gates and walls each offer four archer posts. Citadels and guard posts fire independently without archer posts. Only staffed watchtowers count toward watchtower level objectives.
 
@@ -156,9 +158,11 @@ On Android, give a new battle time to save. The game updates its current snapsho
 
 حدّد فرقة تضمّ أكثر من نوع من الجنود، ثم المس **رامي القوس الطويل** أسفل الأوامر واختر **ثبات** ليبقى الرماة في مواقعهم. المس **سيّاف** وأرسل السيّافين وحدهم إلى الأمام. يعيد زر **الكل** تحديد جميع الناجين من الفرقة الأصلية. مرّر القائمة أفقيًا لرؤية بقية الأنواع أو استخدم مفتاحي القوسين المربّعين على لوحة المفاتيح. عند حفظ فرقة مرقّمة، يُحفَظ الجنود المحدّدون فقط.
 
-المس جنديًا لتحديده أو مرتين لتحديد نوعه، أو اضغط مطولًا واسحب مستطيلًا. المس الأرض للسير أو عدوًا لمهاجمته. يشبك أمر التقدم والهجوم مع الأعداء على الطريق. استخدم زر الإضافة لضمّ الجنود وتسلسل الأوامر. احفظ الفرقة بعلامة الجمع المرقّمة واستدعها برقمها واضغط مطولًا لاستبدالها. فعّل ↔ ثم اسحب لتحديد عرض الجبهة واتجاهها. اسحب بالعكس لعكس الاتجاه. يعيد ↩ الجنود إلى المقر. المس الخريطة للتنقل وباعد بين إصبعين للتكبير.
+المس جنديًا لتحديده أو مرتين لتحديد نوعه، أو اضغط مطولًا واسحب مستطيلًا. المس الأرض للسير أو عدوًا لمهاجمته. يشبك أمر التقدم والهجوم مع الأعداء على الطريق. استخدم زر الإضافة لضمّ الجنود وتسلسل الأوامر. احفظ الفرقة بعلامة الجمع المرقّمة واستدعها برقمها واضغط مطولًا لاستبدالها. اسحب إصبعك خارج الزر قبل اكتمال الضغط لإلغاء الاستبدال. تبقى الفرقة محفوظة إذا لم تحدّد جنودًا. فعّل ↔ ثم اسحب لتحديد عرض الجبهة واتجاهها. اسحب بالعكس لعكس الاتجاه. يعيد ↩ الجنود إلى المقر. المس الخريطة للتنقل وباعد بين إصبعين للتكبير.
 
 تجهّز ورشة الدروع المجنّدين الجدد من السيّافين والميليشيا والرمّاحين وحملة الحراب ومحاربي الفأس والحرس الملكي ما دام المخزون متاحًا. تخفّض الدروع ضرر الأسلحة وسهام التحصينات بنسبة 20٪، ويخترقها النشّاب. يحتفظ الجنود بدروعهم السابقة.
+
+يكلّف **وابل السهام** 15 نقطة شرف ويحتاج إلى 35 ثانية لإعادة التلقيم. تبيّن الرسالة الوقت المتبقّي للهدنة أو للتلقيم أو رصيد الشرف. تحسب النتيجة الأعداء المرئيين الذين تضرّروا فقط، وتُخصم التكلفة حتى عند غياب الإصابات المرئية.
 
 تعرض لوحة التحصين المدى الحالي والضرر الأساسي للسهم. تضيف كل ترقية 15 خطوة إلى المدى و6 نقاط إلى الضرر. تتسع أبراج المراقبة والأبراج الدائرية والخشبية والبوابات والأسوار لأربعة رماة لكل منها. يطلق الحصن ومقر الحرس السهام من دون مواقع للرماة. تُحتسب مستويات أبراج المراقبة العاملة وحدها لأهداف الحملة الخاصة بها.
 

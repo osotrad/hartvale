@@ -4,7 +4,10 @@ let g=restore(),speed=1,dialog='',tab=0,pick=0,last=0,acc=0,toastTimer,ready=fal
 function icon(i,w=36,bank='icons'){
  return '<i class="sprite" style="width:'+w+'rem;height:'+w+'rem;background-image:url(assets/'+bank+'.webp);background-position:'+((i%4)*100/3)+'% '+(Math.floor(i/4)*100/3)+'%"></i>'
 }
-function btn(label,act,cls=''){return '<button class="action '+cls+'" data-a="'+act+'">'+label+'</button>'}
+function btn(label,act,cls='',accessible=''){
+ const attr=accessible?' aria-label="'+accessible+'"':''
+ return '<button class="action '+cls+'" data-a="'+act+'"'+attr+'>'+label+'</button>'
+}
 function price(c){return '<span class="price">'+c.map((v,i)=>v?icon(i,23)+'<span class="'+(g.stock[i]<v?'bad':'')+'">'+v+'</span>':'').join('')+'</span>'}
 function row(...items){return '<div class="row">'+items.join('')+'</div>'}
 function actions(...items){return '<div class="actions">'+items.join('')+'</div>'}
@@ -44,9 +47,15 @@ function card(i,name,desc,action,c,bank='village'){
 function grid(items){return '<div class="grid">'+items.join('')+'</div>'}
 function reportText(text,lord){
  const name=lords[lord]?label(lords[lord]):rivalLabel()
+ // Older reports store literal Redspire messages. Keep their text untouched in saves.
+ const march=text.match(/^Redspire marches · (\d+) troops via (.+)$/)
+ if(march)return L('Raid by ','غارة بقيادة ')+name+' · '+counted(+march[1],'soldier')+L(' via ',' عبر ')+tr(march[2])
+ const taken=text.match(/^(.+) taken by Redspire$/)
+ if(taken)return tr(taken[1])+L(' · Captured by ',' · استولى عليها ')+name
  return tr(text.replace(/(\d+) troops\b/g,(_,n)=>counted(+n,'soldier'))).replace(/Redspire|ريدسباير/g,name)
 }
 function hideNotice(){
+ $('toast').textContent=''
  $('toast').style.opacity=0
  $('overlay').classList.remove('withNotice')
 }
@@ -89,6 +98,8 @@ function hud(){
   item.title=tr(resources[i])
   if(item.lastElementChild.textContent!==value)item.lastElementChild.textContent=value
  })
+ bar.setAttribute('aria-label',tr('Royal stores')+' · '+goods.map(i=>tr(resources[i])+' '+s[i]).join(L(', ','، ')))
+ $('speed').setAttribute('aria-label',L('Game speed','سرعة اللعب')+' · '+speed+'×')
  $('happy').textContent=g.loyalty+'%';$('bar').style.width=g.loyalty+'%'
  $('day').textContent='Day '+(1+Math.floor(g.t/60));$('speed').textContent=speed+'×'
  $('task').innerHTML=icon(11,48)+'<div><strong>'+(g.tasks<rules.length?'Royal Decree':'Final decree')+'</strong><small>'+(rules[g.tasks]||['Defend the keep','Raze Redspire','Hold the valley','Grow your realm'][g.mode])+'  ›</small></div>'
@@ -96,7 +107,7 @@ function hud(){
  if(g.config){
   $('task').innerHTML=icon(11,42)+'<div><strong>'+titleOf(g)+'</strong><small>'+ (g.goal?goalText(g.goal):label(regions[regionId]))+'</small></div>'
   if(g.config.fog&&g.foe){
-   $('raid').querySelector('span').textContent=g.u.filter(u=>u.red&&visible(u)).length+' '+L('spotted','مرصود')
+   $('raid').querySelector('span').textContent=L('Spotted · ','المرصودون · ')+g.u.filter(u=>u.red&&visible(u)).length
    $('raid').querySelector('strong').textContent=rivalLabel()
   }
   if(g.truce>g.t)$('raid').querySelector('span').textContent=clock(g.truce-g.t)
@@ -109,7 +120,7 @@ function hud(){
  $('training').hidden=!g.queue.length
  if(g.queue.length){
   const q=g.queue[0]
-  $('training').innerHTML=troopNames[q.kind]+' · '+trainingTime(q.kind,q.left)+' · '+g.queue.length+' queued'
+  $('training').innerHTML=troopNames[q.kind]+' · '+trainingTime(q.kind,q.left)+' · '+L('Queue','الانتظار')+' '+g.queue.length
  }
  chart($('mini'),true);updateSquad();localize($('hud'))
 }
@@ -233,7 +244,7 @@ function closePanel(){
  if(g.end)show('end')
  else if(g.pending)show('boon')
 }
-function cancel(){mode='';ghost=start=null;selection=null;$('command').hidden=true;document.body.classList.remove('target')}
+function cancel(){mode='';ghost=start=rejectedSite=null;selection=null;$('command').hidden=true;document.body.classList.remove('target')}
 function recruitment(orders){
  let pages=[['Core','الأساس'],['Infantry','المشاة'],['Mounted','الفرسان'],['Support','الدعم'],['Siege','الحصار']]
  let ids=[[0,1,2],[3,4,5,6,7,8],[9,10,11,13],[12,14,15,16],siegeKinds][recruitPage]
@@ -241,7 +252,7 @@ function recruitment(orders){
  (recruitPage===4?para(L('Send soldiers to claim or contest estates. Catapults, rams and trebuchets prefer buildings in range unless given a direct target.','أرسل جنودًا للاستيلاء على الإقطاعيات أو منع الخصم من احتلالها. تفضّل المناجيق وكباش الاقتحام ضرب المباني ضمن مداها ما لم تحدّد لها هدفًا مباشرًا.')):'')+
  grid(ids.map(i=>{
   let t=types[i]
-  let desc=orders?g.soldiers.filter(u=>u.kind===i).length+' ready':L('HP ','صحة ')+t[0]+L(' · Reach ',' · مدى ')+t[1]+L(' · Hit ',' · ضرر ')+t[2]+' · '+trainingTime(i)
+  let desc=orders?L('Ready','الجاهزون')+' · '+g.soldiers.filter(u=>u.kind===i).length:L('HP ','صحة ')+t[0]+L(' · Reach ',' · مدى ')+t[1]+L(' · Hit ',' · ضرر ')+t[2]+' · '+trainingTime(i)
   return card(i>=3?i:[13,14,13][i],troopNames[i],desc,(orders?'group:':'train:')+i,orders?null:trainCost[i],i>=3?'army':i===2?'village':'icons')
  }))
 }
@@ -295,7 +306,7 @@ function show(d){
  }else if(d==='build'){
   title='Construction'
   body=actions(...['Village','Food','Military',L('Industry','الصناعة'),L('Town','البلدة'),L('Guilds','النقابات'),L('Royal','ملكي')].map((t,i)=>btn(t,'tab:'+i,tab===i?'active':'')))+
-    grid([[1,2,3,7,11],[14,4,5,6],[8,9,10,15,16,29,30],[17,18,19,20,21,22,23,24],[25,26,27,28,31,32,45,46,47],[33,34,35,36,37,42,43,44],[38,39,40,41]][tab].map(i=>card(i,names[i],buildingDetail(i)+(labor[i]?' · '+labor[i]+' '+tr(labor[i]===1?'worker':'workers'):''),'pick:'+i,costs[i])))+
+    grid([[1,2,3,7,11],[14,4,5,6],[8,9,10,15,16,29,30],[17,18,19,20,21,22,23,24],[25,26,27,28,31,32,45,46,47],[33,34,35,36,37,42,43,44],[38,39,40,41]][tab].map(i=>card(i,names[i],buildingDetail(i)+(labor[i]?' · '+counted(labor[i],'worker'):''),'pick:'+i,costs[i])))+
     para('Idle workers  '+g.idle+' / '+s[6]+' &nbsp; · &nbsp; Tap open land near your hall or a captured estate.')
  }else if(d==='army'){
   title='Muster troops'
@@ -316,7 +327,7 @@ function show(d){
    row(icon(7,123,'village'))+para('A staffed market lets you buy and sell supplies for gold.')+actions(btn('Place market','pick:7','primary'),price(costs[7]))
  }else if(d==='council'){
   title='Royal council'
-  body=row(icon(12,87),'<div><h2>'+g.loyalty+'% loyalty</h2>'+para(g.idle+' idle villagers · '+s[7]+' honour')+'</div>')+
+  body=row(icon(12,87),'<div><h2>'+g.loyalty+'% loyalty</h2>'+para(L('Idle','بلا عمل')+' · '+counted(g.idle,'resident')+' · '+s[7]+' honour')+'</div>')+
     ['Taxes','Rations'].map((t,j)=>lineRow('<h3>'+t+'</h3>',actions(...(j?['Half','Full','Extra']:['None','Fair','Heavy']).map((v,i)=>btn(v,(j?'ration:':'tax:')+i,i===g[j?'ration':'tax']?'active':''))))).join('')+
     para('Loyalty above 64 draws settlers. Below 45, people leave. Heavy taxes and scarce food lower loyalty.')+actions(btn(g.feast>g.t?'Feast · '+clock(g.feast-g.t):'Host feast','feast','primary'),price([15,0,0,35]),btn('Stores','store'))+para('A feast boosts loyalty for 60 seconds and earns 15 honour.')
  }else if(d==='supplies'){
@@ -341,7 +352,7 @@ function show(d){
   let h=g.foe?g.side(g.foe.red):g.enemy
   const muster=g.nextMuster
   body=para(g.config&&g.goal?goalText(g.goal):modes[g.mode][1])+(g.foe?
-   row(icon(15,85),'<div><h2>'+ranks[g.foe.lv-1]+'</h2>'+para(counted(g.u.filter(u=>u.red===g.foe.red).length,'soldier')+' · '+counted(h.stock[6],'resident')+' · '+g.count(8,g.foe.red)+' active barracks')+'</div>')+
+   row(icon(15,85),'<div><h2>'+ranks[g.foe.lv-1]+'</h2>'+para(counted(g.u.filter(u=>u.red===g.foe.red).length,'soldier')+' · '+counted(h.stock[6],'resident')+' · '+L('Active','قيد العمل')+' · '+counted(g.b.filter(b=>b.red===g.foe.red&&b.k===8&&b.active&&b.hp>0).length,'barracks'))+'</div>')+
    row(...[0,1,2,3].map(i=>icon(i,32)+h.stock[i]))+
    para(g.raid?L('Marching on your hall','يتقدّمون نحو مقرّك')+' · '+counted(g.raiders.length,'soldier'):
     muster.at>g.t?'Next muster in '+clock(muster.at-g.t)+' · '+estateNames[muster.lane]:
@@ -353,7 +364,7 @@ function show(d){
    const side=g.side(id)
    if(g.seat(id)&&side.relief)body+=lineRow(label(lords[id===true?g.lord:side.lord]),L('Securing supplies','تأمين الإمدادات'),btn('Travel','visit:'+g.seat(id).id))
   }
-  if(g.allies&&!g.config?.fog)body+=g.b.filter(b=>b.k===12).map(b=>lineRow(label(lords[b.red===true?g.lord:g.side(b.red).lord]),g.side(b.red).stock[6]+' '+tr('villagers'),btn('Travel','visit:'+b.id))).join('')
+  if(g.allies&&!g.config?.fog)body+=g.b.filter(b=>b.k===12).map(b=>lineRow(label(lords[b.red===true?g.lord:g.side(b.red).lord]),counted(g.side(b.red).stock[6],'resident'),btn('Travel','visit:'+b.id))).join('')
   if(g.config?.fog&&g.foe)body=para(L('Send a scout to reveal enemy forces. Grey markers show previously sighted buildings.','أرسل كشّافًا لكشف قوات العدو. تشير العلامات الرمادية إلى مبانٍ شوهدت سابقًا.'))+actions(btn('Estates','estates'),btn('Orders','orders'))
   if(g.foe&&g.config)body+=para(L('Diplomacy','الدبلوماسية'))+
    para(L('Stay 670 paces from opposing halls. New assaults are blocked. Earlier orders resume when peace ends.',
@@ -377,7 +388,7 @@ function show(d){
   if(b.k===41)detail=L('Extra army slots','مقاعد إضافية للجيش')+' · '+8*b.lv
   title=(b.red?rivalLabel(b.red)+' · ':'')+(isSeat(b)?ranks[b.lv-1]:names[b.k])
   body=row(isSeat(b)&&b.lv<3?icon((b.lv-1)*2+Number(!!b.red),100,'frontier'):b.k===16?icon(10,80):b.k>=17?icon(spriteFor(b.k)[0],100,spriteFor(b.k)[1]):icon(b.k,100,'village'),'<div>'+para('Level '+b.lv+' &nbsp; · &nbsp; '+Math.ceil(b.hp)+' / '+b.max+' health')+para(b.left?'Under construction · '+Math.ceil(b.left)+'s':detail)+'</div>')+
-   (labor[b.k]&&!b.left?para(b.off?'Work suspended':b.active?labor[b.k]+' working':'Needs '+labor[b.k]+' workers'):'')
+   (labor[b.k]&&!b.left?para(b.off?'Work suspended':(b.active?L('Working','يعمل الآن'):L('Staff needed','العمال المطلوبون'))+' · '+counted(labor[b.k],'worker')):'')
   if(!b.left&&fortRange(b))body+=para(L('Range ','المدى ')+fortRange(b)+L(' · Arrow damage ',' · ضرر السهم ')+fortDamage(b))
   if(b.red)body+=actions(btn('Intelligence','raid'),btn('Attack with all','strike','danger'))
   else if(b.left)body+=para('Return to the field to finish construction.')
@@ -415,7 +426,7 @@ function show(d){
   body=para('The raid has broken. Choose a reward.')+grid(edicts.map((e,i)=>g.boons.includes(i)?'':card([1,9,0][i],e,['50% more timber and stone','30% more troop damage','Receive 180 gold and 50 honour'][i],'boon:'+i,null,'icons')))
  }else if(d==='end'){
   title=g.end==='Victory'?'The valley is yours':'Your keep has fallen';close=false
-  body=row(icon(g.end==='Victory'?7:15,133))+para('Day '+(1+Math.floor(g.t/60))+' &nbsp; · &nbsp; '+g.kills+' raiders defeated &nbsp; · &nbsp; '+g.stock[7]+' honour')+actions(btn('Play again','start:'+g.mode,'primary'),btn('Campaigns','new'))
+  body=row(icon(g.end==='Victory'?7:15,133))+para('Day '+(1+Math.floor(g.t/60))+' &nbsp; · &nbsp; '+L('Defeated','المهزومون')+' · '+counted(g.kills,'raider')+' &nbsp; · &nbsp; '+g.stock[7]+' honour')+actions(btn('Play again','start:'+g.mode,'primary'),btn('Campaigns','new'))
  }
  $('overlay').hidden=false
  $('panel').innerHTML='<header><h1>'+title+'</h1>'+(close?'<button aria-label="Close" data-a="close">×</button>':'')+'</header>'+body
@@ -454,7 +465,7 @@ function action(a){
   for(let e of document.querySelectorAll('[data-alt]'))e.setAttribute('aria-label',tr(e.dataset.alt))
   $('squad').dataset.state=''
   hideNotice()
-  drawDock();hud();render();show(dialog);return
+  drawDock();hud();if(mode)command();render();show(dialog);return
  }
  if(hallAction(act,i))return
  if(act==='challenge'){if(dialog==='quests'&&g.challenge()){closePanel();notice(L('Earlier assault requested','طُلب تعجيل الغارة التالية'))}return}
@@ -512,7 +523,11 @@ function action(a){
   if(act==='pick'&&!g.can(costs[i])){g.spend(costs[i]);announce();return}
   closePanel();cancel();if(act==='group'){selectUnits(g.soldiers.filter(u=>i===99||u.kind===i));return}selectUnits([]);mode='place';pick=i;command();return
  }
- if(act==='volley'){if(g.volley>g.t||g.stock[7]<15){notice('Needs 15 honour and 35s between volleys');return}closePanel();cancel();selectUnits([]);mode='volley';command();return}
+ if(act==='volley'){
+  const reason=volleyBlock()
+  if(reason){notice(reason);return}
+  closePanel();cancel();selectUnits([]);mode='volley';command();return
+ }
  if(act==='refund'){if(g.queue.length)g.earn(trainCost[g.queue.pop().kind]);show('army');return}
  if(act==='train'){if(g.train(i)){show('army');notice(troopNames[i]+' added to training')}else announce();return}
  if(act==='buy'||act==='sell'){
@@ -521,12 +536,13 @@ function action(a){
  }
  if(act==='ration'||act==='tax'){g[act]=i;show('council');return}
  if(act==='feast'){
-  if(g.t>=g.feast&&g.spend([15,0,0,35])){g.feast=g.t+60;g.stock[7]+=15;show('council');notice('The feast begins')}
+  if(g.feast>g.t){notice(L('Feast ends in ','تنتهي الوليمة بعد ')+clock(g.feast-g.t));return}
+  if(g.spend([15,0,0,35])){g.feast=g.t+60;g.stock[7]+=15;show('council');notice('The feast begins')}
   return
  }
  if(act==='upgrade'||act==='repair'||act==='suspend'){
   if(act==='upgrade'&&g.upgrade(b))cue('build')
-  if(act==='repair'&&g.spend(fixCost(b)))b.hp=b.max
+  if(act==='repair'&&g.spend(fixCost(b))){b.hp=b.max;notice(L('Repairs complete','اكتمل الإصلاح'))}
   if(act==='suspend')b.off=!b.off
   g.staff();show('building');return
  }
@@ -573,12 +589,36 @@ function action(a){
  show(act)
 }
 function resetView(){Object.assign(cam,{x:804,y:center,z:1});constrain()}
+function volleyBlock(){
+ if(g.truce>g.t)return L('Truce ends in ','تنتهي الهدنة بعد ')+clock(g.truce-g.t)
+ if(g.volley>g.t)return L('Volley ready in ','يتاح وابل السهام بعد ')+clock(g.volley-g.t)
+ if(g.stock[7]<15)return L('Honour needed','الشرف المطلوب')+' · '+g.stock[7]+' / 15'
+ return ''
+}
 function tap(p){
- if(mode==='volley'){if(g.barrage(p)){cue('build');cancel()}else{cancel();notice('Volley unavailable')}return}
+ if(mode==='volley'){
+  const reason=volleyBlock()
+  if(reason)notice(reason)
+  else{
+   let hits=0
+   if(g.barrage(p,u=>{if(visible(u))hits++})){
+    cue('build')
+    notice(hits?L('Visible targets hit','إصابات مرئية')+' · '+counted(hits,'enemy'):
+     L('Volley fired · No visible hits','أُطلق الوابل · لا إصابات مرئية'))
+   }else announce()
+  }
+  cancel();return
+ }
  if(mode==='place'){
+  rejectedSite=null
+  let failed=false
   if(pick===16&&!start){
-   if(g.preview(16,p)){start=p;command()}else notice('Start on open ground')
+   const reason=g.placementError(16,p,null,false,false,!!g.config?.fog)
+   if(reason){g.msg=reason;failed=true}
+   else{start=p;command()}
   }else if(g.build(pick,p,start)){cue('build');cancel()}
+  else failed=true
+  if(failed)rejectedSite={x:p.x,y:p.y,until:performance.now()+900}
   announce();hud();return
  }
  }

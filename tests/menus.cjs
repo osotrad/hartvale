@@ -135,6 +135,7 @@ const assert=require('node:assert/strict')
   assert(await val("dialog==='saves'&&!pendingSlot&&readPref(profileKey()+'slot8')===oldSlot&&g.t===102"))
   assert(await val(`saveSlot(8);g.t=103;Storage.prototype.setItem=oldSet
    save()&&!pendingSlot&&readData(profileKey()+'slot8').t===102&&readData(profileKey()+'current').t===103`))
+  await require('./mobile-feedback.cjs')(page)
   assert.deepEqual(errors,[])
   console.log('English and Arabic menu navigation, nine viewports, touch commands, doctrine slots and storage recovery passed')
  }finally{await browser.close()}
