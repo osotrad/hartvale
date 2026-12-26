@@ -89,6 +89,31 @@ function trainingTime(kind,left){
  const seconds=Math.max(.1,Math.round(10*(left??types[kind][8])/rate)/10)
  return seconds+L('s',' ث')
 }
+// Count visible field seconds independently of simulation speed or saved time.
+const badgeSeconds=5
+const badgeTime={task:badgeSeconds,raid:badgeSeconds}
+function setBadge(id,open){
+ badgeTime[id]=open?badgeSeconds:0
+ const el=$(id)
+ el.classList.toggle('folded',!open)
+ el.setAttribute('aria-expanded',String(open))
+}
+function tickBadges(dt){
+ for(const id of ['task','raid']){
+  if(badgeTime[id]<=0)continue
+  badgeTime[id]-=dt
+  if(badgeTime[id]<=0)setBadge(id,false)
+ }
+}
+function labelBadges(){
+ for(const id of ['task','raid']){
+  const el=$(id)
+  const summary=[...el.querySelector('div').children].map(e=>e.textContent).join(' · ')
+  el.setAttribute('aria-label',summary)
+  el.setAttribute('aria-expanded',String(badgeTime[id]>0))
+ }
+ $('raid').classList.toggle('warning',g.spottedRaid)
+}
 function hud(){
  let s=g.stock
  const bar=$('stock')
@@ -122,7 +147,7 @@ function hud(){
   const q=g.queue[0]
   $('training').innerHTML=troopNames[q.kind]+' · '+trainingTime(q.kind,q.left)+' · '+L('Queue','الانتظار')+' '+g.queue.length
  }
- chart($('mini'),true);updateSquad();localize($('hud'))
+ chart($('mini'),true);updateSquad();localize($('hud'));labelBadges()
 }
 let mapOrder=''
 function mapLegend(){
@@ -311,6 +336,7 @@ function show(d){
  $('panel').classList.toggle('deployment',d==='setup'||d==='maps')
  const previous=navigate(d)
  let same=dialog===d,scroll=previous?.scroll||0
+ if(extraOrders&&!dialog)toggleOrders(false)
  $('panel').dataset.view=d
  $('hud').inert=true
  if(!same)hideNotice()
@@ -430,12 +456,14 @@ function show(d){
   title='The steward’s guide'
   body=para(L('Build an orchard, a quarry and a barracks. Tap to start the clock. Panels pause it. Tap your hall to upgrade or the rival badge for reports.',
    'ابنِ بستانًا ومحجرًا وثكنة. يبدأ الوقت باللمس ويتوقف عند فتح النوافذ. المس مقرّك للترقية أو شارة الخصم لقراءة التقارير.'))+
+   para(L('After five seconds the side cards fold. Tap a badge to read it, then tap again for details.',
+    'بعد خمس ثوانٍ تُطوى البطاقتان الجانبيتان. المس الأيقونة لقراءة الملخص، ثم المسها مجددًا للتفاصيل.'))+
    '<h3>Touch</h3>'+para('Drag to pan. Pinch to zoom. Tap a soldier to select, double tap for its type, or hold and drag a box. Tap ground to march or an enemy to attack. Shift adds troops and queues orders. Tap a numbered + to save a squad, hold to replace it. Tap the minimap to travel.')+
    '<h3>Mouse & keyboard</h3>'+para('Left drag selects. Right click moves or attacks. Shift queues moves or adds soldiers. Drag with the middle or right button to pan. Use WASD or arrows and the wheel. Ctrl + 1–9 saves a squad. Press its number to recall. Ctrl + A selects all.')+
    para('Q attack move · T patrol · F formation · X stop · H hold · Space center · Home hall · P pause · B build · R recruit')+
    para(L('Open Stores → Supply lines or press L to check deliveries and patrol a route. Classic games deliver directly.','افتح المخازن ثم خطوط الإمداد أو اضغط L لمراجعة الشحنات وتعيين دورية. في النمط الكلاسيكي تصل الموارد مباشرة.'))+
    para(L('Select troops and tap the Map label. Choose March or Attack move and tap a destination. Groups of four or more narrow into files to cross bridges and regroup beyond them.','حدّد الجنود والمس كلمة الخريطة. اختر مسير أو تقدّم وهاجم، ثم المس الوجهة. تعبر الفرق من أربعة جنود فأكثر الجسور في أرتال ثم تستعيد تشكيلها.'))+
-   para(L('Tap a troop type below the orders to command only those soldiers. All restores your selection. Use [ and ] to cycle types on a keyboard.','المس نوعًا من القوات أسفل الأوامر لقيادته وحده. اختر «الكل» لاستعادة التحديد الأصلي. استخدم مفتاحي القوسين المربّعين للتنقل بين الأنواع.'))+
+   para(L('Open More for formations, patrol, Shift and unit types. Tap a type to command only those soldiers. All restores your selection. Use [ and ] to cycle types on a keyboard.','افتح «المزيد» للتشكيل والدورية والإضافة وأنواع القوات. المس نوعًا لقيادته وحده. اختر «الكل» لاستعادة التحديد الأصلي. استخدم مفتاحي القوسين المربّعين للتنقل بين الأنواع.'))+
    para(L('Use ↔ then drag a front line, or right-drag with troops selected. Reverse the drag to face the opposite way. ↩ retreats. Order archers to a friendly wall, tower or gate to garrison it.','اضغط ↔ واسحب خط الجبهة أو اسحب بزر الفأرة الأيمن بعد تحديد الجنود. اعكس اتجاه السحب لتغيير وجهتهم. زر ↩ للانسحاب. أرسل الرماة إلى سور أو برج أو بوابة لحراستها.'))+
    actions(btn('Back','close','primary'))
  }else if(d==='classic'){
@@ -675,6 +703,10 @@ document.addEventListener('click',e=>{
   cam.z=Math.max(cam.z,.85);constrain();closePanel();return
  }
  if(!a)return
+ const badge=e.target.closest('#task,#raid')
+ if(badge&&!dialog&&badge.classList.contains('folded')){
+  setBadge(badge.id,true);cue();return
+ }
  const wasPlaying=!dialog
  if(wasPlaying||a==='close'&&dialog==='title')engage()
  else if(a!=='audio')wake()
@@ -692,6 +724,7 @@ document.onvisibilitychange=()=>{
 function frame(ms){
  let dt=last?Math.min((ms-last)/1000,.15):0;last=ms
  if(!dialog){
+  tickBadges(dt)
   keyboardPan(dt)
   time+=dt*(g.started?speed:1)
   if(g.started){
@@ -710,7 +743,7 @@ function frame(ms){
 }
 function drawDock(){
  $('map').querySelector('b').textContent=tr('Map')
- $('dock').innerHTML=['Build','Army','Orders','Trade','Council'].map((t,i)=>'<button data-a="'+['build','army','orders','trade','council'][i]+'">'+icon([10,13,9,7,7][i],56,i===3?'village':'icons')+t+'</button>').join('')
+ $('dock').innerHTML=['Build','Army','Orders','Trade','Council'].map((t,i)=>'<button data-a="'+['build','army','orders','trade','council'][i]+'">'+icon([10,13,9,7,7][i],36,i===3?'village':'icons')+'<span>'+t+'</span>'+'</button>').join('')
 }
 Promise.all(['village','people','valley','icons','grass','frontier','march','army','guild','citadel'].map(getPic)).then(()=>{
  landscape();layout()

@@ -5,6 +5,7 @@ const perkSlots=()=>book.cycle?3:Math.min(3,Object.keys(book.stars).length)
 const effectiveLevel=()=>Math.min(4,setup.difficulty+book.cycle)
 const totalStars=()=>Object.values(book.stars).reduce((a,b)=>a+b,0)
 function changeRealm(state){
+ setBadge('task',true);setBadge('raid',true)
  cancel();g=state;speed=1;acc=0;formation=0;lastArchive=g.t;recruitPage=0
  selectUnits([]);landscape();resetView();hud();render();closePanel();save()
 }

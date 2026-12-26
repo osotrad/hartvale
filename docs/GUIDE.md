@@ -55,7 +55,11 @@ Staff a barracks with two workers. Each active barracks level contributes one po
 
 Recruitment cards estimate the time for one unit at current staffing. A horse archer takes about 6 seconds with one level-one barracks, 3 with a level-one stable and 2 if you upgrade the stable to level two. Earlier recruits add waiting time. Without a working barracks the cards show base times and the queue keeps its progress until work resumes.
 
-Select a mixed force and tap **Longbow** below the orders. Choose **Hold** to keep the archers in place. Tap **Swordsman** and send only the infantry forward. **All** reselects the surviving members of the original group. Swipe the list to see more types or use **[** and **]** on a keyboard. Saving a numbered group while filtering stores only the highlighted troops.
+The five shortcuts at the bottom open Build, Army, Orders, Trade and Council. After five seconds on the field the side cards shrink to a scroll and crossed swords. Tap either icon for a summary, then tap the card for details. A red dot marks a visible raid.
+
+When you select soldiers, the count centres the camera. **Advance** fights along the route. **Hold** keeps soldiers in place and **Stop** returns them to guard duty. **More** shows formation, patrol, Shift, facing, retreat and troop types. Tap More again or use Back to fold the extra controls without losing your selection. **×** clears it.
+
+Select a mixed force, open **More** and tap **Longbow**. Choose **Hold** to keep the archers in place. Tap **Swordsman** and send only the infantry forward. **All** reselects the surviving members of the original group. Swipe the list to see more types or use **[** and **]** on a keyboard. Saving a numbered group while filtering stores only the highlighted troops.
 
 Select one soldier, double tap for the type, or hold and drag a box. Tap ground to march, or a hostile unit to focus fire. Attack move engages enemies along the route. Shift appends orders and adds soldiers. Tap a numbered plus to store a group, tap the number to recall, and hold to replace. Slide off the button before the hold completes to cancel. An empty selection never overwrites a group. Drag with ↔ active to set the front line. Reverse the drag to reverse facing. ↩ recalls the selected troops. Tap the map to travel, pinch to zoom and tap the castle to go home.
 
@@ -166,7 +170,11 @@ On Android, give a new battle time to save. The game updates its current snapsho
 
 تقدّر بطاقة التجنيد مدة تدريب وحدة واحدة بحسب العمّال الحاليين. يستغرق تدريب الرامي الخيّال نحو 6 ثوانٍ بثكنة من المستوى الأول، و3 ثوانٍ بإضافة إسطبل من المستوى الأول، وثانيتين عند ترقيته للمستوى الثاني. يُضاف وقت انتظار الوحدات السابقة. إذا توقّفت كل الثكنات تظهر المدة الأساسية وتحتفظ قائمة التدريب بتقدّمها حتى استئناف العمل.
 
-حدّد فرقة تضمّ أكثر من نوع من الجنود، ثم المس **رامي القوس الطويل** أسفل الأوامر واختر **ثبات** ليبقى الرماة في مواقعهم. المس **سيّاف** وأرسل السيّافين وحدهم إلى الأمام. يعيد زر **الكل** تحديد جميع الناجين من الفرقة الأصلية. مرّر القائمة أفقيًا لرؤية بقية الأنواع أو استخدم مفتاحي القوسين المربّعين على لوحة المفاتيح. عند حفظ فرقة مرقّمة، يُحفَظ الجنود المحدّدون فقط.
+تفتح اختصارات الشريط السفلي قوائم البناء والجيش والأوامر والتجارة والمجلس. بعد خمس ثوانٍ في الميدان تنطوي البطاقتان الجانبيتان إلى لفافة وسيفين. المس الأيقونة لعرض الملخص، ثم المس البطاقة للتفاصيل. تشير النقطة الحمراء إلى غارة مرصودة.
+
+عند تحديد الجنود المس عددهم لتوسيط الكاميرا عليهم. يشتبك الجنود مع العدو في الطريق عند اختيار **تقدّم**. يُبقيهم **ثبات** في مواقعهم ويعيدهم **توقف** إلى الحراسة. افتح **المزيد** للوصول إلى التشكيل والدورية والإضافة وتوجيه الصف والانسحاب وأنواع القوات. المس الزر مجددًا أو استخدم الرجوع لطيّ الأوامر الإضافية مع بقاء التحديد. يلغيه زر **×**.
+
+حدّد فرقة تضمّ أكثر من نوع من الجنود، وافتح **المزيد** ثم المس **رامي القوس الطويل** واختر **ثبات** ليبقى الرماة في مواقعهم. المس **سيّاف** وأرسل السيّافين وحدهم إلى الأمام. يعيد زر **الكل** تحديد جميع الناجين من الفرقة الأصلية. مرّر القائمة أفقيًا لرؤية بقية الأنواع أو استخدم مفتاحي القوسين المربّعين على لوحة المفاتيح. عند حفظ فرقة مرقّمة، يُحفَظ الجنود المحدّدون فقط.
 
 المس جنديًا لتحديده أو مرتين لتحديد نوعه، أو اضغط مطولًا واسحب مستطيلًا. المس الأرض للسير أو عدوًا لمهاجمته. يشبك أمر التقدم والهجوم مع الأعداء على الطريق. استخدم زر الإضافة لضمّ الجنود وتسلسل الأوامر. احفظ الفرقة بعلامة الجمع المرقّمة واستدعها برقمها واضغط مطولًا لاستبدالها. اسحب إصبعك خارج الزر قبل اكتمال الضغط لإلغاء الاستبدال. تبقى الفرقة محفوظة إذا لم تحدّد جنودًا. فعّل ↔ ثم اسحب لتحديد عرض الجبهة واتجاهها. اسحب بالعكس لعكس الاتجاه. يعيد ↩ الجنود إلى المقر. المس الخريطة للتنقل وباعد بين إصبعين للتكبير.
 

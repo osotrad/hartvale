@@ -725,3 +725,12 @@ Story and Easy already used all 22 and 24 decisions per wave respectively at the
 | Normal, Elara on Wolfwood | 40 / 39 / 51 | 828 / 802 / 1014 | 53 / 34 / 32 |
 
 The player hall took zero damage in each late window. With unrestricted additional orders, Story lost more troops than Easy even though Story cleared its waves faster than in the control. Keep current spending. Cross-check more lords on one map and include rebuilding costs before changing balance.
+
+<a id="compact-hud"></a>
+## M2 • Compact battlefield controls
+
+Based on the two owner screenshots of the mobile HUD. A single soldier previously exposed ten controls plus a hint. Mixed selections added the full roster. The new row keeps the count, Advance, Hold, Stop, More and Clear visible. More reveals formation, patrol, Shift, facing, retreat and troop filters. Back folds it first. Tapping the field folds the drawer while retaining the armed order. The settlement bar keeps all five destinations. The horse cart drawn beside each seat by `scenery` is decoration. It has no simulation state. Mission 8 and freight use separate objects.
+
+The goal and rival cards fold independently after five visible field seconds. Panels suspend the timer. A tap restores one summary for five seconds, a second opens details. Check the raid dot with and without fog. New battles and restored games show both summaries. Nothing is added to saved matches.
+
+**Verification.** Node 24.24.0 passed campaign, simulation, march, storage and convoy. The local Chromium launcher has no binary. After `node pack.cjs`, use `BUNDLE=1 node tests/menus.cjs` for English and Arabic target size, hit testing, one-row width, all commands, Back, timing and fog. Sizes include 568×320, 640×360, 915×412, 1536×691 and portrait browsers. Also run the bundled play, languages and deployment tests for mixed orders, filters, queued waypoints and saves. Check the matching GitHub Actions run. Physical Android touches, cutouts and TalkBack remain open.

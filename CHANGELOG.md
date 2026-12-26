@@ -2,6 +2,10 @@
 
 ## In development • قيد التطوير
 
+- Compact field controls keep all five settlement shortcuts available. Select troops and tap More for secondary orders and troop filters. The two side cards fold after five seconds. Tap an icon to reveal its summary and tap again for details.
+
+صغّرنا شريط الأعمال مع إبقاء اختصاراته الخمسة. حدّد الجنود وافتح «المزيد» للأوامر الإضافية واختيار أنواع القوات. تنطوي البطاقتان الجانبيتان بعد خمس ثوانٍ. المس الأيقونة لقراءة الملخص ثم المسها مجددًا للتفاصيل.
+
 - In campaign assaults, defenders keep their orders when a raid comes due. Hard and Brutal opponents retain a reserve. Story and Easy forts in missions 10, 18 and 24 recruit smaller armies. Existing soldiers and paid queues are preserved.
 
 في مهمات الهجوم، يواصل المدافعون حماية المقر عند حلول موعد الغارة. يحتفظ الخصم بقوة احتياطية على «صعب» و«وحشي». انخفض سقف تجنيده في المهمات المحصّنة 10 و18 و24 على «قصصي» و«سهل». تبقى القوات الحالية وطلبات التدريب المدفوعة محفوظة.

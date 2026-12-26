@@ -10,6 +10,11 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
+**Mobile field controls • M2** on `ui/compact-battle-hud`. Based on [PR #14 at 3997ad8](https://github.com/osotrad/hartvale/pull/14), which is awaiting owner review. Verify the base before merging the UI branch. No release.
+
+- **Changes.** Entry 90 and [touch checks](docs/PLAYTEST.md#compact-hud). The order drawer and badge timers are transient. Saves and combat rules are unchanged. Offline cache `hartvale-compact-v9e`.
+- **Next.** Test the toolbar with real Android touches, display cutouts and TalkBack. Try a queued order while switching troop types, then check badge expansion while a raid is visible. Continue the E5 observations below separately.
+
 **E5 • Assault defense and longer Survival runs** on `fix/e5-siege-defense`. Await owner review before merge. No release.
 
 - **Baseline.** [PR #13](https://github.com/osotrad/hartvale/pull/13) merged at [9292493](https://github.com/osotrad/hartvale/commit/92924931ccd35bef640635f127cbce80110f5156) after [verification](https://github.com/osotrad/hartvale/actions/runs/51817722425). Published preview remains [0.4.3](https://github.com/osotrad/hartvale/releases/tag/v0.4.3), Android code 9.
@@ -314,6 +319,8 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 88. Compared direct and queued ground orders in Mission 5 with matched opening forces. The [Amber Fields detour](docs/ford-routes.csv) won on all five tiers. Added a bilingual player tip and an Arabic touch and save regression. Corrected the snapshot comparison to match JSON handling of undefined optional fields. The standard Hard script still times out.
 
 89. Tested two extra recruitment schedules in isolated Survival simulations. All 256 additional waves cleared. Nine repeat runs measured casualties, recruitment gold and destroyed buildings. Higher spending did not consistently increase pressure. Kept production rules unchanged and logged the [measurements](docs/PLAYTEST.md#e5-ford).
+
+90. Replaced the long command row with six primary buttons and an expandable order list. Compact settlement shortcuts and five-second side badges free field space. Updated both languages and the touch tests. Node 24.24.0 passed campaign, simulation, march, storage and convoy. Browser and packaging evidence belongs to the UI branch checks.
 
 ### Next field test • اختبار الميدان المقبل
 

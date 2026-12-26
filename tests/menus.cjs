@@ -20,7 +20,7 @@ const assert=require('node:assert/strict')
    await tap('volume');await page.keyboard.press('Escape')
    assert.equal(await val('dialog'),'title')
    await tap('story')
-   for(const [width,height] of [[844,390],[390,844],[768,1024],[1280,712],[640,360],[568,320],[621,900],[700,1000],[639,360]]){
+   for(const [width,height] of [[844,390],[390,844],[768,1024],[1280,712],[640,360],[568,320],[621,900],[700,1000],[639,360],[1536,691],[915,412]]){
     await page.setViewportSize({width,height})
     await val('layout();document.fonts.ready')
     const issues=await val(()=>{
@@ -33,19 +33,37 @@ const assert=require('node:assert/strict')
      p.scrollTop=p.scrollHeight
      if(rect('#panel [data-a=title]').bottom>p.getBoundingClientRect().bottom+1)issues.push('unreachable footer')
      if(p.querySelectorAll('.slots section').length!==13)issues.push('missing slots')
-     closePanel();selectUnits(g.soldiers);hud()
-     const buttons=[...document.querySelectorAll('.ordersRow button,#map b')]
-     const orders=document.querySelector('.ordersRow')
-     if(orders.scrollWidth>orders.clientWidth+1)issues.push('command overflow')
-     if(buttons.length!==11)issues.push('missing command')
-     for(const b of buttons){
+     closePanel();selectUnits([]);hud()
+     function hit(b){
       const r=b.getBoundingClientRect()
+      if(r.width<43.99||r.height<43.99)issues.push(['small',b.dataset.a,r.width,r.height])
+      if(b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.clientHeight+1)issues.push(['overflow',b.dataset.a])
       for(const dx of [.15,.5,.85]){
        const target=document.elementFromPoint(r.x+dx*r.width,r.y+r.height/2)
        if(!b.contains(target))issues.push([b.dataset.a||'map',dx,target?.id||target?.dataset.a])
       }
      }
-     if(rect('#map b').height<44)issues.push('small map target')
+     for(const name of ['dock','squad']){
+      if(name==='squad')selectUnits(g.soldiers)
+      const bar=rect('#'+name)
+      const buttons=[...$(name).querySelectorAll('button')].filter(b=>b.offsetWidth)
+      if(buttons.length!==(name==='dock'?5:6))issues.push(['count',name,buttons.length])
+      if(bar.height>72||innerWidth>innerHeight&&innerWidth>=568&&bar.width>innerWidth*.55)issues.push(['size',name,bar.width,bar.height])
+      for(const b of buttons)hit(b)
+     }
+     toggleOrders(true)
+     const buttons=[...document.querySelectorAll('.ordersRow button,#map b')]
+     if(buttons.length!==12)issues.push('missing command')
+     for(const b of buttons)hit(b)
+     for(const row of document.querySelectorAll('.ordersRow')){
+      if(row.scrollWidth>row.clientWidth+1)issues.push('command overflow')
+     }
+     toggleOrders(false)
+     for(const id of ['raid','task']){
+      setBadge(id,false)
+      hit($(id))
+      if($(id).getBoundingClientRect().width>59||!$(id).ariaLabel)issues.push('badge '+id)
+     }
      return issues
     })
     assert.deepEqual(issues,[],(ar?'Arabic':'English')+' '+width+' '+JSON.stringify(issues))
@@ -57,9 +75,14 @@ const assert=require('node:assert/strict')
   }
   await tap('close')
   await val("window.tapped=[];document.addEventListener('click',e=>{const a=e.target.closest('.ordersRow button');if(a)tapped.push(a.dataset.a)},true)")
-  const commands=await val("[...document.querySelectorAll('.ordersRow button')].map(b=>b.dataset.a)")
+  const commands=['center','advance','hold','stop','extras','form','patrol','shift','face','retreat','extras','clear']
   for(const cmd of commands)await tap(cmd)
   assert.deepEqual(await val('tapped'),commands)
+  assert(await val('!picked.size&&!extraOrders'))
+  await val("selectUnits(g.soldiers)")
+  await tap('extras');await page.keyboard.press('Escape')
+  assert(await val("!extraOrders&&chosen().length===3&&!dialog"))
+  await tap('clear')
   await tap('menu');await shot('pause-ar')
   await tap('saves');await tap('writeslot:9');await tap('writeslot:9')
   assert.equal(await val('dialog'),'write')
@@ -137,7 +160,35 @@ const assert=require('node:assert/strict')
    save()&&!pendingSlot&&readData(profileKey()+'slot8').t===102&&readData(profileKey()+'current').t===103`))
   await require('./mobile-feedback.cjs')(page)
   await require('./council.cjs')(page)
+  // Fold both cards in field time, then reopen only the tapped one.
+  await val("startConfig({mode:0,map:0,lord:0,difficulty:2});selectUnits(g.soldiers);speed=3")
+  assert(await val("badgeTime.task>0&&badgeTime.raid>0"))
+  await tap('menu')
+  const paused=await val('badgeTime.task')
+  await page.waitForTimeout(400)
+  assert.equal(await val('badgeTime.task'),paused)
+  await tap('close')
+  await page.waitForFunction(()=>['task','raid'].every(id=>$(id).ariaExpanded==='false'),null,{timeout:16000})
+  await shot('compact-ar')
+  await tap('quests')
+  assert(await val("!dialog&&$('task').ariaExpanded==='true'&&$('raid').ariaExpanded==='false'"))
+  await tap('quests')
+  assert.equal(await val('dialog'),'quests')
+  await tap('close');await tap('raid')
+  assert(await val("!dialog&&$('raid').ariaExpanded==='true'&&picked.size===3"))
+  await tap('raid')
+  assert.equal(await val('dialog'),'raid')
+  await tap('close')
+  assert(await val(`tickBadges(5);hud()
+   $('raid').ariaExpanded==='false'&&$('task').ariaExpanded==='false'&&chosen().length===3`))
+  assert(await val(`g.config.fog=true
+   const raider=g.u.find(u=>u.red)
+   raider.raid=true;raider.exposed=false;hud()
+   const hidden=!$('raid').classList.contains('warning')
+   raider.exposed=true;hud()
+   hidden&&$('raid').classList.contains('warning')`))
+  console.log('Timed field badges, pause, single-card reveal, reports, selection and fog passed')
   assert.deepEqual(errors,[])
-  console.log('English and Arabic menu navigation, nine viewports, touch commands, doctrine slots and storage recovery passed')
+  console.log('English and Arabic menu navigation, eleven viewports, touch commands, doctrine slots and storage recovery passed')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
