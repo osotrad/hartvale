@@ -1,0 +1,11 @@
+tier,route,result,seconds,departure_s,force,catapults,sorties,nearest_catapult,hall_shots,kills
+0,direct,Victory,315.65,246.05,22,6,1,324,6,10
+0,amber,Victory,345.60,246.05,22,6,1,314,4,7
+1,direct,Victory,318.30,246.05,22,6,1,340,9,19
+1,amber,Victory,349.80,246.05,22,6,1,326,7,20
+2,direct,Victory,314.90,246.05,22,6,1,328,10,30
+2,amber,Victory,342.85,246.05,22,6,1,328,6,29
+3,direct,timeout,1200.00,246.05,20,6,5,629,0,256
+3,amber,Victory,474.10,246.05,20,6,2,326,10,92
+4,direct,Victory,394.25,246.05,22,6,2,333,7,78
+4,amber,Victory,742.50,246.05,22,6,6,342,11,229

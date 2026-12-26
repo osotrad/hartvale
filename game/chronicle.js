@@ -88,7 +88,7 @@ function setupBattle(config){
  const {mode,mission:n,map,difficulty:d,lord,perks=[],choices={}}=config
  const layout=n?0:config.layout??layouts[map]??0
  const rivals=n===15?2:n===20?3:[0,1].includes(mode)?config.rivals||1:1
- const fortified=(!n&&mode===4||[10,18,24].includes(n))?siegeLayout:false
+ const fortified=(!n&&mode===4||fortifiedMissions.has(n))?siegeLayout:false
  selectRegion(map,rivals,layout,fortified)
  const safe=[1,2,11,12,13,21].includes(n)||[3,5].includes(mode)
  const r=new Realm(safe?3:mode===2?2:1)

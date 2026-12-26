@@ -91,6 +91,8 @@ In Skirmish hold all three flags for one minute or eliminate every rival hall. C
 
 At 12/12, choose **New war** and confirm to start with an empty map and no tribute. Cancel or go back to keep the completed map. You keep governor medals, story progress, New Game+ and saved battles. Loading a battle from a previous war lets you play it without changing your current provinces. If saving fails, free space and confirm again.
 
+In campaign missions 5, 10, 15, 18 and 24, an enemy force defending its hall waits to launch a raid. On Hard and Brutal, the lord keeps three or five available troops in reserve. Look for defenders even after an enemy column departs. In fortified missions 10, 18 and 24, the primary opponent can recruit up to eight troops on Story or twelve on Easy, subject to barracks capacity.
+
 **Siege Master** starts with a catapult, ram, trebuchet, crew and guards. Focus a gate or a side wall, then send troops through the breach. Train more engines and archers for long approaches. In mission 10, the main road passes through two gatehouses. Mission 24 ends at a royal keep. Earlier saves retain their original defenses.
 
 Start a fresh match only after saving a battle you want to revisit. Pause and select Saved games. Choose one of three profiles, ten manual slots or three automatic checkpoints. A separate current game resumes on launch. They are local to the device and edition. Clearing application data removes local progress.
@@ -98,6 +100,8 @@ Start a fresh match only after saving a battle you want to revisit. Pause and se
 A failed manual save keeps the requested snapshot in memory for the next save attempt, even if you keep playing. To abandon that copy, open **Saved games → Cancel save** and confirm. The previous slot and your running battle stay intact. Cancellation cannot recover space for other writes.
 
 If a **Retry** warning appears, pause, free device space without clearing Hartvale data and tap **Retry**. Wait for the warning to disappear before closing. A slot marked **Damaged save** cannot be loaded. Try an automatic checkpoint before overwriting it. Large games saved in 0.4.2 use a format older builds cannot read.
+
+**Mission 5 · The Broken Bridge** — If the direct assault stalls, keep a few soldiers at home. Select the escort and catapults together in **Block** formation. Open the full map, choose **Attack move** and tap **Amber Fields** in the south. Enable **Shift**, reopen the map and use **Attack move** on the rival hall. Turn **Shift** off after adding the order. Send reinforcements along the same route if needed. To finish, destroy the hall and hold **King’s Ford** with soldiers. Catapults cannot take the flag.
 
 **Mission 8 · The Merchant’s Bargain** — Open a staffed market. Tap the objective and choose **Find wagon** or **Escort wagon**. Select your own escort first or let the game send up to three idle field troops. The first three guards take the lead and both flanks. They close ranks at narrow gates and spread out again beyond them. The gold route leads to King’s Ford. Keep at least one soldier within 215 paces. Stop cancels a guard's escort order. If the ring turns red, open a gate or clear a path. Keep enemies at least 130 paces away once the wagon departs. Closing the market stops movement and leaves it vulnerable. One of the rival’s starting soldiers scouts the ford. The wagon must get within 30 paces of the flag.
 
@@ -198,6 +202,8 @@ On Android, give a new battle time to save. The game updates its current snapsho
 
 بعد توحيد المقاطعات الاثنتي عشرة، اختر **حرب جديدة** وأكّد البدء للعودة إلى خريطة بلا مقاطعات خاضعة لك وبلا مكافآت بداية. يحفظ الإلغاء أو الرجوع الخريطة المكتملة. تبقى أوسمة الحاكم وتقدّم القصة واللعبة الجديدة الإضافية والمعارك المحفوظة. يمكنك لعب معركة من حرب سابقة دون تغيير مقاطعات الحرب الحالية. إذا تعذّر الحفظ، وفّر مساحة ثم أكّد البدء مجددًا.
 
+في مهمات الحملة 5 و10 و15 و18 و24، يؤجّل الخصم إطلاق الغارة حين يدافع عن مقرّه. يحتفظ بثلاثة جنود متاحين على «صعب» وخمسة على «وحشي»، فتوقّع مقاومة حتى بعد خروج الغارة. في المهمات المحصّنة 10 و18 و24، يبلغ سقف تجنيد الخصم الرئيسي ثمانية جنود على «قصصي» واثني عشر على «سهل» بحسب سعة الثكنات.
+
 في **سيد الحصار** تبدأ بمنجنيق وكبش اقتحام ومنجنيق ثقيل وطاقم وحرس. استهدف بوابة أو جزءًا من السور الجانبي، ثم أرسل جنودك عبر الثغرة. جهّز تعزيزات من الرماة وآلات الحصار للمسافات الطويلة. يمر الطريق الرئيسي في المهمة 10 ببوابتين. تواجه قلعة ملكية في المهمة 24. تحتفظ ملفات الحفظ القديمة بتحصيناتها الأصلية.
 
 احفظ معركتك قبل بدء أخرى عبر الإيقاف المؤقت ثم الألعاب المحفوظة. توجد ثلاثة ملفات لكل منها عشر خانات يدوية وثلاث تلقائية وحفظ مستقل للمعركة الحالية. يخصّ الحفظ الجهاز والنسخة الحالية ويؤدي مسح بيانات التطبيق إلى حذفه.
@@ -205,6 +211,8 @@ On Android, give a new battle time to save. The game updates its current snapsho
 إذا فشل الحفظ اليدوي، تبقى اللقطة المطلوبة في الذاكرة لإعادة المحاولة عند الحفظ التالي، حتى إذا واصلت اللعب. للتخلّي عن هذه النسخة فقط، افتح **الألعاب المحفوظة** واختر **إلغاء الحفظ** ثم أكّد. تبقى الخانة السابقة والمعركة الحالية كما هما. الإلغاء لا يحرّر مساحة لحفظ بيانات أخرى.
 
 إذا ظهر زر **إعادة المحاولة** فأوقف اللعب مؤقتًا ووفّر مساحة على الجهاز من دون مسح بيانات هارتفيل ثم اضغط الزر. انتظر حتى يختفي التنبيه قبل الإغلاق. إذا ظهرت عبارة **حفظ تالف** فجرّب نقطة استعادة تلقائية قبل استبدال الخانة. لا تقرأ الإصدارات القديمة ملفات اللعب الكبيرة التي ضُغطت في إصدار 0.4.2.
+
+**المهمة الخامسة · الجسر المكسور** — إذا تعثّر الهجوم المباشر، اترك بعض الجنود لحراسة مقرّك. حدّد الحرس والمناجيق معًا في تشكيل **مربع**. افتح الخريطة الكاملة، واختر **تقدّم وهاجم** ثم المس **حقول الكهرمان** جنوبًا. فعّل زر **إضافة** وافتح الخريطة مجددًا، ثم استخدم **تقدّم وهاجم** على مقرّ الخصم. أوقف زر **إضافة** بعد تسجيل الأمر. أرسل التعزيزات من الطريق نفسه عند الحاجة. للفوز، دمّر المقرّ وسيطر على **مخاضة الملك** بالجنود، فالمناجيق لا تستطيع الاستيلاء على العلم.
 
 **المهمة الثامنة · صفقة التاجر** — شغّل السوق ثم المس هدف المهمة واختر **موقع العربة** أو **مرافقة العربة**. حدّد الحرس بنفسك أو اترك اللعبة ترسل ثلاثة جنود متفرغين على الأكثر. يتوزع أول ثلاثة حراس على المقدمة والجانبين. يضيق التشكيل عند البوابات ثم يتّسع بعد عبورها. يتجه المسار الذهبي إلى مخاضة الملك. أبقِ جنديًا واحدًا على الأقل ضمن ٢١٥ خطوة. يُلغي أمر التوقف تكليف الحارس. إذا احمرّت الدائرة فافتح البوابة أو أزِل العائق. أبعد العدو ١٣٠ خطوة على الأقل بعد انطلاق العربة. إغلاق السوق يوقفها ويُبقيها عرضة للهجوم. يستطلع أحد جنود الخصم المخاضة من البداية. يتحقق الهدف حين تقترب العربة إلى مسافة ٣٠ خطوة من العلم.
 

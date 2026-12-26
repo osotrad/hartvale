@@ -73,6 +73,29 @@ const assert=require('node:assert/strict')
   await val('startConfig({mode:4,map:0,difficulty:2,lord:0})')
   assert(await val('g.soldiers.length===11&&g.soldiers.every(u=>Math.abs(u.x-cam.x)*Z<W/2-20&&Math.abs(u.y-cam.y)*Z<H/2-20)'))
   await shot('siege-train-ar')
+  // Mission 5 on the Arabic touch map. A second ground order must
+  // survive a manual save with its route and mixed company intact.
+  await val(`startConfig({mode:1,mission:5,map:missions[5][4],difficulty:3,lord:5})
+   g.unit(2,960,1250);selectUnits(g.soldiers)`)
+  await tap('form')
+  const mark=async target=>{
+   await page.tap('#map b');await tap('maporder:advance')
+   const box=await page.locator('#overview').boundingBox()
+   const [x,y]=await val('['+target+'.x/MW,'+target+'.y/MH]')
+   await page.locator('#overview').tap({position:{x:x*box.width,y:y*box.height}})
+  }
+  await mark('g.estates[2]')
+  await tap('shift')
+  await mark('g.foe')
+  await tap('menu')
+  const route='g.soldiers.map(u=>[u.id,u.kind,u.cmd,u.home,u.via,u.jobs])'
+  // JSON saves omit optional keys such as via on a same-bank leg.
+  const before=JSON.parse(JSON.stringify(await val(route)))
+  assert(await val(`arabic&&formation===1&&chosen().some(u=>u.kind===2)&&chosen().length>=4&&
+   chosen().every(u=>u.cmd==='advance'&&dist(u.home,g.estates[2])<160&&
+    u.jobs.length===1&&u.jobs[0].cmd==='advance'&&!u.jobs[0].focus&&dist(u.jobs[0],g.foe)<240)`))
+  await tap('saves');await tap('writeslot:2');await tap('loadslot:2')
+  assert.deepEqual(await val(route),before)
   await val('startConfig({mode:1,mission:24,map:15,difficulty:2,lord:0});cam.z=.30;centerOn(g.foe);render()')
   assert(await val('g.foe.lv===3&&g.count(16,true)===13'))
   await shot('siege-palace-ar')

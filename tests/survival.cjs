@@ -2,7 +2,11 @@
 const R=require('./realm.cjs')
 const assert=require('node:assert/strict')
 const hartvale=[[14,564,1510],[3,963,1040],[7,717,1083],[8,1000,1210],[14,700,1530],[2,560,1060],[9,1090,1310],[1,861,1088],[4,884,1540],[5,766,1640],[6,1020,1510],[10,830,1420],[9,1088,1120],[11,625,983],[8,1200,900],[1,482,1400],[9,1080,1435],[7,398,1291],[9,938,1420],[8,604,1780]]
-function run(difficulty,lord,trace,map){
+function run(difficulty,lord,trace,map,waves){
+ assert(Number.isInteger(waves)&&waves>=10&&waves<=100,'Expected 10 to 100 waves')
+ assert(Number.isInteger(difficulty)&&difficulty>=0&&difficulty<=4)
+ // Allow the slower Story muster plus the full existing stall timeout.
+ const ticks=20*(waves*180+300)
  assert([0,2,9].includes(map),'No build plan for this map')
  // The last Hartvale barracks site is blocked in Blackwater.
  const sites=map===9?[...hartvale.slice(0,-1),[8,1190,1400]]:hartvale
@@ -12,7 +16,7 @@ function run(difficulty,lord,trace,map){
  // Measure recruitment between launches, independently of the standing army.
  let turns=0,orders=0
  if(trace)console.error('lord,wave,turns,orders,attackers,army,queued,slots,barracks_levels,gold')
- for(let i=0;i<80000&&!g.end&&completed<22;i++){
+ for(let i=0;i<ticks&&!g.end&&completed<waves;i++){
   if(g.pending){
    const boon=[1,0,2][g.boons.length]
    g.boons.push(boon);g.pending=false
@@ -52,8 +56,8 @@ function run(difficulty,lord,trace,map){
   if(i%120===0)assert(g.stock.concat(g.enemy.stock).every(x=>Number.isFinite(x)&&x>=0))
   if(g.raid&&g.t-started>300)break
  }
- if(completed<22)console.error('end',g.end||'-',Math.round(g.t),'completed',completed,'built',site,'foe',g.enemy.stock,'unresolved',g.raiders.map(u=>[u.kind,~~u.x,~~u.y,u.cmd,u.aim,u.wait,u.jobs.length,u.path.length]))
- if(completed===22){
+ if(completed<waves)console.error('end',g.end||'-',Math.round(g.t),'completed',completed,'built',site,'foe',g.enemy.stock,'unresolved',g.raiders.map(u=>[u.kind,~~u.x,~~u.y,u.cmd,u.aim,u.wait,u.jobs.length,u.path.length]))
+ if(completed===waves){
   assert(!g.raid&&!g.end)
   const sum=list=>list.reduce((a,b)=>a+b,0)
   assert(sum(sizes.slice(-5))>sum(sizes.slice(0,5)))
@@ -62,6 +66,6 @@ function run(difficulty,lord,trace,map){
 }
 if(require.main===module){
  const args=process.argv.slice(2).filter(v=>v!=='--recruitment')
- const [difficulty=2,lord=0,map=0]=args.map(Number)
- assert.equal(run(difficulty,lord,process.argv.includes('--recruitment'),map),22)
+ const [difficulty=2,lord=0,map=0,waves=22]=args.map(Number)
+ assert.equal(run(difficulty,lord,process.argv.includes('--recruitment'),map,waves),waves)
 }
