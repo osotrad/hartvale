@@ -680,3 +680,37 @@ Run `node tests/pacing.cjs --early`. Standard results improved from 114 to 117 o
 **19b.** Run `node tests/survival.cjs 2 0 0 32 --recruitment`. The last positional argument is the target wave count and defaults to 22. The simulation budget now allows 180 seconds per wave plus 300 seconds, retaining the individual wave stall guard. For the [seven runs](survival-32.csv), use Hartvale with Aldric on tiers 0–4, Wolfwood with Elara on Normal and Blackwater with Veyron on Normal. The final time adds rounded launch and clearance times. Gold is sampled at launch. All 224 waves cleared with no remaining raiders. Aldric still held 14,844 gold at wave 32 on Story and Elara held 8,269 on Normal. Compare recruitment cadence and spending before further changes to Survival.
 
 **Verification.** Node 24.24.0 passed audio, simulation, campaign, frontiers, siege, crews, march, relief, fairness, convoy, storage, blackwater, story, bakeries, wealth and steel. Campaign includes `tests/defenders.cjs` for defense orders, hidden threats, treaties, scouts, supply escorts, reserve size and over-cap paid queues after reload. Use Actions for bundled browser and Android package checks. Physical Android and human play remain open.
+
+<a id="e5-ford"></a>
+## E5 • Mission 5 routes and late recruitment
+
+**19a.** The historical story script combines attack move with a hall focus. The ordinary full map issues ground orders. Keep these comparisons separate. With the historical order, Hard sent 20 units at 246.05 seconds and met 20 available defenders within 620 paces. Brutal sent 22 at the same time and met 12. Hard timed out at 1,200 seconds. Neither Line nor Wedge fixed it. Moving via Amber Fields won on Hard in 471.60 seconds but timed out on Brutal. Splitting off the engines and delaying them 20 seconds won on Hard in 670.40 seconds. None of these variants changes the default script.
+
+Run `node tests/ford.cjs` from the root for the [ground order pairs](ford-routes.csv), or append `3 4` for Hard and Brutal. Both plans keep four at home, use Block formation and send the same first force, including six catapults. The second plan gives each sortie an Attack move to Amber Fields and queues another to the open cell nearest the rival hall. Once the hall falls, the story driver sends field troops to King’s Ford. The test checks the queued orders, paired departure and a win via Amber Fields. Direct losses are observations. Distances are measured to the hall centre across all sorties. Shots count catapult strikes against the hall.
+
+On Hard the direct ground order stalled with no catapult shots at the hall. The detour closed from 629 to 326 paces, scored ten shots and won in 474.10 seconds. On Brutal the direct ground order won in 394.25 seconds versus 742.50 via Amber Fields. All five detours won. Exact taps, recruitment and timing may change the outcome. The [guide](GUIDE.md) gives a fallback for players. No automatic routing or weapon changes.
+
+Node 24.24.0 passed `node tests/defenders.cjs`, `node tests/story.cjs` and the five paired route tests. Run `BUNDLE=1 node tests/deployment.cjs` after packing for the Arabic touch sequence and manual save round trip. The local Chromium launcher lacked its executable. Use the PR checks for the browser result. A physical phone and human play remain open.
+
+**19b.** Compare the [32-wave controls](survival-32.csv) with two isolated variants of e0c181b. Use `node tests/survival.cjs 0 0 0 32 --recruitment` and repeat for tier, lord and map triples 1/0/0, 2/0/0 and 2/1/2. In a disposable copy, inside the normal recruitment block of `Realm.think`, immediately after the first draft attempt, try a second paid order using the following code. Set `period` to 42 seconds or zero. Discard the copy after each comparison.
+
+```js
+if(this.mode===2&&this.wave>=22&&s[0]>=1000&&s[3]>=60&&this.count(8,true)>=3&&
+   !threat&&!this.pending&&!(this.truce>this.t)&&h.queue.length<2&&this.t>=(this.probeAt||0)){
+ if(this.train(rivalDrafts[this.lord][this.draft%5],true)||this.train(0,true)){
+  this.probeAt=this.t+period
+  this.draft++
+ }
+}
+```
+
+Every launch through 22 matched the control. The new rule could act during wave 22. All 256 variant waves cleared without remaining raiders. Columns show the control, 42-second cooldown and no cooldown in that order. Attackers and clearance seconds are means over waves 28–32. Gold is the rival balance at launch 32.
+
+| Tier and opponent | Attackers | Clearance seconds | Gold |
+| --- | --- | --- | --- |
+| Story, Aldric on Hartvale | 22 / 25.4 / 30 | 66.2 / 58.6 / 58.4 | 14844 / 13582 / 11898 |
+| Easy, Aldric on Hartvale | 24 / 25.8 / 30 | 58.4 / 59.6 / 60.4 | 6854 / 6118 / 4672 |
+| Normal, Aldric on Hartvale | 26.2 / 26.2 / 26.2 | 61.6 / 61.6 / 61.6 | 38 / 38 / 38 |
+| Normal, Elara on Wolfwood | 26.6 / 27.2 / 32 | 69.6 / 62 / 61 | 8269 / 7794 / 6406 |
+
+Story and Easy already used all 22 and 24 decisions per wave respectively at the final five launches. More orders spent gold and filled more slots. Story waves cleared faster while Easy waves took slightly longer. Keep the original cadence until player losses, damage and recovery costs are measured.

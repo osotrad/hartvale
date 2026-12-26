@@ -56,7 +56,9 @@ function campaign(n,options={}){
    escort=true
   }
   if(i>(rush?2400:start)&&i-last>interval&&g.soldiers.length>=(rush?14:minArmy)&&[5,15,18,20,24].includes(n)&&g.foe){
-   g.order(hard&&!rush?g.soldiers.slice(4):g.soldiers,g.foe,'advance',1,false,g.foe.id)
+   const force=hard&&!rush?g.soldiers.slice(4):g.soldiers
+   if(options.sortie)options.sortie(g,force)
+   else g.order(force,g.foe,'advance',1,false,g.foe.id)
    last=i;if(process.env.TRACE)console.log(n,i/20,g.soldiers.length,g.foe.hp,g.u.filter(u=>u.red).length)
   }
   if(i>(options.strategy==='steel'?800:1400)&&i-post>1000&&([7,9,14,17,22].includes(n)||!g.foe&&[5,20].includes(n))){
