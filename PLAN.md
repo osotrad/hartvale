@@ -320,7 +320,7 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 
 89. Tested two extra recruitment schedules in isolated Survival simulations. All 256 additional waves cleared. Nine repeat runs measured casualties, recruitment gold and destroyed buildings. Higher spending did not consistently increase pressure. Kept production rules unchanged and logged the [measurements](docs/PLAYTEST.md#e5-ford).
 
-90. Replaced the long command row with six primary buttons and an expandable order list. Compact settlement shortcuts and five-second side badges free field space. Updated both languages and the touch tests. Node 24.24.0 passed campaign, simulation, march, storage and convoy. Browser and packaging evidence belongs to the UI branch checks.
+90. Replaced the long command row with six primary buttons and an expandable order list. Compact settlement shortcuts and five-second side badges free field space. Updated both languages and the touch tests. Node 24.24.0 passed campaign, simulation, march, storage and convoy. The first browser run flagged Arabic Clear overflow at 844×390. Switched the three symbol buttons to SVG and verified the selection reset in the test. See [PR #15](https://github.com/osotrad/hartvale/pull/15) for the browser rerun and packaging.
 
 ### Next field test • اختبار الميدان المقبل
 

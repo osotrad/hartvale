@@ -36,7 +36,7 @@ function withinBox(u){
  return (x-box.x)*(x-box.X)<=0&&(y-box.y)*(y-box.Y)<=0
 }
 function selectUnits(units,add=false){
- extraOrders=false
+ if(extraOrders)toggleOrders(false)
  let next=add?new Set(company().map(u=>u.id)):new Set()
  for(let u of units){
   if(add&&units.length===1&&next.has(u.id))next.delete(u.id)
@@ -86,6 +86,9 @@ function updateSquad(){
   if(['advance','hold','patrol','shift','face'].includes(a))attrs+=' aria-pressed="'+on+'"'
   return '<button data-a="'+a+'" class="'+(on?'lit':'')+'"'+attrs+'>'+t+'</button>'
  }
+ const clear=orderIcon('M5 5l14 14M5 19 19 5')
+ const face=orderIcon('M2 12h20M7 7l-5 5 5 5M17 7l5 5-5 5')
+ const retreat=orderIcon('M8 4 2 10l6 6M2 10h13a6 6 0 0 1 0 12h-3')
  const shield=orderIcon('M12 2 21 5v6q0 7-9 11Q3 18 3 11V5Z M12 6v11')
  const stop=orderIcon('M5 5h14v14H5Z')
  const more=orderIcon('M4 12h1m6.5 0h1m6.5 0h1')
@@ -100,10 +103,10 @@ function updateSquad(){
   button(shield+'Hold','hold',us.every(u=>u.cmd==='hold'))+
   button(stop+'Stop','stop')+
   button(more+modeLabel,'extras',deployLine||patrol||queuing)+
-  button('×','clear')+'</div>'+
+  button(clear,'clear')+'</div>'+
   '<div id="extraOrders" hidden><div class="ordersRow secondary">'+
   button(formations[formation],'form')+button('Patrol','patrol',patrol)+
-  button('Shift','shift',queuing)+button('↔','face',deployLine)+button('↩','retreat')+'</div>'
+  button('Shift','shift',queuing)+button(face,'face',deployLine)+button(retreat,'retreat')+'</div>'
  let filter=(i,name,count)=>'<button data-a="filter:'+i+'" aria-pressed="'+(activeKind===i)+'">'+name+' <b>'+count+'</b></button>'
  if(mixed)content+='<div class="roster">'+filter(-1,L('All','الكل'),members.length)+'<div class="ranks">'+
   counts.map((n,i)=>n?filter(i,tr(troopNames[i]),n):'').join('')+'</div></div>'
