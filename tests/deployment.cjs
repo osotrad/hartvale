@@ -89,7 +89,8 @@ const assert=require('node:assert/strict')
   await mark('g.foe')
   await tap('menu')
   const route='g.soldiers.map(u=>[u.id,u.kind,u.cmd,u.home,u.via,u.jobs])'
-  const before=await val(route)
+  // JSON saves omit optional keys such as via on a same-bank leg.
+  const before=JSON.parse(JSON.stringify(await val(route)))
   assert(await val(`arabic&&formation===1&&chosen().some(u=>u.kind===2)&&chosen().length>=4&&
    chosen().every(u=>u.cmd==='advance'&&dist(u.home,g.estates[2])<160&&
     u.jobs.length===1&&u.jobs[0].cmd==='advance'&&!u.jobs[0].focus&&dist(u.jobs[0],g.foe)<240)`))

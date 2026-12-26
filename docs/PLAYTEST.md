@@ -690,7 +690,7 @@ Run `node tests/ford.cjs` from the root for the [ground order pairs](ford-routes
 
 On Hard the direct ground order stalled with no catapult shots at the hall. The detour closed from 629 to 326 paces, scored ten shots and won in 474.10 seconds. On Brutal the direct ground order won in 394.25 seconds versus 742.50 via Amber Fields. All five detours won. Exact taps, recruitment and timing may change the outcome. The [guide](GUIDE.md) gives a fallback for players. No automatic routing or weapon changes.
 
-Node 24.24.0 passed `node tests/defenders.cjs`, `node tests/story.cjs` and the five paired route tests. Run `BUNDLE=1 node tests/deployment.cjs` after packing for the Arabic touch sequence and manual save round trip. The local Chromium launcher lacked its executable. Use the PR checks for the browser result. A physical phone and human play remain open.
+Node 24.24.0 passed `node tests/defenders.cjs`, `node tests/story.cjs` and the five paired route tests. Run `BUNDLE=1 node tests/deployment.cjs` after packing for the Arabic touch sequence and manual save round trip. The [first browser run](https://github.com/osotrad/hartvale/actions/runs/51900554323) reached the save comparison. The in-memory same-bank leg had an explicit undefined via key, which JSON omits. Compare the restored orders against the JSON-serializable snapshot, retaining every defined waypoint and command. The local Chromium launcher lacked its executable. Use the PR checks for the browser result. A physical phone and human play remain open.
 
 **19b.** Compare the [32-wave controls](survival-32.csv) with two isolated variants of e0c181b. Use `node tests/survival.cjs 0 0 0 32 --recruitment` and repeat for tier, lord and map triples 1/0/0, 2/0/0 and 2/1/2. In a disposable copy, inside the normal recruitment block of `Realm.think`, immediately after the first draft attempt, try a second paid order using the following code. Set `period` to 42 seconds or zero. Discard the copy after each comparison.
 
@@ -714,3 +714,14 @@ Every launch through 22 matched the control. The new rule could act during wave 
 | Normal, Elara on Wolfwood | 26.6 / 27.2 / 32 | 69.6 / 62 / 61 | 8269 / 7794 / 6406 |
 
 Story and Easy already used all 22 and 24 decisions per wave respectively at the final five launches. More orders spent gold and filled more slots. Story waves cleared faster while Easy waves took slightly longer. Keep the original cadence until player losses, damage and recovery costs are measured.
+
+
+**19b follow-up.** Repeated nine 32-wave simulations with hit and training observers. Each complete wave CSV matched its earlier run byte for byte. From the launch of wave 23 through clearance of 32, count player troop deaths and destroyed structures on positive-to-zero HP transitions in `Realm.hit`. Count gold spent on successful player `Realm.train` orders, including orders still queued. Rebuilding can expose a site to multiple losses. The order in each cell remains control / 42 seconds / no cooldown.
+
+| Tier and opponent | Troops lost | Recruitment gold | Structures lost |
+| --- | --- | --- | --- |
+| Story, Aldric on Hartvale | 73 / 100 / 122 | 1494 / 1920 / 2322 | 23 / 16 / 12 |
+| Easy, Aldric on Hartvale | 89 / 107 / 112 | 1910 / 2088 / 2190 | 10 / 12 / 18 |
+| Normal, Elara on Wolfwood | 40 / 39 / 51 | 828 / 802 / 1014 | 53 / 34 / 32 |
+
+The player hall took zero damage in each late window. With unrestricted additional orders, Story lost more troops than Easy even though Story cleared its waves faster than in the control. Keep current spending. Cross-check more lords on one map and include rebuilding costs before changing balance.
