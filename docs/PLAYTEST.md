@@ -12,12 +12,12 @@
 <a id="audit-status"></a>
 ## حالة الملاحظات بعد إصدار الاختبار 0.4.3 • Audit status
 
-**نقطة الاستئناف** — [دفاع الحصون والبقاء](#e5-siege) بعد [توقيت الغارات وتجنيد الخصوم](#e5-pacing) بعد [قياسات E5](#e5) بعد [المرحلة E4 واللمس](#e4) و [المرحلة E3 والصوت](#e3) بعد [أداء الميدان](#e2) و[الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
+**نقطة الاستئناف** — [واجهة الميدان المختصرة](#compact-hud) و[مسارات المهمة الخامسة وإنفاق الذهب](#e5-ford) بعد [دفاع الحصون والبقاء](#e5-siege) بعد [توقيت الغارات وتجنيد الخصوم](#e5-pacing) بعد [قياسات E5](#e5) بعد [المرحلة E4 واللمس](#e4) و [المرحلة E3 والصوت](#e3) بعد [أداء الميدان](#e2) و[الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
 
 | أرقام التقرير | ما ثبت | ما بقي |
 | --- | --- | --- |
 | 01، 23 | سجّل [اختبار E2](#e2) في Chromium مع 210 جنود ثابتين 59.92 إطارًا في الثانية دون ضباب و55.72 معه، خلال دقيقة لكل حالة. | قياس 30 إطارًا على الهاتف، استجابة التحكم، الرسم وحركة التشكيلات أثناء القتال. |
-| 07، 08، 09 | نجحت استعادة المذاهب والحفظ عند ضغط التخزين واختبارات اللمس والرجوع باللغتين في المتصفح. | تخزين Android شبه الممتلئ، انقطاع الكتابة، القوائم الكبيرة وأطراف الشاشة على جهاز فعلي. |
+| 07، 08، 09 | نجحت استعادة المذاهب والحفظ عند ضغط التخزين واختبارات اللمس والرجوع. نجحت [الواجهة المختصرة](#compact-hud) باللغتين على 11 مقاسًا في المتصفح. | تخزين Android شبه الممتلئ، انقطاع الكتابة، القوائم الكبيرة وأطراف الشاشة على جهاز فعلي. |
 | 10–12، 24 | تغطي [E4](#e4) صيغ العدد والتقارير ورسائل البناء ونتيجة الوابل واستبدال الفرق. | تحقّق على هاتف فعلي من اللمس والقراءة والصوت. راجع [M1–M7](#menu-redesign). |
 | 03، 04 | تزامنت غارات ثلاثة خصوم. حصل مالك واحد على دخل كل إقطاعية. | انسحاب الغارات عند إغلاق المعبر وسقوط القائد والنتائج المتزامنة وتجارب اللاعبين. |
 | 06، 13 | نجحت اختبارات الهدنة المتبادلة ومرافقة عربة المهمة 8 والوصول الفعلي للمخاضة على الصعوبات الخمس. | تقييم المرافقة بفرق أكبر والتوازن في 19a. |
@@ -27,11 +27,15 @@
 | 16، 20b | دُمجت [حماية الرماة](#garrison-retest) و[إصلاحات الآلات السبع](#engine-retest) و[الدفاعات والدروع](#defense-retest). | تجربة الهاتف والتوازن البشري. |
 | 14، 22 | نجحت [اختبارات الفولاذ والتجارة](#economy-retest) على فرع الإصلاح. فازت خمس خطط آلية على كل الخرائط. | مقارنة أداء لاعبين مبتدئين ومتمرّسين قبل تغيير الأسعار أو المهلة. |
 | 20c | اختُبرت شحنات المخابز، ومكافأة بيت المال، وعودة إنتاج الطعام بعد تعليق وظائف أخرى. قِيست آثار ترقيات العلاج والتخزين. | شمل [فحص البناء والتدريب](#training-retest) الخيارات الـ45 وترقياتها. راجع نتيجة فحوص الفرع وتجربة القراءة على هاتف فعلي. |
-| 19a، 19b | شمل [القياس](#phase-d-retest) 120 حالة و66 موجة. فازت 114 حالة بالخطة الأساسية و6 بخطط بديلة. اختُبر تعجيل الغارة في المهمة 23. | أزمنة الحصار مع اللاعبين، وتيرة الغارات بعد التعجيل، وإنفاق الذهب في الموجات المتأخرة. |
+| 19a، 19b | فازت الخطة الأساسية في [117 من 120 حالة](#e5-siege)، وفازت خطط بديلة في الثلاث الباقية. اكتملت 224 موجة في سبع تجارب. فاز [مسار حقول الكهرمان](#e5-ford) على الصعوبات الخمس. | ما زالت الخطة الأساسية للمهمة الخامسة على «صعب» تتجاوز المهلة. قارن المسارات مع اللاعبين وتكلفة إعادة البناء في الموجات المتأخرة. |
 | 20a | دُمجت [عوائد المقاطعات وإعادة البدء](#kingdom-retest) وعزل الحفظ القديم في الطلب 5. | جرّب اللمس والرجوع على هاتف فعلي. |
 | 20d، 21 | اختُبرت [شحنات الشتاء وأهداف المهمات وقرارات القصة](#phase-d-retest) والنهايات الثلاث ومكافآت الأوسمة. | راجع فحوص الواجهة وجرّب الخيارات وتبديل المذاهب على الهاتف. |
 
 ### Verification for the handoff
+
+- [E5 verification](https://github.com/osotrad/hartvale/actions/runs/51901101285) passed on 3997ad8. [Combined verification](https://github.com/osotrad/hartvale/actions/runs/51904916861) passed on 5172ee6 after the Arabic overflow fixes. Chromium covered the compact controls in English and Arabic, including touch targets, timer suspension, one-card reveal, fog, saved orders and offline play. Android packages were built with test signing. Physical device checks remain open.
+
+### Earlier verification
 
 - [Game code c719f20](https://github.com/osotrad/hartvale/commit/c719f20db12f1817f59539c04bb6eb3b59ad6cb9) contains [freight and fog](https://github.com/osotrad/hartvale/commit/dd51aef27769c192f5229522c98321139ebd86a4), [fortresses](https://github.com/osotrad/hartvale/commit/bd9dc5a360414351d4d5b55b3bd7f7e4c2db6345) and [crew assistance](https://github.com/osotrad/hartvale/commit/c719f20db12f1817f59539c04bb6eb3b59ad6cb9). [GitHub tests](https://github.com/osotrad/hartvale/actions/runs/51573976491) used Node 22 and bundled Chromium checks. [Main run](https://github.com/osotrad/hartvale/actions/runs/51618932148) passed on the same game revision.
 - Local Node 24.22.3 ran the simulation regressions. Chromium 156 passed `APK=1 node tests/deployment.cjs` and `APK=1 node tests/languages.cjs` against extracted APK files. See [offline upgrade setup](../README.md#test-the-offline-web-update) for the two prior releases. The 0.4.2 check now covers four saved scenarios including old Siege Master terrain and the original mission 24 wall. Both upgrades passed.
@@ -725,3 +729,16 @@ Story and Easy already used all 22 and 24 decisions per wave respectively at the
 | Normal, Elara on Wolfwood | 40 / 39 / 51 | 828 / 802 / 1014 | 53 / 34 / 32 |
 
 The player hall took zero damage in each late window. With unrestricted additional orders, Story lost more troops than Easy even though Story cleared its waves faster than in the control. Keep current spending. Cross-check more lords on one map and include rebuilding costs before changing balance.
+
+<a id="compact-hud"></a>
+## M2 • Compact battlefield controls
+
+Based on the two owner screenshots of the mobile HUD. A single soldier previously exposed ten controls plus a hint. Mixed selections added the full roster. The new row keeps the count, Advance, Hold, Stop, More and Clear visible. More reveals formation, patrol, Shift, facing, retreat and troop filters. Back folds it first. Tapping the field folds the drawer while retaining the armed order. The settlement bar keeps all five destinations. The horse cart drawn beside each seat by `scenery` is decoration. It has no simulation state. Mission 8 and freight use separate objects.
+
+The goal and rival cards fold independently after five visible field seconds. Panels suspend the timer. A tap restores one summary for five seconds, a second opens details. Check the raid dot with and without fog. New battles and restored games show both summaries. Nothing is added to saved matches.
+
+**Verification.** Node 24.24.0 passed campaign, simulation, march, storage and convoy. The local Chromium launcher has no binary. After `node pack.cjs`, use `BUNDLE=1 node tests/menus.cjs` for English and Arabic target size, hit testing, one-row width, all commands, Back, timing and fog. Sizes include 568×320, 640×360, 915×412, 1536×691 and portrait browsers. Also run the bundled play, languages and deployment tests for mixed orders, filters, queued waypoints and saves. Check the matching GitHub Actions run. Physical Android touches, cutouts and TalkBack remain open.
+
+**Arabic sizing.** [The first run](https://github.com/osotrad/hartvale/actions/runs/51904027543) caught Clear overflowing at 844×390. Use fixed-size SVG strokes for Clear, facing and retreat with their localized accessible names. Keep the overflow checks in both drawer states. Selecting the same soldiers again must also close the drawer when the HTML is reused.
+
+At 768×1024, [Arabic captions](https://github.com/osotrad/hartvale/actions/runs/51904464259) with the tall body face extended to 64 px inside 60 px buttons. Use the bundled Naskh face on the compact controls and size their sprites to 45% of the available height. Check scroll dimensions on each button in both languages.

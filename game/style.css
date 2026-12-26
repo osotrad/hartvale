@@ -35,14 +35,6 @@ svg{width:25rem;height:25rem;fill:currentColor}
 #raid{right:16rem;top:103rem;display:flex;align-items:center;gap:12rem;padding:8rem 15rem 8rem 11rem;background:linear-gradient(125deg,#591d1bf7,#250e14f5)}
 #raid span{display:block;font:bold 23rem Georgia;letter-spacing:1rem}
 #raid strong{font-size:13rem;letter-spacing:1.6rem}
-#dock{display:flex;align-items:center;bottom:15rem;left:50%;transform:translateX(-50%);height:108rem;padding:6rem;border-radius:12rem}
-#dock:before,#dock:after{content:"◆";position:absolute;top:37rem;color:#efc780;background:#263346;border:1rem solid #ddb46b;transform:rotate(45deg);font-size:15rem;width:21rem;height:21rem;display:grid;place-items:center}
-#dock:before{left:-12rem}#dock:after{right:-12rem}
-#dock button{width:122rem;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5rem;font:16rem var(--font);text-transform:uppercase;letter-spacing:1.2rem;position:relative;background:radial-gradient(ellipse at top,#56739360,transparent 80%);border-right:1rem solid #b890515e}
-#dock button:last-child{border:none}
-#dock button:hover,.action:hover,.card:hover,#controls button:hover{background-color:#ae87353b}
-#dock button:first-child{background:radial-gradient(ellipse at top,#3376ac88,#20447552);color:#ffe096}
-#dock button .sprite{filter:drop-shadow(0 3rem 3rem #0009)}
 #lord{left:18rem;bottom:17rem;display:flex;align-items:center}
 .portrait,#map{border-radius:50%;border:3rem solid #d5ad67;box-shadow:0 0 0 2rem #2e1b0a,0 0 0 4rem #ab874c,0 4rem 14rem 3rem #000a,inset 0 0 8rem #0009;z-index:2}
 .portrait{width:108rem;height:108rem;background-color:#365069;background-position:0 100%}
@@ -82,11 +74,11 @@ body.target #dock,body.target #map,body.target #lord,body.target #task,body.targ
 @media(max-aspect-ratio: 13/10){
  #stock{top:93rem;left:50%}#task,#raid{top:177rem}
  #lord{bottom:147rem}#map{bottom:150rem}
- #dock button{width:112rem}#stock span{min-width:106rem}
+ #stock span{min-width:106rem}
 }
 @media(orientation:portrait){
  #stock span{min-width:95rem;padding:0 6rem;gap:4rem;font-size:19rem}
- #dock button{width:104rem}#command{white-space:normal;width:95%;flex-wrap:wrap;justify-content:center}
+ #command{white-space:normal;width:95%;flex-wrap:wrap;justify-content:center}
  .card{min-width:44%}.line,.tabs,.row{flex-wrap:wrap}
 }
 #panel.construction{width:min(960rem,96vw);padding-bottom:12rem}
@@ -101,8 +93,6 @@ body.target #dock,body.target #map,body.target #lord,body.target #task,body.targ
  .construction .card{min-width:45%}
 }
 @media (min-aspect-ratio: 2/1){
- #dock{height:95rem;bottom:10rem}
- #dock .sprite{width:48rem!important;height:48rem!important}
  #task{top:99rem}
  #raid{top:90rem}
 }
@@ -113,21 +103,12 @@ body.target #dock,body.target #map,body.target #lord,body.target #task,body.targ
 #quick button{height:52rem;width:56rem;font:34rem Arial;color:var(--gold);display:grid;place-items:center}
 #quick button.active,#squad button.lit{background:#25648f;color:#ffe296}
 #training{position:absolute;right:18rem;top:200rem;font-size:16rem;padding:9rem 15rem}
-#squad{position:absolute;pointer-events:auto;bottom:15rem;left:50%;transform:translateX(-50%);white-space:nowrap;padding:7rem 9rem;text-align:center}
-#squad button{height:56rem;min-width:46rem;padding:0 12rem;font:16rem var(--font);border-right:1rem solid #dbc28455}
-#squad button:first-child{font:bold 20rem Georgia;color:#ffe5b2}
-#squad button:last-of-type{font:bold 23rem Georgia;border:none}
-#squad small{font-size:15rem;color:#f4d494;padding:5rem 0 3rem;letter-spacing:.3rem}
 .commanding #dock,.target #quick,.target #training{display:none}
 #overview{cursor:crosshair}
 #toast{pointer-events:none;max-width:96vw;white-space:normal;text-align:center}
 @media(max-aspect-ratio:13/10){
  #map{bottom:150rem}#quick{bottom:276rem}#training{top:269rem}
 }
-@media(orientation:portrait){
- #squad{width:96%;white-space:normal}#squad button{padding:0 8rem}
-}
-#squad button{padding:0 10rem;font-size:15rem}
 #teams{position:absolute;pointer-events:auto;left:18rem;bottom:222rem;display:flex;gap:7rem;touch-action:none}
 #teams button{font:bold 18rem Georgia;color:var(--gold);width:56rem;height:48rem}
 #teams span{color:white;font-size:14rem}
@@ -137,14 +118,14 @@ body.target #dock,body.target #map,body.target #lord,body.target #task,body.targ
  #teams{bottom:341rem}
 }
 @media(max-aspect-ratio:1/1){
- #quick{bottom:280rem}#squad small{white-space:normal}
+ #quick{bottom:280rem}
 }
 @font-face{font-family:naskh;src:url(assets/naskh.ttf)}
 @font-face{font-family:arabic;src:url(assets/arabic.ttf)}
 .lang{font:20rem naskh,cin,serif!important;letter-spacing:0}
 :lang(ar){--font:naskh,serif}
 html[dir=rtl] body :is(button,small,strong,p,span,h1,h2,h3,.note,.row,.line,#command,#toast,#training){font-family:arabic,sans-serif!important;letter-spacing:0!important;line-height:1.5}
-html[dir=rtl] body :is(h1,h2,h3,#brand,#dock button,.action,#task strong,#raid strong){font-family:naskh!important;font-size:1.18em}
+html[dir=rtl] body :is(h1,h2,h3,#brand,.action,#task strong,#raid strong){font-family:naskh!important;font-size:1.18em}
 [dir=rtl] #brand{justify-content:center;padding:0 18rem 0 55rem}
 [dir=rtl] #lord{direction:ltr}
 [dir=rtl] #lord span{direction:rtl;text-align:right}
@@ -152,8 +133,6 @@ html[dir=rtl] body :is(h1,h2,h3,#brand,#dock button,.action,#task strong,#raid s
 [dir=rtl] header button{left:0;right:auto}
 [dir=rtl] #stock span,[dir=rtl] #controls,[dir=rtl] #teams{direction:ltr}
 [dir=rtl] .line h3{text-align:right!important}
-[dir=rtl] #squad button{font-size:14rem}
-[dir=rtl] #dock button{gap:0}
 [dir=rtl] #map b{letter-spacing:0}
 #overlay.titlepage{background:linear-gradient(90deg,#020a12eb,#06101bc2 27%,#08162544 52%,#1110 75%),url(assets/crown.webp) center/cover;justify-content:flex-start;direction:ltr}
 .titlepage #panel{background:none;border:none;box-shadow:none;margin-left:5vw;width:min(480rem,49vw);padding:8rem;scrollbar-width:none}
@@ -175,7 +154,6 @@ html[dir=rtl] body :is(h1,h2,h3,#brand,#dock button,.action,#task strong,#raid s
 #task{max-width:39vw;text-align:start}
 #task small{font-size:16rem}
 #task strong{font-size:16rem}
-#squad small{max-width:620rem;white-space:normal}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:12rem;padding:6rem}
 .choices button{display:flex;align-items:center;gap:15rem;text-align:start;font-size:18rem;min-height:75rem}
 .choices:not(.provinces) button:first-child,.mission:first-child{background:linear-gradient(110deg,#2b5880,#203752);border-color:var(--gold)}
@@ -191,21 +169,10 @@ html[dir=rtl] body :is(h1,h2,h3,#brand,#dock button,.action,#task strong,#raid s
 .mission em{height:auto;margin-inline-start:auto;background:none;border:0;color:var(--gold);font-style:normal;white-space:nowrap}
 .vista{height:105rem;background:linear-gradient(transparent 20%,#050e1cde),url(assets/crown.webp) center 38%/cover;display:flex;align-items:end;justify-content:center;padding:10rem;color:var(--gold);font:22rem var(--font);border:1rem solid #be9455}
 @media (orientation:portrait){.choices.provinces{grid-template-columns:repeat(2,1fr)}#task{max-width:52vw}}
-#squad button{padding-inline:7rem}
-@media(max-aspect-ratio:1.6){#squad{max-width:92vw;white-space:normal}}
-#squad .roster{display:flex;align-items:center;justify-content:center;gap:5rem;border-top:1rem solid #c49c6066;padding-top:5rem;width:min(610rem,84vw);margin:auto}
-#squad .ranks{display:flex;gap:5rem;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#be975d #0b1420;overscroll-behavior-x:contain}
-#squad .roster button{font:17rem Georgia,serif;flex:none;height:47rem;white-space:nowrap;border:1rem solid #876e49;background:linear-gradient(#263749,#132231);border-radius:4rem;padding-inline:14rem}
-#squad .roster button[aria-pressed=true]{background:linear-gradient(#296294,#193e61);border-color:#ffda86;box-shadow:inset 0 -3rem #e4b968}
-#squad .roster b{color:var(--gold);margin-inline-start:5rem}
 .vista.chapter{height:auto;aspect-ratio:7.7;background:linear-gradient(transparent 38%,#030d1cea),url(assets/chapters.webp) center var(--band) / 100% 560%;border-radius:4rem;padding:6rem}
 .vista.chapter strong{color:#fff3c6;font:19rem var(--font);text-shadow:0 2rem 3rem #000}
 .vista.chapter:lang(ar) strong{font:21rem naskh!important}
 @media(max-width:600px){.vista.chapter{height:94rem;aspect-ratio:auto}}
-@media(orientation:landscape) and (max-height:540px){
- #squad{padding-block:3rem;bottom:9rem}
- #squad .roster{padding-top:1rem}
-}
 #panel.deployment{width:min(1010rem,95vw);padding:0 22rem 14rem}
 .deployment header{height:54rem;margin-bottom:8rem}
 .briefing{display:grid;grid-template-columns:1.17fr 1fr;align-items:center;gap:25rem}
@@ -298,42 +265,71 @@ header button{min-width:44px;min-height:44px}
  .subtitle{margin-bottom:5rem}
  .tile small{display:none}
 }
-/* Reserve the command band's height instead of layering the map over it. */
-#map b{display:grid;place-items:center;min-height:44px;min-width:52px;top:calc(-1 * max(44px,34rem));line-height:1.1}
-#squad{width:min(765rem,calc(100vw - 502rem));max-width:none;white-space:normal;padding:5rem}
-.ordersRow{display:flex;justify-content:space-evenly;align-items:stretch}
-#squad .ordersRow button{flex:1 0 auto;min-width:max(44px,40rem);min-height:44px;padding-inline:5rem;line-height:1.1}
-#squad .ordersRow button[data-a=advance]{flex-shrink:1;flex-basis:75rem}
-#squad .roster{width:100%;padding-top:4rem;align-items:stretch}
-#squad .roster button{min-height:44px;min-width:44px}
-#squad .ranks{align-items:flex-start;touch-action:pan-x}
-#squad .ranks button{touch-action:pan-x}
+/* Leave both field corners free. Never squeeze an order below a finger target. */
+#dock,#squad{
+ position:absolute;pointer-events:auto;bottom:max(7px,12rem,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ width:min(clamp(298px,38vw,464px),calc(100vw - 530rem));padding:3px;border-radius:10px;text-align:center;
+ --control-h:clamp(44px,50rem,60px);--caption:clamp(11px,13rem,16px)
+}
+#dock,.ordersRow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+#dock button,#squad .ordersRow button{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+ min-width:44px;height:var(--control-h);font:600 var(--caption)/1.15 Georgia,serif;
+ border-inline-end:1px solid #bd995442;background:linear-gradient(#6481a023,transparent);white-space:nowrap
+}
+#dock button:last-child,#squad .ordersRow button:last-child{border-inline-end:none}
+#dock button:first-child{background:linear-gradient(#395f80,#162c43);color:#ffe096}
+#dock button:first-child,.ordersRow button:first-child{border-start-start-radius:6px;border-end-start-radius:6px}
+#dock button:last-child,.ordersRow button:last-child{border-start-end-radius:6px;border-end-end-radius:6px}
+#dock button:hover,.action:hover,.card:hover,#controls button:hover,#squad button:hover{background-color:#ae87353b}
+#dock .sprite,#squad .sprite{width:calc(var(--control-h)*.45)!important;height:calc(var(--control-h)*.45)!important}
+#dock button span{font-size:var(--caption)}
+/* Naskh has shorter ascenders and descenders than the Arabic body face. */
+html[dir=rtl] body #dock button span,html[dir=rtl] body #squad .ordersRow button{
+ font-family:naskh,serif!important;font-size:clamp(13px,14rem,16px);line-height:1.3
+}
+#squad{display:flex;flex-direction:column-reverse;white-space:normal;width:min(clamp(304px,40vw,454px),calc(100vw - 530rem))}
+.ordersRow{grid-template-columns:repeat(6,minmax(0,1fr))}
+#squad .ordersRow svg{width:clamp(18px,20rem,24px);height:clamp(18px,20rem,24px);stroke:var(--gold);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#squad [data-a=extras] svg{stroke-width:3.5}
+#squad .ordersRow button[data-a=center]{color:#ffdf9a}
+#squad button[aria-expanded=true],#squad .roster button[aria-pressed=true]{background:linear-gradient(#296294,#193e61);box-shadow:inset 0 -2px #e4b968}
+#extraOrders{display:flex;flex-direction:column-reverse;border-bottom:1px solid #987549}
+.ordersRow.secondary{grid-template-columns:repeat(5,minmax(0,1fr))}
+#squad .secondary button{font-size:clamp(12px,14rem,16px)}
+#squad small{color:var(--gold);padding:4px;font-size:var(--caption);letter-spacing:0}
+#squad .roster{display:flex;gap:4px;padding-bottom:3px;min-width:0}
+#squad .ranks{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#be975d #0b1420;overscroll-behavior-x:contain;touch-action:pan-x}
+#squad .roster button{flex:none;min-height:44px;min-width:44px;font-size:clamp(12px,15rem,17px);white-space:nowrap;border:1px solid #876e49;background:linear-gradient(#263749,#132231);border-radius:4px;padding-inline:9px;touch-action:pan-x}
+#squad .roster b{color:var(--gold);margin-inline-start:4px}
+#task,#raid{min-height:44px}
+#task.folded,#raid.folded{
+ display:flex;justify-content:center;gap:0;padding:0;width:clamp(44px,48rem,58px);height:clamp(44px,48rem,58px);
+ border:1px solid var(--edge);border-radius:50%;box-shadow:0 2px 5px #0009,inset 0 0 0 2px #100e0ba6
+}
+#task.folded{left:16rem;background:linear-gradient(#263e55,#0b1625)}
+#task.folded div,#raid.folded div{display:none}
+#task.folded .sprite,#raid.folded .sprite{width:65%!important;height:65%!important}
+#raid.folded.warning:after{content:"";position:absolute;top:1px;right:1px;width:9px;height:9px;background:#f85842;border:1px solid #ffe59f;border-radius:50%}
 @media(max-aspect-ratio:13/10){
- #squad{width:96vw}
- .commanding #map,.commanding #lord{bottom:max(158px,184rem)}
- .commanding #quick{bottom:calc(max(158px,184rem) + 127rem)}
- .commanding #teams{bottom:calc(max(158px,184rem) + 190rem)}
+ #dock,#squad{width:min(94vw,410px)}
+ #map,#lord{bottom:max(76px,110rem)}
+ #quick{bottom:calc(max(76px,110rem) + 130rem)}
+ #teams{bottom:calc(max(76px,110rem) + 195rem)}
+ .commanding:has(#extraOrders:not([hidden])){--raised:max(175px,193rem)}
+ .commanding #map,.commanding #lord{bottom:var(--raised,max(76px,110rem))}
+ .commanding #quick{bottom:calc(var(--raised,max(76px,110rem)) + 130rem)}
+ .commanding #teams{bottom:calc(var(--raised,max(76px,110rem)) + 195rem)}
 }
-@media(max-width:768px) and (max-aspect-ratio:13/10),(max-width:710px) and (orientation:landscape){
- #squad .ordersRow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
- #squad .ordersRow button{font-size:11px;padding:1px}
- #squad .ordersRow button:nth-child(-n+5){border-bottom:1px solid #bc9d5966}
- #squad .ordersRow button .sprite{width:17px!important;height:17px!important}
+@media(orientation:landscape) and (max-width:500px){
+ #dock,#squad{width:94vw;max-width:304px}
+ #map,#lord{bottom:66px}
+ #quick{bottom:calc(66px + 130rem)}
+ #teams{bottom:calc(66px + 195rem)}
+ .commanding:has(#extraOrders:not([hidden])) #squad{z-index:3}
 }
-@media(min-aspect-ratio:13/10) and (max-width:960px){
- .commanding #lord{display:none}
- #squad{left:12rem;transform:none;width:calc(100vw - 269rem)}
- .commanding #quick{bottom:max(111px,138rem)}
- .commanding #teams{bottom:calc(max(111px,138rem) + 60rem)}
-}
-@media(orientation:landscape) and (max-width:710px){
- #squad .ordersRow button{font-size:10px;padding:1px}
- #squad .ordersRow button:first-child .sprite{display:none}
- #squad{width:calc(100vw - 235rem)}
- .commanding #map{right:8rem;width:205rem}
- .commanding #quick{bottom:155px}
- .commanding #teams{bottom:calc(155px + 60rem)}
-}
+
+#map b{display:grid;place-items:center;min-height:44px;min-width:52px;top:calc(-1 * max(44px,34rem));line-height:1.1}
 
 .banners{display:flex;flex-wrap:wrap;gap:8rem;justify-content:center}
 #panel .banners button{padding:5rem 10rem;min-width:max(66rem,53px);color:white;font-size:max(12px,16rem)}

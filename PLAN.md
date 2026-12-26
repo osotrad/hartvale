@@ -10,12 +10,12 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
-**E5 • Assault defense and longer Survival runs** on `fix/e5-siege-defense`. Await owner review before merge. No release.
+**E5 and mobile field controls • Integration handoff** — [PR #14](https://github.com/osotrad/hartvale/pull/14) merged into main at [8067f44](https://github.com/osotrad/hartvale/commit/8067f448ac42bc3cdc5926bd63bd7d98e0d71591). [PR #15](https://github.com/osotrad/hartvale/pull/15) targets main with the compact interface on top of that revision. Both merges were authorized. No release requested. The published preview remains [0.4.3](https://github.com/osotrad/hartvale/releases/tag/v0.4.3), Android code 9.
 
-- **Baseline.** [PR #13](https://github.com/osotrad/hartvale/pull/13) merged at [9292493](https://github.com/osotrad/hartvale/commit/92924931ccd35bef640635f127cbce80110f5156) after [verification](https://github.com/osotrad/hartvale/actions/runs/51817722425). Published preview remains [0.4.3](https://github.com/osotrad/hartvale/releases/tag/v0.4.3), Android code 9.
-- **Changes.** Entries 86–89 and [reproduction steps](docs/PLAYTEST.md#e5-siege). Campaign AI retains defense orders and guards. Updated recruitment limits do not remove troops or cancel paid training. Web cache `hartvale-siege-v9d`.
-- **Verification.** Node 24.24.0 passed 16 suites, all 25 alternate assault trials, 117/120 standard campaign attempts and three successful retries. [GitHub checks](https://github.com/osotrad/hartvale/actions/runs/51820517799) passed on e0c181b. Follow-up checks on Node 24.24.0 passed all 24 story missions, defenders and five paired Mission 5 route tests. See [PR #14](https://github.com/osotrad/hartvale/pull/14) for the new browser test and packaging.
-- **Next.** Replay the [Amber Fields orders](docs/PLAYTEST.md#e5-ford) by hand on Hard and Brutal. Compare hall losses and reinforcement timing. For Survival compare additional lords on one map and include rebuilding costs before changing recruitment. Seek player feedback on market margins and volley lethality. Physical Android touch, storage pressure, moving battle FPS and audio checks remain open.
+- **Changes.** Entries 86–90 cover [defender priorities and recruitment](docs/PLAYTEST.md#e5-siege), [Mission 5 routes and Survival](docs/PLAYTEST.md#e5-ford) and [the compact HUD](docs/PLAYTEST.md#compact-hud). Preserve paid queues and existing troops. The drawer and five-second badge timers are transient. Web cache `hartvale-compact-v9e`.
+- **Verification.** [E5 checks](https://github.com/osotrad/hartvale/actions/runs/51901101285) passed at 3997ad8. The standard campaign driver won 117 of 120 matchups. Alternative orders won the other three. All 224 control waves cleared. [Combined UI checks](https://github.com/osotrad/hartvale/actions/runs/51904916861) passed at 5172ee6 in English and Arabic across eleven viewport sizes, including 1536×691. Offline play and test packaging passed. The last handoff edit only changes documentation.
+- **Next device check.** On a physical Android phone, test a mixed squad with More, Shift, a queued destination, a type filter and Back. Confirm that the queue survives reload, that both badges fold independently and that no button overlaps a cutout. Check TalkBack, near-full storage, moving battle FPS and audio interruptions.
+- **Next balance check.** Replay Mission 5 manually on Hard and Brutal. Compare arrival losses and hall damage for direct orders and the Amber Fields route. The standard Hard timeout is still reproducible. For late Survival compare multiple lords on one map, including rebuilding costs. Keep recruitment cadence unchanged pending these results. Seek player feedback on market margins and volley lethality.
 
 ## Current priority • أولويات ما بعد الاختبار
 
@@ -314,6 +314,10 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 88. Compared direct and queued ground orders in Mission 5 with matched opening forces. The [Amber Fields detour](docs/ford-routes.csv) won on all five tiers. Added a bilingual player tip and an Arabic touch and save regression. Corrected the snapshot comparison to match JSON handling of undefined optional fields. The standard Hard script still times out.
 
 89. Tested two extra recruitment schedules in isolated Survival simulations. All 256 additional waves cleared. Nine repeat runs measured casualties, recruitment gold and destroyed buildings. Higher spending did not consistently increase pressure. Kept production rules unchanged and logged the [measurements](docs/PLAYTEST.md#e5-ford).
+
+90. Replaced the long command row with six primary buttons and an expandable order list. Compact settlement shortcuts and five-second side badges free field space. Updated both languages and the touch tests. Node 24.24.0 passed campaign, simulation, march, storage and convoy. The first browser run flagged Arabic Clear overflow at 844×390. Switched the three symbol buttons to SVG and added a selection reset check. The next run caught 4 px of Arabic caption overflow at 768×1024. Use Naskh and proportional icons. See [PR #15](https://github.com/osotrad/hartvale/pull/15) for the browser rerun and packaging.
+
+91. Verified the two approved heads, merged #14 and retargeted #15 to main. Refreshed the handoff and audit summary with the completed bilingual HUD checks and current campaign results. Release and physical device testing remain separate.
 
 ### Next field test • اختبار الميدان المقبل
 

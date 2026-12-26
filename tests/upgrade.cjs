@@ -91,7 +91,7 @@ const server=createServer((req,res)=>{
   assert.equal(await page.evaluate('localStorage.getItem(profileKey()+"slot0")'),snapshot)
   await tap('saves');await tap('loadslot:0')
   await page.tap('[data-team="1"]')
-  await tap('filter:1');await tap('hold');await tap('filter:-1')
+  await tap('extras');await tap('filter:1');await tap('hold');await tap('filter:-1')
   assert(await page.evaluate('arabic && picked.size===3 && chosen().every(u=>(u.cmd==="hold")===(u.kind===1))'))
   assert.deepEqual(errors,[])
   console.log('Offline v0.3.0 upgrade preserved Arabic, current campaign, manual slot and squad. Independent orders passed.')
