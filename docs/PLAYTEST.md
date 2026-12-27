@@ -10,9 +10,9 @@
 نبدأ بحماية التقدّم وإتاحة الأوامر وتحسين أداء المعارك. نخصّص مرحلة مستقلة لتصميم القوائم بالعربية والإنجليزية. نصحّح قواعد القتال والتحالفات قبل تعديل صعوبة الحملة. الأرقام تشير إلى تقرير الإصدار 0.4.0، وأعدنا اختبار مجموعة من المشكلات في الإصدار 0.4.1. تحتفظ الجداول بالأدلة الأصلية. راجع نتائج التحقق اللاحقة لكل حالة قبل اعتبارها مفتوحة أو مغلقة.
 
 <a id="audit-status"></a>
-## حالة الملاحظات بعد إصدار الاختبار 0.4.3 • Audit status
+## حالة الملاحظات عند إصدار الاختبار 0.4.4 • Audit status
 
-**نقطة الاستئناف** — [اختبار 0.4.4 وملاحظات الجولة الثالثة](#round-three) بعد [واجهة الميدان المختصرة](#compact-hud) و[مسارات المهمة الخامسة وإنفاق الذهب](#e5-ford) بعد [دفاع الحصون والبقاء](#e5-siege) بعد [توقيت الغارات وتجنيد الخصوم](#e5-pacing) بعد [قياسات E5](#e5) بعد [المرحلة E4 واللمس](#e4) و [المرحلة E3 والصوت](#e3) بعد [أداء الميدان](#e2) و[الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
+**نقطة الاستئناف** — [نتائج الإصدار التمهيدي](#preview-044) بعد [اختبار 0.4.4 وملاحظات الجولة الثالثة](#round-three) بعد [واجهة الميدان المختصرة](#compact-hud) و[مسارات المهمة الخامسة وإنفاق الذهب](#e5-ford) بعد [دفاع الحصون والبقاء](#e5-siege) بعد [توقيت الغارات وتجنيد الخصوم](#e5-pacing) بعد [قياسات E5](#e5) بعد [المرحلة E4 واللمس](#e4) و [المرحلة E3 والصوت](#e3) بعد [أداء الميدان](#e2) و[الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
 
 | أرقام التقرير | ما ثبت | ما بقي |
 | --- | --- | --- |
@@ -27,7 +27,7 @@
 | 16، 20b | دُمجت [حماية الرماة](#garrison-retest) و[إصلاحات الآلات السبع](#engine-retest) و[الدفاعات والدروع](#defense-retest). | تجربة الهاتف والتوازن البشري. |
 | 14، 22 | نجحت [اختبارات الفولاذ والتجارة](#economy-retest) على فرع الإصلاح. فازت خمس خطط آلية على كل الخرائط. | مقارنة أداء لاعبين مبتدئين ومتمرّسين قبل تغيير الأسعار أو المهلة. |
 | 20c | اختُبرت شحنات المخابز، ومكافأة بيت المال، وعودة إنتاج الطعام بعد تعليق وظائف أخرى. قِيست آثار ترقيات العلاج والتخزين. | شمل [فحص البناء والتدريب](#training-retest) الخيارات الـ45 وترقياتها. راجع نتيجة فحوص الفرع وتجربة القراءة على هاتف فعلي. |
-| 19a، 19b | فازت الخطة الأساسية في [117 من 120 حالة](#e5-siege)، وفازت خطط بديلة في الثلاث الباقية. اكتملت 224 موجة في سبع تجارب. فاز [مسار حقول الكهرمان](#e5-ford) على الصعوبات الخمس. | ما زالت الخطة الأساسية للمهمة الخامسة على «صعب» تتجاوز المهلة. قارن المسارات مع اللاعبين وتكلفة إعادة البناء في الموجات المتأخرة. |
+| 19a، 19b | فازت الخطة الأساسية في [118 من 120 حالة](#preview-044)، وفازت خطة بديلة في الحالتين الباقيتين. اكتملت 512 موجة في 16 تجربة وفاز مسارا المهمة الخامسة على الصعوبات الخمس. | قارن أداء اللاعبين في المهمتين 7 و18 على أعلى مستويين وتحقق من الأداء على الهاتف. |
 | 20a | دُمجت [عوائد المقاطعات وإعادة البدء](#kingdom-retest) وعزل الحفظ القديم في الطلب 5. | جرّب اللمس والرجوع على هاتف فعلي. |
 | 20d، 21 | اختُبرت [شحنات الشتاء وأهداف المهمات وقرارات القصة](#phase-d-retest) والنهايات الثلاث ومكافآت الأوسمة. | راجع فحوص الواجهة وجرّب الخيارات وتبديل المذاهب على الهاتف. |
 
@@ -784,3 +784,19 @@ Run `node tests/survival.cjs 2 0 0 32 --recruitment` for lords 0, 2, 5 and 7 on 
 Before housing recovery Aldric sent 27 / 12 and failed the late-wave growth assertion after the loss. Malrec staffed three barracks with 26 beds in the control. In the candidate he staffs all four in the three undamaged runs, but a replacement may still be idle at 31 workers. Oswin retains 7041–7136 gold across control maps. Track food, market sales and paid recruitment before further tuning.
 
 **Remaining field checks.** Repeat on a physical Android phone with near-full storage, screen cutouts, TalkBack, interruptions and moving 210-unit battles in and out of placement. The agents' 25.1 and 20 FPS results describe the previous build.
+
+
+<a id="preview-044"></a>
+## 0.4.4 prerelease • Follow-up to 4c0e84c
+
+**19a and R3-BAL-01.** The first raid in M5, M10, M15, M18 and M24 on Hard and Brutal now waits at least 120 seconds, retaining M5's longer 165-second opening. Other tiers, later intervals, production and saved deadlines are unchanged. Simply sharing the Normal deadline still allowed faster polling to launch 0.65 seconds early. Forcing an extra decision at the deadline lost the Brutal Amber route and timed out M18 Hard. An extra opening guard in fortified missions lost the standard M10 Hard run.
+
+Run `node tests/opening.cjs` without player intervention for 200 seconds. Before the fix Hard had fewer local guards for 25.05 seconds in four missions and 30.6 seconds in M5. Now Hard departs at 122.6 seconds with three local guards (M5 at 167.65 with nine). No deficit was observed during the first 35 seconds after departure. A stricter comparison over the entire run found one later discrepancy in M10 at 162.30–162.65 s. Normal finished a fourth guard 0.4 s earlier. The regression checks the opening separately, logs subsequent lag and only allows one missing guard with paid training due within one second and at most one second total lag.
+
+`node tests/pacing.cjs --early` across tiers 0–4 gave 118/120 standard victories. M7 Hard and Brutal won with steel. All 25 early and five between-wave requests passed. Watch M18 Hard in field testing because the standard run took about 18 minutes. Both routes in `node tests/ford.cjs` won at every tier. Hard direct took 329 s with 12 catapult hits on the hall, versus 361.15 s via Amber Fields. Brutal took 315.95 and 424.10 s respectively.
+
+**19b and R3-BAL-01.** Repeated the [16 Normal runs](#round-three) with the new economy across maps 0, 2 and 9, including four paid replacements. All 512 waves cleared. The opponent suspends ordinary surplus sales and taxes at 1,200 gold from wave 12 and resumes below that threshold. No money is deleted. First market access and emergency recovery take priority over spare markets. Oswin's launch-32 gold on the three control maps fell from 7,041–7,136 to 1,183–1,215. His Hartvale attack remained 28 strong. Malrec staffed four barracks in both Hartvale runs and sent 28 and 31 troops. Recheck losses on the other maps.
+
+**01 and 23.** Batch visible build dots in one path and reject out-of-range troop pairs before measuring distance. Run `BUNDLE=1 E2_SECONDS=60 node tests/play.cjs` for the extended browser sample. Four additional 210-unit patrol cases measure movement with and without placement and fog. Hosted CI samples three seconds per case. These patrols do not model a full battle. Repeat on hardware with projectiles, crowded bridges and touch input.
+
+**Verification.** Node 24 passed the 12 standard suites, audio, bakeries, wealth, steel and the 0.4.3 save round trip. See [#16](https://github.com/osotrad/hartvale/pull/16) for the associated Actions jobs, signing warning and verified artifacts. Test real Android lifecycle and near-full storage before wider distribution.

@@ -93,3 +93,39 @@ for(const change of [
  assert(!g.expandSurvivalArmy())
 }
 console.log('E5 defensive mission requests and one paid Survival expansion passed')
+
+// R3-BAL-01. A late replacement gets workers before duplicate markets.
+// Food recovery and the player's build order keep their existing rules.
+{
+ const g=survival(),h=g.enemy
+ g.b=g.b.filter(b=>!b.red||b.k===12)
+ const [market,extra,farm,fort]=[7,7,14,8].map((k,i)=>g.add(k,3100+i*145,1100,true))
+ h.stock[6]=4
+ const order=g.b.map(b=>b.id)
+ g.wave=11;g.staff()
+ assert(extra.active&&!fort.active)
+ g.wave=12;g.staff()
+ assert(market.active&&!extra.active&&farm.active&&fort.active)
+ assert.deepEqual(g.b.map(b=>b.id),order)
+ h.relief={};g.staff()
+ assert(extra.active&&!fort.active)
+ delete h.relief
+ fort.off=true;g.staff()
+ assert(!fort.active&&extra.active)
+}
+{
+ const g=survival(),h=g.enemy
+ g.add(7,3150,1500,true)
+ h.stock=[1200,0,0,160,0,0,12,0]
+ g.staff()
+ g.think()
+ // Normal purchases and training can still debit a rich treasury.
+ assert.equal(h.tax,0)
+ assert(h.stock[0]<1200)
+ assert(h.stock[3]>=156)
+ h.stock[0]=200
+ g.think()
+ assert.equal(h.tax,1)
+ assert(h.stock[3]<=150)
+}
+console.log('Survival staffing, reserve, tax and normal trading passed')

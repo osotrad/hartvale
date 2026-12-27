@@ -10,11 +10,10 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
-**0.4.4 test candidate • E5 and round three** — Branch `build/0.4.4-round3` starts from [main after #15](https://github.com/osotrad/hartvale/commit/86c088aca10cc4acaeca48050fbc36c3aec6c1e6). Android code 10, web cache `hartvale-round3-v10`. The published preview is [0.4.3](https://github.com/osotrad/hartvale/releases/tag/v0.4.3). Keep this candidate separate pending owner approval.
+**0.4.4 prerelease • Round three and E5** — Owner approved merging [#16](https://github.com/osotrad/hartvale/pull/16) and publishing a prerelease from its verified merge. Android code 10, cache `hartvale-preview-044-v10`. Verify [the prerelease and its three assets](https://github.com/osotrad/hartvale/releases/tag/v0.4.4) against the build linked on #16. Discard the earlier 4c0e84c benchmark as a release reference. Keep installations holding saves because test signatures vary.
 
-- [Round-three evidence, IDs and test commands](docs/PLAYTEST.md#round-three). The 12 local simulation and storage suites passed. A 0.4.3 save resumed and saved again with fog both on and off. Verify the Actions build, offline upgrade and Android smoke for the candidate SHA before distribution.
-- Have testers repeat the denied move and patrol cases on a real phone, then test Back, deletion at quota, TalkBack, cutouts, audio interruption and moving battle FPS with 210 units. Use a spare profile. Keep any installation holding progress.
-- Replay Mission 5 manually. Compare Hard's brief reserve gap, Oswin's cash and Malrec's staffing after losses. Measure recruitment and market trades before changing cadence or pricing. Keep the seven-agent audit ahead of expansion.
+- [Release checks and remaining field work](docs/PLAYTEST.md#preview-044). The opening and Survival changes apply to existing rules and paid units. Saved raid deadlines survive reload. Reproduce the latest results with `tests/opening.cjs`, `tests/pacing.cjs --early`, `tests/ford.cjs` and `tests/survival.cjs` using Node. Check #16 for hosted test logs and final SHA-256 values.
+- Next, field-test the released APK on a separate Android phone. Measure moving 210-unit FPS with fog and placement, audio focus, TalkBack, cutouts, manual save deletion under quota and Back. Retest Hard mission 18 and mission 7 on the two highest tiers. Use the seven-agent register before resuming expansion.
 
 ## Current priority • أولويات ما بعد الاختبار
 
@@ -320,9 +319,11 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 
 92. Prepared 0.4.4 for testing. Reproduced NEW-12, guarded new destinations and added explicit manual deletion for NEW-02. Fixed compact order state, truce feedback, garrison displacement, Arabic captions and dates. Measured Mission 5 losses and late Survival rebuilding. Added a paid housing option when a mature rival lacks barracks workers. See [round three](docs/PLAYTEST.md#round-three) for open cases.
 
+93. Prepared the owner-approved 0.4.4 prerelease. Balanced first assault departures, late Survival market sales, taxes and staffing. Batched placement dots and added live patrol measurements. [E5 evidence](docs/PLAYTEST.md#preview-044) includes failed timing trials, queue lag, and 118/120 standard campaign victories plus two alternate wins.
+
 ### Next field test • اختبار الميدان المقبل
 
-- Complete the outstanding battle and menu cases in the [playtest register](docs/PLAYTEST.md). Prioritize the round-two device checks in the handoff. Retain the gate, fog and breach regressions. Keep phone performance and save continuity as release gates.
+- Complete the outstanding battle and menu cases in the [playtest register](docs/PLAYTEST.md). Prioritize the 0.4.4 device checks in the handoff. Retain the gate, fog and breach regressions. Keep phone performance and save continuity as release gates.
 
 - March a mixed company through a gate and two bridges, turn it around, then block or destroy the gate during transit. Preserve queued orders, separate troops from carts at the opening and check recovery from a save. Record any stragglers and compare arrival times across speeds.
 - Add distinct turn, walk, charge, strike, reload and fall animations. Check facing and foot contact at normal speed on a phone. Recheck the frame budget with 200 soldiers before adding more effects.

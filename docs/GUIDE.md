@@ -87,7 +87,7 @@ In mission 11, orchards and bakeries deliver half their usual food. Meat and hon
 
 In missions 3, 4, 14, 19 and 23, open **Objectives** at 2:00 to request the first assault if it is still scheduled later. After a repulse, you can request the next required assault when the button appears. The enemy needs at least 35 seconds to regroup and enough available troops. A truce suspends this option until another assault is repelled. Ignore the button to keep the original schedule.
 
-In Survival, watch for fresh guards joining isolated siege engines. After wave 12, a wealthy opponent with two staffed barracks levels can pay for one extra level. This adds ten troop slots. Recruits still cost supplies and take time to train.
+In Survival, watch for fresh guards joining isolated siege engines. After wave 12, a wealthy opponent with two staffed barracks levels can pay for one extra level. This adds ten troop slots. Recruits still cost supplies and take time to train. In late Survival, rivals staff rebuilt barracks before spare markets. At 1,200 gold they suspend ordinary surplus sales and taxation until their reserves fall.
 
 In Skirmish hold all three flags for one minute or eliminate every rival hall. Conquest requires the halls. Survival records waves. Peaceful kingdom removes hostiles. Siege Master grants equipment and a fortified opponent. Economic challenge gives twelve minutes to stock 450 gold and 350 food. Toggle fog when configuring combat. Rival intelligence offers deals, including a paid ceasefire when neither army is attacking.
 
@@ -95,7 +95,7 @@ In Skirmish hold all three flags for one minute or eliminate every rival hall. C
 
 At 12/12, choose **New war** and confirm to start with an empty map and no tribute. Cancel or go back to keep the completed map. You keep governor medals, story progress, New Game+ and saved battles. Loading a battle from a previous war lets you play it without changing your current provinces. If saving fails, free space and confirm again.
 
-In campaign missions 5, 10, 15, 18 and 24, an enemy force defending its hall waits to launch a raid. On Hard and Brutal, the lord keeps three or five available troops in reserve. Look for defenders even after an enemy column departs. In fortified missions 10, 18 and 24, the primary opponent can recruit up to eight troops on Story or twelve on Easy, subject to barracks capacity.
+In campaign missions 5, 10, 15, 18 and 24, an enemy force defending its hall waits to launch a raid. On Hard and Brutal, the first raid waits at least two minutes (165 seconds in mission 5). The lord keeps three or five available troops in reserve. Look for defenders even after an enemy column departs. In fortified missions 10, 18 and 24, the primary opponent can recruit up to eight troops on Story or twelve on Easy, subject to barracks capacity.
 
 **Siege Master** starts with a catapult, ram, trebuchet, crew and guards. Focus a gate or a side wall, then send troops through the breach. Train more engines and archers for long approaches. In mission 10, the main road passes through two gatehouses. Mission 24 ends at a royal keep. Earlier saves retain their original defenses.
 
@@ -206,7 +206,7 @@ On Android, give a new battle time to save. The game updates its current snapsho
 
 في المهمات 3 و4 و14 و19 و23، افتح **الأهداف** عند الدقيقة الثانية لتعجيل الغارة الأولى إذا كان موعدها لاحقًا. بعد صدّ الغارة يمكنك طلب الغارة التالية المطلوبة عند ظهور الزر. يحتاج الخصم إلى 35 ثانية على الأقل لإعادة تنظيم صفوفه وإلى عدد كافٍ من الجنود. يتوقف خيار التعجيل عند عقد هدنة حتى تصدّ غارة أخرى. اترك الزر دون لمس للاحتفاظ بالمواعيد الأصلية.
 
-في نمط البقاء، انتبه إلى وصول حرّاس لدعم آلات الحصار المعزولة. بعد الموجة 12، يمكن للخصم الذي يملك فائضًا من الموارد ومستويين عاملين من الثكنات أن يدفع تكلفة ترقية واحدة. تضيف الترقية عشرة مقاعد للجيش، ويظل تدريب الجنود بحاجة إلى موارد ووقت.
+في نمط البقاء، انتبه إلى وصول حرّاس لدعم آلات الحصار المعزولة. بعد الموجة 12، يمكن للخصم الذي يملك فائضًا من الموارد ومستويين عاملين من الثكنات أن يدفع تكلفة ترقية واحدة. تضيف الترقية عشرة مقاعد للجيش، ويظل تدريب الجنود بحاجة إلى موارد ووقت. في الموجات المتأخّرة، يشغّل الخصم الثكنات المعاد بناؤها قبل الأسواق الإضافية. عند بلوغ 1200 قطعة ذهبية يعلّق بيع الفائض والضرائب حتى ينخفض الرصيد.
 
 في المناوشة امتلك الأعلام الثلاثة لدقيقة أو دمّر كل مقرات الخصوم. يقتضي الفتح تدمير المقرات. يسجّل البقاء عدد الموجات. تتيح المملكة الآمنة البناء بلا أعداء. تواجه في سيد الحصار قلعة محصّنة بمعدات إضافية. ادّخر في التحدي الاقتصادي 450 ذهبًا و350 طعامًا خلال 12 دقيقة. يمكنك تفعيل ضباب الحرب وعقد صفقات مع الخصم، ومنها هدنة مدفوعة خارج القتال.
 
@@ -214,7 +214,7 @@ On Android, give a new battle time to save. The game updates its current snapsho
 
 بعد توحيد المقاطعات الاثنتي عشرة، اختر **حرب جديدة** وأكّد البدء للعودة إلى خريطة بلا مقاطعات خاضعة لك وبلا مكافآت بداية. يحفظ الإلغاء أو الرجوع الخريطة المكتملة. تبقى أوسمة الحاكم وتقدّم القصة واللعبة الجديدة الإضافية والمعارك المحفوظة. يمكنك لعب معركة من حرب سابقة دون تغيير مقاطعات الحرب الحالية. إذا تعذّر الحفظ، وفّر مساحة ثم أكّد البدء مجددًا.
 
-في مهمات الحملة 5 و10 و15 و18 و24، يؤجّل الخصم إطلاق الغارة حين يدافع عن مقرّه. يحتفظ بثلاثة جنود متاحين على «صعب» وخمسة على «وحشي»، فتوقّع مقاومة حتى بعد خروج الغارة. في المهمات المحصّنة 10 و18 و24، يبلغ سقف تجنيد الخصم الرئيسي ثمانية جنود على «قصصي» واثني عشر على «سهل» بحسب سعة الثكنات.
+في مهمات الحملة 5 و10 و15 و18 و24، يؤجّل الخصم إطلاق الغارة حين يدافع عن مقرّه. على «صعب» و«وحشي» تنطلق أول غارة بعد دقيقتين على الأقل (165 ثانية في المهمة 5). يحتفظ بثلاثة جنود متاحين على «صعب» وخمسة على «وحشي»، فتوقّع مقاومة حتى بعد خروج الغارة. في المهمات المحصّنة 10 و18 و24، يبلغ سقف تجنيد الخصم الرئيسي ثمانية جنود على «قصصي» واثني عشر على «سهل» بحسب سعة الثكنات.
 
 في **سيد الحصار** تبدأ بمنجنيق وكبش اقتحام ومنجنيق ثقيل وطاقم وحرس. استهدف بوابة أو جزءًا من السور الجانبي، ثم أرسل جنودك عبر الثغرة. جهّز تعزيزات من الرماة وآلات الحصار للمسافات الطويلة. يمر الطريق الرئيسي في المهمة 10 ببوابتين. تواجه قلعة ملكية في المهمة 24. تحتفظ ملفات الحفظ القديمة بتحصيناتها الأصلية.
 

@@ -29,18 +29,25 @@ module.exports=async function battlefield(browser,seconds=60){
   })
   console.log('E2 map,setup,entry,two-frames,plants',JSON.stringify(maps))
   assert.equal(maps[0][4],maps[1][4])
-  for(const [count,fog,place] of [[18,false,false],[210,false,false],[210,true,false],[18,false,true]]){
-   const row=await page.evaluate(async({count,fog,place,seconds})=>{
-    const state=setupBattle({mode:place?3:0,map:place?4:0,difficulty:2,lord:0,fog})
+  for(const [count,fog,place,moving=false] of [
+   [18,false,false],[210,false,false],[210,true,false],[18,false,true],
+   [210,false,false,true],[210,true,false,true],[210,false,true,true],[210,true,true,true]
+  ]){
+   const row=await page.evaluate(async({count,fog,place,moving,seconds})=>{
+    const state=setupBattle({mode:place&&!moving?3:0,map:place&&!moving?4:0,difficulty:2,lord:0,fog})
     // No reinforcements. The two ranks stay within scout sight but outside
     // weapon range. No effects, selection highlights or combat casualties.
     state.u=[];state.thinkAt=1e6
     for(let i=0;i<count;i++){
-     const red=!place&&i>=count/2,j=i%(count/2),col=Math.floor(j/15)
+     const red=(moving||!place)&&i>=count/2,j=i%(count/2),col=Math.floor(j/15)
      const kind=col===0&&j%5===2?9:(j*7)%23
      const x=1450+(red?1:-1)*(205+col*28),y=center+(j%15-7)*28
      const u=state.unit(kind,x,y,red)
-     state.issue(u,{x,y,cmd:'hold'})
+     if(moving){
+      const end={x,y:y+150}
+      state.issue(u,{...end,cmd:'move'})
+      u.patrol=[{x,y},end]
+     }else state.issue(u,{x,y,cmd:'hold'})
     }
     reveal(state)
     state.started=true;changeRealm(state)
@@ -50,7 +57,7 @@ module.exports=async function battlefield(browser,seconds=60){
     const duration=count===210?seconds:Math.min(3,seconds)
     const warm=await next()
     while(await next()-warm<Math.min(duration,4)*1000){}
-    const intervals=[],t=g.t
+    const intervals=[],t=g.t,previous=g.u.map(u=>u.stride)
     let last=await next(),start=last
     while(last-start<duration*1000){
      const now=await next()
@@ -58,13 +65,17 @@ module.exports=async function battlefield(browser,seconds=60){
     }
     intervals.sort((a,b)=>a-b)
     const rounded=v=>Math.round(v*100)/100
-    return {count,fog,place,frames:intervals.length,elapsed:rounded(last-start),fps:rounded(1000*intervals.length/(last-start)),
+    const moved=g.u.filter((u,i)=>u.stride>previous[i]).length
+    return {count,fog,place,moving,moved,frames:intervals.length,elapsed:rounded(last-start),fps:rounded(1000*intervals.length/(last-start)),
      median:rounded(intervals[Math.floor(intervals.length*.5)]),p95:rounded(intervals[Math.floor(intervals.length*.95)]),
      simulated:rounded(g.t-t),visible:g.u.filter(u=>visible(u)&&inView(u)).length}
-   },{count,fog,place,seconds})
+   },{count,fog,place,moving,seconds})
    console.log('E2 active',JSON.stringify(row))
    assert(row.frames>0&&row.simulated>0)
-   assert.equal(row.visible,count)
+   if(moving){
+    assert(row.moved>count/2,'moving benchmark needs live movement')
+    assert(row.visible>count/2,'moving benchmark needs visible troops')
+   }else assert.equal(row.visible,count)
   }
   await page.evaluate(()=>{
    const check=(ok,msg)=>{if(!ok)throw Error(msg)}

@@ -1,6 +1,10 @@
 # Hartvale releases
 
-## 0.4.4 • Test candidate 10 • نسخة الاختبار 10
+## 0.4.4 • Prerelease build 10 • الإصدار التمهيدي 10
+
+- Campaign assault defenders on Hard and Brutal muster for at least two minutes before the first raid. Late Survival rivals keep workers at rebuilt barracks and ease taxes and sales when reserves are high. The building overlay draws available sites together.
+
+في مهمات الهجوم على «صعب» و«وحشي» يستعدّ المدافعون لدقيقتين على الأقل قبل الغارة الأولى. في موجات البقاء المتأخرة يقدّم الخصم تشغيل الثكنات المعاد بناؤها على الأسواق الإضافية ويخفّض الضرائب والمبيعات عند وفرة الذهب. تحسّن رسم مواضع البناء.
 
 - A truce blocks new marches, patrols and formation slots aimed into protected ground. Orders from before the treaty survive. The folded rival badge indicates peace. Building elsewhere leaves posted archers in place.
 - Delete an individual manual save after confirmation. The game checks that the slot still holds the same copy. Improved Arabic counts and timestamps, order hints and placement feedback.

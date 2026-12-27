@@ -1,3 +1,4 @@
+require('./opening.cjs')
 require('./defenders.cjs')
 require('./raid-pacing.cjs')
 require('./food-recovery.cjs')

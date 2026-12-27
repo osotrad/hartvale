@@ -57,5 +57,6 @@ for(const d of process.argv.length>2?process.argv.slice(2).map(Number):[0,1,2,3,
  assert(Number.isInteger(d)&&d>=0&&d<=4)
  const direct=run(d,false),amber=run(d,true)
  assert.deepEqual(amber.first,direct.first)
+ assert(direct.victory,'Mission 5 direct route failed on tier '+d)
  assert(amber.victory,'Mission 5 via Amber Fields failed on tier '+d)
 }
