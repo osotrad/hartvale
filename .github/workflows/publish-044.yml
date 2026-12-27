@@ -1,0 +1,86 @@
+name: Publish verified Hartvale 0.4.4 preview
+on:
+  push:
+    branches: ['release/publish-0.4.4']
+    paths: ['.github/workflows/publish-044.yml']
+permissions:
+  actions: read
+  pull-requests: read
+  contents: write
+concurrency: hartvale-release-044
+jobs:
+  publish:
+    if: github.repository == 'osotrad/hartvale'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: osotrad/hartvale
+      TARGET: 65141e04e8d431a72dfd7338a82bffe0d53e8659
+      BUILD: 2719763baccdccc5513dd28a042d91a3e79c42ce
+      TAG: v0.4.4
+    steps:
+      - name: Confirm the approved merge and successful source build
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$TARGET"
+          tree=$(gh api "repos/$GH_REPO/git/commits/$BUILD" --jq .tree.sha)
+          test -n "$tree" && test "$tree" != null
+          test "$(gh api "repos/$GH_REPO/git/commits/$TARGET" --jq .tree.sha)" = "$tree"
+          test "$(gh api "repos/$GH_REPO/pulls/16" --jq '.merge_commit_sha + " " + .head.sha')" = "$TARGET $BUILD"
+          test "$(gh api "repos/$GH_REPO/actions/runs/52169958332" --jq '.head_sha + " " + .conclusion')" = "$BUILD success"
+          for attempt in {1..40}; do
+            state=$(gh api "repos/$GH_REPO/actions/runs/52170659533" --jq .status)
+            if [ "$state" = completed ]; then break; fi
+            sleep 15
+          done
+          test "$(gh api "repos/$GH_REPO/actions/runs/52170659533" --jq '.head_sha + " " + .conclusion')" = "$TARGET success"
+          test "$(gh api "repos/$GH_REPO/actions/runs/52169958337" --jq '.head_sha + " " + .conclusion')" = "$BUILD success"
+          test "$(gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG" --jq 'length')" = 0
+      - name: Verify the signed files from the tested build
+        run: |
+          set -euo pipefail
+          gh run download 52169958332 -n Hartvale-development -D dist
+          cat > checksums <<'END'
+          487251f1e63147c74864d6e04e38320e437ce77e5422e3ee39a6d7c99e1654ec  Hartvale.apk
+          b93662b38bd84a6b6c86a527ad38f7ce5f3b9e7c8843622a81ba168555edcda2  Hartvale.aab
+          e687e61482a32bba9c6422f32c4d37b8295fafac34a97b941a1aeb618864dd36  Hartvale.html
+          END
+          (cd dist && sha256sum --check ../checksums)
+      - name: Publish the three verified assets as a prerelease
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'END'
+          ## هارتفيل • حروب التاج المكسور
+          الإصدار التمهيدي 0.4.4، بناء 10. تتضمن هذه النسخة شريط أوامر مختصرًا للهواتف وشارات تُطوى تلقائيًا. تمنع الهدنة تسجيل أوامر جديدة لاختراق المنطقة المحمية. أضفنا تأكيد حذف الخانات اليدوية، وأصلحنا ثبات الرماة والتعريب، وعدّلنا توقيت الغارة الأولى وتشغيل الثكنات واقتصاد البقاء.
+
+          - **Hartvale.apk** لتجربة اللعبة على أندرويد.
+          - **Hartvale.html** للعب دون اتصال في المتصفح.
+          - **Hartvale.aab** لاختبار حزمة التوزيع.
+
+          قد يختلف توقيع التطوير عن النسخ السابقة. احتفظ بأي تثبيت يحتوي على تقدّمك.
+
+          ## Hartvale • Wars of the Broken Crown
+          Preview build 10 includes compact mobile controls, folding badges, protected truce orders, confirmed manual save deletion, garrison and Arabic fixes, and campaign and Survival balance changes.
+
+          Install the APK on a separate test device or open the standalone HTML offline. The AAB is for bundle testing. CI signs each build with a temporary identity. Preserve any installation containing your saves.
+
+          [Changes](https://github.com/osotrad/hartvale/blob/v0.4.4/CHANGELOG.md) · [Player guide](https://github.com/osotrad/hartvale/blob/v0.4.4/docs/GUIDE.md)
+
+          [Build checks](https://github.com/osotrad/hartvale/actions/runs/52169958332) · [Android launch and restart](https://github.com/osotrad/hartvale/actions/runs/52169958337)
+          END
+          echo '### SHA-256' >> notes.md
+          echo '```text' >> notes.md
+          cat checksums >> notes.md
+          echo '```' >> notes.md
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$TARGET"
+          gh release create "$TAG" dist/Hartvale.apk dist/Hartvale.aab dist/Hartvale.html --target "$TARGET" --prerelease --title "Hartvale $TAG" --notes-file notes.md
+      - name: Download and compare the published assets
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$TARGET"
+          test "$(gh release view "$TAG" --json isPrerelease,isDraft --jq '.isPrerelease and (.isDraft | not)')" = true
+          test "$(gh release view "$TAG" --json assets --jq '.assets | length')" = 3
+          gh release view "$TAG" --json url,isPrerelease,isDraft,assets --jq '{url,isPrerelease,isDraft,files:[.assets[] | {name,size}]}'
+          gh release download "$TAG" --dir published
+          (cd published && sha256sum --check ../checksums)
