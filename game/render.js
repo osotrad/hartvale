@@ -159,8 +159,19 @@ function drawBuildSites(){
   }
   data={key,points};sitesByRealm.set(g,data)
  }
- const rivals=g.u.filter(u=>u.red&&visible(u))
- for(let p of data.points)if(inView(p,0)&&(!g.wagon||dist(g.wagon,p)>=sizes[pick]*.42+26)&&!rivals.some(u=>dist(u,p)<145))oval(p.x,p.y,2,2,'#ffeda9ac')
+ // A single fill for the visible dots. Keep moving opponents out of
+ // the static cache and exclude hidden troops from every preview.
+ const rivals=g.u.filter(u=>u.red&&visible(u)&&inView(u,145))
+ c.beginPath()
+ for(const p of data.points){
+  if(!inView(p,0)||g.wagon&&dist(g.wagon,p)<sizes[pick]*.42+26)continue
+  if(rivals.some(u=>{
+   const dx=u.x-p.x,dy=u.y-p.y
+   return dx*dx+dy*dy<145*145
+  }))continue
+  c.moveTo(p.x+2,p.y);c.arc(p.x,p.y,2,0,tau)
+ }
+ c.fillStyle='#ffeda9ac';c.fill()
 }
 function structure(b){
  let {k,x,y,lv}=b,w=sizes[k]*(1+.09*(lv-1)),h=w,base=y+.18*w
@@ -356,7 +367,7 @@ function render(){
    const {x,y}=rejectedSite,r=9/Z
    for(const sign of [-1,1]){
     line(x-r,y-r*sign,x+r,y+r*sign,'#36100b',6/Z)
-    line(x-r,y-r*sign,x+r,y+r*sign,'#ffddaa',3/Z)
+    line(x-r,y-r*sign,x+r,y+r*sign,'#ff5950',3/Z)
    }
   }
  }

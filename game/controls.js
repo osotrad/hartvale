@@ -24,6 +24,7 @@ function garrisonAt(fort){
  if(!archers.length||seats<=0){notice(L('Needs archers and an empty post','يلزم رماة وموقع شاغر'));return}
  for(let u of archers.slice(0,seats)){
   let p=at(free(nav(g,false),position(u,fort)))
+  if(g.blocksOrder(p,'move')){announce();return}
   g.issue(u,{...p,cmd:'move',post:fort.id})
  }
  notice(L('Archers moving to the parapet','يتقدّم الرماة نحو الشرفات'))
@@ -133,15 +134,19 @@ function controls(a){
   case 'extras':toggleOrders(!extraOrders);return true
   case 'center':focusGroup();break
   case 'form':formation=(formation+1)%formations.length;notice(formations[formation]+' on next march');break
-  case 'advance':advance=!advance;patrol=false;if(advance)notice('Choose attack path');break
-  case 'patrol':patrol=!patrol;advance=false;if(patrol)notice('Choose patrol end');break
+  case 'advance':advance=!advance;patrol=deployLine=false;linePreview=null;if(advance)notice('Choose attack path');else hideNotice();break
+  case 'patrol':patrol=!patrol;advance=deployLine=false;linePreview=null;if(patrol)notice('Choose patrol end');else hideNotice();break
   case 'shift':queuing=additive=!queuing;if(queuing)notice('Queue orders');break
-  case 'face':deployLine=!deployLine;notice(L('Drag the front rank across open ground','اسحب الصف الأمامي فوق أرض خالية'));break
-  case 'retreat':g.order(chosen(),{x:g.keep.x+145,y:g.keep.y},'move',1);break
+  case 'face':
+   deployLine=!deployLine;advance=patrol=false;linePreview=null
+   if(deployLine)notice(L('Drag the front rank across open ground','اسحب الصف الأمامي فوق أرض خالية'))
+   else hideNotice()
+   break
+  case 'retreat':deployLine=advance=patrol=false;linePreview=null;g.order(chosen(),{x:g.keep.x+145,y:g.keep.y},'move',1);break
   case 'clear':selectUnits([]);break
   case 'stop':case 'hold':
    for(let u of chosen())g.issue(u,{x:u.x,y:u.y,cmd:a==='stop'?'guard':'hold'})
-   advance=patrol=false;notice(a==='stop'?'Guarding position':'Holding ground · No pursuit');break
+   deployLine=advance=patrol=false;linePreview=null;notice(a==='stop'?'Guarding position':'Holding ground · No pursuit');break
   case 'rally':closePanel();selectUnits([]);mode='rally';command();break
   default:return false
  }
@@ -175,8 +180,11 @@ function orderAt(p,append=false){
   p=q
  }
  if(patrol){
-  if(g.blocksOrder(p,'advance',target?.id)){patrol=false;announce();return}
-  for(let {u,x,y} of slots(chosen(),p,formation)){
+  const line=slots(chosen(),p,formation)
+  if(g.blocksOrder(p,'advance',target?.id)||line.some(slot=>g.blocksOrder(slot,'advance'))){
+   patrol=false;updateSquad();announce();return
+  }
+  for(let {u,x,y} of line){
    g.issue(u,{x,y,cmd:'advance'})
    u.patrol=[{x:u.x,y:u.y},{x,y}]
   }
@@ -189,7 +197,13 @@ function orderAt(p,append=false){
 function fieldTap(e){
  let p=point(e.clientX,e.clientY),right=e.button===2
  if(right&&mode){cancel();return}
- if(mode==='rally'){g.rally={...p};notice('New troops will rally here');cancel();return}
+ if(mode==='rally'){
+  // Include all possible spawn offsets around this rally point.
+  if([-45,-15,15,45].some(dx=>[-52,-26,0,26,52].some(dy=>g.blocksOrder({x:p.x+dx,y:p.y+dy},'move')))){
+   announce();return
+  }
+  g.rally={...p};notice('New troops will rally here');cancel();return
+ }
  if(mode)return tap(p)
  if(right){if(picked.size)orderAt(p,e.shiftKey);return}
  let obj=hitObject(p)
@@ -351,6 +365,7 @@ function bindInput(){
   if(e.repeat)return
   if(picked.size&&!e.ctrlKey&&!e.metaKey&&['BracketLeft','BracketRight'].includes(e.code)){
    let kinds=[-1,...new Set(company().map(u=>u.kind).sort((a,b)=>a-b))]
+   if(kinds.length<=2)return
    let i=kinds.indexOf(activeKind)+(e.code==='BracketRight'?1:-1)
    toggleOrders(true)
    filterCompany(kinds[(i+kinds.length)%kinds.length])

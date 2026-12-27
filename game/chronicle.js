@@ -105,7 +105,10 @@ function setupBattle(config){
   scout.scout=true
   r.issue(scout,{x:r.estates[1].x,y:r.estates[1].y,cmd:'advance'})
  }
- r.next=(n&&n<=5?165:115)*[1.9,1.35,1,.8,.66][d]
+ // Hard and Brutal assault defenders muster for at least two minutes.
+ // Preserve the longer opening for the first chapter and staggered allies.
+ const opening=n&&n<=5?165:115
+ r.next=assaultMissions.has(n)&&d>=3?Math.max(120,opening):opening*[1.9,1.35,1,.8,.66][d]
  if(fortified)prepareSiege(r,n)
  if(n){
   if(perks.includes(0))r.earn([30,40,0,50])

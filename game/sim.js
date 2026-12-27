@@ -151,6 +151,13 @@ class Realm{
    let h=this.side(red),n=h.stock[6]
    const priority=k=>k===14?0:k===2?1:k===7?2:3
    let jobs=h.relief?this.b.filter(b=>b.red===red).sort((a,b)=>priority(a.k)-priority(b.k)):this.b
+   // In late Survival a rebuilt barracks may otherwise be last in line.
+   // Keep the first market and all food jobs ahead of additional markets.
+   if(red===true&&this.lateSurvival&&!h.relief){
+    const first=jobs.find(b=>b.red===red&&b.k===7&&!b.off&&!b.left&&b.hp>0)
+    const spare=b=>b.red===red&&b.k===7&&b!==first
+    if(first)jobs=[...jobs.filter(b=>!spare(b)),...jobs.filter(spare)]
+   }
    if(!red&&this.orchardId){
     const orchard=this.b.find(b=>b.id===this.orchardId&&this.eligibleOrchard(b))
     // Keep the original save/build order for all other workplaces.
@@ -216,7 +223,7 @@ class Realm{
   }
   b.paid=c;b.left=buildTime(k);b.active=false
   let grid=nav(this,red)
-  for(let u of this.u)if(u.red===red&&grid[cell(u.x,u.y)]){
+  for(let u of this.u)if(u.red===red&&!u.garrison&&grid[cell(u.x,u.y)]){
    let p=at(free(grid,u))
    u.x=p.x;u.y=p.y;u.plan=null
    if(['hold','guard'].includes(u.cmd))u.home=p
@@ -264,11 +271,16 @@ class Realm{
  }
  blocksOrder(p,cmd,focus){
   if(!(this.truce>this.t))return false
-  // Keep previous queues intact, but never arm a fresh assault under cover
-  // of a treaty. Ground marches remain subject to the protected perimeter.
-  if(cmd==='attack'||focus||cmd==='advance'&&this.b.some(b=>
-    b.red&&isSeat(b)&&b.hp>0&&(!this.config?.fog||b.discovered||b.exposed)&&dist(p,b)<truceRadius)){
-   this.msg='Attack blocked by truce'
+  // New orders only. Do not let a march queued during peace cross on
+  // expiry. Use a straight public frontier while any hall is unscouted
+  // so probing different latitudes cannot trace a hidden protection ring.
+  const blocked=this.b.some(b=>{
+   if(!b.red||!isSeat(b)||b.hp<=0)return false
+   if(this.config?.fog&&!b.discovered&&!b.exposed)return p.x>=MW-760-truceRadius-2*C
+   return dist(p,b)<truceRadius||dist(at(cell(p.x,p.y)),b)<truceRadius+C*Math.SQRT1_2
+  })
+  if(cmd==='attack'||focus||blocked){
+   this.msg=cmd==='attack'||focus?'Attack blocked by truce':'Destination restricted during truce'
    return true
   }
   return false
@@ -279,9 +291,13 @@ class Realm{
   // A moving target can change banks during pursuit. Only bind ground orders
   // and stationary objectives to a planned crossing.
   let crossing=p.kind==null?crossingOrders(this,us,p,append):null
-  for(let {u,x,y} of slots(us,p,formation)){
-   let m=nav(this,u.red)
-   if(m[cell(x,y)])({x,y}=at(free(m,{x,y})))
+  const line=slots(us,p,formation)
+  for(const slot of line){
+   const m=nav(this,slot.u.red)
+   if(m[cell(slot.x,slot.y)])Object.assign(slot,at(free(m,slot)))
+   if(!slot.u.red&&this.blocksOrder(slot,cmd,focus))return
+  }
+  for(let {u,x,y} of line){
    this.issue(u,{x,y,cmd,focus,pace,via:crossing?.get(u.id),facing:p.angle==null?null:Math.cos(p.angle)},append)
   }
   if(!us[0].red){
@@ -432,6 +448,7 @@ class Realm{
  record(text,lord){
   this.report.unshift({at:Math.floor(this.t),text,lord});this.report.length=Math.min(7,this.report.length)
  }
+ get lateSurvival(){return this.config?.mode===2&&!this.config.mission&&this.wave>=12}
  // One paid upgrade in late Survival. Keep reserves for food, rebuilding
  // and timber purchases. Never buy an army or replace lost levels for free.
  expandSurvivalArmy(){
@@ -457,14 +474,22 @@ class Realm{
   if(threat&&have(8))plan=[14,3,8,9,2,...plan.filter(k=>k!==9),9,9,9]
   plan=rivalPlan(this,plan)
   let k=plan.find((v,i)=>have(v)<=plan.slice(0,i).filter(a=>a===v).length)
+  // A rebuilt barracks joins the back of the staffing queue. A full
+  // Survival town can pay for a fourth cottage after its normal plan.
+  if(k==null&&this.lateSurvival&&
+     have(1)<4&&s[6]===this.beds(true)&&s[1]>=costs[1][1]+30&&s[3]>=60&&
+     roster.some(b=>b.k===8&&!b.left&&!b.off&&!b.active))k=1
   if(!have(2))k=2
   if(!s[3]&&have(14)<4)k=14
   if(!recovering){
    h.ration=s[3]<18?0:1;h.tax=h.loyalty>83&&s[0]<55?2:1
-   let hasMarket=this.count(7,true)
-   if(hasMarket&&s[3]>135){s[3]-=10;s[0]+=marketSell[3]}
-   if(hasMarket&&s[1]>145){s[1]-=10;s[0]+=marketSell[1]}
-   if(hasMarket&&s[2]>95){s[2]-=10;s[0]+=marketSell[2]}
+   // Stop selling supplies and ease taxes when the war chest is full.
+   const rich=this.lateSurvival&&s[0]>=1200
+   if(rich)h.tax=0
+   const hasMarket=this.count(7,true)
+   if(hasMarket&&!rich&&s[3]>135){s[3]-=10;s[0]+=marketSell[3]}
+   if(hasMarket&&!rich&&s[1]>145){s[1]-=10;s[0]+=marketSell[1]}
+   if(hasMarket&&!rich&&s[2]>95){s[2]-=10;s[0]+=marketSell[2]}
    if(hasMarket&&s[1]<25&&s[0]>70){s[0]-=marketBuy[1];s[1]+=10}
    if(home.lv<3&&s[0]>75&&s[2]<56&&hasMarket){s[0]-=marketBuy[2];s[2]+=10}
    if(k!=null&&this.can(costs[k],true)){
@@ -725,6 +750,7 @@ class Realm{
     if(u.cmd!=='attack'){
      for(let v of armies[+!red]){
       if(v.hp<=0||fog&&!v.exposed||melee&&v.garrison)continue
+      if(Math.abs(u.x-v.x)>best||Math.abs(u.y-v.y)>best)continue
       let d=dist(u,v)
       if(d<=best&&(!melee||clearLine(m,u,v))){best=d;target=v}
      }

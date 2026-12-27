@@ -75,6 +75,21 @@ function saveIndicator(){
  bar.querySelector('span').textContent=pendingBook?L('Campaign not saved','لم تُحفظ الحملة'):pendingSlot?L('Slot not saved','لم تُحفظ الخانة'):pendingMatch?L('Match not saved','لم تُحفظ المعركة'):L('Checkpoint not saved','لم تُحفظ نقطة الاستعادة')
  bar.querySelector('button').textContent=L('Retry','إعادة المحاولة')
 }
+// A confirmation authorizes one exact manual snapshot in one profile.
+let deletion=null
+function manualCopy(i){
+ if(!Number.isInteger(i)||i<0||i>=10||pendingSlot?.i===i)return null
+ const key=profileKey()+'slot'+i,raw=readPref(key)
+ return raw==null?null:{key,i,raw}
+}
+function removeManual(copy){
+ const current=manualCopy(copy.i)
+ if(!current||current.key!==copy.key||current.raw!==copy.raw)return false
+ try{
+  localStorage.removeItem(current.key)
+  return localStorage.getItem(current.key)===null
+ }catch{return false}
+}
 function saveSlot(i){
  const raw=JSON.stringify(g)
  pendingSlot=writeRecord('slot'+i,raw)?null:{i,raw}

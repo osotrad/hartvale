@@ -2,7 +2,7 @@
 const R=require('./realm.cjs')
 const assert=require('node:assert/strict')
 const hartvale=[[14,564,1510],[3,963,1040],[7,717,1083],[8,1000,1210],[14,700,1530],[2,560,1060],[9,1090,1310],[1,861,1088],[4,884,1540],[5,766,1640],[6,1020,1510],[10,830,1420],[9,1088,1120],[11,625,983],[8,1200,900],[1,482,1400],[9,1080,1435],[7,398,1291],[9,938,1420],[8,604,1780]]
-function run(difficulty,lord,trace,map,waves){
+function run(difficulty,lord,trace,map,waves,rebuild){
  assert(Number.isInteger(waves)&&waves>=10&&waves<=100,'Expected 10 to 100 waves')
  assert(Number.isInteger(difficulty)&&difficulty>=0&&difficulty<=4)
  // Allow the slower Story muster plus the full existing stall timeout.
@@ -11,6 +11,22 @@ function run(difficulty,lord,trace,map,waves){
  // The last Hartvale barracks site is blocked in Blackwater.
  const sites=map===9?[...hartvale.slice(0,-1),[8,1190,1400]]:hartvale
  const g=R.setupBattle({mode:2,map,lord,difficulty})
+ // Paired run: lose one staffed barracks at launch 24. The AI must
+ // replace it with its own resources through the normal build path.
+ const paid=[0,0,0]
+ let lostAt,replacedAt
+ if(rebuild){
+  assert(waves>24)
+  const build=g.build
+  g.build=function(k,p,start,red){
+   const ok=build.call(this,k,p,start,red)
+   if(ok&&red&&k===8&&lostAt&&!replacedAt){
+    replacedAt=this.t
+    this.b.at(-1).paid.forEach((n,i)=>paid[i]+=n)
+   }
+   return ok
+  }
+ }
  let site=0,prior=0,completed=0,started=0,row
  const sizes=[]
  // Measure recruitment between launches, independently of the standing army.
@@ -31,6 +47,18 @@ function run(difficulty,lord,trace,map,waves){
    const group=g.raiders
    if(trace)console.error([lord,prior,turns,orders,group.length,g.u.filter(u=>u.red===true).length,
     g.enemy.queue.length,g.slotsFor(true),g.count(8,true),g.enemy.stock[0]].join(','))
+   if(rebuild&&prior===24){
+    const b=g.b.find(b=>b.red===true&&b.k===8&&b.active)
+    assert(b)
+    b.hp=0
+    lostAt=g.t
+   }
+   if(trace&&prior===waves){
+    const barracks=g.b.filter(b=>b.red===true&&b.k===8)
+    console.error(JSON.stringify({difficulty,lord,map,waves,rebuild,gold:g.enemy.stock[0],
+     workers:[g.enemy.busy,g.enemy.stock[6]],barracks:barracks.map(b=>b.active?b.lv:0),
+     attackers:group.length,replacementCost:paid,orderedAfter:replacedAt?Math.round(replacedAt-lostAt):null}))
+   }
    turns=orders=0
    sizes.push(group.length)
    const roster=units=>units.map(u=>u.kind).sort((a,b)=>a-b).join('/')
@@ -65,7 +93,7 @@ function run(difficulty,lord,trace,map,waves){
  return completed
 }
 if(require.main===module){
- const args=process.argv.slice(2).filter(v=>v!=='--recruitment')
+ const args=process.argv.slice(2).filter(v=>!['--recruitment','--rebuild'].includes(v))
  const [difficulty=2,lord=0,map=0,waves=22]=args.map(Number)
- assert.equal(run(difficulty,lord,process.argv.includes('--recruitment'),map,waves),waves)
+ assert.equal(run(difficulty,lord,process.argv.includes('--recruitment'),map,waves,process.argv.includes('--rebuild')),waves)
 }

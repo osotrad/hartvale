@@ -10,12 +10,10 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
-**E5 and mobile field controls • Integration handoff** — [PR #14](https://github.com/osotrad/hartvale/pull/14) merged into main at [8067f44](https://github.com/osotrad/hartvale/commit/8067f448ac42bc3cdc5926bd63bd7d98e0d71591). [PR #15](https://github.com/osotrad/hartvale/pull/15) targets main with the compact interface on top of that revision. Both merges were authorized. No release requested. The published preview remains [0.4.3](https://github.com/osotrad/hartvale/releases/tag/v0.4.3), Android code 9.
+**0.4.4 prerelease • Round three and E5** — Owner approved merging [#16](https://github.com/osotrad/hartvale/pull/16) and publishing a prerelease from its verified merge. Android code 10, cache `hartvale-preview-044-v10`. Verify [the prerelease and its three assets](https://github.com/osotrad/hartvale/releases/tag/v0.4.4) against the build linked on #16. Discard the earlier 4c0e84c benchmark as a release reference. Keep installations holding saves because test signatures vary.
 
-- **Changes.** Entries 86–90 cover [defender priorities and recruitment](docs/PLAYTEST.md#e5-siege), [Mission 5 routes and Survival](docs/PLAYTEST.md#e5-ford) and [the compact HUD](docs/PLAYTEST.md#compact-hud). Preserve paid queues and existing troops. The drawer and five-second badge timers are transient. Web cache `hartvale-compact-v9e`.
-- **Verification.** [E5 checks](https://github.com/osotrad/hartvale/actions/runs/51901101285) passed at 3997ad8. The standard campaign driver won 117 of 120 matchups. Alternative orders won the other three. All 224 control waves cleared. [Combined UI checks](https://github.com/osotrad/hartvale/actions/runs/51904916861) passed at 5172ee6 in English and Arabic across eleven viewport sizes, including 1536×691. Offline play and test packaging passed. The last handoff edit only changes documentation.
-- **Next device check.** On a physical Android phone, test a mixed squad with More, Shift, a queued destination, a type filter and Back. Confirm that the queue survives reload, that both badges fold independently and that no button overlaps a cutout. Check TalkBack, near-full storage, moving battle FPS and audio interruptions.
-- **Next balance check.** Replay Mission 5 manually on Hard and Brutal. Compare arrival losses and hall damage for direct orders and the Amber Fields route. The standard Hard timeout is still reproducible. For late Survival compare multiple lords on one map, including rebuilding costs. Keep recruitment cadence unchanged pending these results. Seek player feedback on market margins and volley lethality.
+- [Release checks and remaining field work](docs/PLAYTEST.md#preview-044). The opening and Survival changes apply to existing rules and paid units. Saved raid deadlines survive reload. Reproduce the latest results with `tests/opening.cjs`, `tests/pacing.cjs --early`, `tests/ford.cjs` and `tests/survival.cjs` using Node. Check #16 for hosted test logs and final SHA-256 values.
+- Next, field-test the released APK on a separate Android phone. Measure moving 210-unit FPS with fog and placement, audio focus, TalkBack, cutouts, manual save deletion under quota and Back. Retest Hard mission 18 and mission 7 on the two highest tiers. Use the seven-agent register before resuming expansion.
 
 ## Current priority • أولويات ما بعد الاختبار
 
@@ -319,9 +317,13 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 
 91. Verified the two approved heads, merged #14 and retargeted #15 to main. Refreshed the handoff and audit summary with the completed bilingual HUD checks and current campaign results. Release and physical device testing remain separate.
 
+92. Prepared 0.4.4 for testing. Reproduced NEW-12, guarded new destinations and added explicit manual deletion for NEW-02. Fixed compact order state, truce feedback, garrison displacement, Arabic captions and dates. Measured Mission 5 losses and late Survival rebuilding. Added a paid housing option when a mature rival lacks barracks workers. See [round three](docs/PLAYTEST.md#round-three) for open cases.
+
+93. Prepared the owner-approved 0.4.4 prerelease. Balanced first assault departures, late Survival market sales, taxes and staffing. Batched placement dots and added live patrol measurements. [E5 evidence](docs/PLAYTEST.md#preview-044) includes failed timing trials, queue lag, and 118/120 standard campaign victories plus two alternate wins.
+
 ### Next field test • اختبار الميدان المقبل
 
-- Complete the outstanding battle and menu cases in the [playtest register](docs/PLAYTEST.md). Prioritize the round-two device checks in the handoff. Retain the gate, fog and breach regressions. Keep phone performance and save continuity as release gates.
+- Complete the outstanding battle and menu cases in the [playtest register](docs/PLAYTEST.md). Prioritize the 0.4.4 device checks in the handoff. Retain the gate, fog and breach regressions. Keep phone performance and save continuity as release gates.
 
 - March a mixed company through a gate and two bridges, turn it around, then block or destroy the gate during transit. Preserve queued orders, separate troops from carts at the opening and check recovery from a save. Record any stragglers and compare arrival times across speeds.
 - Add distinct turn, walk, charge, strike, reload and fall animations. Check facing and foot contact at normal speed on a phone. Recheck the frame budget with 200 soldiers before adding more effects.

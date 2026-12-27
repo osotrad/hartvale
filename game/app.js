@@ -112,7 +112,8 @@ function labelBadges(){
   el.setAttribute('aria-label',summary)
   el.setAttribute('aria-expanded',String(badgeTime[id]>0))
  }
- $('raid').classList.toggle('warning',g.spottedRaid)
+ $('raid').classList.toggle('treaty',g.truce>g.t)
+ $('raid').classList.toggle('warning',g.spottedRaid&&!(g.truce>g.t))
 }
 function hud(){
  let s=g.stock
@@ -135,13 +136,13 @@ function hud(){
    $('raid').querySelector('span').textContent=L('Spotted · ','المرصودون · ')+g.u.filter(u=>u.red&&visible(u)).length
    $('raid').querySelector('strong').textContent=rivalLabel()
   }
-  if(g.truce>g.t)$('raid').querySelector('span').textContent=clock(g.truce-g.t)
   if(!g.foe&&g.goal){
    $('raid').querySelector('strong').textContent=L('Settlement','المستوطنة')
    $('raid').querySelector('span').textContent=L('Objectives ›','الأهداف ‹')
   }
   if(g.foe&&!g.raid)$('raid').querySelector('strong').textContent=rivalLabel()
  }
+ if(g.truce>g.t)$('raid').querySelector('span').textContent=L('Truce · ','هدنة · ')+clock(g.truce-g.t)
  $('training').hidden=!g.queue.length
  if(g.queue.length){
   const q=g.queue[0]
@@ -207,7 +208,7 @@ function chart(el,mini){
  ctx.strokeStyle='#fff5c6';ctx.lineWidth=mini?18:7;ctx.strokeRect(cam.x-W/(2*Z),cam.y-H/(2*Z),W/Z,H/Z)
 }
 const trail=[]
-const sections=new Set(['title','menu','story','brief','perks','honours','cycle','ending','epilogue','new','classic','confirm','setup','maps','war','help','saves','write','cancelwrite','volume','newwar'])
+const sections=new Set(['title','menu','story','brief','perks','honours','cycle','ending','epilogue','new','classic','confirm','setup','maps','war','help','saves','write','cancelwrite','deleteSlot','volume','newwar'])
 function goBack(){
  if(dialog==='boon'||dialog==='end')return
  if(trail.length)show(trail.at(-1).d)
@@ -216,6 +217,7 @@ function goBack(){
 function navigate(d){
  const current={d:dialog,scroll:$('panel').scrollTop,focus:document.activeElement?.dataset.a}
  if(d===dialog)return current
+ if(d!=='deleteSlot')deletion=null
  if(d==='title'||d==='menu'||d==='end'||d==='boon'){trail.length=0;return}
  let index=trail.findIndex(item=>item.d===d)
  if(index>=0)return trail.splice(index)[0]
@@ -234,7 +236,7 @@ function titleMenu(){
 }
 function pauseMenu(){
  const saved=Number(readPref(profileKey()+'savedAt',0))
- const when=saved?new Date(saved).toLocaleTimeString(L('en-GB','ar-EG'),{hour:'2-digit',minute:'2-digit'}):''
+ const when=saved?new Date(saved).toLocaleTimeString(L('en-GB','ar-EG-u-nu-latn'),{hour:'2-digit',minute:'2-digit'}):''
  return '<div class="pauseView"><section>'+panorama(g.config?.mission||1,titleOf(g))+
   para(g.goal?goalText(g.goal):modes[g.mode][1])+
   btn('Resume','close','primary')+para(unsaved()?L('Unsaved changes','تغييرات غير محفوظة'):when?L('Saved at ','حُفظت الساعة ')+when:L('Local game','لعبة محلية'))+
@@ -243,7 +245,7 @@ function pauseMenu(){
 }
 function saveMenu(){
  const saved=Number(readPref(profileKey()+'savedAt',0))
- const when=saved?new Date(saved).toLocaleString(L('en-GB','ar-EG'),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''
+ const when=saved?new Date(saved).toLocaleString(L('en-GB','ar-EG-u-nu-latn'),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''
  let html=actions(...[1,2,3].map(i=>chip(L('Profile ','ملف ')+i,'profile:'+i,i===profile)))+
   (unsaved()?para(L('Unsaved changes','تغييرات غير محفوظة')):when?para(L('Last save · ','آخر حفظ · ')+when):'')
  if(pendingSlot)html+=lineRow(L('Pending save in slot ','حفظ معلّق في الخانة ')+(pendingSlot.i+1),
@@ -257,13 +259,15 @@ function saveMenu(){
    html+='<section><b>'+String(auto?i-9:i+1).padStart(2,'0')+'</b><div>'+title+
     (valid?'<small>'+clock(entry.t)+(entry.config?' · '+label(regions[entry.config.map]):'')+'</small>':'')+'</div>'+
     (valid?btn(L('Load','تحميل'),'loadslot:'+i,'primary'):'')+
-    (!auto&&g.started?btn(L('Save','حفظ'),'writeslot:'+i):'')+'</section>'
+    (!auto&&g.started?btn(L('Save','حفظ'),'writeslot:'+i):'')+
+    (!auto&&pendingSlot?.i!==i&&readPref(key)!=null?btn(L('Delete','حذف'),'delete:'+i,'danger'):'')+'</section>'
   }
   html+='</div>'
  }
  return html+actions(btn('Back','back'),btn('Main menu','title'))
 }
 function closePanel(){
+ deletion=null
  trail.length=0;$('hud').inert=false
  dialog='';$('overlay').hidden=true;selection=null
  if(g.end)show('end')
@@ -497,6 +501,17 @@ function languageButton(){return btn(arabic?'English':'العربية','language
 function action(a){
  let [act,v]=a.split(':'),i=+v,b=selection
  if(act==='retry'){retrySaves();return}
+ if(act==='delete'){
+  if(dialog==='saves'&&(deletion=manualCopy(i)))show('deleteSlot')
+  return
+ }
+ if(act==='confirmdelete'){
+  if(dialog!=='deleteSlot'||!deletion||deletion.i!==i)return
+  const ok=removeManual(deletion)
+  show('saves')
+  notice(ok?L('Manual save deleted','حُذف الحفظ اليدوي'):L('Could not delete. Check the slot and retry.','تعذّر الحذف. راجع الخانة وأعد المحاولة.'))
+  return
+ }
  if(act==='cancelwrite'){
   if(dialog==='saves'&&pendingSlot?.i===i){slotId=i;show('cancelwrite')}
   return
@@ -516,7 +531,7 @@ function action(a){
   for(let e of document.querySelectorAll('[data-alt]'))e.setAttribute('aria-label',tr(e.dataset.alt))
   $('squad').dataset.state=''
   hideNotice()
-  drawDock();hud();if(mode)command();render();show(dialog);return
+  drawDock();hud();if(mode)command();render();if(dialog)show(dialog);return
  }
  if(hallAction(act,i))return
  if(act==='challenge'){if(dialog==='quests'&&g.challenge()){closePanel();notice(L('Earlier assault requested','طُلب تعجيل الغارة التالية'))}return}
@@ -705,7 +720,7 @@ document.addEventListener('click',e=>{
  if(!a)return
  const badge=e.target.closest('#task,#raid')
  if(badge&&!dialog&&badge.classList.contains('folded')){
-  setBadge(badge.id,true);cue();return
+  wake();setBadge(badge.id,true);cue();return
  }
  const wasPlaying=!dialog
  if(wasPlaying||a==='close'&&dialog==='title')engage()

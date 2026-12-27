@@ -11,11 +11,11 @@ An original single-player medieval strategy game for Android and the web. Build 
 
 ![Hartvale](game/assets/crown.webp)
 
-## 0.4.3 • Test build 9
+## 0.4.4 • Prerelease build 10
 
-This build includes the [round-two fixes](docs/PLAYTEST.md#round-two), [battlefield improvements](docs/PLAYTEST.md#e2) and [offline audio recovery](docs/PLAYTEST.md#e3). Use the standalone HTML in a browser, the APK for Android testing and the AAB for bundle testing. A new temporary signing key may prevent an in-place update. Keep the installation holding your saves.
+This preview includes the [round-three fixes](docs/PLAYTEST.md#round-three), [E5 balance changes](docs/PLAYTEST.md#preview-044), compact orders and manual save management. Use the standalone HTML in a browser, the APK for Android testing and the AAB for bundle testing. A new temporary signing key may prevent an in-place update. Keep the installation holding your saves.
 
-تجمع نسخة الاختبار إصلاحات الجولة الثانية وتحسينات الميدان والصوت دون اتصال. افتح HTML في المتصفح، واستخدم APK لتجربة أندرويد. حزمة AAB مخصّصة لاختبار التوزيع. قد يختلف توقيع هذه النسخة عن نسختك الحالية، فاحتفظ بالتثبيت الذي يحوي تقدّمك.
+تجمع نسخة الاختبار إصلاحات الجولة الثالثة وأوامر الميدان المختصرة وإدارة خانات الحفظ. افتح HTML في المتصفح، واستخدم APK لتجربة أندرويد. حزمة AAB مخصّصة لاختبار التوزيع. قد يختلف توقيع هذه النسخة عن نسختك الحالية، فاحتفظ بالتثبيت الذي يحوي تقدّمك.
 
 ## The Royal Court • 0.4.2 preview
 
