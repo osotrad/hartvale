@@ -216,7 +216,7 @@ class Realm{
   }
   b.paid=c;b.left=buildTime(k);b.active=false
   let grid=nav(this,red)
-  for(let u of this.u)if(u.red===red&&grid[cell(u.x,u.y)]){
+  for(let u of this.u)if(u.red===red&&!u.garrison&&grid[cell(u.x,u.y)]){
    let p=at(free(grid,u))
    u.x=p.x;u.y=p.y;u.plan=null
    if(['hold','guard'].includes(u.cmd))u.home=p
@@ -264,11 +264,16 @@ class Realm{
  }
  blocksOrder(p,cmd,focus){
   if(!(this.truce>this.t))return false
-  // Keep previous queues intact, but never arm a fresh assault under cover
-  // of a treaty. Ground marches remain subject to the protected perimeter.
-  if(cmd==='attack'||focus||cmd==='advance'&&this.b.some(b=>
-    b.red&&isSeat(b)&&b.hp>0&&(!this.config?.fog||b.discovered||b.exposed)&&dist(p,b)<truceRadius)){
-   this.msg='Attack blocked by truce'
+  // New orders only. Do not let a march queued during peace cross on
+  // expiry. Use a straight public frontier while any hall is unscouted
+  // so probing different latitudes cannot trace a hidden protection ring.
+  const blocked=this.b.some(b=>{
+   if(!b.red||!isSeat(b)||b.hp<=0)return false
+   if(this.config?.fog&&!b.discovered&&!b.exposed)return p.x>=MW-760-truceRadius-2*C
+   return dist(p,b)<truceRadius||dist(at(cell(p.x,p.y)),b)<truceRadius+C*Math.SQRT1_2
+  })
+  if(cmd==='attack'||focus||blocked){
+   this.msg=cmd==='attack'||focus?'Attack blocked by truce':'Destination restricted during truce'
    return true
   }
   return false
@@ -279,9 +284,13 @@ class Realm{
   // A moving target can change banks during pursuit. Only bind ground orders
   // and stationary objectives to a planned crossing.
   let crossing=p.kind==null?crossingOrders(this,us,p,append):null
-  for(let {u,x,y} of slots(us,p,formation)){
-   let m=nav(this,u.red)
-   if(m[cell(x,y)])({x,y}=at(free(m,{x,y})))
+  const line=slots(us,p,formation)
+  for(const slot of line){
+   const m=nav(this,slot.u.red)
+   if(m[cell(slot.x,slot.y)])Object.assign(slot,at(free(m,slot)))
+   if(!slot.u.red&&this.blocksOrder(slot,cmd,focus))return
+  }
+  for(let {u,x,y} of line){
    this.issue(u,{x,y,cmd,focus,pace,via:crossing?.get(u.id),facing:p.angle==null?null:Math.cos(p.angle)},append)
   }
   if(!us[0].red){
@@ -457,6 +466,11 @@ class Realm{
   if(threat&&have(8))plan=[14,3,8,9,2,...plan.filter(k=>k!==9),9,9,9]
   plan=rivalPlan(this,plan)
   let k=plan.find((v,i)=>have(v)<=plan.slice(0,i).filter(a=>a===v).length)
+  // A rebuilt barracks joins the back of the staffing queue. A full
+  // Survival town can pay for a fourth cottage after its normal plan.
+  if(k==null&&this.config?.mode===2&&!this.config.mission&&this.wave>=12&&
+     have(1)<4&&s[6]===this.beds(true)&&s[1]>=costs[1][1]+30&&s[3]>=60&&
+     roster.some(b=>b.k===8&&!b.left&&!b.off&&!b.active))k=1
   if(!have(2))k=2
   if(!s[3]&&have(14)<4)k=14
   if(!recovering){

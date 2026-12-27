@@ -152,6 +152,11 @@ function gamePanel(d){
  }
  case 'maps':return [L('Battlefield','الميدان'),'<div class="territories">'+layoutNames.map((style,j)=>'<section><h2>'+label(style)+'</h2>'+regions.map((r,i)=>layouts[i]===j?chip(label(r),'region:'+i,i===setup.map):'').join('')+'</section>').join('')+'</div>'+actions(btn('Back','setup:'+setup.mode))]
  case 'saves':return [L('Saved games','الألعاب المحفوظة'),saveMenu()]
+ case 'deleteSlot':return [L('Delete manual save?','حذف الحفظ اليدوي؟'),
+  para(L('Profile ','ملف ')+profile+L(' · Slot ',' · الخانة ')+(deletion.i+1))+
+  para(L('This cannot be undone. Your current game and automatic checkpoints will stay intact.',
+   'لا يمكن التراجع عن الحذف. ستبقى لعبتك الحالية ونقاط الاستعادة التلقائية محفوظة.'))+
+  actions(btn('Back','back'),btn(L('Delete permanently','حذف نهائي'),'confirmdelete:'+deletion.i,'danger'))]
  case 'cancelwrite':return [L('Cancel this save?','إلغاء محاولة الحفظ؟'),
   para(L('Only the pending copy will be lost. Your current battle and the previous contents of this slot will stay intact.',
    'ستفقد النسخة المعلّقة فقط. ستبقى المعركة الحالية ومحتويات الخانة السابقة كما هي.'))+

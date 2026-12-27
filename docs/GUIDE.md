@@ -101,6 +101,8 @@ In campaign missions 5, 10, 15, 18 and 24, an enemy force defending its hall wai
 
 Start a fresh match only after saving a battle you want to revisit. Pause and select Saved games. Choose one of three profiles, ten manual slots or three automatic checkpoints. A separate current game resumes on launch. They are local to the device and edition. Clearing application data removes local progress.
 
+To free storage, open **Saved games → Delete** on a manual slot. Check the profile and slot number before confirming permanent deletion. Automatic checkpoints and the current battle stay intact. If the slot has a pending write, retry or cancel that write first.
+
 A failed manual save keeps the requested snapshot in memory for the next save attempt, even if you keep playing. To abandon that copy, open **Saved games → Cancel save** and confirm. The previous slot and your running battle stay intact. Cancellation cannot recover space for other writes.
 
 If a **Retry** warning appears, pause, free device space without clearing Hartvale data and tap **Retry**. Wait for the warning to disappear before closing. A slot marked **Damaged save** cannot be loaded. Try an automatic checkpoint before overwriting it. Large games saved in 0.4.2 use a format older builds cannot read.
@@ -110,6 +112,8 @@ If a **Retry** warning appears, pause, free device space without clearing Hartva
 **Mission 8 · The Merchant’s Bargain** — Open a staffed market. Tap the objective and choose **Find wagon** or **Escort wagon**. Select your own escort first or let the game send up to three idle field troops. The first three guards take the lead and both flanks. They close ranks at narrow gates and spread out again beyond them. The gold route leads to King’s Ford. Keep at least one soldier within 215 paces. Stop cancels a guard's escort order. If the ring turns red, open a gate or clear a path. Keep enemies at least 130 paces away once the wagon departs. Closing the market stops movement and leaves it vulnerable. One of the rival’s starting soldiers scouts the ford. The wagon must get within 30 paces of the flag.
 
 A truce costs 75 gold and lasts 60 seconds. The negotiating lord receives the fee once. Both armies must withdraw at least 670 paces from all opposing halls and wait for raids to end. Dashed gold rings show protected ground around visible halls. New attacks are blocked. Previous orders wait at the perimeter. In mission 8 the wagon stops during peace and resumes with its escort and active market when peace ends. Tap **End truce** to resume combat early. No lord can launch a new raid before five seconds after the original expiry.
+
+The gold mark on a folded rival badge indicates an active truce. Tap it for the countdown. Choose new march, rally and patrol endpoints outside the rings. A line needs room for every soldier. Under fog, the far side is restricted along a straight frontier until you scout all rival halls or peace ends. Issue any rejected orders again after the treaty.
 
 During a truce the three flags and the domination timer stay where they were. Keep troops away from every enemy hall to negotiate. Each enemy estate pays one household. Under fog, scout a keep before travelling to its last known location. **Assault** requires current sight. When a target disappears, troops advance to its last sighted position and keep subsequent orders. A cart stuck at a closed route still needs guards.
 
@@ -216,6 +220,8 @@ On Android, give a new battle time to save. The game updates its current snapsho
 
 احفظ معركتك قبل بدء أخرى عبر الإيقاف المؤقت ثم الألعاب المحفوظة. توجد ثلاثة ملفات لكل منها عشر خانات يدوية وثلاث تلقائية وحفظ مستقل للمعركة الحالية. يخصّ الحفظ الجهاز والنسخة الحالية ويؤدي مسح بيانات التطبيق إلى حذفه.
 
+لإخلاء مساحة، افتح **الألعاب المحفوظة** واختر **حذف** لخانة يدوية. تحقّق من رقم الملف والخانة قبل تأكيد الحذف النهائي. تبقى المعركة الحالية ونقاط الاستعادة التلقائية محفوظة. إذا كان الحفظ في الخانة معلّقًا فأعد المحاولة أو ألغِ الحفظ المعلّق أولًا.
+
 إذا فشل الحفظ اليدوي، تبقى اللقطة المطلوبة في الذاكرة لإعادة المحاولة عند الحفظ التالي، حتى إذا واصلت اللعب. للتخلّي عن هذه النسخة فقط، افتح **الألعاب المحفوظة** واختر **إلغاء الحفظ** ثم أكّد. تبقى الخانة السابقة والمعركة الحالية كما هما. الإلغاء لا يحرّر مساحة لحفظ بيانات أخرى.
 
 إذا ظهر زر **إعادة المحاولة** فأوقف اللعب مؤقتًا ووفّر مساحة على الجهاز من دون مسح بيانات هارتفيل ثم اضغط الزر. انتظر حتى يختفي التنبيه قبل الإغلاق. إذا ظهرت عبارة **حفظ تالف** فجرّب نقطة استعادة تلقائية قبل استبدال الخانة. لا تقرأ الإصدارات القديمة ملفات اللعب الكبيرة التي ضُغطت في إصدار 0.4.2.
@@ -225,6 +231,8 @@ On Android, give a new battle time to save. The game updates its current snapsho
 **المهمة الثامنة · صفقة التاجر** — شغّل السوق ثم المس هدف المهمة واختر **موقع العربة** أو **مرافقة العربة**. حدّد الحرس بنفسك أو اترك اللعبة ترسل ثلاثة جنود متفرغين على الأكثر. يتوزع أول ثلاثة حراس على المقدمة والجانبين. يضيق التشكيل عند البوابات ثم يتّسع بعد عبورها. يتجه المسار الذهبي إلى مخاضة الملك. أبقِ جنديًا واحدًا على الأقل ضمن ٢١٥ خطوة. يُلغي أمر التوقف تكليف الحارس. إذا احمرّت الدائرة فافتح البوابة أو أزِل العائق. أبعد العدو ١٣٠ خطوة على الأقل بعد انطلاق العربة. إغلاق السوق يوقفها ويُبقيها عرضة للهجوم. يستطلع أحد جنود الخصم المخاضة من البداية. يتحقق الهدف حين تقترب العربة إلى مسافة ٣٠ خطوة من العلم.
 
 تكلف الهدنة ٧٥ قطعة ذهبية لمدة ٦٠ ثانية، ويتقاضاها الحاكم المفاوض مرة واحدة. يجب انتهاء الغارات وابتعاد الجيشين ٦٧٠ خطوة على الأقل عن جميع مقرات الخصم. تبيّن الدوائر الذهبية المتقطعة حدود الحماية حول المقرات المرئية. تُمنع الهجمات الجديدة وتنتظر القوات ذات الأوامر السابقة عند الحدود حتى انتهاء الهدنة. في المهمة 8 تتوقف العربة أثناء الهدنة وتستأنف السير بعدها مع الحراسة والسوق العاملة. المس **إنهاء الهدنة** لاستئناف القتال مبكرًا. لا تبدأ غارة جديدة قبل مرور خمس ثوانٍ على موعد الانتهاء الأصلي.
+
+تدلّ العلامة الذهبية على شارة الخصم المطوية على سريان الهدنة. المسها لعرض الوقت المتبقي. اختر وجهات المسير والتجمّع والدوريات خارج الدوائر المحمية، واترك مساحة لكل جندي في الصف. عند تفعيل الضباب تُحظر الوجهات البعيدة خلف حدّ مستقيم حتى تستكشف جميع مقرّات الخصوم أو تنتهي الهدنة. أعد إصدار الأوامر المرفوضة بعد انتهاء الهدنة.
 
 تتجمّد حالة الأعلام ومؤقّت السيطرة خلال الهدنة. أبعد جنودك عن كل مقرات الخصوم للتفاوض. تدفع الإقطاعية عائدها لحاكم واحد. في الضباب يجب استطلاع المقر قبل الانتقال إلى آخر موقع معروف له، ويتطلّب الاقتحام رؤية المقر حاليًا. إذا اختفى الهدف يتقدّم الجنود إلى آخر موضع شوهد فيه وتبقى الأوامر التالية محفوظة. احرس العربات العالقة أيضًا.
 

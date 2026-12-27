@@ -190,6 +190,7 @@ const assert=require('node:assert/strict')
    raider.exposed=true;hud()
    hidden&&$('raid').classList.contains('warning')`))
   console.log('Timed field badges, pause, single-card reveal, reports, selection and fog passed')
+  await require("./round-three-ui.cjs")(page)
   assert.deepEqual(errors,[])
   console.log('English and Arabic menu navigation, eleven viewports, touch commands, doctrine slots and storage recovery passed')
  }finally{await browser.close()}

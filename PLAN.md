@@ -10,12 +10,11 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
-**E5 and mobile field controls • Integration handoff** — [PR #14](https://github.com/osotrad/hartvale/pull/14) merged into main at [8067f44](https://github.com/osotrad/hartvale/commit/8067f448ac42bc3cdc5926bd63bd7d98e0d71591). [PR #15](https://github.com/osotrad/hartvale/pull/15) targets main with the compact interface on top of that revision. Both merges were authorized. No release requested. The published preview remains [0.4.3](https://github.com/osotrad/hartvale/releases/tag/v0.4.3), Android code 9.
+**0.4.4 test candidate • E5 and round three** — Branch `build/0.4.4-round3` starts from [main after #15](https://github.com/osotrad/hartvale/commit/86c088aca10cc4acaeca48050fbc36c3aec6c1e6). Android code 10, web cache `hartvale-round3-v10`. The published preview is [0.4.3](https://github.com/osotrad/hartvale/releases/tag/v0.4.3). Keep this candidate separate pending owner approval.
 
-- **Changes.** Entries 86–90 cover [defender priorities and recruitment](docs/PLAYTEST.md#e5-siege), [Mission 5 routes and Survival](docs/PLAYTEST.md#e5-ford) and [the compact HUD](docs/PLAYTEST.md#compact-hud). Preserve paid queues and existing troops. The drawer and five-second badge timers are transient. Web cache `hartvale-compact-v9e`.
-- **Verification.** [E5 checks](https://github.com/osotrad/hartvale/actions/runs/51901101285) passed at 3997ad8. The standard campaign driver won 117 of 120 matchups. Alternative orders won the other three. All 224 control waves cleared. [Combined UI checks](https://github.com/osotrad/hartvale/actions/runs/51904916861) passed at 5172ee6 in English and Arabic across eleven viewport sizes, including 1536×691. Offline play and test packaging passed. The last handoff edit only changes documentation.
-- **Next device check.** On a physical Android phone, test a mixed squad with More, Shift, a queued destination, a type filter and Back. Confirm that the queue survives reload, that both badges fold independently and that no button overlaps a cutout. Check TalkBack, near-full storage, moving battle FPS and audio interruptions.
-- **Next balance check.** Replay Mission 5 manually on Hard and Brutal. Compare arrival losses and hall damage for direct orders and the Amber Fields route. The standard Hard timeout is still reproducible. For late Survival compare multiple lords on one map, including rebuilding costs. Keep recruitment cadence unchanged pending these results. Seek player feedback on market margins and volley lethality.
+- [Round-three evidence, IDs and test commands](docs/PLAYTEST.md#round-three). The 12 local simulation and storage suites passed. A 0.4.3 save resumed and saved again with fog both on and off. Verify the Actions build, offline upgrade and Android smoke for the candidate SHA before distribution.
+- Have testers repeat the denied move and patrol cases on a real phone, then test Back, deletion at quota, TalkBack, cutouts, audio interruption and moving battle FPS with 210 units. Use a spare profile. Keep any installation holding progress.
+- Replay Mission 5 manually. Compare Hard's brief reserve gap, Oswin's cash and Malrec's staffing after losses. Measure recruitment and market trades before changing cadence or pricing. Keep the seven-agent audit ahead of expansion.
 
 ## Current priority • أولويات ما بعد الاختبار
 
@@ -318,6 +317,8 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 90. Replaced the long command row with six primary buttons and an expandable order list. Compact settlement shortcuts and five-second side badges free field space. Updated both languages and the touch tests. Node 24.24.0 passed campaign, simulation, march, storage and convoy. The first browser run flagged Arabic Clear overflow at 844×390. Switched the three symbol buttons to SVG and added a selection reset check. The next run caught 4 px of Arabic caption overflow at 768×1024. Use Naskh and proportional icons. See [PR #15](https://github.com/osotrad/hartvale/pull/15) for the browser rerun and packaging.
 
 91. Verified the two approved heads, merged #14 and retargeted #15 to main. Refreshed the handoff and audit summary with the completed bilingual HUD checks and current campaign results. Release and physical device testing remain separate.
+
+92. Prepared 0.4.4 for testing. Reproduced NEW-12, guarded new destinations and added explicit manual deletion for NEW-02. Fixed compact order state, truce feedback, garrison displacement, Arabic captions and dates. Measured Mission 5 losses and late Survival rebuilding. Added a paid housing option when a mature rival lacks barracks workers. See [round three](docs/PLAYTEST.md#round-three) for open cases.
 
 ### Next field test • اختبار الميدان المقبل
 

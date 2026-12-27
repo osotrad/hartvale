@@ -1,6 +1,12 @@
 # Hartvale releases
 
-## In development • قيد التطوير
+## 0.4.4 • Test candidate 10 • نسخة الاختبار 10
+
+- A truce blocks new marches, patrols and formation slots aimed into protected ground. Orders from before the treaty survive. The folded rival badge indicates peace. Building elsewhere leaves posted archers in place.
+- Delete an individual manual save after confirmation. The game checks that the slot still holds the same copy. Improved Arabic counts and timestamps, order hints and placement feedback.
+- A late Survival rival can spend timber on a fourth cottage to staff an idle barracks.
+
+تمنع الهدنة أوامر الحركة والدوريات والتشكيلات الجديدة داخل المنطقة المحمية، وتبقى الأوامر السابقة محفوظة. تظهر إشارة الهدنة على الشارة المطوية، ويظل الرماة في مواقعهم عند البناء. يمكن حذف خانة يدوية بعد التأكيد. تحسّنت صياغة الأعداد ومواقيت الحفظ وتنبيهات الأوامر والبناء. في موجات البقاء المتأخرة يستطيع الخصم بناء كوخ رابع من أخشابه لتشغيل ثكنة معطّلة.
 
 - Compact field controls keep all five settlement shortcuts available. Select troops and tap More for secondary orders and troop filters. The two side cards fold after five seconds. Tap an icon to reveal its summary and tap again for details.
 

@@ -73,7 +73,6 @@ p{font:18rem/1.5 Georgia;margin:12rem 0;text-align:center}
 body.target #dock,body.target #map,body.target #lord,body.target #task,body.target #raid{display:none}
 @media(max-aspect-ratio: 13/10){
  #stock{top:93rem;left:50%}#task,#raid{top:177rem}
- #lord{bottom:147rem}#map{bottom:150rem}
  #stock span{min-width:106rem}
 }
 @media(orientation:portrait){
@@ -107,19 +106,13 @@ body.target #dock,body.target #map,body.target #lord,body.target #task,body.targ
 #overview{cursor:crosshair}
 #toast{pointer-events:none;max-width:96vw;white-space:normal;text-align:center}
 @media(max-aspect-ratio:13/10){
- #map{bottom:150rem}#quick{bottom:276rem}#training{top:269rem}
+ #training{top:269rem}
 }
 #teams{position:absolute;pointer-events:auto;left:18rem;bottom:222rem;display:flex;gap:7rem;touch-action:none}
 #teams button{font:bold 18rem Georgia;color:var(--gold);width:56rem;height:48rem}
 #teams span{color:white;font-size:14rem}
 .target #teams{display:none}
 #quick button svg{width:28rem;height:28rem}
-@media(max-aspect-ratio:13/10){
- #teams{bottom:341rem}
-}
-@media(max-aspect-ratio:1/1){
- #quick{bottom:280rem}
-}
 @font-face{font-family:naskh;src:url(assets/naskh.ttf)}
 @font-face{font-family:arabic;src:url(assets/arabic.ttf)}
 .lang{font:20rem naskh,cin,serif!important;letter-spacing:0}
@@ -236,9 +229,9 @@ header button{min-width:44px;min-height:44px}
 .pauseGrid{display:grid;gap:12rem;grid-template-columns:1fr 1fr}
 .pauseGrid button{min-height:68rem}
 .slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8rem}
-.slots section{background:#0e1b2999;border:1rem solid #93774370;display:flex;align-items:center;gap:10rem;padding:8rem;border-radius:6rem}
+.slots section{flex-wrap:wrap;background:#0e1b2999;border:1rem solid #93774370;display:flex;align-items:center;gap:10rem;padding:8rem;border-radius:6rem}
 .slots section>b{font:21rem var(--font);color:var(--gold)}
-.slots section>div{flex:1;overflow-wrap:anywhere}
+.slots section>div{flex:1 1 94px;overflow-wrap:anywhere}
 .slots small{margin-top:5rem;color:#e0c89a}
 .slots .action{padding:6rem 10rem}
 #panel[data-view=saves] h2{margin:19rem 0 10rem}
@@ -294,6 +287,8 @@ html[dir=rtl] body #dock button span,html[dir=rtl] body #squad .ordersRow button
 #squad [data-a=extras] svg{stroke-width:3.5}
 #squad .ordersRow button[data-a=center]{color:#ffdf9a}
 #squad button[aria-expanded=true],#squad .roster button[aria-pressed=true]{background:linear-gradient(#296294,#193e61);box-shadow:inset 0 -2px #e4b968}
+/* Keep notices above the tallest drawer, including its mixed roster. */
+.commanding:has(#extraOrders:not([hidden])) #overlay[hidden]~#toast{bottom:max(178px,195rem,calc(164px + env(safe-area-inset-bottom)));width:max-content;max-width:90vw}
 #extraOrders{display:flex;flex-direction:column-reverse;border-bottom:1px solid #987549}
 .ordersRow.secondary{grid-template-columns:repeat(5,minmax(0,1fr))}
 #squad .secondary button{font-size:clamp(12px,14rem,16px)}
@@ -310,6 +305,7 @@ html[dir=rtl] body #dock button span,html[dir=rtl] body #squad .ordersRow button
 #task.folded{left:16rem;background:linear-gradient(#263e55,#0b1625)}
 #task.folded div,#raid.folded div{display:none}
 #task.folded .sprite,#raid.folded .sprite{width:65%!important;height:65%!important}
+#raid.folded.treaty:after{content:"Ⅱ";position:absolute;top:-3px;right:-3px;padding:2px 4px;border-radius:50%;background:#ffe09c;color:#182135;font:bold 12px/14px sans-serif}
 #raid.folded.warning:after{content:"";position:absolute;top:1px;right:1px;width:9px;height:9px;background:#f85842;border:1px solid #ffe59f;border-radius:50%}
 @media(max-aspect-ratio:13/10){
  #dock,#squad{width:min(94vw,410px)}

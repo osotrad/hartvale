@@ -356,7 +356,7 @@ function render(){
    const {x,y}=rejectedSite,r=9/Z
    for(const sign of [-1,1]){
     line(x-r,y-r*sign,x+r,y+r*sign,'#36100b',6/Z)
-    line(x-r,y-r*sign,x+r,y+r*sign,'#ffddaa',3/Z)
+    line(x-r,y-r*sign,x+r,y+r*sign,'#ff5950',3/Z)
    }
   }
  }

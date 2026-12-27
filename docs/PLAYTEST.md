@@ -12,7 +12,7 @@
 <a id="audit-status"></a>
 ## حالة الملاحظات بعد إصدار الاختبار 0.4.3 • Audit status
 
-**نقطة الاستئناف** — [واجهة الميدان المختصرة](#compact-hud) و[مسارات المهمة الخامسة وإنفاق الذهب](#e5-ford) بعد [دفاع الحصون والبقاء](#e5-siege) بعد [توقيت الغارات وتجنيد الخصوم](#e5-pacing) بعد [قياسات E5](#e5) بعد [المرحلة E4 واللمس](#e4) و [المرحلة E3 والصوت](#e3) بعد [أداء الميدان](#e2) و[الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
+**نقطة الاستئناف** — [اختبار 0.4.4 وملاحظات الجولة الثالثة](#round-three) بعد [واجهة الميدان المختصرة](#compact-hud) و[مسارات المهمة الخامسة وإنفاق الذهب](#e5-ford) بعد [دفاع الحصون والبقاء](#e5-siege) بعد [توقيت الغارات وتجنيد الخصوم](#e5-pacing) بعد [قياسات E5](#e5) بعد [المرحلة E4 واللمس](#e4) و [المرحلة E3 والصوت](#e3) بعد [أداء الميدان](#e2) و[الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
 
 | أرقام التقرير | ما ثبت | ما بقي |
 | --- | --- | --- |
@@ -742,3 +742,45 @@ The goal and rival cards fold independently after five visible field seconds. Pa
 **Arabic sizing.** [The first run](https://github.com/osotrad/hartvale/actions/runs/51904027543) caught Clear overflowing at 844×390. Use fixed-size SVG strokes for Clear, facing and retreat with their localized accessible names. Keep the overflow checks in both drawer states. Selecting the same soldiers again must also close the drawer when the HTML is reused.
 
 At 768×1024, [Arabic captions](https://github.com/osotrad/hartvale/actions/runs/51904464259) with the tall body face extended to 64 px inside 60 px buttons. Use the bundled Naskh face on the compact controls and size their sprites to 45% of the available height. Check scroll dimensions on each button in both languages.
+
+<a id="round-three"></a>
+## Round three and E5 • 0.4.4 candidate
+
+The supplied round-three report tested 86c088a. It confirmed 12 of 14 previous findings, with NEW-02 partial and NEW-12 failing. The report's screenshots were external paths. Recheck the following against the candidate.
+
+| IDs | Change and regression check |
+| --- | --- |
+| NEW-12 | A new move into a protected keep armed the march in the old simulation. Reject new destinations and the whole line if one slot crosses the perimeter. Use a straight boundary on the enemy side during an unscouted treaty to prevent probing the hidden circle. The boundary can also reject safe destinations on that side. Repeat ten-unit move and advance orders, early cancellation, natural expiry, queues, rotated lines, patrols and scouting. Orders issued before peace still resume. |
+| NEW-02 | Separate permanent deletion from cancelling a pending write. Require an exact unchanged manual slot, matching profile and confirmation. Test Back, damaged slots, quota, conflicting updates and retries. Preserve the current game and automatic checkpoints. |
+| R3-UI-01 to R3-UI-04 | Front, Patrol and Advance are exclusive. Hold and Stop clear targeting. Compare notices with the open drawer, brackets on one troop type, patrol rejection, audio wake and the folded peace mark. |
+| R3-LOC-01 to R3-LOC-03 | Check the full intelligence sentence, Arabic time and date with Latin digits, and 3–10 raiders. |
+| R3-PHYS-01 and R3-VIS-01 | Building keeps posted archers in place. Recheck the outlined red X on grass, rock and water. Removed superseded mobile positioning rules. |
+| R3-BAL-01 | A fourth cottage can be paid for after the normal Survival plan from wave 12 if beds are full, a barracks lacks staff and food and timber reserves allow it. Surplus cash and the brief Hard defense gap are still open. |
+
+Local Node 24 verification passed the 12 simulation and save suites in game.yml. Run `node tests/preview-upgrade.cjs work/v043` with a v0.4.3 source tree to repeat the successful save, resume, tick and re-save checks in both visibility modes. Run `BUNDLE=1 node tests/menus.cjs` for the bilingual browser cases. The older 0.4.2 service worker test remains separate.
+
+### Mission 5
+
+Run `node tests/ford.cjs 3 4`. The first detachment leaves at 246.05 s with six catapults. Losses count only that detachment before its first survivor enters the 670 radius. Damage totals effective hits after departure.
+
+| Tier and route | First force | Losses before entry | Hall HP removed | Result at seconds |
+| --- | ---: | ---: | ---: | --- |
+| Hard direct | 20 | 1 | 0 | Timeout 1200 |
+| Hard Amber Fields | 20 | 0 | 1650 | Victory 474.10 |
+| Brutal direct | 22 | 2 | 1650 | Victory 394.25 |
+| Brutal Amber Fields | 22 | 0 | 1650 | Victory 742.50 |
+
+### Late Survival
+
+Run `node tests/survival.cjs 2 0 0 32 --recruitment` for lords 0, 2, 5 and 7 on maps 0, 2 and 9. On map 0 repeat with `--rebuild` to destroy one staffed barracks at launch 24. All 16 Normal runs cleared 32 waves, 512 in total. Each replacement was ordered after four seconds for 45 timber and 18 stone. Numbers below are launch 32 on map 0.
+
+| Lord | Attackers intact / loss | Gold intact / loss | Active barracks intact / loss |
+| --- | --- | --- | --- |
+| Aldric | 28 / 28 | 2655 / 2657 | 3 / 3 |
+| Garran | 27 / 28 | 10 / 32 | 5 / 5 |
+| Oswin | 28 / 28 | 7136 / 7078 | 4 / 4 |
+| Malrec | 24 / 28 | 0 / 48 | 4 / 3 |
+
+Before housing recovery Aldric sent 27 / 12 and failed the late-wave growth assertion after the loss. Malrec staffed three barracks with 26 beds in the control. In the candidate he staffs all four in the three undamaged runs, but a replacement may still be idle at 31 workers. Oswin retains 7041–7136 gold across control maps. Track food, market sales and paid recruitment before further tuning.
+
+**Remaining field checks.** Repeat on a physical Android phone with near-full storage, screen cutouts, TalkBack, interruptions and moving 210-unit battles in and out of placement. The agents' 25.1 and 20 FPS results describe the previous build.
