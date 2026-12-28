@@ -850,3 +850,29 @@ Review build 12 on `feature/visual-polish`. At a28b4b8 workers slid along straig
 - **18** — Verify that only visible carts leave a previous pose, and that a blocked axle stops. Compare the half-step to the two real positions and check identical rendered pixels when moving a hidden cart. Inspect timber, stone, apples and bread. Recheck actual theft and deliveries with `node tests/relief.cjs` and `node tests/bakeries.cjs`.
 - **09** — Compare the initial counters before and after. At 844×390 the strip went from 504×45 to 411×35 CSS pixels. At 390×844 it went from 368×40 to 302×31. The Chromium test covers English and Arabic at seven sizes including 320×568, large counts, the touch margin and opening stores. On devices check notch clearance and digit contrast in sunlight.
 - **08** — Follow the [same-origin upgrade](../README.md#test-the-offline-web-update) with `UPGRADE_011=1`. Keep Arabic, High, Reduce Motion, the current campaign, exact manual save and independent squad orders when offline.
+
+### Build 12 checks • 6aeb042
+
+[Android 13 emulator](https://github.com/osotrad/hartvale/actions/runs/52250996611) passed launch at 4.10 simulated seconds and forced stop with a 3.95 s save on recovery. Both observations showed Arabic, Iron Pass (5880×3360), three troops, two channels and two patrol orders. The hosted [game checks](https://github.com/osotrad/hartvale/actions/runs/52250990416) include the new village regression alongside the existing graphics and play tests.
+
+Node 24.22.3 passed 24 relief cases, 128 bakery cases and 42 storage snapshots locally. Packaged Chromium passed menus at eleven viewports in both languages, campaign and deployment checks. Both offline upgrades from 0.4.4 and build 11 recovered the Arabic campaign and manual slot. Verified the new crew and freight pixel tests with Playwright. They can detect a repeated pose or a broken state transition. Visual acceptance still requires observing the whole cycle.
+
+**Village load.** Headless Chromium 156.0.8078.79 on Linux, 844×390 CSS pixels at DPR 2, Arabic. Start map 0 in Skirmish with fog at zoom 1, camera (1150, center). Remove soldiers and initial sawmills, defer enemy recruitment and give the player three extra cottages and 25 residents. Add kinds 2, 3, 10, 14 / 4, 6, 5, 14 / 2, 3, 22, 35 in three rows from (935, center − 131), spacing 145 by 131. Refresh staffing. Sample animation callbacks for 15 s after a 3.2 s warmup per preset. An initial probe expected a cart list before the first harvest. Count it as empty until dispatch. All three runs showed 19 workers, up to nine player carts and delivered 24 timber, 16 stone and 48 food.
+
+| Preset | Field pixels | FPS | p95 frame (ms) |
+| --- | --- | ---: | ---: |
+| Performance | 844×390 | 59.54 | 16.8 |
+| Balanced | 1266×585 | 58.87 | 16.8 |
+| High | 1688×780 | 42.42 | 33.4 |
+
+**E2 follow-up.** Short 3 s samples overlapped other work including video capture, with a low of 17.57 FPS for patrol plus fog and placement. Repeated the packaged `tests/battlefield.cjs` fixture alone at 12 s per large group (`BUNDLE=1 E2_SECONDS=12 node tests/play.cjs` runs it after the input checks). Balanced, 1280×800 DPR 1. All 210 moved. Patrol averaged 51.58 FPS without fog and 45.20 with fog. With placement the corresponding results were 41.91 and 36.04 FPS. The last case had p95 34 ms. These short cloud samples do not establish sustained performance.
+
+**Delivered files.** GitHub verification and Android packaging passed. Checked the [downloaded archive](https://github.com/osotrad/hartvale/actions/runs/52250990416/artifacts/18030454455) against its SHA-256 digest and tested ZIP integrity. All 40 game files in both APK and AAB matched source bytes. The single-file HTML matched the local build. After extracting the APK into `work/apk`, `APK=1 node tests/deployment.cjs` passed both languages, cold reload and cross-map manual loading in Chromium.
+
+| File | SHA-256 |
+| --- | --- |
+| APK | `ea00aac6688f2470d5e1de096ff3a24526e169a5ee89db8553c719746f42bb3c` |
+| AAB | `8ec5ed217114e1a001f6da4a921a369b62d4ba41ef4da772ecb0e6f7e5c5bff9` |
+| HTML | `c3792830f0a767c5760991bc55a5c8c3f3741c51421885033ff50c9a40f19bb4` |
+
+**Open** — Test two harvests in both languages on a separate physical Android phone. Check motion at the bench, leg and grip contact, large stores, touch, heat and sustained frame pacing. Verify that the owner accepts the result before any merge.

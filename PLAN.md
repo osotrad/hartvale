@@ -12,6 +12,7 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 **مراجعة القرية • 0.4.5-visual.2** — بناء 12 على `feature/visual-polish` بعد ملاحظات المالك على بناء 11. اختبر العمّال والعربات وشريط الموارد المختصر قبل الدمج. يبقى الفرع مستقلًا حتى يختبره المالك ويوافق على الدمج. لا تنشر إصدارًا.
 
+- اجتاز [التزام اللعبة 6aeb042](https://github.com/osotrad/hartvale/commit/6aeb0426e417acd70f741e1a5d37dfa37e437c77) فحوص GitHub ومحاكي Android 13. طابقت الحزم الموقّعة المصدر. شمل اختبار القرية في المتصفح 19 عاملًا وتسع عربات كحد أقصى. راجع [القياسات](docs/PLAYTEST.md#village-review) قبل اختبار الهاتف. آخر تعديل للتوثيق فقط.
 - [Village checks](docs/PLAYTEST.md#village-review). `game/villagers.js` draws the yard and interpolates visible freight. Keep transport, stock and work assignments in the simulation. The new script is packaged with the game. Cache `hartvale-visual-preview-2`. No changes to saves, settings or dependencies.
 - Next, on a separate Android phone, watch the crew at high zoom through two harvests, block and reopen a supply route and inspect the six counters in both languages. Check touch, timing and heat. Keep the physical 30 FPS check and owner approval open. Protect existing saves if development signatures differ.
 
@@ -339,6 +340,7 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 
 97. Replaced the fixed walking cutouts and floating shipment icons after owner review. In `yardPose` mix tool beats, lift, carry, release and a return trip within each workplace. Reuse clipped parts of the original painted atlas after the first procedural joints looked too round. Snapshot only visible axles in `fieldTick`. `freightPose` uses actual distance and stops the wheel when blocked. See [cases 17, 18 and 23](docs/PLAYTEST.md#village-review).
 98. Reduced the top strip and retained the numeric font size, six resources and full store action. Added packaged bilingual tests for long values, motion, fog, blocked carts and the build 11 offline upgrade. Check touch clearance and stability on a physical phone before acceptance.
+99. Verified the [build 12 packages and checks](docs/PLAYTEST.md#village-review) on 6aeb042. Matched the Actions digest, Android game files and standalone HTML. Retested E2 in isolation after recording the preview. Keep physical device checks and the merge pending owner review.
 
 ### Next field test • اختبار الميدان المقبل
 
