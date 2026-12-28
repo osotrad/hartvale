@@ -936,3 +936,40 @@ The owner's build 13 screenshot reports Balanced at 1356×609, 4 FPS and a 483 m
 - Local Chromium passed the deterministic 4 FPS replay with a 483 ms interval, all 557 frame bounds and coverage, fixed camera coordinates, manual override, recovery, pause and reload. Rendering reduced the 1356×609 buffer to 497×223 in the synthetic worst case. Build 13 → 14 preserved the campaign, manual slot, group and Balanced settings at one offline origin. The 144 terrain views, graphics, worker and HUD checks passed. Generated worker art requires about 10 MiB decoded plus 2.5 MiB for a shared reduced shadow sheet.
 - The first WebView load check now allows a 60 s bridge reply on the software emulator after previous cold-start timeouts. Subsequent gameplay calls keep 25 s. Report startup time alongside the field results. The extra Balanced scene precedes the three Performance samples. The last column of each FIELD row is the adaptive reduction level. The app has no test bridge or remote reporting.
 - On the reporting phone, install Hartvale 14 separately and repeat the original view. Keep Adaptive resolution on first. Pause after a hitch and record the report before changing settings. Compare with the option off. Check touch, close-up work, first sweep, build placement, 210 troops, cold restart and sustained heat. Require at least 30 FPS without visible stalls for phone acceptance.
+
+### Build 14 verification • 14ef978
+
+[Android 13 device run](https://github.com/osotrad/hartvale/actions/runs/52314997238) passed on the first attempt. The emulator listed both application IDs with separate paths. The test opened the review application, switched to Arabic, dispatched guards and recovered their patrol after force-stop. The first WebView readiness checks took 9.73 and 10.25 s. Both were within the old 25 s allowance. GPU emulation was disabled.
+
+| Android scene | Build 13 FPS | Build 14 FPS | Build 14 p95 gap in ms | Build 14 simulation seconds per 5 s |
+| --- | --- | --- | --- | --- |
+| Balanced village | — | 9.7 | 267 | 4.20 |
+| Performance village | 2.7 | 11.7 | 133 | 4.85 |
+| Performance sweep | 7.5 | 13.2 | 117 | 5.00 |
+| Performance overview | 7.0 | 8.9 | 167 | 4.95 |
+
+The emulator reduced to 419×220 by the end of every scene, from a 763×400 Performance field. Performance still missed the 30 FPS target. Different hosted VMs, resolutions and the additional Balanced warm-up prevent an isolated causal comparison. No build 13 Balanced result exists for this emulator. The owner's 4 FPS reading was from a separate physical device.
+
+**Desktop browser comparison.** Chromium 156, Android-style viewport and 4× CPU throttling, 6 s per view. Resolution is sampled at the end of each stage. FPS is based on animation callback intervals. The new setting was enabled. Initial Balanced size was 1356×609 for both.
+
+| Scene | FPS 13 → 14 | Field size at end, build 14 | p95 gap 13 → 14 in ms | Maximum gap 14 in ms |
+| --- | --- | --- | --- | --- |
+| Village | 10.64 → 57.51 | 650×292 | 133.3 → 16.8 | 116.7 |
+| Sweep | 18.35 → 45.04 | 904×406 | 116.6 → 49.9 | 166.6 |
+| Wide | 13.09 → 48.57 | 904×406 | 100.1 → 33.4 | 83.4 |
+| Overview | 26.02 → 35.31 | 904×406 | 99.9 → 50.0 | 116.7 |
+| Performance village | 30.17 → 54.19 | 904×406 | 50.1 → 33.3 | 66.6 |
+| Performance wide | 42.38 → 57.84 | 904×406 | 33.4 → 16.8 | 50.0 |
+
+The 13.9 ms draw cost for baked poses alone fell further to 2.2 ms with adaptive resolution in the village. The game logic test wrapper recorded 0.4 ms per frame in that sample. These timings exclude deferred browser and GPU work. First-pass stalls are still possible. On the same local renderer, comparing each trimmed pose with its 128×128 procedural source found identical alpha across all 557 poses and matching opaque pixel colors. Manual inspection covered the Arabic panel, full-size resources, benches, cargo and handcart.
+
+With throttling removed, a separate 904×406 Arabic version of the E2 patrol benchmark reached 44.86 FPS with 210 visible troops and fog, and 59.89 with placement at minimum zoom. Each ran for 60 s of wall time and 60 s of simulation. Both ended at 1356×609. A separate 15 s battle starting with 105 troops per side on map 0 at 0.9 zoom and fog on averaged 60.00 / 56.67 / 48.95 FPS on Performance / Balanced / High. Casualties reduced the workload over that sample. Keep hardware testing open.
+
+[Game suite and packages](https://github.com/osotrad/hartvale/actions/runs/52314992359) passed. Verified both APK v2/v3 signatures and the AAB signature in CI. Checked the downloaded artifact digest against GitHub, CRCs, all 42 assets in both APKs and the AAB, shared APK bytecode, unique review application ID, and byte-identical local and hosted HTML. `APK=1 node tests/deployment.cjs` passed in Chromium on extracted review APK files. Reran both offline web upgrades from 12 and 13 successfully. The emulator compiled the same revision independently. Development signing keys are temporary. Test the review APK beside the original. Progress stays in its own application.
+
+| File | SHA-256 |
+| --- | --- |
+| Review APK | `95b3720ec0df1ff9313998c79faf77b40862912d5a8a35e18fa5cd6c000f6e61` |
+| Standard APK | `34c0fce01b3fdd65f0301b8f4c22dc0f62d1d3d93decc902a8b7159fee969560` |
+| Standard AAB | `5161bc861953acc36c2b59b4b0cce66203f26b1615c2333d301500c71959456a` |
+| HTML | `8e5f3a987852b9395cd127adf6c1ec6859cbd7fa220d6c40c2e786fb46cd0583` |

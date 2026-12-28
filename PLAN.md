@@ -12,6 +12,7 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 **مراجعة أداء الهاتف • 0.4.5-visual.4** — بناء 14 على `feature/visual-polish`. أرسل المالك قياسًا لبناء 13 على متوازن، بدقة 1356×609 ومعدل 4 إطارات في الثانية وفاصل أقصى 483 مللي ثانية. راجع [الاختبار والتغييرات](docs/PLAYTEST.md#phone-pacing). لا تدمج أو تنشر قبل اختبار المالك وموافقته. استخدم نسخة Hartvale 14 المنفصلة لحماية تقدّم النسخة السابقة. لا تشارك النسختان ملفات الحفظ.
 
+- اجتاز [14ef978](https://github.com/osotrad/hartvale/commit/14ef978607ad57719ed1245a437497eaa06cf673) فحوص GitHub وتثبيت النسختين معًا واسترجاع الحفظ على محاكي Android 13. دقة الميدان التلقائية حسّنت اختبار القرية المقيّد في المتصفح، لكن المحاكي البرمجي بقي دون 30 إطارًا في الثانية. طابقت الحزم مصدر اللعبة. آخر تعديل توثيق فقط. اختبر على هاتف المالك قبل اعتماد الأداء.
 - E2 / 09 / 23. `adaptiveField` in `game/graphics.js` limits field scale under sustained pressure. Inspect `fieldTiming` in Graphics and distinguish the JavaScript costs from frame presentation. `paintVillager` reads the original 557 poses from `workers.webp`. Regeneration and comparison commands are in the [build guide](README.md#phone-review). Web cache `hartvale-visual-preview-4`. No gameplay or save schema changes. Repeat the owner's village, sweep and combat on the reporting device. Aim for sustained 30 FPS or better without visible stalls. Keep physical acceptance open.
 
 **مراجعة الأداء السابقة • 0.4.5-visual.3** — بناء 13 على `feature/visual-polish` لمعالجة التقطّع الذي رصده المالك في بناء 12. لا تدمج أو تنشر قبل اختبار المالك وموافقته. [التشخيص والقياسات](docs/PLAYTEST.md#android-pacing). حافظ على ملفات الحفظ الحالية عند اختلاف توقيع التطوير.
@@ -363,6 +364,7 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 104. Reproduce the build 13 report at 1356×609. Bake the worker poses and shadows' source once from project art to avoid repeated procedural drawing and frame-cache eviction. Keep the original joints and contact points. Add the repeatable `tests/phone-load.cjs` workload.
 105. Add automatic resolution with sustained-load thresholds, gradual recovery and an opt-out. Expand the local timing report with logic and draw costs. Replay the reported 4 FPS and 483 ms peak in `tests/phone-pacing.cjs` and test the offline update from build 13.
 106. Build an isolated Android review APK alongside the regular APK for this branch. Test co-installation and cold restart under the review ID. Log loading duration separately from field sampling. See [Android pacing](docs/PLAYTEST.md#phone-pacing).
+107. Verify build 14 co-installation, Android restart and shipped files. Compare the reported view, patrol and combat, including lowered resolutions and remaining stalls. Record results in [the phone register](docs/PLAYTEST.md#phone-pacing).
 
 ### Next field test • اختبار الميدان المقبل
 
