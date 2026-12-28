@@ -10,7 +10,14 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
-**رحلة العامل • 0.4.5-visual.5** — بناء 15 على `feature/visual-polish`. أفاد المالك بتحسّن أداء 14 على الهاتف. ما زال مطلوبًا اختبار البناء الجديد على هاتفه. لا تدمج ولا تنشر إصدارًا قبل موافقته الصريحة. بقي `main` على 0.4.4.
+**الدمج المعتمد • بناء 15 على `main`** — وافق المالك على الدمج. دُمج `feature/visual-polish` عند [eb1fafb](https://github.com/osotrad/hartvale/commit/eb1fafb0c950d3e6f29c631e3308e5d4f7d29339) بمحتوى مطابق لآخر مراجعة. لم ننشر إصدارًا أو وسمًا جديدًا. آخر إصدار تمهيدي منشور هو `v0.4.4`. تظل نسخة المراجعة `review15` مستقلة عن حفظ التطبيق العادي.
+
+- نجحت [اختبارات الدمج](https://github.com/osotrad/hartvale/actions/runs/52365799443) و[استعادة الحفظ على محاكي أندرويد 13](https://github.com/osotrad/hartvale/actions/runs/52365893574). سجّل المتصفح 53.93 إطارًا في الثانية أثناء دورية 210 جنود و44.44 مع الضباب. بقي المحاكي دون الهدف. لا تتوفر قياسات من هاتف فعلي للبناء 15.
+- **التالي E2 / 01 / 09 / 23** — ابدأ من `main` على فرع جديد لاختبار ضغط المعارك على أندرويد. قِس أداء 210 جنود متحركين مع ضباب الحرب أثناء تحريك الكاميرا ومعاينة البناء. كرر القياس أثناء الاشتباك وسجّل أطول فاصل بين الإطارات واستجابة اللمس. الهدف 30 إطارًا في الثانية على الأقل دون توقفات ملحوظة. اختبر الحفظ والاستئناف ومرور العربات عبر بوابة مزدحمة قبل أي إصدار. راجع [نتائج الدمج](docs/PLAYTEST.md#merged-visuals).
+
+### سجل المراجعات السابقة • Review history
+
+**رحلة العامل • 0.4.5-visual.5** — اختُبر بناء 15 على `feature/visual-polish` بعد تحسّن أداء 14 على هاتف المالك. الموافقة على الدمج مسجّلة أعلاه. تبقى قياسات الأداء على الهاتف الفعلي مفتوحة.
 
 - Review [worker returns](docs/PLAYTEST.md#worker-returns) in Arabic at normal zoom. Track one sawmill and one field from pickup to storage and back. Repeat with a closed gate and a resumed save. Inspect Graphics after sweeping the field. Require a continuous round trip, one shipment credit, no duplicate at the bench and no visible stalls.
 - `game/logistics.js` keeps real outbound freight in `carts` and empty returns or hand deliveries in `haulers`. Keep the 50 ms tick. Rebuild the baked poses with `node tools/bake-workers.cjs` only if changing artwork. Offline cache `hartvale-visual-preview-5`. Existing Web saves resume. Android review15 has independent saves.
@@ -376,9 +383,11 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 109. Anchor the visible journey at the workstation in `villagers.js` and `render.js`. Moving the simulation origin to match the artwork disrupted mission 24, siege map 5 and patrol coverage. Restored the original loading cell and adjusted only the painted approach. Bake 591 frames from project art. Add return, save, upgrade and regression checks in [the playtest register](docs/PLAYTEST.md#worker-returns).
 110. Verify build 15 on GitHub and two Android 13 emulators. Match the signed packages, all game files and standalone HTML. Check save continuity from a build 14 cart and two build 15 reloads. Compare phone-style loads on the same host and record both emulator samples in [the test register](docs/PLAYTEST.md#worker-returns). Await the owner's phone test and approval on the branch.
 
+111. Merge the owner-approved visual branch into `main` at [eb1fafb](https://github.com/osotrad/hartvale/commit/eb1fafb0c950d3e6f29c631e3308e5d4f7d29339). Verify the merge tree against `309cfca`, the game files against `2b5b461` and the packed HTML against the reviewed build. Record the [integration checks and E2 baseline](docs/PLAYTEST.md#merged-visuals). No tag or release.
+
 ### Next field test • اختبار الميدان المقبل
 
-- Complete the outstanding battle and menu cases in the [playtest register](docs/PLAYTEST.md). Prioritize the visual preview and repeat the 0.4.4 device checks. Retain the gate, fog and breach regressions. Keep phone performance and save continuity as release gates.
+- Complete the outstanding battle and menu cases in the [playtest register](docs/PLAYTEST.md). Start with the integrated Android build and repeat the 0.4.4 device checks. Retain the gate, fog and breach regressions. Keep phone performance and save continuity as release gates.
 
 - March a mixed company through a gate and two bridges, turn it around, then block or destroy the gate during transit. Preserve queued orders, separate troops from carts at the opening and check recovery from a save. Record any stragglers and compare arrival times across speeds.
 - Review the new turn, walk, charge, strike, reload and fall animations on each troop type. Check facing and foot contact at normal speed on a phone. Recheck the frame budget with 200 soldiers before adding more effects.

@@ -10,11 +10,11 @@
 نبدأ بحماية التقدّم وإتاحة الأوامر وتحسين أداء المعارك. نخصّص مرحلة مستقلة لتصميم القوائم بالعربية والإنجليزية. نصحّح قواعد القتال والتحالفات قبل تعديل صعوبة الحملة. الأرقام تشير إلى تقرير الإصدار 0.4.0، وأعدنا اختبار مجموعة من المشكلات في الإصدار 0.4.1. تحتفظ الجداول بالأدلة الأصلية. راجع نتائج التحقق اللاحقة لكل حالة قبل اعتبارها مفتوحة أو مغلقة.
 
 <a id="audit-status"></a>
-## حالة الملاحظات عند إصدار الاختبار 0.4.4 • Audit status
+## حالة الملاحظات بعد دمج البناء 15 • Audit status
 
-**أولوية المالك الجديدة** — [اختبار الرسومات على فرع مستقل](#visual-review). يبقى اختبار الهاتف وموافقة المالك على الدمج مطلوبين.
+**حالة الدمج** — وافق المالك على [دمج الرسومات ورحلات العمّال](#merged-visuals) في `main`. تستمر اختبارات الهاتف قبل الإصدار المقبل.
 
-**نقطة الاستئناف** — [حركة العمّال وشريط الموارد](#village-review) بعد [مراجعة الرسومات](#visual-review) بعد [نتائج الإصدار التمهيدي](#preview-044) بعد [اختبار 0.4.4 وملاحظات الجولة الثالثة](#round-three) بعد [واجهة الميدان المختصرة](#compact-hud) و[مسارات المهمة الخامسة وإنفاق الذهب](#e5-ford) بعد [دفاع الحصون والبقاء](#e5-siege) بعد [توقيت الغارات وتجنيد الخصوم](#e5-pacing) بعد [قياسات E5](#e5) بعد [المرحلة E4 واللمس](#e4) و [المرحلة E3 والصوت](#e3) بعد [أداء الميدان](#e2) و[الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
+**نقطة الاستئناف** — [أداء المعارك على الهاتف](#merged-visuals) بعد [رحلات نقل البضائع](#worker-returns) و[حركة العمّال وشريط الموارد](#village-review) بعد [مراجعة الرسومات](#visual-review) بعد [نتائج الإصدار التمهيدي](#preview-044) بعد [اختبار 0.4.4 وملاحظات الجولة الثالثة](#round-three) بعد [واجهة الميدان المختصرة](#compact-hud) و[مسارات المهمة الخامسة وإنفاق الذهب](#e5-ford) بعد [دفاع الحصون والبقاء](#e5-siege) بعد [توقيت الغارات وتجنيد الخصوم](#e5-pacing) بعد [قياسات E5](#e5) بعد [المرحلة E4 واللمس](#e4) و [المرحلة E3 والصوت](#e3) بعد [أداء الميدان](#e2) و[الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
 
 | أرقام التقرير | ما ثبت | ما بقي |
 | --- | --- | --- |
@@ -1020,3 +1020,22 @@ An additional route sweep used `tests/realm.cjs` with mode 0, difficulty 2, lord
 | Performance overview | 8.9 | 6.8 / 8.4 | 217 / 167 |
 
 These short hosted runs varied substantially. Both fell short of 30 FPS. E2 remains open for the owner's phone. Test normal speed in Performance, follow the same worker over two harvests and pan across an active battle. Inspect the longest frame interval in Graphics as well as FPS.
+
+<a id="merged-visuals"></a>
+## E2 / 01 / 09 / 23 • Integration of build 15
+
+The owner authorized merging [the visual branch](https://github.com/osotrad/hartvale/commit/309cfcaacad5a144171d4d848e8890f00bd3b54e). [The merge](https://github.com/osotrad/hartvale/commit/eb1fafb0c950d3e6f29c631e3308e5d4f7d29339) has parents `65141e0` and `309cfca`. Its tree matches the review tip exactly. Only documentation changed since the [tested game commit](#worker-returns). `node tests/deliveries.cjs` passed and `node pack.cjs` reproduced the reviewed standalone HTML digest. No gameplay, cache, signature policy or save changes were made during integration.
+
+[Integration CI](https://github.com/osotrad/hartvale/actions/runs/52365799443) passed the simulation, browser and offline tests, Android packaging and signature verification on `main`. The HTML checksum matched the reviewed build. Android development signing is per build. The release job was skipped.
+
+**E2 desktop baseline.** Chromium 156.0.8078.79 on Linux, 1280×800, scale 1, isolated local bundle, 30 seconds per 210-unit sample. After `node pack.cjs`, run the battlefield portion of `BUNDLE=1 E2_SECONDS=30 node tests/play.cjs`. All 210 were visible and all advanced their stride in moving rows. The ranks patrolled outside weapon range. Placement used an overview camera, so compare fog on and off within each row.
+
+| 210 units | FPS without / with fog | p95 interval without / with fog (ms) |
+| --- | --- | --- |
+| Stationary | 58.67 / 52.30 | 20.2 / 22.6 |
+| Patrol | 53.93 / 44.44 | 21.5 / 28.0 |
+| Patrol and building preview | 59.90 / 59.84 | 18.0 / 20.9 |
+
+**Android 13.** [The regular application](https://github.com/osotrad/hartvale/actions/runs/52365893574) passed Arabic launch and recovery after force-stop on the software emulator. The five-second samples measured 7.9 FPS in Balanced village, 8.1 FPS in Performance village, 11.1 FPS while dragging and 6.6 FPS in overview. All ended at 419×220. This separate workload covers the saved Android scene. It does not measure the 210-unit patrol on hardware.
+
+**Next E2 / 01 / 09 / 23.** On a physical Android phone, measure a moving army at normal zoom with and without fog. Repeat with a camera sweep, placement and active fighting. Watch for missed input, long frame gaps and simulation slowdown. Keep the 30 FPS target open. Repeat a save and reload with soldiers and returning haulers crossing a gate. Do not uninstall an existing copy with valuable saves.
