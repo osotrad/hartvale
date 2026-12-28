@@ -815,4 +815,28 @@ Branch `feature/visual-polish`, base 65141e0 (v0.4.4). Build 11 is for owner rev
 - **08** — Follow [the upgrade steps](../README.md#test-the-offline-web-update) for 0.4.4, 0.4.2 and 0.3.0. The Chromium upgrade checks passed locally with isolated Arabic data. The 0.4.4 case checks an identical manual slot, active campaign, saved group and independent longbow order offline. Node 24 also passed `node tests/preview-upgrade.cjs work/v043` on extracted 0.4.3 sources. No migration or clearing of stored progress.
 - **Measurement** — Chromium 156, 1280×800 at DPR 1, 3 s samples, 210 patrolling with fog. The base gave 47.91 FPS. The first pass projected silhouettes individually and gave 35.32 FPS. A combined cached footing gave 50.79 FPS. Placement with fog varied from 21.55 to 34.74 FPS across the two development runs. These short samples include runner noise. Compare the final revision using `BUNDLE=1 E2_SECONDS=60 node tests/play.cjs`.
 
+<a id="visual-build"></a>
+### Build 11 verification • a28b4b8
+
+- [GitHub verification](https://github.com/osotrad/hartvale/actions/runs/52246614255) passed, including the graphics test, offline and audio checks, v2/v3 APK verification, bundle validation and signature verification. [Android 13 emulator](https://github.com/osotrad/hartvale/actions/runs/52246634225) passed an Arabic launch and force-stop restart. Iron Pass stayed at 5880×3360 with two channels and three soldiers, two on patrol. The recovered autosave was at 6.65 s after observing 6.90 s before the stop.
+- Locally, Node 24.22.3 passed the twelve simulation, campaign and storage suites in AGENTS.md plus audio. Packaged Chromium passed graphics, language, menu (11 viewports), deployment and play checks. The downloaded archive matched the Actions digest. Verified ZIP integrity and compared all 39 files in `game/` with `assets/` in the APK and `base/assets/` in the AAB byte for byte. The HTML matched the local pack. After extracting the APK under `work/apk`, `APK=1 node tests/deployment.cjs` passed bilingual setup, cold reload and cross-map loading in Chromium.
+- E2 on Linux cloud CPU, headless Chromium 156.0.8078.79, Balanced, 1280×800 DPR 1. Ran `BUNDLE=1 E2_SECONDS=60 node tests/play.cjs`. Each row kept 210 units in view and advanced the simulation 60.05 seconds. All 210 moved in the patrol samples. Cold navigation took 2373 ms. Map 4 entry took 457 ms then 8 ms on reuse.
+
+| Scenario | Fog | FPS | Median frame (ms) | p95 (ms) |
+| --- | --- | ---: | ---: | ---: |
+| Stationary | Off | 53.51 | 17.6 | 24.2 |
+| Stationary | On | 50.94 | 18.6 | 26.2 |
+| Patrol | Off | 44.57 | 20.9 | 31.4 |
+| Patrol | On | 41.20 | 23.3 | 31.2 |
+| Patrol and building placement | Off | 38.61 | 24.9 | 32.7 |
+| Patrol and building placement | On | 34.58 | 27.7 | 37.0 |
+
+An additional short comparison used the same HTML in Arabic at 844×390 DPR 2 with fog and zoom 0.9. Two groups of 105 mixed troops advanced into combat on map 0. After 1.5 s warm-up, 7 s of animation callbacks averaged 57.72 FPS on Performance, 51.88 on Balanced and 35.97 on High. Casualties and render resolutions differed. Use this as a smoke test only. The four staged preview scenes were rendered at High with a fixed capture cadence.
+
+| Delivered build | SHA-256 |
+| --- | --- |
+| APK | `1bb6140607ff5a70470a2bd9418d1c9820a0cee6f121bf29e6aaa512d2937af4` |
+| AAB | `c0a19512bda2f9947e5e8eaae38b5a6fdb2bd483e6fa284fddaf7c65cd54ad8e` |
+| HTML | `9ec82bec62d36ca660458a245463eaac7cac52c52e176bd19713835784b8a64b` |
+
 **Open** — Repeat all presets with actual combat on Android. Record frame times, battery, touch delay, low-memory restarts and thermal behaviour. Verify health bars, faction recognition, night readability and contact of moving feet at high zoom. Keep the original field checks and owner acceptance open.

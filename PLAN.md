@@ -12,6 +12,7 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 **مراجعة الرسومات • 0.4.5-visual** — بناء 11 على `feature/visual-polish` من `main` عند `65141e0`، وهو الإصدار التمهيدي 0.4.4. طلب المالك تقديم الرسومات والحركة وخيارات الجودة. اترك الفرع منفصلًا حتى يتسلّم المالك النسخة ويختبرها ويوافق على الدمج. لا تنشر إصدارًا.
 
+- اجتاز [التزام اللعبة a28b4b8](https://github.com/osotrad/hartvale/commit/a28b4b8d0c33b74dae80f9289f30557e192885d9) فحوص البناء ومحاكي Android 13. التحديث التالي للوثائق فقط. سجّل المتصفح 34.58 إطارًا في الثانية مع 210 وحدات متحركة والضباب ووضع البناء على الإعداد المتوازن. ينتظر الفرع اختبار المالك على هاتف فعلي.
 - [Visual checks and open device work](docs/PLAYTEST.md#visual-review). The game keeps the 50 ms simulation, save schema and local profiles. Graphics choices use `hart.graphics` only. Web cache `hartvale-visual-preview-1`. Follow [the guide](docs/GUIDE.md#graphics) to switch presets. No external assets or setup changes.
 - Next, test both languages and moving armies with fog and construction on a separate Android phone. Check frame pacing, input, selection and reloading at each quality. Keep the 30 FPS hardware gate open. Development signatures can differ. Preserve any installation with valuable saves.
 
@@ -329,13 +330,14 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 94. Visual review on `feature/visual-polish` from 65141e0. Added per-installation quality controls and a paused field preview in `game/graphics.js`. Kept motion reduction separate from quality. In `game/landscape.js` use a separate detail seed to preserve grove geometry. Project silhouettes and draw courtyard stones, different road surfaces, river wakes and changing sky, fire and lantern light with original Canvas code. See [visual checks](docs/PLAYTEST.md#visual-review).
 
 95. Sample visible poses around the existing tick in `game/animation.js`. Use gait frames, distance-based steps and read-only projectile trajectories. Avoid writing any visual state into the match. Replaced per-unit shadow projection with cached footings after a busy field slowed down. Added packaged Chromium regression tests and a same-origin 0.4.4 upgrade scenario. Test the candidate on its own branch before any integration.
+96. Checked the [review build](docs/PLAYTEST.md#visual-build) on a28b4b8. Verified hosted packaging, emulator restart, all 39 Android assets against source, the single-file web build and six one-minute E2 measurements. Preserve the separate preview until owner approval.
 
 ### Next field test • اختبار الميدان المقبل
 
-- Complete the outstanding battle and menu cases in the [playtest register](docs/PLAYTEST.md). Prioritize the 0.4.4 device checks in the handoff. Retain the gate, fog and breach regressions. Keep phone performance and save continuity as release gates.
+- Complete the outstanding battle and menu cases in the [playtest register](docs/PLAYTEST.md). Prioritize the visual preview and repeat the 0.4.4 device checks. Retain the gate, fog and breach regressions. Keep phone performance and save continuity as release gates.
 
 - March a mixed company through a gate and two bridges, turn it around, then block or destroy the gate during transit. Preserve queued orders, separate troops from carts at the opening and check recovery from a save. Record any stragglers and compare arrival times across speeds.
-- Add distinct turn, walk, charge, strike, reload and fall animations. Check facing and foot contact at normal speed on a phone. Recheck the frame budget with 200 soldiers before adding more effects.
+- Review the new turn, walk, charge, strike, reload and fall animations on each troop type. Check facing and foot contact at normal speed on a phone. Recheck the frame budget with 200 soldiers before adding more effects.
 - Let a lord scout a supply route and organize an interception or siege escort. Test that a broken supply line changes decisions without revealing hidden enemies. Keep campaign scripting stable until battle outcomes are reviewed.
 - Before a wider Android test, provide a way to move saves between development builds and use a stable, protected release signing identity. Do not uninstall an existing build containing valuable progress. Refresh deprecated GitHub workflow actions in a separate verified tooling change.
 
