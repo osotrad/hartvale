@@ -10,6 +10,8 @@ Plant two orchards and build three cottages. Your first cottage already houses s
 
 Follow the objective in the upper corner. Tap it to see the briefing, bonus goals and next royal decree. The timers stop while a menu is open. Harvest rewards for decrees provide a useful early boost. Tap **Speed** to cycle 1×, 2×, 3× and ½×.
 
+Tap the compact row of six counters to open the full stores. Zoom in on a staffed sawmill, quarry, field or orchard to watch work in the yard. Pausing production stops that crew. Yard activity illustrates the trade. In scenarios, only a shipment that reaches storage adds its cargo to stock. Reduce Motion keeps workers still and carts on their routes.
+
 ### Graphics
 
 Open **Settings → Graphics** from Title or Pause. The strip shows the centre of your current field. Try **Performance** for crowded battles, **Balanced** for everyday play or **High** for more detail and particles. The resolution limit controls the battlefield and depends on the display. Text and touch controls keep their size. The panel shows the actual pixel count.
@@ -134,6 +136,8 @@ On Android, give a new battle time to save. The game updates its current snapsho
 ازرع بستانين وابنِ ثلاثة أكواخ. يستوعب المقر ثمانية أشخاص ويسكن كل كوخ ستة. تستقبل القرية قرويًا جديدًا كل ست ثوانٍ إن توافرت المساكن والطعام وتجاوز الولاء 64. تحكّم في الحصص والضرائب من المجلس. هدفك الأول 30 ساكنًا. تحصل على نجمتين إضافيتين إذا بلغت 80 نقطة ولاء وادّخرت 90 وحدة طعام عند النصر.
 
 اضغط هدف المهمة لقراءة التفاصيل والمكافآت والمرسوم التالي. تتوقف الساعة عند فتح القوائم. بدّل سرعة اللعبة بين السرعة العادية والضعف وثلاثة أضعاف ونصف السرعة.
+
+اضغط شريط الموارد المختصر لعرض المخزون كاملًا. قرّب الكاميرا من المنشرة أو المحجر أو الحقل أو البستان لترى عمل الطاقم. يتوقف العمّال عند تعليق الإنتاج. الحركات داخل الساحة توضح المهنة، وتُحتسب الشحنات في السيناريوهات عند وصول العربة إلى المخزن. يثبّت خيار تقليل الحركة وضعيات العمّال وتواصل العربات سيرها.
 
 ### الرسومات
 

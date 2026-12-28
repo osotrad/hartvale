@@ -11,6 +11,7 @@ function fieldTick(){
   if(!pose){pose={};poses.set(u,pose)}
   pose.x=u.x;pose.y=u.y;pose.stride=u.stride;pose.post=u.garrison;pose.face=u.face
  }
+ snapshotFreight()
  g.tick(.05)
  for(const u of units){
   const pose=poses.get(u)

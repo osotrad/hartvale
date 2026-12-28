@@ -14,7 +14,7 @@
 
 **أولوية المالك الجديدة** — [اختبار الرسومات على فرع مستقل](#visual-review). يبقى اختبار الهاتف وموافقة المالك على الدمج مطلوبين.
 
-**نقطة الاستئناف** — [نتائج الإصدار التمهيدي](#preview-044) بعد [اختبار 0.4.4 وملاحظات الجولة الثالثة](#round-three) بعد [واجهة الميدان المختصرة](#compact-hud) و[مسارات المهمة الخامسة وإنفاق الذهب](#e5-ford) بعد [دفاع الحصون والبقاء](#e5-siege) بعد [توقيت الغارات وتجنيد الخصوم](#e5-pacing) بعد [قياسات E5](#e5) بعد [المرحلة E4 واللمس](#e4) و [المرحلة E3 والصوت](#e3) بعد [أداء الميدان](#e2) و[الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
+**نقطة الاستئناف** — [حركة العمّال وشريط الموارد](#village-review) بعد [مراجعة الرسومات](#visual-review) بعد [نتائج الإصدار التمهيدي](#preview-044) بعد [اختبار 0.4.4 وملاحظات الجولة الثالثة](#round-three) بعد [واجهة الميدان المختصرة](#compact-hud) و[مسارات المهمة الخامسة وإنفاق الذهب](#e5-ford) بعد [دفاع الحصون والبقاء](#e5-siege) بعد [توقيت الغارات وتجنيد الخصوم](#e5-pacing) بعد [قياسات E5](#e5) بعد [المرحلة E4 واللمس](#e4) و [المرحلة E3 والصوت](#e3) بعد [أداء الميدان](#e2) و[الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
 
 | أرقام التقرير | ما ثبت | ما بقي |
 | --- | --- | --- |
@@ -840,3 +840,13 @@ An additional short comparison used the same HTML in Arabic at 844×390 DPR 2 wi
 | HTML | `9ec82bec62d36ca660458a245463eaac7cac52c52e176bd19713835784b8a64b` |
 
 **Open** — Repeat all presets with actual combat on Android. Record frame times, battery, touch delay, low-memory restarts and thermal behaviour. Verify health bars, faction recognition, night readability and contact of moving feet at high zoom. Keep the original field checks and owner acceptance open.
+
+<a id="village-review"></a>
+## 09, 17, 18 and 23 • Village and compact stores
+
+Review build 12 on `feature/visual-polish`. At a28b4b8 workers slid along straight lines between the hall and every active workplace with the same pose and arbitrary cargo. Freight showed a floating icon. Tap the six counters and zoom into the first sawmill to compare builds. For carts start a skirmish and wait for a harvest.
+
+- **17 / 23** — Run `node pack.cjs` then `node tests/villagers.cjs`. Inspect work, pickup, loaded steps, release and empty return. The first segmented sleeves left a painted hand underneath. Recut the torso, sleeve, forearm, trousers and shoes from the existing sheet. A first cache grouping also reused a farmer when the orchard worker walked. Test the two outfits together. The test compares pixels for ten work cycles and sixteen walking frames, distinct loads, correct staffing, building work, reduced motion and suspension. Local yard motion is illustrative. No new units or economic events are added.
+- **18** — Verify that only visible carts leave a previous pose, and that a blocked axle stops. Compare the half-step to the two real positions and check identical rendered pixels when moving a hidden cart. Inspect timber, stone, apples and bread. Recheck actual theft and deliveries with `node tests/relief.cjs` and `node tests/bakeries.cjs`.
+- **09** — Compare the initial counters before and after. At 844×390 the strip went from 504×45 to 411×35 CSS pixels. At 390×844 it went from 368×40 to 302×31. The Chromium test covers English and Arabic at seven sizes including 320×568, large counts, the touch margin and opening stores. On devices check notch clearance and digit contrast in sunlight.
+- **08** — Follow the [same-origin upgrade](../README.md#test-the-offline-web-update) with `UPGRADE_011=1`. Keep Arabic, High, Reduce Motion, the current campaign, exact manual save and independent squad orders when offline.

@@ -1,5 +1,12 @@
 # Hartvale releases
 
+## 0.4.5-visual.2 • Review build 12 • نسخة للمراجعة
+
+- Workers now walk, bend, use tools and carry their wares in the yard. Visible shipments travel in loaded handcarts. Reduced motion keeps the work sites visible.
+- Trimmed the resource strip while preserving the six counters, full store view and touch area.
+
+يتحرك العمّال في ساحات العمل ويحملون البضائع ويستعملون أدواتهم. تظهر الشحنات في عربات تدور عجلاتها مع الحركة. صغّرنا شريط الموارد وأبقينا العدادات الستة وإمكانية فتح المخازن باللمس.
+
 ## 0.4.5-visual • Review build 11 • نسخة للمراجعة
 
 - Added three graphics presets, a field preview and independent resolution, lighting, shadow, particle, weather and motion settings. Balanced is the default.

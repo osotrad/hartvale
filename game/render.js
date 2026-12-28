@@ -270,23 +270,12 @@ function render(){
    let r=fortRange(b);oval(b.x,b.y,r,r,b.red?'#df463130':'#ffcf6030');oval(b.x,b.y,r,r,'#ffe4a7a0',2)
   }
   list.push({y:b.k===16?b.y-24:b.y,draw:()=>structure(b)})
-  if(!graphics.reduced&&b.active&&labor[b.k]&&![9,15].includes(b.k)&&Z>.38){
-   let hall=g.seat(b.red)
-   if(!hall)continue
-   for(let i=0;i<labor[b.k];i++){
-    let f=(time/(dist(hall,b)/36+3)+b.id*.56+i*.73)%2,t=Math.abs(f-1)
-    let x=hall.x+(b.x-hall.x)*t,y=hall.y+38+(b.y-hall.y-17)*t+Math.sin(t*5+i)*10
-    list.push({y,draw:()=>{shadow(x,y,15);stamp(sheets.people[12+(b.id+i)%4],x,y+1+Math.sin(time*10+i),25,27,Math.sign((b.x-hall.x)*(f-1)))}})
-   }
-  }
+  addVillagers(list,b)
  }
  for(let u of g.u)if(visible(u)&&inView(u))list.push({y:u.y+(u.garrison?130:0),draw:()=>person(u)})
  for(let cart of g.carts||[])if(inView(cart)&&visible(cart)){
-  let {x,y,face,cargo}=cart
-  list.push({y,draw:()=>{
-   shadow(x,y,22);stamp(sheets.people[12],x,y,27,31,face||1)
-   stamp(sheets.icons[cargo],x,y-32,18,18)
-  }})
+  const pose=freightPose(cart)
+  list.push({y:pose.y,draw:()=>drawHandcart(cart,pose)})
  }
  drawInDepth(list)
  fogLayer()

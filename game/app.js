@@ -118,7 +118,7 @@ function labelBadges(){
 function hud(){
  let s=g.stock
  const bar=$('stock')
- if(!bar.childElementCount)bar.innerHTML=goods.map(i=>'<span>'+icon(i,37)+'<b></b></span>').join('')
+ if(!bar.childElementCount)bar.innerHTML=goods.map(i=>'<span>'+icon(i,33)+'<b></b></span>').join('')
  goods.forEach((i,j)=>{
   const item=bar.children[j],value=i===6?s[i]+'/'+g.capacity:s[i]>999?Math.floor(s[i]/100)/10+'k':String(s[i])
   item.title=tr(resources[i])

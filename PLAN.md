@@ -10,7 +10,12 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
-**مراجعة الرسومات • 0.4.5-visual** — بناء 11 على `feature/visual-polish` من `main` عند `65141e0`، وهو الإصدار التمهيدي 0.4.4. طلب المالك تقديم الرسومات والحركة وخيارات الجودة. اترك الفرع منفصلًا حتى يتسلّم المالك النسخة ويختبرها ويوافق على الدمج. لا تنشر إصدارًا.
+**مراجعة القرية • 0.4.5-visual.2** — بناء 12 على `feature/visual-polish` بعد ملاحظات المالك على بناء 11. اختبر العمّال والعربات وشريط الموارد المختصر قبل الدمج. يبقى الفرع مستقلًا حتى يختبره المالك ويوافق على الدمج. لا تنشر إصدارًا.
+
+- [Village checks](docs/PLAYTEST.md#village-review). `game/villagers.js` draws the yard and interpolates visible freight. Keep transport, stock and work assignments in the simulation. The new script is packaged with the game. Cache `hartvale-visual-preview-2`. No changes to saves, settings or dependencies.
+- Next, on a separate Android phone, watch the crew at high zoom through two harvests, block and reopen a supply route and inspect the six counters in both languages. Check touch, timing and heat. Keep the physical 30 FPS check and owner approval open. Protect existing saves if development signatures differ.
+
+**مراجعة الرسومات السابقة • 0.4.5-visual** — بناء 11 على `feature/visual-polish` من `main` عند `65141e0`، وهو الإصدار التمهيدي 0.4.4. طلب المالك تقديم الرسومات والحركة وخيارات الجودة. اترك الفرع منفصلًا حتى يتسلّم المالك النسخة ويختبرها ويوافق على الدمج. لا تنشر إصدارًا.
 
 - اجتاز [التزام اللعبة a28b4b8](https://github.com/osotrad/hartvale/commit/a28b4b8d0c33b74dae80f9289f30557e192885d9) فحوص البناء ومحاكي Android 13. التحديث التالي للوثائق فقط. سجّل المتصفح 34.58 إطارًا في الثانية مع 210 وحدات متحركة والضباب ووضع البناء على الإعداد المتوازن. ينتظر الفرع اختبار المالك على هاتف فعلي.
 - [Visual checks and open device work](docs/PLAYTEST.md#visual-review). The game keeps the 50 ms simulation, save schema and local profiles. Graphics choices use `hart.graphics` only. Web cache `hartvale-visual-preview-1`. Follow [the guide](docs/GUIDE.md#graphics) to switch presets. No external assets or setup changes.
@@ -331,6 +336,9 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 
 95. Sample visible poses around the existing tick in `game/animation.js`. Use gait frames, distance-based steps and read-only projectile trajectories. Avoid writing any visual state into the match. Replaced per-unit shadow projection with cached footings after a busy field slowed down. Added packaged Chromium regression tests and a same-origin 0.4.4 upgrade scenario. Test the candidate on its own branch before any integration.
 96. Checked the [review build](docs/PLAYTEST.md#visual-build) on a28b4b8. Verified hosted packaging, emulator restart, all 39 Android assets against source, the single-file web build and six one-minute E2 measurements. Preserve the separate preview until owner approval.
+
+97. Replaced the fixed walking cutouts and floating shipment icons after owner review. In `yardPose` mix tool beats, lift, carry, release and a return trip within each workplace. Reuse clipped parts of the original painted atlas after the first procedural joints looked too round. Snapshot only visible axles in `fieldTick`. `freightPose` uses actual distance and stops the wheel when blocked. See [cases 17, 18 and 23](docs/PLAYTEST.md#village-review).
+98. Reduced the top strip and retained the numeric font size, six resources and full store action. Added packaged bilingual tests for long values, motion, fog, blocked carts and the build 11 offline upgrade. Check touch clearance and stability on a physical phone before acceptance.
 
 ### Next field test • اختبار الميدان المقبل
 

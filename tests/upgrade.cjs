@@ -7,7 +7,8 @@ const {extname}=require('node:path')
 const assert=require('node:assert/strict')
 const court=process.env.UPGRADE_042==='1'
 const recent=process.env.UPGRADE_044==='1'
-let directory=recent?'work/v044/dist/site':court?'work/v042/dist/site':'work/prior/dist/site'
+const visual=process.env.UPGRADE_011==='1'
+let directory=visual?'work/v011/dist/site':recent?'work/v044/dist/site':court?'work/v042/dist/site':'work/prior/dist/site'
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webmanifest':'application/manifest+json','.ttf':'font/ttf','.webp':'image/webp','.png':'image/png','.ogg':'audio/ogg','.mp3':'audio/mpeg'}
 const server=createServer((req,res)=>{
  const file=req.url==='/'?'/index.html':req.url
@@ -53,7 +54,8 @@ const server=createServer((req,res)=>{
     return localStorage.getItem(profileKey()+'slot0')
    })
   }else{
-   assert(await page.evaluate(recent?'arabic && typeof graphics==="undefined"':'arabic && typeof filterCompany==="undefined"'))
+   if(visual)assert(await page.evaluate("arabic&&typeof addVillagers==='undefined'&&storePref('hart.graphics',JSON.stringify({...graphicsPresets[2],reduced:true}))"))
+   else assert(await page.evaluate(recent?'arabic && typeof graphics==="undefined"':'arabic && typeof filterCompany==="undefined"'))
    await tap('story');await tap('mission:1');await tap('deploy')
    await page.keyboard.press('Control+a')
    await page.tap('[data-team="1"]')
@@ -96,7 +98,8 @@ const server=createServer((req,res)=>{
   assert(await page.evaluate('arabic && picked.size===3 && chosen().every(u=>(u.cmd==="hold")===(u.kind===1))'))
   assert.deepEqual(errors,[])
   if(recent)assert(await page.evaluate('graphicsTier()===1'))
-  console.log('Offline '+(recent?'v0.4.4':'v0.3.0')+' upgrade preserved Arabic, current campaign, manual slot and squad. Independent orders passed.')
+  if(visual)assert(await page.evaluate('typeof addVillagers==="function"&&graphicsTier()===2&&graphics.reduced'))
+  console.log('Offline '+(visual?'visual 11':recent?'v0.4.4':'v0.3.0')+' upgrade preserved Arabic, current campaign, manual slot and squad. Independent orders passed.')
  }finally{
   server.close();await browser.close()
  }

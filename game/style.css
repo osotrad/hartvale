@@ -20,9 +20,13 @@ button:disabled{opacity:.48;cursor:default}
 small{display:block;font:14rem Georgia,serif;letter-spacing:1rem;color:#fff1d1}
 #brand small{font:bold 13rem Georgia;margin-top:2rem;letter-spacing:2rem;display:flex;align-items:center;justify-content:center;gap:8rem}
 #brand small:before,#brand small:after{content:'';height:1rem;width:23rem;background:#ac884e}
-#stock{left:53.5%;transform:translateX(-50%);padding:0 6rem;justify-content:center;gap:0}
-#stock span{display:flex;align-items:center;justify-content:center;gap:9rem;font:bold 21rem Georgia;min-width:118rem;padding:0 10rem;border-right:1rem solid #916f46aa}
-#stock span:last-child{border:none}
+#stock{left:54.5%;height:50rem;transform:translateX(-50%);padding:0 5rem;justify-content:center;color:#fff5d9}
+/* Keep the invisible touch surface taller than the visible strip on phones. */
+#stock:before{content:"";position:absolute;inset-inline:0;top:50%;transform:translateY(-50%);height:max(44px,100%)}
+#stock span{display:flex;align-items:center;justify-content:center;gap:6rem;font:bold max(10px,21rem) Georgia;min-width:96rem;padding:0 6rem}
+#stock span+span{border-inline-start:1rem solid #cda56975}
+#stock b{font:700 1em/1 Arial,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+[dir=rtl] #stock span+span{border-left:0;border-right:1rem solid #cda56975}
 #stock span:first-child{color:var(--gold)}
 #controls{right:16rem;padding:0 4rem}
 #controls button{width:62rem;height:100%;font:bold 24rem Georgia;color:var(--gold);display:grid;place-items:center}
@@ -73,10 +77,11 @@ p{font:18rem/1.5 Georgia;margin:12rem 0;text-align:center}
 body.target #dock,body.target #map,body.target #lord,body.target #task,body.target #raid{display:none}
 @media(max-aspect-ratio: 13/10){
  #stock{top:93rem;left:50%}#task,#raid{top:177rem}
- #stock span{min-width:106rem}
+ #stock span{min-width:93rem}
 }
 @media(orientation:portrait){
- #stock span{min-width:95rem;padding:0 6rem;gap:4rem;font-size:19rem}
+ #stock span{min-width:77rem;padding:0 4rem;gap:4rem;font-size:20rem}
+ #stock .sprite{width:30rem!important;height:30rem!important}
  #command{white-space:normal;width:95%;flex-wrap:wrap;justify-content:center}
  .card{min-width:44%}.line,.tabs,.row{flex-wrap:wrap}
 }
