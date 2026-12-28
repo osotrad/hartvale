@@ -14,7 +14,9 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 - Cache `hartvale-visual-preview-3`. No save or setup changes. Test build 13 on the reporting phone during play, camera drag, zoom and placement. After each test inspect Recent play in Graphics. Compare the longest gap as well as the average. The WebView emulator is software rendered and cannot certify a device.
 
-**تشخيص بطء Android** — أبلغ المالك عن تقطّع في بناء 12 حتى مع إعداد الأداء. العمل مستمر على فرع المراجعة نفسه من دون دمج. الخطوة الأولى [قياس WebView](docs/PLAYTEST.md#android-pacing) بالنسخة نفسها ثم المقارنة بعد الإصلاح.
+- اجتاز [بناء 13](https://github.com/osotrad/hartvale/commit/303c33c2365a273ed001af50826f679368a157c4) [اختبارات اللعبة والحزم](https://github.com/osotrad/hartvale/actions/runs/52308577930). في اختبار المتصفح المقيّد تحسّن عرض الخريطة من 15 إلى 59 إطارًا في الثانية. بقيت وقفات عند المرور الأول بالكاميرا. يختلف توقيع APK عن بناء 12. اختبر على جهاز خالٍ من الحفظ المهم. آخر تعديل للتوثيق فقط.
+- [Android 13](https://github.com/osotrad/hartvale/actions/runs/52308578126/attempts/3) passed launch and restart after two initial WebView timeouts. The overview improved on software rendering. Village timing worsened in the short emulator sample.
+- E2 / 09 / 23. Start in Performance, repeat a full sweep with fog and three rivals, then repeat under combat load. Check the first pass separately. Target sustained 30 FPS or better without visible stalls. Check `useOverview`, `blitView`, `stamp` and `fieldTiming` alongside the [measured results](docs/PLAYTEST.md#android-pacing).
 
 **مراجعة القرية • 0.4.5-visual.2** — بناء 12 على `feature/visual-polish` بعد ملاحظات المالك على بناء 11. اختبر العمّال والعربات وشريط الموارد المختصر قبل الدمج. يبقى الفرع مستقلًا حتى يختبره المالك ويوافق على الدمج. لا تنشر إصدارًا.
 
@@ -352,6 +354,7 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 
 101. Reuse a terrain-only overview in `landscape.js`, crop to the camera, cache fog discs, materialize sprite cells on first use and reuse reverse animation poses. Keep world geometry, unit depth at close zoom, orders and visibility logic. Remove the full-screen shade at 1× with lighting disabled.
 102. Update existing HUD nodes only when the displayed value changes. Add a local rolling frame report in Graphics and the packaged `tests/pacing-render.cjs` regression. Test the upgrade from build 12 with Performance retained. See [E2 / 09 / 23](docs/PLAYTEST.md#android-pacing).
+103. Compare build 12 and 13 under CPU throttling and on Android WebView. Verify the uploaded APK, AAB and HTML against 303c33c, check certificate compatibility and retest extracted APK assets. Record the remaining first-pass stalls and phone acceptance criteria in [PLAYTEST](docs/PLAYTEST.md#android-pacing).
 
 ### Next field test • اختبار الميدان المقبل
 

@@ -890,3 +890,38 @@ Run the Android device workflow on the exact branch. After the saved patrol resu
 - The distant field now draws a cached 2240×1280 terrain and vegetation image with a crop matching the camera. The 1× resolution setting uses it through normal phone zoom. Other resolutions switch at a smaller scale. Close zoom retains tree depth sorting. The cache adds about 11 MiB of raw pixels. Map changes explicitly release prior terrain buffers. Individual sprite canvases used to allocate about 48 MiB at startup before uploads. The new code cuts out cells when first used. Neither number measures total process memory.
 - Run `node pack.cjs` and `node tests/pacing-render.cjs`. In Chromium the initial field allocated 16 of 128 sprite cells, and ten unchanged HUD calls produced zero DOM mutations. The new test checks map replacement, camera bounds, Arabic and English timing, pause exclusion, high detail restoration and loading a new scene. Check fog with `BUNDLE=1 node tests/play.cjs` and terrain geometry with `node tests/terrain.cjs`. Same-origin updates from builds 11 and 12 and 0.4.4 passed locally. The latest update retained Performance, the Arabic campaign, manual slot and group.
 - In the same desktop probe the overview fell from about 3,192 image submissions per frame to 29. HUD mutations over 4.5 s at home fell from 532 to 4. The browser delivered about 60 FPS before and after, so this documents reduced work. A transient 83 ms gap occurred on one camera sweep. Keep the original hardware report open.
+
+### Build 13 verification • 303c33c
+
+Compared the same Performance settings in desktop Chromium 156 with 4× CPU throttling. Arabic, mobile layout 915×412 at DPR 3, three rivals, map 4, fog on, all effects off, normal motion. After a 1.65 s warm-up per view, each sample used ten seconds of animation callbacks. Both runs used the game files directly. These short runs describe this machine and scene. The economy and AI continued to run.
+
+| View | FPS 12 → 13 | p95 frame interval in ms 12 → 13 |
+| --- | --- | --- |
+| Village | 55.8 → 58.2 | 33.3 → 16.8 |
+| Horizontal sweep | 55.0 → 58.9 | 33.3 → 16.7 |
+| Full map | 15.2 → 59.0 | 83.4 → 16.8 |
+| Building placement on full map | 14.1 → 57.7 | 100.0 → 16.8 |
+
+One gap during the sweep reached 183 ms on build 13. On the full map, intervals over 50.5 ms fell from 111 to zero. On the initial screen, the sum of width × height × 4 across live script-created canvases fell from 66.0 to 34.6 MiB. This estimate excludes decoded image files, browser buffers and GPU allocation.
+
+In a follow-up on the single-file HTML at the same throttle, six 10 s sweeps each averaged 56.7–60.0 FPS. Two first-pass stalls reached 383 and 117 ms. In the following five samples the largest gap was 50.1 ms. Instrumenting canvas calls implicated first-use sprite downsampling in one stall. Priming the estate icons alone still gave a 183 ms gap in one of two trials, so this experiment was left out. Without throttling the two 10 s sweeps reached 60.0 FPS on build 12 and 59.8–59.9 on build 13, with maximum gaps of 16.8 and 33.4 ms respectively. Recheck first discovery of new terrain and units on hardware.
+
+The [build and game suite](https://github.com/osotrad/hartvale/actions/runs/52308577930) passed. Build 13 uses package `games.hartvale.siege`, version `0.4.5-visual.3`. Verified APK v2/v3 and the AAB signature in CI. Verified the downloaded archive digest, all 40 game assets in both packages, exact HTML equality with the local bundle, and `APK=1 node tests/deployment.cjs` on extracted APK assets. It passed bilingual maps, camera travel, restart and cross-map saves in Chromium. Development signing certificates differ between builds 12 and 13. Preserve existing progress and use a clean test device.
+
+| File | SHA-256 |
+| --- | --- |
+| APK | `6827f1e8ee0abb1c1821cfc06b918d48b3cfe4cd242f8720a3098bc851a8941d` |
+| AAB | `88ef4f631b10d0f146dbea211f3e487dd9b949b4e809472ab5ade4b7571d4c4b` |
+| HTML | `32a1fbcc9d1857ecdb6871e82ea6024af667288680a9432421e176ebbe1aa307` |
+
+**Android 13 WebView.** The [baseline](https://github.com/osotrad/hartvale/actions/runs/52307285936/attempts/2) and [build 13](https://github.com/osotrad/hartvale/actions/runs/52308578126/attempts/3) passed Arabic launch, supply patrol, force-stop, restart and measurements. One baseline attempt and the first two build 13 attempts exceeded the 25 s WebView response timeout on the first loading check. Retries used unchanged code and timeouts. Cold launch reliability remains open. Each row below is one 5 s window per build at 763×400. The hosts are separate VMs with two emulator cores and GPU off. Timing varies and even a passing run is slow.
+
+| Scene | Field images/frame 12 → 13 | Callback FPS 12 → 13 | p95 gap in ms 12 → 13 | Simulation seconds 12 → 13 |
+| --- | --- | --- | --- | --- |
+| Village | 127 → 33 | 3.4 → 2.7 | 400 → 733 | 2.70 → 2.10 |
+| Drag | 150 → 20 | 6.0 → 7.5 | 383 → 433 | 3.35 → 3.70 |
+| Overview | 3,448 → 59 | 2.4 → 7.0 | 583 → 233 | 1.80 → 4.35 |
+
+The most consistent improvement is the full-map workload. The village sample slowed and the drag p95 worsened on the emulator. Direct navigation to the standalone HTML via `file://` was blocked by managed Chromium (`ERR_BLOCKED_BY_ADMINISTRATOR`). The browser suite tested the same bytes via a test origin and also tested the offline web app.
+
+**Open on hardware** — Check a cold start on the reporting phone. Compare initial and repeat sweeps, village work, full map, placement and 210 troops for a minute per scene with Performance selected. Aim for sustained 30 FPS or better without visible stops. Immediately after a hitch, pause and scroll to Settings → Graphics → Recent play before changing quality. Record device model, Android and WebView versions, scene, FPS and longest gap. No readings leave the device automatically.
