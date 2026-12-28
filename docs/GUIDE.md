@@ -18,6 +18,10 @@ Open **Settings → Graphics** from Title or Pause. The strip shows the centre o
 
 You can adjust cast shadows, daylight and lanterns, rain and snow, and dust and sparks independently. **Reduce motion** still shows troop positions, orders and hits. It starts with your system preference and stays selected when you change quality. These settings are local to this installation and shared by its three profiles.
 
+**Adaptive resolution** starts on. Sustained slow frames reduce the field resolution and simplify scenery before raising detail again after sustained smooth play. The controls, quality preference, game speed and touch coordinates stay the same. Turn this option off to keep a fixed resolution limit. The field dimensions show the current size.
+
+The timing report includes average JavaScript time per frame for game logic and drawing commands, plus the number of units revealed by fog rules. GPU work and display delays can take additional time.
+
 For a quick check, play for five seconds, pause and open **Settings → Graphics**. Scroll to **Recent play**. It shows the average rate of game frame callbacks and the longest gap in roughly the last five seconds of play. A long gap can explain a hitch even when the average is high. Changing a graphics option clears the sample. The game keeps these timings in memory only. Performance combines trees and ground at normal and distant zoom. Zoom in for individually layered trees.
 
 ### Sound
@@ -146,6 +150,10 @@ On Android, give a new battle time to save. The game updates its current snapsho
 افتح **الإعدادات ← الرسومات** من شاشة البداية أو أثناء الإيقاف المؤقت. يعرض الشريط وسط الميدان الحالي. اختر **أداء** للمعارك المزدحمة أو **متوازن** للعب المعتاد أو **عالٍ** لمزيد من التفاصيل والمؤثرات. يحدّد الخيار الرقمي أقصى دقة للميدان بحسب شاشتك. تعرض اللوحة عدد البكسلات الفعلي، وتبقى أحجام النصوص وأزرار اللمس ثابتة.
 
 يمكنك ضبط الظلال وضوء النهار والفوانيس والمطر والثلج والغبار والشرر. يُبقي **تقليل الحركة** مواقع الجنود والأوامر والإصابات ظاهرة. يتبع هذا الخيار إعداد جهازك في البداية ويظلّ مستقلًا عند تغيير مستوى الجودة. تُحفظ الإعدادات على الجهاز وتشترك فيها الملفات الثلاثة.
+
+خيار **دقة تلقائية** مفعّل افتراضيًا. عندما يستمر البطء تخفّض اللعبة دقة الميدان وتبسّط رسم المناظر. تعود التفاصيل تدريجيًا عند استقرار السلاسة. تبقى الواجهة وسرعة اللعب وإعداد الجودة كما اخترتها. أوقف الخيار لتثبيت حدّ الدقة. تعرض القائمة دقة الميدان الفعلية.
+
+يعرض تقرير اللعب متوسط وقت منطق اللعبة وإرسال أوامر الرسم لكل إطار، وعدد الوحدات التي يكشفها ضباب الحرب. قد يستغرق تنفيذ الرسم وعرض الصورة على الشاشة وقتًا إضافيًا.
 
 للتحقق من السلاسة، العب خمس ثوانٍ ثم أوقف اللعب مؤقتًا وافتح **الإعدادات ← الرسومات**. مرّر إلى **اللعب الأخير** لترى متوسط معدل الإطارات وأطول فاصل بينها خلال نحو خمس ثوانٍ من اللعب. قد يكشف الفاصل الطويل عن تقطّع حتى مع ارتفاع المتوسط. تُمسح العيّنة عند تغيير خيار الرسومات ولا تُحفظ على الجهاز. يدمج وضع الأداء الأشجار بالأرض عند العرض العام والتصغير ويعيد رسمها منفردة عند التقريب.
 

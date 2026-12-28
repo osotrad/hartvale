@@ -21,3 +21,23 @@ fi
 "$BT/apksigner" sign --ks work/local.p12 --ks-pass pass:android --out dist/Hartvale.apk "$OUT/align.apk"
 "$BT/apksigner" verify -v dist/Hartvale.apk
 "$BT/aapt" dump badging dist/Hartvale.apk | head -14
+# Give each review build a separate sandbox. Changing the application ID
+# leaves the production manifest, Java namespace and previous saves intact.
+if [ "${REVIEW_APK:-0}" = 1 ]; then
+  code=$(sed -n 's/.*android:versionCode="\([0-9]*\)".*/\1/p' android/AndroidManifest.xml)
+  test -n "$code"
+  id="games.hartvale.siege.review$code"
+  mkdir -p "$OUT/review"
+  sed -e "s/package=\"games.hartvale.siege\"/package=\"$id\"/" \
+      -e "s|@string/app_name|Hartvale $code|" \
+      -e 's/android:name=".GameActivity"/android:name="games.hartvale.siege.GameActivity"/' \
+      android/AndroidManifest.xml >"$OUT/review/AndroidManifest.xml"
+  "$BT/aapt" package -f -M "$OUT/review/AndroidManifest.xml" -S android/res -A game -I "$API" -F "$OUT/review.apk"
+  (cd "$OUT/dex" && "$BT/aapt" add "$OUT/review.apk" classes.dex)
+  "$BT/zipalign" -f 4 "$OUT/review.apk" "$OUT/review-aligned.apk"
+  "$BT/apksigner" sign --ks work/local.p12 --ks-pass pass:android --out dist/Hartvale-review.apk "$OUT/review-aligned.apk"
+  "$BT/apksigner" verify -v dist/Hartvale-review.apk
+  "$BT/aapt" dump badging dist/Hartvale-review.apk >"$OUT/review.txt"
+  grep -F "package: name='$id'" "$OUT/review.txt"
+  grep -F "launchable-activity: name='games.hartvale.siege.GameActivity'" "$OUT/review.txt"
+fi

@@ -6,6 +6,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  REVIEW_APK: ${{ github.ref == 'refs/heads/feature/visual-polish' && '1' || '0' }}
 jobs:
   verify:
     permissions:
@@ -39,6 +41,7 @@ jobs:
       - run: node tests/graphics.cjs
       - run: node tests/villagers.cjs
       - run: node tests/pacing-render.cjs
+      - run: node tests/phone-pacing.cjs
       - run: BUNDLE=1 node tests/languages.cjs
       - run: BUNDLE=1 node tests/menus.cjs
       - run: BUNDLE=1 node tests/deployment.cjs
@@ -63,11 +66,13 @@ jobs:
         run: |
           jarsigner -verify dist/Hartvale.aab
           sha256sum dist/Hartvale.apk dist/Hartvale.aab dist/Hartvale.html
+          if [ "$REVIEW_APK" = 1 ]; then sha256sum dist/Hartvale-review.apk; fi
       - uses: actions/upload-artifact@v4
         with:
           name: Hartvale-development
           path: |
             dist/Hartvale.apk
+            dist/Hartvale-review.apk
             dist/Hartvale.html
             dist/Hartvale.aab
       - name: Check the offline update from the last preview

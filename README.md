@@ -127,6 +127,24 @@ UPGRADE_012=1 node tests/upgrade.cjs
 node tests/pacing-render.cjs
 ```
 
+<a id="phone-review"></a>
+### Phone review
+
+On `feature/visual-polish` the workflows set `REVIEW_APK=1`. With the same Android build prerequisites, run `REVIEW_APK=1 bash build.sh` and `REVIEW_APK=1 bash tests/device.sh` on a clean test emulator. The second signed APK `dist/Hartvale-review.apk` has application ID `games.hartvale.siege.review14` for build 14. It uses the regular game assets and a separate Android sandbox. The standard APK and AAB keep their original ID. Preserve valuable saves on installations with different development certificates.
+
+```sh
+mkdir -p work/v013
+git archive 303c33c game web pack.cjs | tar -x -C work/v013
+(cd work/v013 && node pack.cjs)
+node pack.cjs
+UPGRADE_013=1 node tests/upgrade.cjs
+node tests/phone-pacing.cjs
+BASE=1 node tests/phone-load.cjs
+node tests/phone-load.cjs
+```
+
+Run the last two commands separately on an idle host. Both use software-rendered Chromium with 4× CPU throttling by default. Set `CPU=1` for normal speed. See [field samples](docs/PLAYTEST.md#phone-pacing). Use `node tools/bake-workers.cjs` only when editing the worker poses. It uses Playwright, Chromium and ImageMagick with lossless WebP support to reproduce `game/assets/workers.webp` and `game/worker-frames.js` from the game's own Canvas drawings in `game/villagers.js`. These assets have the same terms as the game code. Repack and test after regeneration.
+
 ## Artwork, audio and research
 
 The visual preview uses original Canvas drawing code in `game/villagers.js`, `game/animation.js`, `game/atmosphere.js` and `game/landscape.js` with the project's own painted sprite sheets. These additions belong to Hartvale under the same terms as its game code. No new third-party artwork, font, recording or runtime dependency was added.

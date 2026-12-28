@@ -54,7 +54,7 @@ const courtyard=textureCanvas(384,p=>{
  }
 })
 function smoke(x,y,fire=false){
- if(graphics.reduced||Z<.38||!graphics.particles&&graphics.resolution===0)return
+ if(graphics.reduced||Z<.38||!graphics.particles&&(graphics.resolution===0||adaptiveField.level))return
  c.save()
  const count=graphics.particles?10:5
  for(let i=0;i<count;i++){

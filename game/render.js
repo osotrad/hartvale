@@ -6,7 +6,7 @@ let W,H,Z,D,time=0,selection=null,mode='',start=null,ghost=null
 const getPic=async name=>{
  let img=new Image()
  img.src='assets/'+name+'.webp';await img.decode()
- if(name==='valley'||name==='grass'){sheets[name]=img;return}
+ if(name==='valley'||name==='grass'||name==='workers'){sheets[name]=img;return}
  // The hand-painted cells have slightly irregular gutters.
  let xs=name==='village'?[0,318,625,934,1254]:[0,313,624,939,1254]
  let ys=name==='icons'?[0,315,619,935,1247]:name==='people'||name==='march'?[0,311,621,940,1254]:name==='frontier'?[0,311,625,929,1254]:[0,311,616,933,1254]

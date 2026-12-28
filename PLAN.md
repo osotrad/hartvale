@@ -10,7 +10,11 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
-**مراجعة الأداء • 0.4.5-visual.3** — بناء 13 على `feature/visual-polish` لمعالجة التقطّع الذي رصده المالك في بناء 12. لا تدمج أو تنشر قبل اختبار المالك وموافقته. [التشخيص والقياسات](docs/PLAYTEST.md#android-pacing). حافظ على ملفات الحفظ الحالية عند اختلاف توقيع التطوير.
+**مراجعة أداء الهاتف • 0.4.5-visual.4** — بناء 14 على `feature/visual-polish`. أرسل المالك قياسًا لبناء 13 على متوازن، بدقة 1356×609 ومعدل 4 إطارات في الثانية وفاصل أقصى 483 مللي ثانية. راجع [الاختبار والتغييرات](docs/PLAYTEST.md#phone-pacing). لا تدمج أو تنشر قبل اختبار المالك وموافقته. استخدم نسخة Hartvale 14 المنفصلة لحماية تقدّم النسخة السابقة. لا تشارك النسختان ملفات الحفظ.
+
+- E2 / 09 / 23. `adaptiveField` in `game/graphics.js` limits field scale under sustained pressure. Inspect `fieldTiming` in Graphics and distinguish the JavaScript costs from frame presentation. `paintVillager` reads the original 557 poses from `workers.webp`. Regeneration and comparison commands are in the [build guide](README.md#phone-review). Web cache `hartvale-visual-preview-4`. No gameplay or save schema changes. Repeat the owner's village, sweep and combat on the reporting device. Aim for sustained 30 FPS or better without visible stalls. Keep physical acceptance open.
+
+**مراجعة الأداء السابقة • 0.4.5-visual.3** — بناء 13 على `feature/visual-polish` لمعالجة التقطّع الذي رصده المالك في بناء 12. لا تدمج أو تنشر قبل اختبار المالك وموافقته. [التشخيص والقياسات](docs/PLAYTEST.md#android-pacing). حافظ على ملفات الحفظ الحالية عند اختلاف توقيع التطوير.
 
 - Cache `hartvale-visual-preview-3`. No save or setup changes. Test build 13 on the reporting phone during play, camera drag, zoom and placement. After each test inspect Recent play in Graphics. Compare the longest gap as well as the average. The WebView emulator is software rendered and cannot certify a device.
 
@@ -355,6 +359,10 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 101. Reuse a terrain-only overview in `landscape.js`, crop to the camera, cache fog discs, materialize sprite cells on first use and reuse reverse animation poses. Keep world geometry, unit depth at close zoom, orders and visibility logic. Remove the full-screen shade at 1× with lighting disabled.
 102. Update existing HUD nodes only when the displayed value changes. Add a local rolling frame report in Graphics and the packaged `tests/pacing-render.cjs` regression. Test the upgrade from build 12 with Performance retained. See [E2 / 09 / 23](docs/PLAYTEST.md#android-pacing).
 103. Compare build 12 and 13 under CPU throttling and on Android WebView. Verify the uploaded APK, AAB and HTML against 303c33c, check certificate compatibility and retest extracted APK assets. Record the remaining first-pass stalls and phone acceptance criteria in [PLAYTEST](docs/PLAYTEST.md#android-pacing).
+
+104. Reproduce the build 13 report at 1356×609. Bake the worker poses and shadows' source once from project art to avoid repeated procedural drawing and frame-cache eviction. Keep the original joints and contact points. Add the repeatable `tests/phone-load.cjs` workload.
+105. Add automatic resolution with sustained-load thresholds, gradual recovery and an opt-out. Expand the local timing report with logic and draw costs. Replay the reported 4 FPS and 483 ms peak in `tests/phone-pacing.cjs` and test the offline update from build 13.
+106. Build an isolated Android review APK alongside the regular APK for this branch. Test co-installation and cold restart under the review ID. Log loading duration separately from field sampling. See [Android pacing](docs/PLAYTEST.md#phone-pacing).
 
 ### Next field test • اختبار الميدان المقبل
 

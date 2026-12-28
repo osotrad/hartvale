@@ -1,5 +1,12 @@
 # Hartvale releases
 
+## 0.4.5-visual.4 • Review build 14 • نسخة للمراجعة
+
+- Prepared worker animation frames in advance. Added adaptive field resolution, enabled by default with a switch in Graphics. Recent play shows logic and drawing command time.
+- The separate Hartvale 14 review APK has its own local saves. The existing installation retains its progress.
+
+جهّزنا وضعيات العمّال مسبقًا وأضفنا خيار دقة تلقائية لتخفيف الضغط على الرسم. تعرض الرسومات وقت منطق اللعبة وأوامر الرسم. نسخة Hartvale 14 التجريبية تُثبَّت بجانب اللعبة الأصلية ولها حفظ مستقل.
+
 ## 0.4.5-visual.3 • Review build 13 • نسخة للمراجعة
 
 - Reduced repeated scenery, visibility and HUD work on Android and web. Performance uses a prepared landscape through normal zoom. Zoom in to see the individual canopies again.

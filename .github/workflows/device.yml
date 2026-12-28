@@ -5,6 +5,8 @@ on:
     branches: ['build/**']
 permissions:
   contents: read
+env:
+  REVIEW_APK: ${{ github.ref == 'refs/heads/feature/visual-polish' && '1' || '0' }}
 jobs:
   android:
     runs-on: ubuntu-24.04

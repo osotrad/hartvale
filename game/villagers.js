@@ -4,12 +4,12 @@
 // and tools in hand. All coordinates below are in field units at zoom 1.
 const villageArt=(()=>{
  const tiles=new Map()
+ // Procedural source used by tools/bake-workers.cjs and pose tests.
  const frames=new Map()
  const ink='#321f18'
  function tile(key,draw,cache=tiles){
   if(!cache.has(key)){
-   // Keep the frame pool under 18 MiB before GPU uploads, even after
-   // visiting every trade. Only the small static prop set stays resident.
+   // In play, only small reusable props go into this cache.
    if(cache.size>=288)cache.delete(cache.keys().next().value)
    const size=cache===frames&&graphics.resolution===0?80:128
    cache.set(key,textureCanvas(size,p=>{
@@ -216,18 +216,23 @@ const villageArt=(()=>{
   }
   arm(p,sx-2,sy,hx,hy,1)
  }
+ function pose(job,action,u){
+  // Share a bounded set of animation frames across all matching jobs.
+  const n=action==='work'?24:action==='walk'||action==='carry'||action==='push'?16:9
+  const i=clamp(Math.floor(u*n),0,n-1)
+  const family=(job==='bread'||job==='fruit')?'fruit':strikes.includes(job)?'axe':'crate'
+  const key=['walk','rise','stoop'].includes(action)?family:job
+  // Lifting and setting down traverse the same poses in opposite order.
+  const phase=action==='rise'||action==='lift'?n-1-i:i
+  const clip=action==='rise'?'stoop':action==='lift'?'lower':action
+  if(clip==='brace')return {id:'brace0',clip,progress:0}
+  return {id:key+'/'+clip+phase,clip,progress:phase/(clip==='work'||n===9?n-1:n)}
+ }
  return {tile,shape,stroke,limb,dot,load,gradient,timber,
+  key:(job,action,u)=>pose(job,action,u).id,
   frame(job,action,u){
-   // Share a bounded set of animation frames across all matching jobs.
-   const n=action==='work'?24:action==='walk'||action==='carry'||action==='push'?16:9
-   const i=clamp(Math.floor(u*n),0,n-1)
-   const family=(job==='bread'||job==='fruit')?'fruit':strikes.includes(job)?'axe':'crate'
-   const key=['walk','rise','stoop'].includes(action)?family:job
-   // Lifting and setting down traverse the same poses in opposite order.
-   const phase=action==='rise'||action==='lift'?n-1-i:i
-   const clip=action==='rise'?'stoop':action==='lift'?'lower':action
-   const id=(graphics.resolution===0?'small/':'')+key+'/'+clip+phase
-   return tile(id,p=>body(p,job,clip,phase/(clip==='work'||n===9?n-1:n)),frames)
+   const {id,clip,progress}=pose(job,action,u)
+   return tile((graphics.resolution===0?'small/':'')+id,p=>body(p,job,clip,progress),frames)
   }}
 })()
 
@@ -303,13 +308,27 @@ function yardPose(b,i,clock){
  return {job,x:b.x+side*(start-offset),y,face,turn,action,u,bench:b.x+side*(start+22),side,
   delivered:!stationary&&(action==='rise'||action==='walk'||t<work*.26),drop:b.x+side*(start-span-16)}
 }
-function paintVillager(x,y,face,art){
+// Trimmed frames preserve the original foot pivot (56,104) at 2×.
+// Project the same pose from a single half-resolution alpha sheet.
+let workerShade
+function paintVillager(x,y,face,job,action,u){
+ const [sx,sy,w,h,l,t]=workerFrames[villageArt.key(job,action,u)]
+ const dx=l/2-28,dy=t/2-52
  shadow(x,y,16)
  if(graphics.shadows&&Z>.62){
+  if(!workerShade){
+   workerShade=document.createElement('canvas')
+   workerShade.width=sheets.workers.width/2;workerShade.height=sheets.workers.height/2
+   const p=workerShade.getContext('2d')
+   p.drawImage(sheets.workers,0,0,workerShade.width,workerShade.height)
+   p.globalCompositeOperation='source-in'
+   p.fillStyle='#111527';p.fillRect(0,0,workerShade.width,workerShade.height)
+  }
   c.save();c.translate(x,y);c.transform(face,0,-.48,-.22,0,0)
-  c.globalAlpha=.26;c.drawImage(silhouette(art),-28,-52,64,64);c.restore()
+  c.globalAlpha=.26;c.drawImage(workerShade,sx/2,sy/2,w/2,h/2,dx,dy,w/2,h/2);c.restore()
  }
- c.save();c.translate(x,y);c.scale(face,1);c.drawImage(art,-28,-52,64,64);c.restore()
+ c.save();c.translate(x,y);c.scale(face,1)
+ c.drawImage(sheets.workers,sx,sy,w,h,dx,dy,w/2,h/2);c.restore()
 }
 function addVillagers(list,b){
  if(Z<=.38||!visible(b)||b.hp<=0||b.k===16)return
@@ -325,7 +344,7 @@ function addVillagers(list,b){
     const goods=villageArt.tile('delivery'+kind,p=>villageArt.load(p,kind,0,-5))
     c.drawImage(goods,pose.drop-28,y-52,64,64)
    }
-   paintVillager(x,y,face*turn,villageArt.frame(job,action,u))
+   paintVillager(x,y,face*turn,job,action,u)
    if(action!=='work'||!graphics.particles||graphics.reduced||u<.52||u>.82)return
    const t=(u-.52)/.3
    if(['axe','pick','hammer','build'].includes(job)){
@@ -395,7 +414,7 @@ function cartWheel(){
 function drawHandcart(cart,pose){
  const {x,y,face,distance,moving}=pose
  const bakery=cart.cargo===3&&g.b.some(b=>b.id===cart.source&&visible(b)&&b.k===6)
- if(Z>.38)paintVillager(x-face*36,y,face,villageArt.frame('crate',moving?'push':'brace',distance/24%1))
+ if(Z>.38)paintVillager(x-face*36,y,face,'crate',moving?'push':'brace',distance/24%1)
  shadow(x-3,y,27);oval(x+face,y,7,1.25,'#2f1a0bb0')
  c.save();c.translate(x,y);c.scale(face,1)
  c.drawImage(cartBody(bakery?4:cart.cargo),-28,-52,64,64)

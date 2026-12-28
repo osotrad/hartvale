@@ -265,7 +265,7 @@ function drawInDepth(list,flat=false){
 }
 function useOverview(){
  // Keep full, depth-sorted canopies when inspecting the village up close.
- return Z<=(graphics.resolution===0?1.02:.46)
+ return Z<=(graphics.resolution===0||adaptiveField.level?1.02:graphics.resolution===1 ? .62 : .46)
 }
 function blitView(image){
  // Clip in world space, not CSS pixels. Preserve the exact camera transform

@@ -282,7 +282,7 @@ function saveMenu(){
  return html+actions(btn('Back','back'),btn('Main menu','title'))
 }
 function closePanel(){
- fieldTiming.last=0
+ fieldTiming.pause()
  deletion=null
  trail.length=0;$('hud').inert=false
  dialog='';$('overlay').hidden=true;selection=null
@@ -351,7 +351,7 @@ function foodPanel(){
  return text+actions(...options)
 }
 function show(d){
- fieldTiming.last=0
+ fieldTiming.pause()
  let s=g.stock,body='',title='',b=selection,close=true
  $('panel').classList.toggle('construction',d==='build')
  $('panel').classList.toggle('deployment',d==='setup'||d==='maps')
@@ -760,6 +760,8 @@ document.onvisibilitychange=()=>{
 function frame(ms){
  let dt=last?Math.min((ms-last)/1000,.15):0;last=ms
  if(!dialog){
+  const measuring=g.started&&fieldTiming.last>0
+  const startTime=performance.now()
   if(g.started)fieldTiming.record(ms)
   tickBadges(dt)
   keyboardPan(dt)
@@ -774,7 +776,9 @@ function frame(ms){
    }
    announce()
   }
+  const drawTime=performance.now()
   render()
+  if(measuring)fieldTiming.cost(startTime,drawTime)
  }
  requestAnimationFrame(frame)
 }
@@ -783,7 +787,7 @@ function drawDock(){
  $('dock').innerHTML=['Build','Army','Orders','Trade','Council'].map((t,i)=>'<button data-a="'+['build','army','orders','trade','council'][i]+'">'+icon([10,13,9,7,7][i],36,i===3?'village':'icons')+'<span>'+t+'</span>'+'</button>').join('')
  localize($('hud'))
 }
-Promise.all(['village','people','valley','icons','grass','frontier','march','army','guild','citadel'].map(getPic)).then(()=>{
+Promise.all(['village','people','valley','icons','grass','frontier','march','army','guild','citadel','workers'].map(getPic)).then(()=>{
  landscape();layout()
  drawDock()
  reserveSpace();ready=true;hud();render();$('loading').hidden=true
