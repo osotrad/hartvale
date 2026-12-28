@@ -69,6 +69,30 @@ public final class DeviceTest extends Instrumentation {
             }
         });
     }
+    // Only on the disposable emulator, after validating the recovered save.
+    // Record real WebView callbacks and field submissions. Host speed varies.
+    private String measureField() throws Exception {
+        read("(()=>{Object.assign(graphics,graphicsPresets[0],{reduced:false});resize();landscape();" +
+             "window.samples=[];let n=0;const draw=c.drawImage.bind(c);" +
+             "c.drawImage=(...args)=>{n++;return draw(...args)};" +
+             "const scenes=['village','drag','overview'];" +
+             "function sample(){const label=scenes.shift(),init=performance.now();" +
+             "let start=0,prev=0,t=0,frames=[];" +
+             "function step(now){" +
+             "cam.z=label==='overview'?.15:1;cam.y=center;" +
+             "cam.x=label==='village'?804:label==='drag'?1100+480*Math.sin((now-init)/600):MW/2;constrain();" +
+             "if(now-init<1000)return requestAnimationFrame(step);" +
+             "if(!start){start=prev=now;t=g.t;n=0;return requestAnimationFrame(step)}" +
+             "frames.push(now-prev);prev=now;if(now-start<5000)return requestAnimationFrame(step);" +
+             "frames.sort((a,b)=>a-b);samples.push([label,canvas.width,canvas.height," +
+             "Math.round(frames.length*10000/(now-start))/10,Math.round(frames[Math.floor(frames.length*.95)])," +
+             "Math.round(n/frames.length),Math.round((g.t-t)*100)/100]);" +
+             "if(scenes.length)sample();else c.drawImage=draw}" +
+             "requestAnimationFrame(step)}sample()})()");
+        expect("window.samples?.length===3");
+        expect("samples.every(row=>row[5]>0 && row[6]>0)");
+        return read("samples");
+    }
     @Override public void onStart() {
         Bundle out = new Bundle();
         try {
@@ -109,7 +133,9 @@ public final class DeviceTest extends Instrumentation {
                 expect("!dialog && g.started && g.t>0 && g.soldiers.length===3 && field.layout===3 && MW===5880 && field.channels.length===2");
                 expect("g.showSupply && g.soldiers.filter(u=>u.supplyPost && u.patrol).length===2");
             }
-            out.putString("stream","PASS " + phase + " " + read("[document.documentElement.lang,g.t,g.soldiers.length,MW,MH,field.channels.length,g.soldiers.filter(u=>u.supplyPost).length]"));
+            String state = read("[document.documentElement.lang,g.t,g.soldiers.length,MW,MH,field.channels.length,g.soldiers.filter(u=>u.supplyPost).length]");
+            String metrics = "restart".equals(phase) ? "\nFIELD " + measureField() : "";
+            out.putString("stream","PASS " + phase + " " + state + metrics);
             finish(Activity.RESULT_OK,out);
         } catch (Throwable ex) {
             out.putString("stream","FAIL " + phase + " " + android.util.Log.getStackTraceString(ex));

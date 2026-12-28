@@ -10,6 +10,8 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
+**تشخيص بطء Android** — أبلغ المالك عن تقطّع في بناء 12 حتى مع إعداد الأداء. العمل مستمر على فرع المراجعة نفسه من دون دمج. الخطوة الأولى [قياس WebView](docs/PLAYTEST.md#android-pacing) بالنسخة نفسها ثم المقارنة بعد الإصلاح.
+
 **مراجعة القرية • 0.4.5-visual.2** — بناء 12 على `feature/visual-polish` بعد ملاحظات المالك على بناء 11. اختبر العمّال والعربات وشريط الموارد المختصر قبل الدمج. يبقى الفرع مستقلًا حتى يختبره المالك ويوافق على الدمج. لا تنشر إصدارًا.
 
 - اجتاز [التزام اللعبة 6aeb042](https://github.com/osotrad/hartvale/commit/6aeb0426e417acd70f741e1a5d37dfa37e437c77) فحوص GitHub ومحاكي Android 13. طابقت الحزم الموقّعة المصدر. شمل اختبار القرية في المتصفح 19 عاملًا وتسع عربات كحد أقصى. راجع [القياسات](docs/PLAYTEST.md#village-review) قبل اختبار الهاتف. آخر تعديل للتوثيق فقط.
@@ -341,6 +343,8 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 97. Replaced the fixed walking cutouts and floating shipment icons after owner review. In `yardPose` mix tool beats, lift, carry, release and a return trip within each workplace. Reuse clipped parts of the original painted atlas after the first procedural joints looked too round. Snapshot only visible axles in `fieldTick`. `freightPose` uses actual distance and stops the wheel when blocked. See [cases 17, 18 and 23](docs/PLAYTEST.md#village-review).
 98. Reduced the top strip and retained the numeric font size, six resources and full store action. Added packaged bilingual tests for long values, motion, fog, blocked carts and the build 11 offline upgrade. Check touch clearance and stability on a physical phone before acceptance.
 99. Verified the [build 12 packages and checks](docs/PLAYTEST.md#village-review) on 6aeb042. Matched the Actions digest, Android game files and standalone HTML. Retested E2 in isolation after recording the preview. Keep physical device checks and the merge pending owner review.
+
+100. Reproduce Android stutter on the visual review branch. Extend the disposable emulator restart test with Performance mode village, pan and overview samples. Keep metrics outside the game and measure prior to changing the renderer.
 
 ### Next field test • اختبار الميدان المقبل
 

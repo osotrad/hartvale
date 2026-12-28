@@ -876,3 +876,10 @@ Node 24.22.3 passed 24 relief cases, 128 bakery cases and 42 storage snapshots l
 | HTML | `c3792830f0a767c5760991bc55a5c8c3f3741c51421885033ff50c9a40f19bb4` |
 
 **Open** — Test two harvests in both languages on a separate physical Android phone. Check motion at the bench, leg and grip contact, large stores, touch, heat and sustained frame pacing. Verify that the owner accepts the result before any merge.
+
+<a id="android-pacing"></a>
+## E2 / 09 / 23 • Android frame pacing
+
+The owner reported stutter on high-end Android with Performance selected and lighting and shadows off. Build 12, Chromium 156 at 915×412 DPR 3, Performance on map 4 with fog, three rivals. A 4.5 s camera sweep near minimum zoom submitted about 3,192 field images per frame including 3,168 individual plants. A stationary home view recorded 532 HUD mutations in 4.5 s. This browser still reached 60 FPS.
+
+Run the Android device workflow on the exact branch. After the saved patrol resumes, the test switches to Performance in memory and samples Iron Pass with the same two guards. Each FIELD row gives scene, field width and height, callback FPS, p95 interval in ms, mean field image calls and elapsed simulation seconds. Allow one second to settle then five seconds per scene. The Android 13 emulator uses software rendering. Keep physical phone acceptance open.
