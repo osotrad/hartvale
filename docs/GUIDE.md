@@ -10,6 +10,12 @@ Plant two orchards and build three cottages. Your first cottage already houses s
 
 Follow the objective in the upper corner. Tap it to see the briefing, bonus goals and next royal decree. The timers stop while a menu is open. Harvest rewards for decrees provide a useful early boost. Tap **Speed** to cycle 1×, 2×, 3× and ½×.
 
+### Graphics
+
+Open **Settings → Graphics** from Title or Pause. The strip shows the centre of your current field. Try **Performance** for crowded battles, **Balanced** for everyday play or **High** for more detail and particles. The resolution limit controls the battlefield and depends on the display. Text and touch controls keep their size. The panel shows the actual pixel count.
+
+You can adjust cast shadows, daylight and lanterns, rain and snow, and dust and sparks independently. **Reduce motion** still shows troop positions, orders and hits. It starts with your system preference and stays selected when you change quality. These settings are local to this installation and shared by its three profiles.
+
 ### Sound
 
 Open **Settings** from the title or pause menu. **Audio** mutes both channels and remembers your choice. **Music** and **Effects** have independent levels. At zero, music stops loading and playing. Raise its level to restart it. An approaching raid changes the music only when spotted. You hear combat when the attacker or target is in view. If the device interrupts sound, tap a control after returning.
@@ -128,6 +134,12 @@ On Android, give a new battle time to save. The game updates its current snapsho
 ازرع بستانين وابنِ ثلاثة أكواخ. يستوعب المقر ثمانية أشخاص ويسكن كل كوخ ستة. تستقبل القرية قرويًا جديدًا كل ست ثوانٍ إن توافرت المساكن والطعام وتجاوز الولاء 64. تحكّم في الحصص والضرائب من المجلس. هدفك الأول 30 ساكنًا. تحصل على نجمتين إضافيتين إذا بلغت 80 نقطة ولاء وادّخرت 90 وحدة طعام عند النصر.
 
 اضغط هدف المهمة لقراءة التفاصيل والمكافآت والمرسوم التالي. تتوقف الساعة عند فتح القوائم. بدّل سرعة اللعبة بين السرعة العادية والضعف وثلاثة أضعاف ونصف السرعة.
+
+### الرسومات
+
+افتح **الإعدادات ← الرسومات** من شاشة البداية أو أثناء الإيقاف المؤقت. يعرض الشريط وسط الميدان الحالي. اختر **أداء** للمعارك المزدحمة أو **متوازن** للعب المعتاد أو **عالٍ** لمزيد من التفاصيل والمؤثرات. يحدّد الخيار الرقمي أقصى دقة للميدان بحسب شاشتك. تعرض اللوحة عدد البكسلات الفعلي، وتبقى أحجام النصوص وأزرار اللمس ثابتة.
+
+يمكنك ضبط الظلال وضوء النهار والفوانيس والمطر والثلج والغبار والشرر. يُبقي **تقليل الحركة** مواقع الجنود والأوامر والإصابات ظاهرة. يتبع هذا الخيار إعداد جهازك في البداية ويظلّ مستقلًا عند تغيير مستوى الجودة. تُحفظ الإعدادات على الجهاز وتشترك فيها الملفات الثلاثة.
 
 ### الصوت
 

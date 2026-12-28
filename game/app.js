@@ -208,7 +208,7 @@ function chart(el,mini){
  ctx.strokeStyle='#fff5c6';ctx.lineWidth=mini?18:7;ctx.strokeRect(cam.x-W/(2*Z),cam.y-H/(2*Z),W/Z,H/Z)
 }
 const trail=[]
-const sections=new Set(['title','menu','story','brief','perks','honours','cycle','ending','epilogue','new','classic','confirm','setup','maps','war','help','saves','write','cancelwrite','deleteSlot','volume','newwar'])
+const sections=new Set(['title','menu','story','brief','perks','honours','cycle','ending','epilogue','new','classic','confirm','setup','maps','war','help','saves','write','cancelwrite','deleteSlot','volume','graphics','newwar'])
 function goBack(){
  if(dialog==='boon'||dialog==='end')return
  if(trail.length)show(trail.at(-1).d)
@@ -495,6 +495,7 @@ function show(d){
   let rivals=[0,1].includes(setup.mode)?setup.rivals:1
   survey($('survey'),geography(setup.map,rivals,layouts[setup.map],setup.mode===4?siegeLayout:false),[3,5].includes(setup.mode)?0:rivals)
  }
+ if(d==='graphics')previewField()
  if(d==='world'){hideNotice();chart($('overview'),false)}
 }
 function languageButton(){return btn(arabic?'English':'العربية','language','lang')}
@@ -731,7 +732,10 @@ document.addEventListener('click',e=>{
 const hudTemplate=['brand','lord'].map(id=>[id,$(id).innerHTML])
 for(let e of document.querySelectorAll('[aria-label]'))e.dataset.alt=e.getAttribute('aria-label')
 bindInput()
-window.onresize=layout
+window.onresize=()=>{
+ layout()
+ if(ready&&dialog){render();if(dialog==='graphics')show(dialog)}
+}
 document.onvisibilitychange=()=>{
  if(document.hidden){save();pauseAudio();if(ready&&!dialog&&g.started)show('menu')}
  else {last=0;if(audio)wake()}
@@ -745,7 +749,7 @@ function frame(ms){
   if(g.started){
    let wave=g.wave
    acc+=dt*speed
-   while(acc>=.05){g.tick(.05);acc-=.05}
+   while(acc>=.05){fieldTick();acc-=.05}
    if(g.wave!==wave&&!g.config?.fog)cue('attack')
    if(g.pending||g.end){
     cancel();cue(g.end==='Fallen'?'lost':'win');show(g.end?'end':'boon');save()

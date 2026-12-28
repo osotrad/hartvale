@@ -340,3 +340,41 @@ html[dir=rtl] body #dock button span,html[dir=rtl] body #squad .ordersRow button
 
 #teams button.holding{outline:2px solid #ffdc89;background:#235b7b}
 #teams button:focus-visible,.ordersRow button:focus-visible{outline:2px solid #ffe49e;outline-offset:-3px}
+
+/* Graphics uses the paused field as its sample, including fog and the selected banner. */
+#sceneSample{display:block;width:100%;border:1px solid #ac864b;border-radius:5px}
+.quality,.visualOptions{display:grid;grid-template-columns:repeat(3,1fr);gap:max(6px,9rem);margin:12rem 0}
+.visualOptions{grid-template-columns:1fr 1fr}
+.pixelCount{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;font-size:max(14px,18rem);color:#eed8aa;padding-block:6rem}
+#panel[data-view=graphics] .action{min-height:48px;font-size:max(14px,17rem);padding:6px 4px}
+#panel[data-view=graphics] .active{border-color:#ffda87;box-shadow:inset 0 -3px #edc170;background:linear-gradient(#36648c,#153450)}
+.visualOptions .action{display:flex;align-items:center;justify-content:space-between;gap:5px;text-align:start;padding-inline:12px!important}
+.visualOptions button:after{content:'';flex:none;border:1px solid #988976;width:15px;height:15px;border-radius:50%;background:#09182a}
+.visualOptions button.active:after{background:#ffda87;border-color:#fddb90;box-shadow:inset 0 0 0 3px #163552}
+@media(max-width:540px){
+ .visualOptions{grid-template-columns:1fr}
+ #panel[data-view=graphics]{padding-inline:9px}
+ #panel[data-view=graphics] .quality button{letter-spacing:0;font-size:13px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #panel[data-view=graphics]{width:min(94vw,780px)}
+ #panel[data-view=graphics] header{min-height:46px}
+ #panel[data-view=graphics] h1{font-size:20px}
+ #sceneSample{height:clamp(55px,18vh,86px);object-fit:cover}
+ .visualOptions{grid-template-columns:repeat(3,1fr)}
+ .visualOptions .action{padding-inline:7px!important}
+}
+@keyframes dawn{from{opacity:.32}to{opacity:.92}}
+@keyframes drift{0%{opacity:0;transform:translate(0,0)}30%,65%{opacity:.88}100%{opacity:0;transform:translate(5vw,-17vh)}}
+.sunlit:not(.still) .titlepage:before{
+ content:'';position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse at 52% 15%,#ffde8e66,transparent 23%);animation:dawn 6s ease-in-out infinite alternate
+}
+.sunlit:not(.still) .titlepage:after{
+ content:'';position:absolute;top:70%;left:55%;pointer-events:none;width:2px;height:2px;border-radius:50%;background:#ffe3a0;
+ box-shadow:4vw -21vh 2px #fffca5,6vw 26vh 1px 1px #ffd878,22vw 16vh 2px #ffdeab,16vw -21vh #fffbc2,29vw -32vh 1px #ffe996,
+  5vw -2vh #ffd48f,2vw 9vh 1px #ffebcd,16vw 8vh 1px 1px #ffcf78,26vw -2vh #fff3b2,34vw 11vh 1px 1px #ffe69d;
+ animation:drift 9s linear -3s infinite
+}
+html:not(.still) .titlepage .tile{transition:box-shadow .18s,border-color .18s}
+.titlepage .tile:is(:hover,:focus-visible){border-color:#fbdfac;box-shadow:inset 0 0 22rem #e5aa512b,0 2rem 6rem #0007}

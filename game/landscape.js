@@ -1,11 +1,63 @@
 'use strict'
 // Rebuild the same landscape on every device. Only the visible part of the
 // forest is submitted to the field renderer, even at maximum zoom.
-let groves=[],surface,atlas,paintedField,paintedScale
+// Separate seed for surface ornament. Neither grove placement nor gameplay
+// consumes these samples. Paint into the reusable field, never per frame.
+function fieldDetail(p){
+ let state=74329+regionId*373
+ const next=()=>((state=state*16807%2147483647)/2147483647)
+ const patch=document.createElement('canvas')
+ patch.width=patch.height=768
+ const q=patch.getContext('2d')
+ const snow=regions[regionId][5]===8
+ const flowers=regionId===5?['#f07468','#ffbdaf']:['#f8df81','#fff7cf']
+ for(let i=0;i<680;i++){
+  const x=next()*768,y=next()*768,r=5+next()*24
+  for(let j=0;j<13;j++){
+   const a=x+(next()-.5)*r*2,b=y+(next()-.5)*r,h=1+next()*4
+   q.fillStyle='#1c28165c';q.fillRect(a,b,3,1.3)
+   q.beginPath();q.moveTo(a,b);q.lineTo(a-1,b-h);q.lineTo(a+1,b-1)
+   q.lineTo(a+3,b-h*1.3);q.lineTo(a+2,b);q.fillStyle=j%2?'#293d1a88':'#ecde828c';q.fill()
+   if(!snow&&i%14===0&&j%3===0){
+    q.fillStyle=flowers[j%2];q.fillRect(a,b-h,2.8,2)
+   }
+  }
+ }
+ p.fillStyle=p.createPattern(patch,'repeat');p.fillRect(0,0,MW,MH)
+ // Shared road texture for the two wheel tracks, with broken edges and stones.
+ q.clearRect(0,0,768,768)
+ for(let i=0;i<13000;i++){
+  const x=next()*768,y=next()*768,w=next()*4+1
+  q.fillStyle='#52301b66';q.fillRect(x,y,w,1.8)
+  q.fillStyle='#ffefb690';q.fillRect(x-.5,y-1,w*.84,1.1)
+ }
+ return p.createPattern(patch,'repeat')
+}
+function riverDetail(p,stream){
+ // Braided currents and gravel in the shallows, following the real channel.
+ for(let bank of [-1,1]){
+  for(let i=0;i<11;i++){
+   p.beginPath()
+   for(let y=-12;y<MH+12;y+=5){
+    const d=bank*(77-i*5+Math.sin(.024*y+i*2)*3+Math.sin(.075*y+i)*1.7)
+    p.lineTo(stream(y)+d,y)
+   }
+   p.lineWidth=i<2?3:1.4
+   p.strokeStyle=i<2?'#d3f4d579':i%2?'#92e6d83d':'#073e5440';p.stroke()
+  }
+  for(let i=0;i<MH;i+=2){
+   const y=i+Math.sin(i*77),x=stream(y)+bank*(84+Math.sin(i*2.75)*8),w=3+2*Math.sin(i*59)
+   p.fillStyle='#24241c89';p.fillRect(x,y,w+1,3)
+   p.fillStyle=i%6?'#b4af89':'#dfd7ad';p.fillRect(x-1,y-1,w,2)
+  }
+ }
+}
+let groves=[],surface,atlas,paintedField,paintedScale,paintedShadows
 function landscape(){
- const res=Math.min(innerWidth<950?.61:.86,3980/MW)
+ const small=innerWidth<950
+ const res=Math.min((small?[.5,.62,1.18]:[.6,.86,1.18])[graphics.resolution],4040/MW)
  // selectRegion replaces the field on changes to layout, camps or fortifications.
- if(paintedField===field&&paintedScale===res)return
+ if(paintedField===field&&paintedScale===res&&paintedShadows===graphics.shadows)return
  groves=[];let seed=591+regionId*491
  const rnd=()=>((seed=seed*16807%2147483647)/2147483647)
  const pick=(a,b)=>a+rnd()*(b-a)
@@ -29,6 +81,7 @@ function landscape(){
   p.drawImage(tile,x-r,y-r,r*2,r*2)
  }
  for(let i=0;i<490;i++)pool(rnd()*MW,rnd()*MH,pick(52,334),['#40633459','#ecb04a52','#96b14c70','#346a5252','#ffdc8152'][i%5])
+ const gravel=fieldDetail(p)
  function trail(pts,width){
   function track(w,col){
    p.strokeStyle=col;p.lineWidth=w;p.lineCap='round';p.lineJoin='round'
@@ -38,7 +91,7 @@ function landscape(){
    }
    p.lineTo(...pts[pts.length-1]);p.stroke()
   }
-  for(let [w,col] of [[2,'#82552c1c'],[1.6,'#8c6f3e32'],[1.28,'#f0bd6a51'],[1,'#d8b078cf'],[.68,'#f9d79aaa'],[.34,'#b19a61aa']])track(w*width,col)
+  for(let [w,col] of [[2.1,'#61432024'],[1.55,'#7d582e4f'],[1.22,'#b38149ad'],[1,'#daac73ed'],[.77,'#926133b5'],[.54,'#eac28bcc'],[.22,'#9d793a77'],[1.55,gravel]])track(w*width,col)
   p.save();p.globalAlpha=.31;p.strokeStyle=p.createPattern(sheets.grass,'repeat');p.lineWidth=width*1.24;p.stroke();p.restore()
  }
  for(let side of [0,1]){
@@ -70,6 +123,10 @@ function landscape(){
  function plant(i,x,y,w,h=w){
   if(field.layout===2&&y<field.shore(x))return
   groves.push({i,x,y,w,h})
+  if(w>54&&graphics.shadows){
+   p.save();p.translate(x,y);p.transform(1,0,-.53,-.27,0,0)
+   p.globalAlpha=.23;p.drawImage(silhouette(sheets.frontier[i]),-w*.5,-h*.86,w,h);p.restore()
+  }
   p.globalAlpha=.58;p.drawImage(shade,x-w*.51,y-w*.21,w*1.26,w*.53);p.globalAlpha=1
  }
  for(let t of terrain){
@@ -106,6 +163,7 @@ function landscape(){
    if(!crossings.some(a=>Math.abs(a-y)<65)&&rnd()<.26)plant(rnd()>.33?10:7,x+j*pick(70,104),y,pick(23,67))
   }
  }
+ riverDetail(p,river)
  for(let y of crossings){
   let x=river(y)
   p.save();p.translate(x,y);p.shadowColor='#14100999';p.shadowBlur=11;p.shadowOffsetY=15
@@ -117,9 +175,15 @@ function landscape(){
    for(let j=0;j<22;j++){p.fillStyle=rnd()<.5?'#44271545':'#ffe4a932';p.fillRect(i+rnd()*7,pick(-51,49),1,pick(2,16))}
    p.fillStyle='#2f1e1b';for(let k of [-39,39])p.fillRect(i+2,k,2,2)
   }
+  for(const a of [-1,1]){
+   p.fillStyle='#26190742';p.fillRect(-140,a*21-4,283,8)
+   p.fillStyle='#ffe6b548';p.fillRect(-140,a*21-4,283,1.5)
+  }
   for(let j of [-48,48]){
    for(let i=-138;i<=140;i+=34){
     p.fillStyle='#442611';p.fillRect(i,j-20,8,26)
+    p.fillStyle='#a1703a';p.fillRect(i,j-20,4,24)
+    p.fillStyle='#312828';p.fillRect(i-1,j-9,10,4)
     p.fillStyle='#f1cb98';p.fillRect(i,j-22,8,5)
    }
    p.fillStyle='#482c16';p.fillRect(-145,j-15,290,6);p.fillStyle='#e7c38b';p.fillRect(-145,j-16,290,3)
@@ -152,15 +216,26 @@ function landscape(){
  let ctx=atlas.getContext('2d')
  ctx.scale(atlas.width/MW,atlas.height/MH);ctx.drawImage(surface,0,0,MW,MH)
  for(let t of groves)ctx.drawImage(sheets.frontier[t.i],t.x-t.w*.5,t.y-.85*t.h,t.w,t.h)
- paintedField=field;paintedScale=res
+ paintedField=field;paintedScale=res;paintedShadows=graphics.shadows
 }
 function banner(x,y,col,h=58){
  line(x,y,x,y-h,'#3d2411',4);line(x-1,y,x-1,y-h,'#e1b46a',1.6)
- let w=h*.55,t=y-h+3
- c.beginPath();c.moveTo(x,t)
- for(let i=0;i<=w;i+=2)c.lineTo(x+i,t+Math.sin(i*.19-time*4)*i*.1)
- for(let i=w;i>=0;i-=2)c.lineTo(x+i,t+h*.29+Math.sin(i*.19-time*4)*i*.1)
- c.closePath();c.fillStyle=col;c.fill();c.strokeStyle='#e2bc68';c.lineWidth=1;c.stroke()
+ const w=h*.56,t=y-h+3,clock=graphics.reduced?0:time
+ const wave=i=>Math.sin(i*.16-clock*4)*i*.09
+ c.save()
+ const folds=c.createLinearGradient(x,0,x+w,0)
+ for(let j=0;j<=8;j++)folds.addColorStop(j/8,'rgba(13,16,41,'+(.2+.18*Math.sin(j*.92-clock*4))+')')
+ c.beginPath()
+ for(let j=0;j<=18;j++){const i=w*j/18;c.lineTo(x+i,t+wave(i))}
+ for(let j=18;j>=0;j--){const i=w*j/18;c.lineTo(x+i,t+h*.32+wave(i))}
+ c.closePath();c.fillStyle=col;c.fill();c.fillStyle=folds;c.fill()
+ c.strokeStyle='#f7d28b';c.lineWidth=1.2;c.stroke()
+ c.translate(x+w*.4,t+h*.16+wave(w*.4));c.scale(h/58,h/58)
+ // Gilt crown embroidered on each standard.
+ c.beginPath();c.moveTo(-5,3);c.lineTo(-7,-4);c.lineTo(-2,-1);c.lineTo(0,-6)
+ c.lineTo(2,-1);c.lineTo(7,-4);c.lineTo(5,3);c.closePath()
+ c.fillStyle='#ffe598';c.fill();c.fillRect(-5,4,10,1)
+ c.restore()
  oval(x,y-h,3,3,'#ffd78e')
 }
 // Trees are already sorted. Merge visible trees with moving objects, keeping
@@ -181,14 +256,23 @@ function drawInDepth(list){
 function scenery(list){
  c.drawImage(surface,0,0,MW,MH)
  const halfW=W/Z*.5+26,halfH=H/Z*.5+4
- if(field.layout===2&&cam.y-H/Z/2<800){
+ if(!graphics.reduced&&field.layout===2&&cam.y-H/Z/2<800){
   for(let i=0;i<240;i++){
    let x=i*31%MW,y=field.shore(x)-12-((i*109+time*7)%103)
    if(y>0&&Math.abs(cam.x-x)<halfW&&Math.abs(cam.y-y)<halfH)line(x,y,x+17+6*Math.sin(i+time),y-2,'#c3f9ff61',2)
   }
  }
- for(let [j,crossings] of field.channels.entries())if(Math.abs(cam.x-field.stream(center,j))<W/Z/2+630){
+ if(!graphics.reduced)for(let [j,crossings] of field.channels.entries())if(Math.abs(cam.x-field.stream(center,j))<W/Z/2+630){
   const river=y=>field.stream(y,j)
+  if(Z>.5)for(const y of crossings){
+   if(Math.abs(cam.y-y)>halfH+110)continue
+   for(const bank of [-1,1])for(let i=0;i<4;i++){
+    const f=(time*.49+i/4)%1,Y=y+65+f*59,x=river(Y)+bank*(40+Math.sin(i*4)*7)
+    c.beginPath();c.moveTo(x-9,Y)
+    c.quadraticCurveTo(x,Y+f*9,x+7+f*9,Y-1)
+    c.strokeStyle='rgba(215,253,240,'+(.5*(1-f))+')';c.lineWidth=1.45;c.stroke()
+   }
+  }
   for(let i=0;i<330;i++){
    let y=(i*181+time*31)%MH,x=river(y)+Math.sin(i*47)*59
    if(Math.abs(cam.x-x)<halfW&&Math.abs(cam.y-y)<halfH&&y>field.shore(x)&&!crossings.some(a=>Math.abs(a-y)<68))line(x,y,x+5+Math.sin(i)*4,y-.5,'rgba(217,255,248,'+(.27+.25*Math.sin(time*3+i))+')',1.65)
@@ -209,14 +293,15 @@ function scenery(list){
   }})
  }
  for(let b of g.b)if(visible(b)&&b.k!==16&&inView(b,230)){
+  const r=sizes[b.k]*(isSeat(b)?.89:.67)
+  if(isSeat(b))c.drawImage(courtyard,b.x-r,b.y-r*.6,2*r,r*1.24)
   shadow(b.x,b.y,sizes[b.k]*1.18)
-  if(isSeat(b)&&b.lv===3)c.drawImage(square,b.x-131,b.y-83,262,161)
  }
  for(let b of g.b)if(visible(b)&&isSeat(b)&&inView(b,450)){
   let side=b.red?-1:1
   for(let [i,dx,dy,w] of [[15,-270,175,65],[15,-329,119,42],[14,-64,70,73]]){
-   let x=b.x+dx*side,y=b.y+dy+3*Math.sin(time*.45+dx)
-   list.push({y,draw:()=>{shadow(x,y,w);stamp(sheets.frontier[i],x,y,w,w,side)}})
+   let x=b.x+dx*side,y=b.y+dy
+   list.push({y,draw:()=>{shadow(x,y-w*.09,w);stamp(sheets.frontier[i],x,y,w,w,side)}})
   }
  }
 }

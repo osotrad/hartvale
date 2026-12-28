@@ -1,5 +1,13 @@
 # Hartvale releases
 
+## 0.4.5-visual • Review build 11 • نسخة للمراجعة
+
+- Added three graphics presets, a field preview and independent resolution, lighting, shadow, particle, weather and motion settings. Balanced is the default.
+- Landscapes now show worn roads, wildflowers, stone forecourts, flowing water and bridge wakes. Added folded banners, lanterns, projected shadows and layered smoke.
+- Troop movement is interpolated between ticks. Added infantry and mounted strides, attack and reload poses, falling troops and ballistic projectiles. Orders, damage and save rules are unchanged.
+
+تضيف نسخة المراجعة ثلاثة مستويات للرسومات ومعاينة للميدان وتحكمًا منفصلًا في الدقة والظلال والإضاءة والطقس والمؤثرات وتقليل الحركة. أضفنا تفاصيل للطرق والمياه والقرى والرايات، وحسّنّا سير المشاة والخيول والضربات والتلقيم والسقوط والمقذوفات. بقي توقيت المحاكاة وقواعد القتال والحفظ كما هي.
+
 ## 0.4.4 • Prerelease build 10 • الإصدار التمهيدي 10
 
 - Campaign assault defenders on Hard and Brutal muster for at least two minutes before the first raid. Late Survival rivals keep workers at rebuilt barracks and ease taxes and sales when reserves are high. The building overlay draws available sites together.

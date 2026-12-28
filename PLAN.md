@@ -10,7 +10,12 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
-**0.4.4 prerelease • Round three and E5** — Owner approved merging [#16](https://github.com/osotrad/hartvale/pull/16) and publishing a prerelease from its verified merge. Android code 10, cache `hartvale-preview-044-v10`. Verify [the prerelease and its three assets](https://github.com/osotrad/hartvale/releases/tag/v0.4.4) against the build linked on #16. Discard the earlier 4c0e84c benchmark as a release reference. Keep installations holding saves because test signatures vary.
+**مراجعة الرسومات • 0.4.5-visual** — بناء 11 على `feature/visual-polish` من `main` عند `65141e0`، وهو الإصدار التمهيدي 0.4.4. طلب المالك تقديم الرسومات والحركة وخيارات الجودة. اترك الفرع منفصلًا حتى يتسلّم المالك النسخة ويختبرها ويوافق على الدمج. لا تنشر إصدارًا.
+
+- [Visual checks and open device work](docs/PLAYTEST.md#visual-review). The game keeps the 50 ms simulation, save schema and local profiles. Graphics choices use `hart.graphics` only. Web cache `hartvale-visual-preview-1`. Follow [the guide](docs/GUIDE.md#graphics) to switch presets. No external assets or setup changes.
+- Next, test both languages and moving armies with fog and construction on a separate Android phone. Check frame pacing, input, selection and reloading at each quality. Keep the 30 FPS hardware gate open. Development signatures can differ. Preserve any installation with valuable saves.
+
+**Previous handoff · 0.4.4 prerelease • Round three and E5** — Owner approved merging [#16](https://github.com/osotrad/hartvale/pull/16) and publishing a prerelease from its verified merge. Android code 10, cache `hartvale-preview-044-v10`. Verify [the prerelease and its three assets](https://github.com/osotrad/hartvale/releases/tag/v0.4.4) against the build linked on #16. Discard the earlier 4c0e84c benchmark as a release reference. Keep installations holding saves because test signatures vary.
 
 - [Release checks and remaining field work](docs/PLAYTEST.md#preview-044). The opening and Survival changes apply to existing rules and paid units. Saved raid deadlines survive reload. Reproduce the latest results with `tests/opening.cjs`, `tests/pacing.cjs --early`, `tests/ford.cjs` and `tests/survival.cjs` using Node. Check #16 for hosted test logs and final SHA-256 values.
 - Next, field-test the released APK on a separate Android phone. Measure moving 210-unit FPS with fog and placement, audio focus, TalkBack, cutouts, manual save deletion under quota and Back. Retest Hard mission 18 and mission 7 on the two highest tiers. Use the seven-agent register before resuming expansion.
@@ -320,6 +325,10 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 92. Prepared 0.4.4 for testing. Reproduced NEW-12, guarded new destinations and added explicit manual deletion for NEW-02. Fixed compact order state, truce feedback, garrison displacement, Arabic captions and dates. Measured Mission 5 losses and late Survival rebuilding. Added a paid housing option when a mature rival lacks barracks workers. See [round three](docs/PLAYTEST.md#round-three) for open cases.
 
 93. Prepared the owner-approved 0.4.4 prerelease. Balanced first assault departures, late Survival market sales, taxes and staffing. Batched placement dots and added live patrol measurements. [E5 evidence](docs/PLAYTEST.md#preview-044) includes failed timing trials, queue lag, and 118/120 standard campaign victories plus two alternate wins.
+
+94. Visual review on `feature/visual-polish` from 65141e0. Added per-installation quality controls and a paused field preview in `game/graphics.js`. Kept motion reduction separate from quality. In `game/landscape.js` use a separate detail seed to preserve grove geometry. Project silhouettes and draw courtyard stones, different road surfaces, river wakes and changing sky, fire and lantern light with original Canvas code. See [visual checks](docs/PLAYTEST.md#visual-review).
+
+95. Sample visible poses around the existing tick in `game/animation.js`. Use gait frames, distance-based steps and read-only projectile trajectories. Avoid writing any visual state into the match. Replaced per-unit shadow projection with cached footings after a busy field slowed down. Added packaged Chromium regression tests and a same-origin 0.4.4 upgrade scenario. Test the candidate on its own branch before any integration.
 
 ### Next field test • اختبار الميدان المقبل
 

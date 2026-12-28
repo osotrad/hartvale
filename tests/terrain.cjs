@@ -5,17 +5,18 @@ const fs=require('node:fs')
 const R=require('./realm.cjs')
 const noop=()=>{}
 const ctx={beginPath:noop,moveTo:noop,lineTo:noop,quadraticCurveTo:noop,stroke:noop,
- fill:noop,closePath:noop,save:noop,scale:noop,translate:noop,restore:noop,drawImage:noop,
+ fill:noop,closePath:noop,save:noop,scale:noop,transform:noop,clearRect:noop,translate:noop,restore:noop,drawImage:noop,
  createPattern:noop,fillRect:noop,createRadialGradient:()=>({addColorStop:noop})}
 const document={createElement:()=>({getContext:()=>ctx})}
 const sheets={frontier:Array.from({length:16},(_,i)=>i)}
 const make=Function('document','sheets','regions','field','stamp',`
  const {w:MW,h:MH,id:regionId,woods:terrain}=field,center=MH/2,tau=2*Math.PI
+ const graphics={resolution:1,shadows:true},silhouette=x=>x
  const river=y=>field.stream(y,0),shade={},cam={x:MW/2,y:center}
  let innerWidth=1280,W=1280,H=800,Z=1
  ${fs.readFileSync('game/landscape.js','utf8')}
  return {
-  paint(width){innerWidth=width;landscape();return groves},
+  paint(width,res=1){innerWidth=width;graphics.resolution=res;graphics.shadows=res>0;landscape();return groves},
   view(z){Z=z;return groves.filter(t=>inView(t,165))},
   drawInDepth
  }
@@ -30,6 +31,8 @@ for(let map=0;map<R.regions.length;map++)for(let rivals=1;rivals<=3;rivals++){
  const phone=scene.paint(844)
  assert.notStrictEqual(phone,desktop)
  assert.deepEqual(phone,desktop)
+ assert.deepEqual(scene.paint(844,0),desktop)
+ assert.deepEqual(scene.paint(844,2),desktop)
  for(const zoom of [.15,1,2.7]){
   const trees=scene.view(zoom)
   // Include a same-depth object and check that it still draws after its tree.
@@ -42,4 +45,4 @@ for(let map=0;map<R.regions.length;map++)for(let rivals=1;rivals<=3;rivals++){
   views++
  }
 }
-console.log(views,'views match stable depth sorting and both terrain scales')
+console.log(views,'views match stable depth sorting and all terrain quality levels')

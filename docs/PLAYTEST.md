@@ -12,6 +12,8 @@
 <a id="audit-status"></a>
 ## حالة الملاحظات عند إصدار الاختبار 0.4.4 • Audit status
 
+**أولوية المالك الجديدة** — [اختبار الرسومات على فرع مستقل](#visual-review). يبقى اختبار الهاتف وموافقة المالك على الدمج مطلوبين.
+
 **نقطة الاستئناف** — [نتائج الإصدار التمهيدي](#preview-044) بعد [اختبار 0.4.4 وملاحظات الجولة الثالثة](#round-three) بعد [واجهة الميدان المختصرة](#compact-hud) و[مسارات المهمة الخامسة وإنفاق الذهب](#e5-ford) بعد [دفاع الحصون والبقاء](#e5-siege) بعد [توقيت الغارات وتجنيد الخصوم](#e5-pacing) بعد [قياسات E5](#e5) بعد [المرحلة E4 واللمس](#e4) و [المرحلة E3 والصوت](#e3) بعد [أداء الميدان](#e2) و[الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
 
 | أرقام التقرير | ما ثبت | ما بقي |
@@ -800,3 +802,17 @@ Run `node tests/opening.cjs` without player intervention for 200 seconds. Before
 **01 and 23.** Batch visible build dots in one path and reject out-of-range troop pairs before measuring distance. Run `BUNDLE=1 E2_SECONDS=60 node tests/play.cjs` for the extended browser sample. Four additional 210-unit patrol cases measure movement with and without placement and fog. Hosted CI samples three seconds per case. These patrols do not model a full battle. Repeat on hardware with projectiles, crowded bridges and touch input.
 
 **Verification.** Node 24 passed the 12 standard suites, audio, bakeries, wealth, steel and the 0.4.3 save round trip. See [#16](https://github.com/osotrad/hartvale/pull/16) for the associated Actions jobs, signing warning and verified artifacts. Test real Android lifecycle and near-full storage before wider distribution.
+
+
+<a id="visual-review"></a>
+## 01, 23, 17 and M7 • Graphics review
+
+Branch `feature/visual-polish`, base 65141e0 (v0.4.4). Build 11 is for owner review. The previous field snapped to 50 ms positions, used a single marching pose for specialist troops and offered no graphics controls. Keep all E2 checks and test this preview separately from the installed game.
+
+- **01 / 23** — Run `node tests/frontiers.cjs` for the 48 deployments and 144 depth order checks, comparing grove geometry at all quality levels. The new decoration seed does not enter the terrain stream. In a first visual check, wakes at a curved crossing reached the grass. They now follow the river at each ripple's own height.
+- **17 / 23** — Run `node pack.cjs` and `node tests/graphics.cjs`. In Chromium check a visible fall against the simulation's dust event, pixel equality after moving a hidden enemy, a shadow change, a half-step sample, all 23 kinds, rain, snow and dry regions. Inspect melee, reload, arrows, rocks, death and bridge crossings in motion. The test inspects poses and pixels, not animation quality on hardware.
+- **M7 / 09** — At DPR 3 check the three caps, same-selection queued orders, language switch, Back, corrupt preference recovery and a cold custom restart. Touch checks cover 568×320, 390×844 and 844×390 in English and Arabic. An initial fixture compared an unannounced order with the already consumed message. Call the normal announcement before comparing the entire paused state.
+- **08** — Follow [the upgrade steps](../README.md#test-the-offline-web-update) for 0.4.4, 0.4.2 and 0.3.0. The Chromium upgrade checks passed locally with isolated Arabic data. The 0.4.4 case checks an identical manual slot, active campaign, saved group and independent longbow order offline. Node 24 also passed `node tests/preview-upgrade.cjs work/v043` on extracted 0.4.3 sources. No migration or clearing of stored progress.
+- **Measurement** — Chromium 156, 1280×800 at DPR 1, 3 s samples, 210 patrolling with fog. The base gave 47.91 FPS. The first pass projected silhouettes individually and gave 35.32 FPS. A combined cached footing gave 50.79 FPS. Placement with fog varied from 21.55 to 34.74 FPS across the two development runs. These short samples include runner noise. Compare the final revision using `BUNDLE=1 E2_SECONDS=60 node tests/play.cjs`.
+
+**Open** — Repeat all presets with actual combat on Android. Record frame times, battery, touch delay, low-memory restarts and thermal behaviour. Verify health bars, faction recognition, night readability and contact of moving feet at high zoom. Keep the original field checks and owner acceptance open.
