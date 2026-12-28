@@ -1,5 +1,5 @@
 'use strict'
-// Local work is scenery. Only carts in the match represent freight in transit.
+// Match each traveling worker to the same bench, outfit and goods on both legs.
 // Use the painted people from the existing atlas, with articulated limbs
 // and tools in hand. All coordinates below are in field units at zoom 1.
 const villageArt=(()=>{
@@ -221,11 +221,11 @@ const villageArt=(()=>{
   const n=action==='work'?24:action==='walk'||action==='carry'||action==='push'?16:9
   const i=clamp(Math.floor(u*n),0,n-1)
   const family=(job==='bread'||job==='fruit')?'fruit':strikes.includes(job)?'axe':'crate'
-  const key=['walk','rise','stoop'].includes(action)?family:job
+  const key=['walk','rise','stoop','push','brace'].includes(action)?family:job
   // Lifting and setting down traverse the same poses in opposite order.
   const phase=action==='rise'||action==='lift'?n-1-i:i
   const clip=action==='rise'?'stoop':action==='lift'?'lower':action
-  if(clip==='brace')return {id:'brace0',clip,progress:0}
+  if(clip==='brace')return {id:key+'/brace0',clip,progress:0}
   return {id:key+'/'+clip+phase,clip,progress:phase/(clip==='work'||n===9?n-1:n)}
  }
  return {tile,shape,stroke,limb,dot,load,gradient,timber,
@@ -273,40 +273,35 @@ function workstation(job){
   }else load(p,job,0,-3.6)
  })
 }
-// The yard stays on the building apron. Stagger the work of a pair so that
-// one can take the finished goods while the other is still at the bench.
+// One bench per staffed slot. Keep tools at the bench while its worker is
+// away, even when the shipment has left the camera or is hidden by fog.
+const awayFromBench=new Set(),workplaces=new Map()
+function markDepartures(){
+ awayFromBench.clear();workplaces.clear()
+ for(const group of [g.carts,g.haulers])if(group)for(const trip of group){
+  awayFromBench.add(trip.source*4+(trip.slot??0))
+ }
+}
+// Pose the last steps in front of the painted building, while leaving the
+// navigation cells used by escorts and raids unchanged.
+function benchPoint(b,i){
+ if(labor[b.k]===1)return {x:b.x+33,y:b.y+36}
+ return i?{x:b.x+14,y:b.y+52}:{x:b.x+43,y:b.y+21}
+}
 function yardPose(b,i,clock){
  const job=b.left?'build':yardJob(b.k)
- const pair=!b.left&&labor[b.k]>1
- const side=pair?(i?1:-1):b.id%2?1:-1
- const span=pair?24:48,start=pair?26:24
- const y=b.y+(b.left?27:sizes[b.k]*.23)+i*9
+ const side=labor[b.k]>1?(i?-1:1):b.id%2?1:-1
+ const bay=!b.left&&deliveryJobs.has(b.k)?benchPoint(b,i):null
+ const x=bay?.x??b.x+side*24,y=bay?.y??b.y+(b.left?27:sizes[b.k]*.23)+i*9
  const tempo=.94+(b.id*5+i*3)%7*.018
- const t=(clock*tempo+b.id*1.79+i*3)%6
- const travel=span/38,work=6-2*travel-1.6
- let action='work',u=0,offset=0,face=side,turn=1
- const stationary=graphics.reduced||b.left
- if(stationary||t<work){
-  const beats=stationary?t*5/6:t/work*(pair?3:2)
-  u=graphics.reduced?.16:beats%1
- }else{
-  const a=t-work
-  if(a<.3){action='stoop';u=a/.3}
-  else if(a<.8){action='lift';u=(a-.3)/.5}
-  else if(a<.8+travel){
-   action='carry';offset=(a-.8)*38;u=offset/24%1
-  }else if(a<1.6+travel){
-   offset=span
-   const drop=a-.8-travel
-   action=drop<.5?'lower':'rise';u=drop<.5?drop/.5:(drop-.5)/.3
-  }else{
-   action='walk';offset=(6-t)*38;u=(span-offset)/24%1
-  }
-  if(a>=.72&&a<1.45+travel)face=-side
-  turn=.52+.48*clamp(Math.min(Math.abs(a-.72),Math.abs(a-1.45-travel))/.15,0,1)
+ const t=(clock*tempo+b.id*1.79+i*.53)%1.16
+ let action='work',u=graphics.reduced?.16:t/1.16
+ // Pick up at the end of the harvest beat, without moving the feet.
+ if(bay&&!graphics.reduced&&i===(b.nextPorter||0)&&g.t%6>=5.35){
+  const lift=(g.t%6-5.35)/.65
+  action=lift<.38?'stoop':'lift';u=action==='stoop'?lift/.38:(lift-.38)/.62
  }
- return {job,x:b.x+side*(start-offset),y,face,turn,action,u,bench:b.x+side*(start+22),side,
-  delivered:!stationary&&(action==='rise'||action==='walk'||t<work*.26),drop:b.x+side*(start-span-16)}
+ return {job,x,y,face:side,action,u,bench:x+side*22,side}
 }
 // Trimmed frames preserve the original foot pivot (56,104) at 2×.
 // Project the same pose from a single half-resolution alpha sheet.
@@ -332,19 +327,17 @@ function paintVillager(x,y,face,job,action,u){
 }
 function addVillagers(list,b){
  if(Z<=.38||!visible(b)||b.hp<=0||b.k===16)return
+ if(deliveryJobs.has(b.k))workplaces.set(b.id,b)
  const count=b.left?1:b.active&&!defenses[b.k]?labor[b.k]:0
  for(let i=0;i<count;i++){
   const pose=yardPose(b,i,time)
-  const {job,x,y,face,turn,action,u,bench,side}=pose
-  list.push({y,draw:()=>{
+  const {job,x,y,face,action,u,bench,side}=pose
+  const away=awayFromBench.has(b.id*4+i)
+  list.push({y:Math.max(y,b.y+.5),draw:()=>{
    shadow(bench,y,14)
    c.drawImage(workstation(job),bench-28,y-52,64,64)
-   if(pose.delivered){
-    const kind=yardLoad(job)
-    const goods=villageArt.tile('delivery'+kind,p=>villageArt.load(p,kind,0,-5))
-    c.drawImage(goods,pose.drop-28,y-52,64,64)
-   }
-   paintVillager(x,y,face*turn,job,action,u)
+   if(away)return
+   paintVillager(x,y,face,job,action,u)
    if(action!=='work'||!graphics.particles||graphics.reduced||u<.52||u>.82)return
    const t=(u-.52)/.3
    if(['axe','pick','hammer','build'].includes(job)){
@@ -363,14 +356,15 @@ function addVillagers(list,b){
 // travelled drives both boot contact and wheel rotation, including at gates.
 const axles=new WeakMap()
 function snapshotFreight(){
- for(const cart of g.carts||[]){
+ for(const group of [g.carts,g.haulers])if(group)for(const cart of group){
   if(!visible(cart)){axles.delete(cart);continue}
   let p=axles.get(cart)
-  if(!p){p={distance:0,face:cart.face||1};axles.set(cart,p)}
+  if(!p){p={distance:0,face:cart.face||1,turn:cart.face||1};axles.set(cart,p)}
   else{
    const d=dist(p,cart)
    if(d<12)p.distance+=d
    if(Math.abs(cart.x-p.x)>.05)p.face=Math.sign(cart.x-p.x)
+   p.turn+=clamp(p.face-p.turn,-.35,.35)
   }
   p.x=cart.x;p.y=cart.y
  }
@@ -381,7 +375,7 @@ function freightPose(cart){
  const t=moving?clamp(acc/.05,0,1):1
  const face=moving&&Math.abs(cart.x-old.x)>.05?Math.sign(cart.x-old.x):old?.face||cart.face||1
  return {x:moving?old.x+(cart.x-old.x)*t:cart.x,y:moving?old.y+(cart.y-old.y)*t:cart.y,
-  face,moving:moving&&!graphics.reduced,distance:graphics.reduced?0:(old?.distance||0)+(moving?d*t:0)}
+  face,turn:graphics.reduced?face:old?.turn??face,moving:moving&&!graphics.reduced,distance:graphics.reduced?0:(old?.distance||0)+(moving?d*t:0)}
 }
 function cartBody(cargo){
  const {tile,load,limb,shape,gradient,stroke,dot}=villageArt
@@ -389,8 +383,10 @@ function cartBody(cargo){
   limb(p,-27,-14,13,-9,2,'#563019','#c38c55')
   shape(p,'M-14-16L-10-9H11L15-16Z','#4c2815')
   const kind=['','logs','ore','fruit','bread'][cargo]
-  load(p,kind,-5,-17);load(p,kind,6,-17)
-  if(cargo<3)load(p,kind,1,-21)
+  if(cargo){
+   load(p,kind,-5,-17);load(p,kind,6,-17)
+   if(cargo<3)load(p,kind,1,-21)
+  }
   shape(p,'M-14-15H15L11-8H-11Z',gradient(p,-15,7,'#cd8d49','#6b381f'))
   for(let i of [-14.3,-11.9,-9.6])stroke(p,-11,i,11,i,'#54301d',.6)
   for(let x of [-10,10]){
@@ -411,13 +407,43 @@ function cartWheel(){
   dot(p,0,0,2.35,2.35,'#a36738');dot(p,0,0,1,1,'#f6d69b')
  })
 }
-function drawHandcart(cart,pose){
- const {x,y,face,distance,moving}=pose
- const bakery=cart.cargo===3&&g.b.some(b=>b.id===cart.source&&visible(b)&&b.k===6)
- if(Z>.38)paintVillager(x-face*36,y,face,'crate',moving?'push':'brace',distance/24%1)
- shadow(x-3,y,27);oval(x+face,y,7,1.25,'#2f1a0bb0')
- c.save();c.translate(x,y);c.scale(face,1)
- c.drawImage(cartBody(bakery?4:cart.cargo),-28,-52,64,64)
+function deliveryPose(trip){
+ const p=freightPose(trip),site=workplaces.get(trip.source)
+ if(site&&trip.home){
+  const t=1-dist(p,trip.home)/100
+  if(t>0){
+   const bench=benchPoint(site,trip.slot)
+   p.x+=(bench.x-trip.home.x)*t
+   p.y+=(bench.y-trip.home.y)*t
+  }
+ }
+ const job=yardJob(trip.kind??(trip.cargo===1?2:trip.cargo===2?3:14))
+ const phase=trip.phase||'out',loaded=phase==='out'
+ const drop=phase==='unload'||phase==='rise'
+ const action=drop?(phase==='unload'?'lower':'rise'):
+  trip.hand?(loaded?'carry':'walk'):p.moving?'push':'brace'
+ const u=drop?clamp((trip.elapsed+acc)/unloadTime,0,1):p.distance/24%1
+ return {...p,job,action,u:graphics.reduced?0:u,loaded}
+}
+function drawDelivery(trip,pose){
+ const {x,y,face,distance,turn,job,action,u,loaded}=pose
+ if(Z>.38){
+  paintVillager(x,y,face,job,action,u)
+  if(action==='rise'){
+   const kind=yardLoad(job)
+   const goods=villageArt.tile('delivery'+kind,p=>villageArt.load(p,kind,0,-5))
+   c.save();c.globalAlpha=graphics.reduced?1:1-u*u
+   c.drawImage(goods,x+face*16-28,y-52,64,64);c.restore()
+  }
+ }
+ if(trip.hand)return
+ // Pivot the trolley around the worker. The worker's feet follow the
+ // walkable route itself, so a change of facing never jumps across the cart.
+ const cargo=loaded?(trip.kind===6?4:trip.cargo):0
+ const X=x+turn*36,Y=y+Math.sin((turn+1)*Math.PI/2)*10
+ shadow(X-3,Y,27);oval(X+face,Y,7,1.25,'#2f1a0bb0')
+ c.save();c.translate(X,Y);c.scale((turn<0?-1:1)*(.55+.45*Math.abs(turn)),1)
+ c.drawImage(cartBody(cargo),-28,-52,64,64)
  c.translate(1,-8);c.rotate(distance/8)
  c.drawImage(cartWheel(),-28,-52,64,64)
  c.restore()

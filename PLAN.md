@@ -10,6 +10,12 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
+**رحلة العامل • 0.4.5-visual.5** — بناء 15 على `feature/visual-polish`. أفاد المالك بتحسّن أداء 14 على الهاتف. ما زال مطلوبًا اختبار البناء الجديد على هاتفه. لا تدمج ولا تنشر إصدارًا قبل موافقته الصريحة. بقي `main` على 0.4.4.
+
+- Review [worker returns](docs/PLAYTEST.md#worker-returns) in Arabic at normal zoom. Track one sawmill and one field from pickup to storage and back. Repeat with a closed gate and a resumed save. Inspect Graphics after sweeping the field. Require a continuous round trip, one shipment credit, no duplicate at the bench and no visible stalls.
+- `game/logistics.js` keeps real outbound freight in `carts` and empty returns or hand deliveries in `haulers`. Keep the 50 ms tick. Rebuild the baked poses with `node tools/bake-workers.cjs` only if changing artwork. Offline cache `hartvale-visual-preview-5`. Existing Web saves resume. Android review15 has independent saves.
+- Run `node pack.cjs`, `node tests/deliveries.cjs`, `node tests/villagers.cjs`, then the [phone checks](README.md#phone-review). Watch the branch build and Android smoke before handing over.
+
 **مراجعة أداء الهاتف • 0.4.5-visual.4** — بناء 14 على `feature/visual-polish`. أرسل المالك قياسًا لبناء 13 على متوازن، بدقة 1356×609 ومعدل 4 إطارات في الثانية وفاصل أقصى 483 مللي ثانية. راجع [الاختبار والتغييرات](docs/PLAYTEST.md#phone-pacing). لا تدمج أو تنشر قبل اختبار المالك وموافقته. استخدم نسخة Hartvale 14 المنفصلة لحماية تقدّم النسخة السابقة. لا تشارك النسختان ملفات الحفظ.
 
 - اجتاز [14ef978](https://github.com/osotrad/hartvale/commit/14ef978607ad57719ed1245a437497eaa06cf673) فحوص GitHub وتثبيت النسختين معًا واسترجاع الحفظ على محاكي Android 13. دقة الميدان التلقائية حسّنت اختبار القرية المقيّد في المتصفح، لكن المحاكي البرمجي بقي دون 30 إطارًا في الثانية. طابقت الحزم مصدر اللعبة. آخر تعديل توثيق فقط. اختبر على هاتف المالك قبل اعتماد الأداء.
@@ -365,6 +371,9 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 105. Add automatic resolution with sustained-load thresholds, gradual recovery and an opt-out. Expand the local timing report with logic and draw costs. Replay the reported 4 FPS and 483 ms peak in `tests/phone-pacing.cjs` and test the offline update from build 13.
 106. Build an isolated Android review APK alongside the regular APK for this branch. Test co-installation and cold restart under the review ID. Log loading duration separately from field sampling. See [Android pacing](docs/PLAYTEST.md#phone-pacing).
 107. Verify build 14 co-installation, Android restart and shipped files. Compare the reported view, patrol and combat, including lowered resolutions and remaining stalls. Record results in [the phone register](docs/PLAYTEST.md#phone-pacing).
+
+108. Replace the local workyard circuit with tracked journeys in `game/logistics.js`, `sim.js` and `guild.js`. Keep the crew slot occupied during travel, unloading and the return walk. Carry save state across route revisions in `records.js`. Waiting for a free porter delayed paid batches in trade and relief tests, so overlap uses an extra carrier. Direct recipes keep their original accounting.
+109. Anchor the visible journey at the workstation in `villagers.js` and `render.js`. Moving the simulation origin to match the artwork disrupted mission 24, siege map 5 and patrol coverage. Restored the original loading cell and adjusted only the painted approach. Bake 591 frames from project art. Add return, save, upgrade and regression checks in [the playtest register](docs/PLAYTEST.md#worker-returns).
 
 ### Next field test • اختبار الميدان المقبل
 

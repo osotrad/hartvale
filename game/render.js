@@ -219,6 +219,7 @@ function drawSupplies(){
 function render(){
  c.setTransform(Z*D,0,0,Z*D,(W/2-cam.x*Z)*D,(H/2-cam.y*Z)*D)
  let list=[]
+ markDepartures()
  const flat=useOverview()
  scenery(list,flat)
  if(g.truce>g.t){
@@ -278,9 +279,9 @@ function render(){
   addVillagers(list,b)
  }
  for(let u of g.u)if(visible(u)&&inView(u))list.push({y:u.y+(u.garrison?130:0),draw:()=>person(u)})
- for(let cart of g.carts||[])if(inView(cart)&&visible(cart)){
-  const pose=freightPose(cart)
-  list.push({y:pose.y,draw:()=>drawHandcart(cart,pose)})
+ for(const group of [g.carts,g.haulers])if(group)for(const trip of group)if(inView(trip)&&visible(trip)){
+  const pose=deliveryPose(trip)
+  list.push({y:pose.y+18,draw:()=>drawDelivery(trip,pose)})
  }
  drawInDepth(list,flat)
  fogLayer()

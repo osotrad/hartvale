@@ -113,6 +113,7 @@ git archive a28b4b8 game web pack.cjs | tar -x -C work/v011
 (cd work/v011 && node pack.cjs)
 node pack.cjs
 UPGRADE_011=1 node tests/upgrade.cjs
+node tests/deliveries.cjs
 node tests/villagers.cjs
 ```
 
@@ -130,7 +131,7 @@ node tests/pacing-render.cjs
 <a id="phone-review"></a>
 ### Phone review
 
-On `feature/visual-polish` the workflows set `REVIEW_APK=1`. With the same Android build prerequisites, run `REVIEW_APK=1 bash build.sh` and `REVIEW_APK=1 bash tests/device.sh` on a clean test emulator. The second signed APK `dist/Hartvale-review.apk` has application ID `games.hartvale.siege.review14` for build 14. It uses the regular game assets and a separate Android sandbox. The standard APK and AAB keep their original ID. Preserve valuable saves on installations with different development certificates.
+On `feature/visual-polish` the workflows set `REVIEW_APK=1`. With the same Android build prerequisites, run `REVIEW_APK=1 bash build.sh` and `REVIEW_APK=1 bash tests/device.sh` on a clean test emulator. The second signed APK `dist/Hartvale-review.apk` has application ID `games.hartvale.siege.review15` for build 15. It uses the regular game assets and a separate Android sandbox. The standard APK and AAB keep their original ID. Preserve valuable saves on installations with different development certificates.
 
 ```sh
 mkdir -p work/v013
@@ -138,6 +139,10 @@ git archive 303c33c game web pack.cjs | tar -x -C work/v013
 (cd work/v013 && node pack.cjs)
 node pack.cjs
 UPGRADE_013=1 node tests/upgrade.cjs
+mkdir -p work/v014
+git archive 14ef978 game web pack.cjs | tar -x -C work/v014
+(cd work/v014 && node pack.cjs)
+UPGRADE_014=1 node tests/upgrade.cjs
 node tests/phone-pacing.cjs
 BASE=1 node tests/phone-load.cjs
 node tests/phone-load.cjs

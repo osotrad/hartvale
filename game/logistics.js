@@ -72,13 +72,23 @@ function civilianGrid(g,red){
  }
  return civilianMaps.get(base)
 }
+// Choose a walkable loading point for both legs.
+function workBay(g,b,slot=0){
+ const m=civilianGrid(g,b.red)
+ if(isSeat(b)||[25,26,45].includes(b.k))return at(free(m,{x:b.x,y:b.y+(isSeat(b)?76:46)}))
+ // The original loading cell also anchors escorts and raid encounters.
+ const first=at(free(m,b))
+ if(slot===0)return first
+ const side=first.x>b.x?1:-1
+ return at(free(m,{x:first.x+side*24,y:first.y+18}))
+}
 // Carts, patrols and the field overlay all use this destination rule.
 function cargoRoute(g,red,cargo,start){
  const grid=civilianGrid(g,red),hall=g.seat(red)
- const stores=g.b.filter(b=>b.red===red&&b.active&&(b.k===(cargo===3?26:25)||b.k===45))
+ const stores=g.b.filter(b=>b.red===red&&b.hp>0&&b.active&&(b.k===(cargo===3?26:25)||b.k===45))
  const sink=stores.reduce((best,b)=>dist(start,b)<dist(start,best)?b:best,hall)
- const end=at(free(grid,sink)),route=path(grid,start,end)
- return {end,route,stuck:!route.length&&dist(start,end)>20}
+ const end=workBay(g,sink),route=path(grid,start,end)
+ return {end,route,sink:sink.id,stuck:!route.length&&dist(start,end)>1}
 }
 const freightPaths=new WeakMap()
 function supplyLines(g){
@@ -87,7 +97,7 @@ function supplyLines(g){
  const cache=freightPaths.get(g)
  if(cache?.key===key)return cache.lines
  const lines=buildings.filter(b=>b.k<25).map(b=>{
-  const start=at(free(nav(g,false),b)),cargo=b.k===2?1:b.k===3?2:3
+  const start=workBay(g,b),cargo=b.k===2?1:b.k===3?2:3
   return {b,start,cargo,...cargoRoute(g,false,cargo,start)}
  })
  freightPaths.set(g,{key,lines})
@@ -121,49 +131,137 @@ function refreshPatrols(g){
   }else if(!u.patrol||!u.patrol.some(p=>dist(p,line.start)<1)||!u.patrol.some(p=>dist(p,line.end)<1))patrolLine(g,line,[u])
  }
 }
+// A worker owns one station until the return leg ends. Empty returns and
+// trips for goods already accounted for by Classic or crafting never enter
+// the shipment ledger, receive loot, or credit stock again.
+const deliveryJobs=new Set([2,3,4,5,6,10,14,17,18,19,20,22,23,24,31,35,42,43])
+function freePorter(g,b){
+ const taken=c=>c.source===b.id
+ const count=labor[b.k]||1
+ for(let j=0;j<count;j++){
+  const i=((b.nextPorter||0)+j)%count
+  const busy=c=>taken(c)&&c.slot===i
+  if(!g.carts?.some(busy)&&!g.haulers?.some(busy))return i
+ }
+ return -1
+}
+function depart(g,b,trip,slot){
+ const start=workBay(g,b,slot)
+ Object.assign(trip,start,{slot,kind:b.k,home:start,phase:'out',rev:-1})
+ if(slot<labor[b.k])b.nextPorter=(slot+1)%labor[b.k]
+}
+function handDelivery(g,b,cargo){
+ const slot=freePorter(g,b)
+ if(slot<0)return
+ const trip={red:b.red,source:b.id,cargo,hand:true}
+ depart(g,b,trip,slot)
+ ;(g.haulers??=[]).push(trip)
+}
 function ship(g,b,resource,amount){
  if(!amount)return
- const h=g.side(b.red)
- if(!g.config){h.stock[resource]+=amount;return}
+ if(!g.config){
+  g.side(b.red).stock[resource]+=amount
+  handDelivery(g,b,resource)
+  return
+ }
  g.carts??=[]
- let m=nav(g,b.red),start=at(free(m,b))
- let blocked=g.carts.find(c=>c.source===b.id&&c.stuck&&c.cargo===resource&&dist(c,start)<1)
+ const blocked=g.carts.find(c=>c.source===b.id&&c.cargo===resource&&
+  c.stuck&&dist(c,c.home||workBay(g,b,0))<1)
  if(blocked){blocked.amount+=amount;return}
- g.carts.push({...start,red:b.red,source:b.id,cargo:resource,amount,rev:-1})
+ const cart={red:b.red,source:b.id,cargo:resource,amount}
+ // Do not hold up the next harvest on a long route. A relief carrier
+ // starts at the doorway only when all staffed benches are still away.
+ const slot=freePorter(g,b)
+ depart(g,b,cart,slot<0?labor[b.k]:slot)
+ g.carts.push(cart)
 }
-function advanceFreight(g,dt){
- if(!g.carts?.length)return
- for(let cart of g.carts){
-  const {red,cargo}=cart
-  let hall=g.seat(red)
-  if(!hall){cart.done=true;continue}
-  if(cart.rev!==g.rev){
-   let m=nav(g,red)
-   if(m[cell(cart.x,cart.y)])Object.assign(cart,at(free(m,cart)))
-   const {route,stuck}=cargoRoute(g,red,cargo,cart)
-   cart.route=route;cart.stuck=stuck
-   cart.rev=g.rev
-  }
-  if(!cart.stuck){
-   let p=cart.route[0]
-   if(!p){g.side(red).stock[cargo]+=cart.amount;logFreight(g,red,cart,'delivered');cart.done=true;continue}
-   let d=dist(cart,p),speed=(Math.abs(cart.y-center)<55?105:75)*(1+Math.min(.75,g.count(37,red)*.25))
-   let a=Math.min(1,dt*speed/Math.max(.01,d))
-   cart.face=p.x>cart.x?1:-1
-   cart.x+=(p.x-cart.x)*a;cart.y+=(p.y-cart.y)*a
-   if(a===1)cart.route.shift()
-  }
-  const nearby=(u,r)=>dist(cart,u)<r&&clearLine(nav(g,red),cart,u)
-  const raider=!(g.truce>g.t)&&g.u.find(u=>u.hp>0&&!!u.red!==!!red&&nearby(u,50))
-  // An escort has to be close to this actual shipment to screen it.
-  if(raider&&!g.u.some(u=>u.red===red&&u.hp>0&&(u.supplyPost||u.escortUntil>g.t)&&nearby(u,75))){
-   g.side(raider.red).stock[cargo]+=cart.amount
-   logFreight(g,red,cart,'lost');logFreight(g,raider.red,cart,'taken')
-   supplyAlarm(g,red,cart,cargo)
-   cart.done=true;g.effect('dust',cart,.8)
+const unloadTime=.4
+function planDelivery(g,c,home){
+ const m=civilianGrid(g,c.red)
+ if(m[cell(c.x,c.y)])Object.assign(c,at(free(m,c)))
+ if(c.phase==='back'){
+  const end=workBay(g,home,c.slot)
+  if(home.id===c.source)c.home=end
+  c.route=path(m,c,end)
+  c.stuck=!c.route.length&&dist(c,end)>1
+ }else{
+  const {route,stuck,sink}=cargoRoute(g,c.red,c.cargo,c)
+  c.route=route;c.stuck=stuck;c.sink=sink
+ }
+ c.rev=g.rev
+}
+function travel(g,c,dt){
+ const p=c.route[0]
+ if(!p)return true
+ const speed=(Math.abs(c.y-center)<55?105:75)*(1+Math.min(.75,g.count(37,c.red)*.25))
+ const d=dist(c,p),a=Math.min(1,dt*speed/Math.max(.01,d))
+ if(Math.abs(p.x-c.x)>.05)c.face=p.x>c.x?1:-1
+ c.x+=(p.x-c.x)*a;c.y+=(p.y-c.y)*a
+ if(a===1)c.route.shift()
+ return false
+}
+function turnHome(g,c,lost=false){
+ c.phase=lost?'back':'rise'
+ c.elapsed=0;c.rev=-1;c.stuck=false;c.route=[]
+ // Keep object identity for the last interpolated footstep.
+ if(!c.hand)(g.haulers??=[]).push(c)
+}
+function moveDelivery(g,c,dt){
+ const {red,cargo}=c
+ const hall=g.seat(red)
+ if(!hall)return false
+ const returning=c.phase==='back'||c.phase==='rise'
+ const source=c.rev!==g.rev||!c.phase?g.b.find(b=>b.id===c.source&&b.red===red&&b.hp>0):null
+ // Existing saves can contain an outward cart from before workers owned trips.
+ if(!c.phase){
+  c.phase='out';c.kind=source?.k??(cargo===1?2:cargo===2?3:14)
+  const slot=source?freePorter(g,source):0
+  c.slot=slot<0?labor[c.kind]:slot
+  if(source)c.home=workBay(g,source,c.slot)
+  c.rev=-1
+ }
+ if(c.phase==='rise'){
+  c.elapsed+=dt
+  if(c.elapsed+1e-8>=unloadTime){c.phase='back';c.rev=-1}
+  return true
+ }
+ if(c.phase==='unload'){
+  // A demolished or suspended store can no longer take delivery.
+  if(!g.b.some(b=>b.id===c.sink&&b.red===red&&b.hp>0&&(isSeat(b)||b.active))){
+   c.phase='out';c.rev=-1
+  }else{
+   c.elapsed+=dt
+   if(c.elapsed+1e-8>=unloadTime){
+    if(!c.hand){g.side(red).stock[cargo]+=c.amount;logFreight(g,red,c,'delivered')}
+    turnHome(g,c)
+    return !!c.hand
+   }
+   return true
   }
  }
- g.carts=g.carts.filter(c=>!c.done)
+ if(c.rev!==g.rev)planDelivery(g,c,source||hall)
+ if(!c.stuck&&travel(g,c,dt)){
+  if(returning)return false
+  c.phase='unload';c.elapsed=0
+  return true
+ }
+ if(returning||c.hand)return true
+ const nearby=(u,r)=>dist(c,u)<r&&clearLine(nav(g,red),c,u)
+ const raider=!(g.truce>g.t)&&g.u.find(u=>u.hp>0&&!!u.red!==!!red&&nearby(u,50))
+ if(raider&&!g.u.some(u=>u.red===red&&u.hp>0&&(u.supplyPost||u.escortUntil>g.t)&&nearby(u,75))){
+  g.side(raider.red).stock[cargo]+=c.amount
+  logFreight(g,red,c,'lost');logFreight(g,raider.red,c,'taken')
+  supplyAlarm(g,red,c,cargo)
+  g.effect('dust',c,.8)
+  turnHome(g,c,true)
+  return false
+ }
+ return true
+}
+function advanceFreight(g,dt){
+ // Advance existing returns before transferring newly unloaded carts.
+ if(g.haulers?.length)g.haulers=g.haulers.filter(c=>moveDelivery(g,c,dt))
+ if(g.carts?.length)g.carts=g.carts.filter(c=>moveDelivery(g,c,dt))
 }
 const sightRange=o=>o.kind===9?660:defenses[o.k]?.sight||415
 function reveal(g){
@@ -175,7 +273,7 @@ function reveal(g){
    o.exposed=own.some(s=>dist(s,o)<sightRange(s))
    if(o.exposed)o.discovered=true
   }
-  for(const cart of g.carts||[])if(!!cart.red!==red)
+  for(const group of [g.carts,g.haulers])for(const cart of group||[])if(!!cart.red!==red)
    cart.exposed=own.some(s=>dist(s,cart)<sightRange(s))
  }
  // A focus order remembers a sighting, never a live pointer through fog.

@@ -1,5 +1,12 @@
 # Hartvale releases
 
+## 0.4.5-visual.5 • Review build 15 • نسخة للمراجعة
+
+- Workers now leave their stations, unload at storage and walk back. Loaded and empty carts use the same routes as their workers. A blocked return can resume when the gate opens.
+- In-flight carts from older saves gain a return leg. Classic and workshop accounting stay on the harvest cycle. The review APK has separate saves.
+
+يغادر العامل محطته، ويفرغ حمولته عند المخزن، ويعود إلى مكان عمله. إذا أغلقت البوابة، يستأنف طريقه عند فتحها. تدعم النسخة الشحنات المحفوظة سابقًا. يظل دخل النمط الكلاسيكي وإنتاج الورش عند الحصاد. لنسخة أندرويد التجريبية حفظ مستقل.
+
 ## 0.4.5-visual.4 • Review build 14 • نسخة للمراجعة
 
 - Prepared worker animation frames in advance. Added adaptive field resolution, enabled by default with a switch in Graphics. Recent play shows logic and drawing command time.

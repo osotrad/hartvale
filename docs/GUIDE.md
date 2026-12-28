@@ -10,7 +10,7 @@ Plant two orchards and build three cottages. Your first cottage already houses s
 
 Follow the objective in the upper corner. Tap it to see the briefing, bonus goals and next royal decree. The timers stop while a menu is open. Harvest rewards for decrees provide a useful early boost. Tap **Speed** to cycle 1×, 2×, 3× and ½×.
 
-Tap the compact row of six counters to open the full stores. Zoom in on a staffed sawmill, quarry, field or orchard to watch work in the yard. Pausing production stops that crew. Yard activity illustrates the trade. In scenarios, only a shipment that reaches storage adds its cargo to stock. Reduce Motion keeps workers still and carts on their routes.
+Tap the six counters to open the full stores. Zoom in on a working sawmill, quarry, bakery or orchard. A worker takes the load to the nearest suitable active store or stronghold, unloads, then walks back with the empty cart. In scenarios the cargo enters stock once, at unloading. A long trip may need a second carrier for the next harvest. Closed gates can delay either leg. Field hands and artisans carry goods by hand. Their recipes and Classic income still settle at harvest. Reduce Motion holds poses steady along the route.
 
 ### Graphics
 
@@ -143,7 +143,7 @@ On Android, give a new battle time to save. The game updates its current snapsho
 
 اضغط هدف المهمة لقراءة التفاصيل والمكافآت والمرسوم التالي. تتوقف الساعة عند فتح القوائم. بدّل سرعة اللعبة بين السرعة العادية والضعف وثلاثة أضعاف ونصف السرعة.
 
-اضغط شريط الموارد المختصر لعرض المخزون كاملًا. قرّب الكاميرا من المنشرة أو المحجر أو الحقل أو البستان لترى عمل الطاقم. يتوقف العمّال عند تعليق الإنتاج. الحركات داخل الساحة توضح المهنة، وتُحتسب الشحنات في السيناريوهات عند وصول العربة إلى المخزن. يثبّت خيار تقليل الحركة وضعيات العمّال وتواصل العربات سيرها.
+اضغط شريط الموارد لعرض المخزون كاملًا. قرّب الكاميرا من منشرة أو محجر أو مخبز أو بستان يعمل. يأخذ العامل الحمولة إلى أقرب مخزن مناسب يعمل أو إلى المقرّ، ويفرغها ثم يعود بعربته الفارغة إلى موقع عمله. في السيناريوهات تُضاف الشحنة مرة واحدة عند التفريغ. قد يتولى عامل إضافي الحصاد التالي إذا طال الطريق. قد تؤخّر البوابة المغلقة الذهاب أو العودة. يحمل المزارعون والحرفيون البضائع بأيديهم، ويظل توقيت احتساب الوصفات ودخل النمط الكلاسيكي عند الحصاد. يثبّت خيار تقليل الحركة وضعيات العمّال أثناء سيرهم.
 
 ### الرسومات
 

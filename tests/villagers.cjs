@@ -53,13 +53,14 @@ const {chromium}=require('playwright')
    check(villageArt.frame('fruit','walk',0)!==villageArt.frame('crate','walk',0),'outfit mismatch')
    const loads=['axe','pick','hammer','wheat','fruit','bread','crate'].map(job=>villageArt.frame(job,'carry',.25).toDataURL())
    check(new Set(loads).size===loads.length,'missing cargo')
-   const states=new Set()
-   for(let i=0;i<160;i++){
-    const p=yardPose(mill,0,i/20)
-    check(Math.abs(p.x-mill.x)<=26,'outside yard')
-    states.add(p.action)
+   const bench=yardPose(mill,0,0)
+   check(dist(bench,mill)<90,'outside yard')
+   for(const [t,action] of [[3,'work'],[5.45,'stoop'],[5.9,'lift']]){
+    g.t=t
+    const p=yardPose(mill,0,t)
+    check(dist(bench,p)===0&&p.action===action,'pickup '+action)
    }
-   for(const name of ['work','stoop','lift','carry','lower','rise','walk'])check(states.has(name),name)
+   g.t=0
    const workers=b=>{const list=[];addVillagers(list,b);return list.length}
    check(workers(mill)===2&&workers({...mill,active:false})===0&&workers({...mill,active:false,left:1})===1,'staffing')
    check(!workers({...mill,red:true,exposed:false}),'fog')
@@ -76,12 +77,45 @@ const {chromium}=require('playwright')
    const pose=freightPose(cart),old=axles.get(cart)
    check(pose.moving&&Math.abs(pose.x-(old.x+cart.x)/2)<1e-6&&Math.abs(pose.y-(old.y+cart.y)/2)<1e-6,'axle interpolation')
    check(pose.distance>0,'stationary wheels')
+   check(dist(bench,deliveryPose(cart))<16,'departed from a different bench')
+   const checkTrip=hand=>{
+    const site=g.add(hand?4:2,1110,center)
+    g.add(hand?26:25,1360,center)
+    g.staff()
+    cam.x=1235;cam.y=center
+    if(hand)handDelivery(g,site,3)
+    else ship(g,site,1,6)
+    const trip=(hand?g.haulers:g.carts).find(c=>c.source===site.id)
+    const clips=new Set(),saved=new Set()
+    for(let i=0;i<320;i++){
+     snapshotFreight();advanceFreight(g,.05)
+     markDepartures();addVillagers([],site)
+     const away=awayFromBench.has(site.id*4)
+     check(away===(g.carts.includes(trip)||!!g.haulers?.includes(trip)),'bench occupancy')
+     if(!away)break
+     const pose=deliveryPose(trip)
+     clips.add(pose.action)
+     check(pose.job===yardJob(site.k),'outfit changed')
+     if(!saved.has(trip.phase)&&['unload','back'].includes(trip.phase)){
+      saved.add(trip.phase)
+      const copy=decodeState(JSON.parse(JSON.stringify(g)))
+      for(let j=0;j<320;j++)advanceFreight(copy,.05)
+      check(copy.freight.delivered[1]===12&&!copy.haulers.length,'resume '+trip.phase)
+     }
+     if(i%4===0)render()
+    }
+    for(const name of hand?['carry','lower','rise','walk']:['push','lower','rise'])check(clips.has(name),name)
+    check(!awayFromBench.has(site.id*4)&&dist(deliveryPose(trip),yardPose(site,0,0))===0,'missing return')
+    g.b=g.b.filter(b=>b!==site&&b.x!==1360);g.rev++
+   }
    cart.stuck=true
    check(!freightPose(cart).moving,'blocked cart')
    cart.red=true;cart.exposed=false;snapshotFreight()
    check(!axles.has(cart),'hidden track')
    render();const hidden=canvas.toDataURL()
    cart.x+=64;render();check(hidden===canvas.toDataURL(),'hidden freight')
+   cart.x-=64;cart.stuck=false;cart.red=false
+   checkTrip(false);checkTrip(true)
    check(new Set([1,2,3,4].map(k=>cartBody(k).toDataURL())).size===4,'handcart goods')
   })
   assert.deepEqual(errors,[])

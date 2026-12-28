@@ -55,7 +55,7 @@ const assert=require('node:assert/strict')
    const jobs=new Set(Array.from({length:48},(_,k)=>yardJob(k)))
    for(const job of [...jobs,'build']){
     const actions=job==='build'?['work']:['work','walk','carry','lower','lift','stoop','rise']
-    if(job==='crate')actions.push('push','brace')
+    if(['crate','axe','fruit'].includes(job))actions.push('push','brace')
     for(const action of actions)for(let j=0;j<=96;j++){
      const id=villageArt.key(job,action,j/96)
      if(seen.has(id))continue

@@ -386,6 +386,12 @@ class Realm{
    for(let [i,e] of this.estates.entries())if(red?this.estateLord(e)===red:e.owner===1)s[estateRes[i]]+=i===1?4:7
    s[4]+=4*tally(4)
    const amount=Math.min(s[4],4*tally(5));h.flour+=amount;s[4]-=amount
+   // Direct craft accounting stays intact. Each producing site sends its own worker.
+   let milled=amount
+   for(const b of this.b)if(b.red===red&&b.active){
+    if(b.k===4)handDelivery(this,b,3)
+    if(b.k===5&&milled>0){handDelivery(this,b,3);milled-=4*b.lv}
+   }
    // A cart must travel from the bakery that actually used the flour.
    // Full batches yield 18 food (9 in winter), so only the last may round.
    if(h.flour>0)for(const bakery of this.b){

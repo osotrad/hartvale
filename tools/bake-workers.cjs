@@ -32,7 +32,10 @@ const {execFileSync}=require('node:child_process')
    for(const job of new Set(Array.from({length:48},(_,i)=>yardJob(i)))){
     for(const [action,n] of Object.entries({work:24,carry:16,walk:16,lower:9,stoop:9}))collect(job,action,n)
    }
-   collect('build','work',24);collect('crate','push',16);collect('crate','brace',1)
+   collect('build','work',24)
+   for(const job of ['crate','axe','fruit']){
+    collect(job,'push',16);collect(job,'brace',1)
+   }
    const ordered=[...frames.values()].sort((a,b)=>b.h-a.h||b.w-a.w)
    // Give bilinear filtering transparent gutters. Round origins to even
    // pixels so that the matching half-size shadow has the same grid.

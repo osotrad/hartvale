@@ -656,7 +656,7 @@ function action(a){
  }
  if(act==='warNow'){g.endTruce();show('raid');return}
  if(act==='gate'){
-  if(!b.closed&&(g.u.some(u=>dist(u,b)<77)||g.carts?.some(c=>dist(c,b)<77)||g.wagon&&dist(g.wagon,b)<77)){notice(L('Clear the gate first','أخلِ البوابة أولًا'));return}
+  if(!b.closed&&(g.u.some(u=>dist(u,b)<77)||g.carts?.some(c=>dist(c,b)<77)||g.haulers?.some(c=>dist(c,b)<77)||g.wagon&&dist(g.wagon,b)<77)){notice(L('Clear the gate first','أخلِ البوابة أولًا'));return}
   b.closed=!b.closed;g.rev++;show('building');return
  }
  if(act==='demolish'){

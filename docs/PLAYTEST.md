@@ -973,3 +973,11 @@ With throttling removed, a separate 904×406 Arabic version of the E2 patrol ben
 | Standard APK | `34c0fce01b3fdd65f0301b8f4c22dc0f62d1d3d93decc902a8b7159fee969560` |
 | Standard AAB | `5161bc861953acc36c2b59b4b0cce66203f26b1615c2333d301500c71959456a` |
 | HTML | `8e5f3a987852b9395cd127adf6c1ec6859cbd7fa220d6c40c2e786fb46cd0583` |
+
+<a id="worker-returns"></a>
+## 09, 18, 20c, 23 and E2 • Worker returns in build 15
+
+- **09 / 23.** The owner saw the crew circle the building and the carrier disappear at storage. Build 14 animated the yard independently and removed the shipment at delivery. At normal zoom, follow one staffed sawmill, orchard and field beside their matching stores. Watch for an empty bench, the same outfit, a stop and set-down, empty return and work resuming at the original bench. Repeat with Reduce Motion on. A replacement may start a second paid load on a long route.
+- **20c.** Run `node tests/deliveries.cjs`. Trace timber, stone, fruit and bread at 50 ms intervals. Require one identity, bounded displacement, credit exactly once after lowering the goods, and no ledger entry on the empty return. Suspend storage while unloading, demolish the source on return, load a legacy cart, close and reopen a walled enclosure, and check Classic income. A destroyed source redirects its worker to the stronghold. The nearest eligible destination includes the stronghold. Hand trips for direct recipes and Classic preserve harvest timing.
+- **18.** Use `node tests/relief.cjs` and `node tests/fairness.cjs` for guards, ambush, truce, fog and gate coverage. Both journey lists use visibility checks. A captured shipment turns home empty. No second loot target remains. Changing the loading cell broke guard coverage, the opening reserve in mission 24 and Siege Master map 5. Returning it to the existing patrol origin restored the original tests.
+- **E2 / 09.** Run `node pack.cjs`, `node tests/villagers.cjs`, `node tests/phone-pacing.cjs` and the [offline upgrade](../README.md#phone-review) from 14. Check hand and cart phases, bench occupancy, reload during unloading and return, interpolation, seven screen sizes in both languages and the pre-rendered atlas. The owner reported better phone performance in 14. Repeat the field test on hardware with 15.
