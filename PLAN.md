@@ -14,7 +14,7 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 - Review [worker returns](docs/PLAYTEST.md#worker-returns) in Arabic at normal zoom. Track one sawmill and one field from pickup to storage and back. Repeat with a closed gate and a resumed save. Inspect Graphics after sweeping the field. Require a continuous round trip, one shipment credit, no duplicate at the bench and no visible stalls.
 - `game/logistics.js` keeps real outbound freight in `carts` and empty returns or hand deliveries in `haulers`. Keep the 50 ms tick. Rebuild the baked poses with `node tools/bake-workers.cjs` only if changing artwork. Offline cache `hartvale-visual-preview-5`. Existing Web saves resume. Android review15 has independent saves.
-- Run `node pack.cjs`, `node tests/deliveries.cjs`, `node tests/villagers.cjs`, then the [phone checks](README.md#phone-review). Watch the branch build and Android smoke before handing over.
+- Run `node pack.cjs`, `node tests/deliveries.cjs`, `node tests/villagers.cjs`, then the [phone checks](README.md#phone-review). [Game checks for 2b5b461](https://github.com/osotrad/hartvale/actions/runs/52362355676) and two Android 13 runs passed. All 64 test shipments returned across 16 maps. The emulator measured 8.8 and 11.7 FPS in the Performance village. E2 remains open on physical hardware. See [timings and verified downloads](docs/PLAYTEST.md#worker-returns).
 
 **مراجعة أداء الهاتف • 0.4.5-visual.4** — بناء 14 على `feature/visual-polish`. أرسل المالك قياسًا لبناء 13 على متوازن، بدقة 1356×609 ومعدل 4 إطارات في الثانية وفاصل أقصى 483 مللي ثانية. راجع [الاختبار والتغييرات](docs/PLAYTEST.md#phone-pacing). لا تدمج أو تنشر قبل اختبار المالك وموافقته. استخدم نسخة Hartvale 14 المنفصلة لحماية تقدّم النسخة السابقة. لا تشارك النسختان ملفات الحفظ.
 
@@ -374,6 +374,7 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 
 108. Replace the local workyard circuit with tracked journeys in `game/logistics.js`, `sim.js` and `guild.js`. Keep the crew slot occupied during travel, unloading and the return walk. Carry save state across route revisions in `records.js`. Waiting for a free porter delayed paid batches in trade and relief tests, so overlap uses an extra carrier. Direct recipes keep their original accounting.
 109. Anchor the visible journey at the workstation in `villagers.js` and `render.js`. Moving the simulation origin to match the artwork disrupted mission 24, siege map 5 and patrol coverage. Restored the original loading cell and adjusted only the painted approach. Bake 591 frames from project art. Add return, save, upgrade and regression checks in [the playtest register](docs/PLAYTEST.md#worker-returns).
+110. Verify build 15 on GitHub and two Android 13 emulators. Match the signed packages, all game files and standalone HTML. Check save continuity from a build 14 cart and two build 15 reloads. Compare phone-style loads on the same host and record both emulator samples in [the test register](docs/PLAYTEST.md#worker-returns). Await the owner's phone test and approval on the branch.
 
 ### Next field test • اختبار الميدان المقبل
 

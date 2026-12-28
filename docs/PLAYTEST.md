@@ -981,3 +981,42 @@ With throttling removed, a separate 904×406 Arabic version of the E2 patrol ben
 - **20c.** Run `node tests/deliveries.cjs`. Trace timber, stone, fruit and bread at 50 ms intervals. Require one identity, bounded displacement, credit exactly once after lowering the goods, and no ledger entry on the empty return. Suspend storage while unloading, demolish the source on return, load a legacy cart, close and reopen a walled enclosure, and check Classic income. A destroyed source redirects its worker to the stronghold. The nearest eligible destination includes the stronghold. Hand trips for direct recipes and Classic preserve harvest timing.
 - **18.** Use `node tests/relief.cjs` and `node tests/fairness.cjs` for guards, ambush, truce, fog and gate coverage. Both journey lists use visibility checks. A captured shipment turns home empty. No second loot target remains. Changing the loading cell broke guard coverage, the opening reserve in mission 24 and Siege Master map 5. Returning it to the existing patrol origin restored the original tests.
 - **E2 / 09.** Run `node pack.cjs`, `node tests/villagers.cjs`, `node tests/phone-pacing.cjs` and the [offline upgrade](../README.md#phone-review) from 14. Check hand and cart phases, bench occupancy, reload during unloading and return, interpolation, seven screen sizes in both languages and the pre-rendered atlas. The owner reported better phone performance in 14. Repeat the field test on hardware with 15.
+
+### Build 15 verification • 2b5b461
+
+Node 24.22.3 passed all 20 local suites on [the game commit](https://github.com/osotrad/hartvale/commit/2b5b461d6ff3ae40b7b4fedca2404633899c0fb4). Reproduce with `for t in campaign siege relief trade buildings services bakeries simulation frontiers crews march fairness convoy storage blackwater story food-recovery round-two winter deliveries; do node tests/$t.cjs || break; done`.
+
+Chromium 156 passed the village, frame pacing, graphics and render checks, including the 591 baked poses. The service worker upgraded 14 to 15 offline with Arabic, campaign, squad and manual save intact. In a separate manual-slot check, save a six-timber cart 12 ticks into a journey in build 14. In build 15 restore it, save and reload four ticks into unloading and four ticks into the return. Position and phase survived both reloads. Timber stayed at 145 during lowering and increased to 151 once. The empty worker reached the original station. Reviewed the sawmill, orchard and wheat field at close zoom through a complete trip in the Arabic bundle.
+
+**Desktop comparison.** Run `tests/phone-load.cjs` with the build 14 bundle as the baseline, then 15 separately. Chromium 156, software rendering, 4× CPU throttling, Arabic touch viewport 904×406, three rivals, 27 buildings. Six seconds per scene. Field scale adapted from the starting 1356×609. One short sample per build cannot establish a change in sustained phone performance.
+
+| Scene | FPS 14 → 15 | Final field 15 | p95 interval 14 → 15 (ms) | Longest interval 14 → 15 (ms) |
+| --- | --- | --- | --- | --- |
+| Balanced village | 57.84 → 57.18 | 650×292 | 16.8 → 16.8 | 100.1 → 99.9 |
+| Camera sweep | 55.85 → 54.35 | 650×292 | 16.8 → 33.2 | 350.0 → 250.1 |
+| Wide | 55.51 → 56.35 | 904×406 | 33.3 → 33.3 | 50.0 → 83.3 |
+| Full map | 47.54 → 46.21 | 904×406 | 33.4 → 33.4 | 66.7 → 83.3 |
+| Performance village | 56.51 → 56.68 | 904×406 | 33.3 → 33.2 | 33.4 → 50.1 |
+| Performance wide | 59.67 → 59.50 | 904×406 | 16.7 → 16.8 | 33.3 → 50.0 |
+
+An additional route sweep used `tests/realm.cjs` with mode 0, difficulty 2, lord 1, three rivals and fog on each of the 16 maps. Remove troops to isolate navigation. Ship six timber from each side's first sawmill, advance freight every 50 ms for up to 40 seconds and refresh visibility every sixth tick. All 64 loads arrived, credit totalled 384 timber, and all 64 carriers returned to their own loading cells.
+
+[Build and game tests](https://github.com/osotrad/hartvale/actions/runs/52362355676) passed. Both APKs verified with v2 and v3 signatures and the AAB verified with jarsigner. The downloaded artifact matched its SHA-256 digest. All 42 game files matched the checked-out tree in each Android package. The standalone HTML matched a local pack. The review APK used its own application ID and the regular APK's bytecode. After extracting its assets into `work/apk`, `APK=1 node tests/deployment.cjs` passed bilingual previews, travel, four households, restart and cross-map loading.
+
+| Build 15 file | SHA-256 |
+| --- | --- |
+| Hartvale-review.apk | `5ffe4b463e61d99bea4b4d514f6f5f8745b8c4091757b8130b0cabd84ed7fd81` |
+| Hartvale.apk | `fa9347c6510493dbf7bf2f52f4c65d9c6d65e89bf0c074336faf3fe53eb28a48` |
+| Hartvale.aab | `d05be91cc9512bda6f7c2ac2035cb1afa6c26d9e3ac9381f2970d398957daa0a` |
+| Hartvale.html | `1ed7c55101e265f29421b2962696bc533a3fe728c7c15bc3da2b97c23abe46fb` |
+
+**Android 13.** Both [run A](https://github.com/osotrad/hartvale/actions/runs/52362359109) and [run B](https://github.com/osotrad/hartvale/actions/runs/52363068144) passed co-installation, launch, Arabic play and recovery after a force-stop. Launch / restart took 12.61 / 13.18 seconds in A and 10.73 / 9.58 in B. Each scene ended at 419×220 on the software emulator.
+
+| Android scene | FPS in 14 | FPS in 15 A / B | p95 interval A / B (ms) |
+| --- | --- | --- | --- |
+| Balanced village | 9.7 | 7.3 / 10.6 | 400 / 250 |
+| Performance village | 11.7 | 8.8 / 11.7 | 250 / 133 |
+| Performance sweep | 13.2 | 10.0 / 13.3 | 150 / 117 |
+| Performance overview | 8.9 | 6.8 / 8.4 | 217 / 167 |
+
+These short hosted runs varied substantially. Both fell short of 30 FPS. E2 remains open for the owner's phone. Test normal speed in Performance, follow the same worker over two harvests and pan across an active battle. Inspect the longest frame interval in Graphics as well as FPS.
