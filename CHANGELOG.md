@@ -1,5 +1,41 @@
 # Hartvale releases
 
+## 0.4.5-visual.5 • Review build 15 • نسخة للمراجعة
+
+- Workers now leave their stations, unload at storage and walk back. Loaded and empty carts use the same routes as their workers. A blocked return can resume when the gate opens.
+- In-flight carts from older saves gain a return leg. Classic and workshop accounting stay on the harvest cycle. The review APK has separate saves.
+
+يغادر العامل محطته، ويفرغ حمولته عند المخزن، ويعود إلى مكان عمله. إذا أغلقت البوابة، يستأنف طريقه عند فتحها. تدعم النسخة الشحنات المحفوظة سابقًا. يظل دخل النمط الكلاسيكي وإنتاج الورش عند الحصاد. لنسخة أندرويد التجريبية حفظ مستقل.
+
+## 0.4.5-visual.4 • Review build 14 • نسخة للمراجعة
+
+- Prepared worker animation frames in advance. Added adaptive field resolution, enabled by default with a switch in Graphics. Recent play shows logic and drawing command time.
+- The separate Hartvale 14 review APK has its own local saves. The existing installation retains its progress.
+
+جهّزنا وضعيات العمّال مسبقًا وأضفنا خيار دقة تلقائية لتخفيف الضغط على الرسم. تعرض الرسومات وقت منطق اللعبة وأوامر الرسم. نسخة Hartvale 14 التجريبية تُثبَّت بجانب اللعبة الأصلية ولها حفظ مستقل.
+
+## 0.4.5-visual.3 • Review build 13 • نسخة للمراجعة
+
+- Reduced repeated scenery, visibility and HUD work on Android and web. Performance uses a prepared landscape through normal zoom. Zoom in to see the individual canopies again.
+- Pause and open Settings → Graphics after playing for a few seconds to see recent frame timing. This stays on the device. The simulation, orders and save format are unchanged.
+
+خفّضنا تكرار رسم النباتات والضباب وتحديث القوائم. يستخدم وضع الأداء طبقة مُعدّة مسبقًا للمشهد العام، وتعود التفاصيل عند التقريب. تُظهر إعدادات الرسومات معدل الإطارات وأطول فاصل حديث أثناء اللعب على الجهاز نفسه.
+
+## 0.4.5-visual.2 • Review build 12 • نسخة للمراجعة
+
+- Workers now walk, bend, use tools and carry their wares in the yard. Visible shipments travel in loaded handcarts. Reduced motion keeps the work sites visible.
+- Trimmed the resource strip while preserving the six counters, full store view and touch area.
+
+يتحرك العمّال في ساحات العمل ويحملون البضائع ويستعملون أدواتهم. تظهر الشحنات في عربات تدور عجلاتها مع الحركة. صغّرنا شريط الموارد وأبقينا العدادات الستة وإمكانية فتح المخازن باللمس.
+
+## 0.4.5-visual • Review build 11 • نسخة للمراجعة
+
+- Added three graphics presets, a field preview and independent resolution, lighting, shadow, particle, weather and motion settings. Balanced is the default.
+- Landscapes now show worn roads, wildflowers, stone forecourts, flowing water and bridge wakes. Added folded banners, lanterns, projected shadows and layered smoke.
+- Troop movement is interpolated between ticks. Added infantry and mounted strides, attack and reload poses, falling troops and ballistic projectiles. Orders, damage and save rules are unchanged.
+
+تضيف نسخة المراجعة ثلاثة مستويات للرسومات ومعاينة للميدان وتحكمًا منفصلًا في الدقة والظلال والإضاءة والطقس والمؤثرات وتقليل الحركة. أضفنا تفاصيل للطرق والمياه والقرى والرايات، وحسّنّا سير المشاة والخيول والضربات والتلقيم والسقوط والمقذوفات. بقي توقيت المحاكاة وقواعد القتال والحفظ كما هي.
+
 ## 0.4.4 • Prerelease build 10 • الإصدار التمهيدي 10
 
 - Campaign assault defenders on Hard and Brutal muster for at least two minutes before the first raid. Late Survival rivals keep workers at rebuilt barracks and ease taxes and sales when reserves are high. The building overlay draws available sites together.

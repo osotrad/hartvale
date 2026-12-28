@@ -10,6 +10,9 @@ button:disabled{opacity:.48;cursor:default}
 #field,#shade,#hud,#overlay,#loading{width:100%;height:100%;position:fixed;inset:0}
 #field{touch-action:none}
 #shade{background:linear-gradient(#03091399,transparent 21%,transparent 74%,#03091482),radial-gradient(ellipse at center,transparent 59%,#081b222b);pointer-events:none}
+/* Do not composite a second full-display gradient over low-resolution play. */
+.economyView #shade{display:none}
+.economyView #hud .sprite{filter:none}
 #hud{pointer-events:none}
 #hud>button,#dock,#controls,#command{position:absolute;pointer-events:auto}
 .plate,#lord span,#raid{background:linear-gradient(#304051ed 0%,#172536f7 12%,#0c1724f7 82%,#060d17fa),#142333da;border:2rem solid var(--edge);box-shadow:0 0 0 2rem #2e2117,0 4rem 12rem #0a0709ab,inset 0 0 0 2rem #0c1119,inset 0 0 0 3rem #9678497a,inset 0 0 18rem #010916c4;border-radius:7rem}
@@ -20,9 +23,13 @@ button:disabled{opacity:.48;cursor:default}
 small{display:block;font:14rem Georgia,serif;letter-spacing:1rem;color:#fff1d1}
 #brand small{font:bold 13rem Georgia;margin-top:2rem;letter-spacing:2rem;display:flex;align-items:center;justify-content:center;gap:8rem}
 #brand small:before,#brand small:after{content:'';height:1rem;width:23rem;background:#ac884e}
-#stock{left:53.5%;transform:translateX(-50%);padding:0 6rem;justify-content:center;gap:0}
-#stock span{display:flex;align-items:center;justify-content:center;gap:9rem;font:bold 21rem Georgia;min-width:118rem;padding:0 10rem;border-right:1rem solid #916f46aa}
-#stock span:last-child{border:none}
+#stock{left:54.5%;height:50rem;transform:translateX(-50%);padding:0 5rem;justify-content:center;color:#fff5d9}
+/* Keep the invisible touch surface taller than the visible strip on phones. */
+#stock:before{content:"";position:absolute;inset-inline:0;top:50%;transform:translateY(-50%);height:max(44px,100%)}
+#stock span{display:flex;align-items:center;justify-content:center;gap:6rem;font:bold max(10px,21rem) Georgia;min-width:96rem;padding:0 6rem}
+#stock span+span{border-inline-start:1rem solid #cda56975}
+#stock b{font:700 1em/1 Arial,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+[dir=rtl] #stock span+span{border-left:0;border-right:1rem solid #cda56975}
 #stock span:first-child{color:var(--gold)}
 #controls{right:16rem;padding:0 4rem}
 #controls button{width:62rem;height:100%;font:bold 24rem Georgia;color:var(--gold);display:grid;place-items:center}
@@ -73,10 +80,11 @@ p{font:18rem/1.5 Georgia;margin:12rem 0;text-align:center}
 body.target #dock,body.target #map,body.target #lord,body.target #task,body.target #raid{display:none}
 @media(max-aspect-ratio: 13/10){
  #stock{top:93rem;left:50%}#task,#raid{top:177rem}
- #stock span{min-width:106rem}
+ #stock span{min-width:93rem}
 }
 @media(orientation:portrait){
- #stock span{min-width:95rem;padding:0 6rem;gap:4rem;font-size:19rem}
+ #stock span{min-width:77rem;padding:0 4rem;gap:4rem;font-size:20rem}
+ #stock .sprite{width:30rem!important;height:30rem!important}
  #command{white-space:normal;width:95%;flex-wrap:wrap;justify-content:center}
  .card{min-width:44%}.line,.tabs,.row{flex-wrap:wrap}
 }
@@ -340,3 +348,41 @@ html[dir=rtl] body #dock button span,html[dir=rtl] body #squad .ordersRow button
 
 #teams button.holding{outline:2px solid #ffdc89;background:#235b7b}
 #teams button:focus-visible,.ordersRow button:focus-visible{outline:2px solid #ffe49e;outline-offset:-3px}
+
+/* Graphics uses the paused field as its sample, including fog and the selected banner. */
+#sceneSample{display:block;width:100%;border:1px solid #ac864b;border-radius:5px}
+.quality,.visualOptions{display:grid;grid-template-columns:repeat(3,1fr);gap:max(6px,9rem);margin:12rem 0}
+.visualOptions{grid-template-columns:1fr 1fr}
+.pixelCount{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;font-size:max(14px,18rem);color:#eed8aa;padding-block:6rem}
+#panel[data-view=graphics] .action{min-height:48px;font-size:max(14px,17rem);padding:6px 4px}
+#panel[data-view=graphics] .active{border-color:#ffda87;box-shadow:inset 0 -3px #edc170;background:linear-gradient(#36648c,#153450)}
+.visualOptions .action{display:flex;align-items:center;justify-content:space-between;gap:5px;text-align:start;padding-inline:12px!important}
+.visualOptions button:after{content:'';flex:none;border:1px solid #988976;width:15px;height:15px;border-radius:50%;background:#09182a}
+.visualOptions button.active:after{background:#ffda87;border-color:#fddb90;box-shadow:inset 0 0 0 3px #163552}
+@media(max-width:540px){
+ .visualOptions{grid-template-columns:1fr}
+ #panel[data-view=graphics]{padding-inline:9px}
+ #panel[data-view=graphics] .quality button{letter-spacing:0;font-size:13px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #panel[data-view=graphics]{width:min(94vw,780px)}
+ #panel[data-view=graphics] header{min-height:46px}
+ #panel[data-view=graphics] h1{font-size:20px}
+ #sceneSample{height:clamp(55px,18vh,86px);object-fit:cover}
+ .visualOptions{grid-template-columns:repeat(3,1fr)}
+ .visualOptions .action{padding-inline:7px!important}
+}
+@keyframes dawn{from{opacity:.32}to{opacity:.92}}
+@keyframes drift{0%{opacity:0;transform:translate(0,0)}30%,65%{opacity:.88}100%{opacity:0;transform:translate(5vw,-17vh)}}
+.sunlit:not(.still) .titlepage:before{
+ content:'';position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse at 52% 15%,#ffde8e66,transparent 23%);animation:dawn 6s ease-in-out infinite alternate
+}
+.sunlit:not(.still) .titlepage:after{
+ content:'';position:absolute;top:70%;left:55%;pointer-events:none;width:2px;height:2px;border-radius:50%;background:#ffe3a0;
+ box-shadow:4vw -21vh 2px #fffca5,6vw 26vh 1px 1px #ffd878,22vw 16vh 2px #ffdeab,16vw -21vh #fffbc2,29vw -32vh 1px #ffe996,
+  5vw -2vh #ffd48f,2vw 9vh 1px #ffebcd,16vw 8vh 1px 1px #ffcf78,26vw -2vh #fff3b2,34vw 11vh 1px 1px #ffe69d;
+ animation:drift 9s linear -3s infinite
+}
+html:not(.still) .titlepage .tile{transition:box-shadow .18s,border-color .18s}
+.titlepage .tile:is(:hover,:focus-visible){border-color:#fbdfac;box-shadow:inset 0 0 22rem #e5aa512b,0 2rem 6rem #0007}

@@ -12,7 +12,9 @@
 <a id="audit-status"></a>
 ## حالة الملاحظات عند إصدار الاختبار 0.4.4 • Audit status
 
-**نقطة الاستئناف** — [نتائج الإصدار التمهيدي](#preview-044) بعد [اختبار 0.4.4 وملاحظات الجولة الثالثة](#round-three) بعد [واجهة الميدان المختصرة](#compact-hud) و[مسارات المهمة الخامسة وإنفاق الذهب](#e5-ford) بعد [دفاع الحصون والبقاء](#e5-siege) بعد [توقيت الغارات وتجنيد الخصوم](#e5-pacing) بعد [قياسات E5](#e5) بعد [المرحلة E4 واللمس](#e4) و [المرحلة E3 والصوت](#e3) بعد [أداء الميدان](#e2) و[الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
+**أولوية المالك الجديدة** — [اختبار الرسومات على فرع مستقل](#visual-review). يبقى اختبار الهاتف وموافقة المالك على الدمج مطلوبين.
+
+**نقطة الاستئناف** — [حركة العمّال وشريط الموارد](#village-review) بعد [مراجعة الرسومات](#visual-review) بعد [نتائج الإصدار التمهيدي](#preview-044) بعد [اختبار 0.4.4 وملاحظات الجولة الثالثة](#round-three) بعد [واجهة الميدان المختصرة](#compact-hud) و[مسارات المهمة الخامسة وإنفاق الذهب](#e5-ford) بعد [دفاع الحصون والبقاء](#e5-siege) بعد [توقيت الغارات وتجنيد الخصوم](#e5-pacing) بعد [قياسات E5](#e5) بعد [المرحلة E4 واللمس](#e4) و [المرحلة E3 والصوت](#e3) بعد [أداء الميدان](#e2) و[الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
 
 | أرقام التقرير | ما ثبت | ما بقي |
 | --- | --- | --- |
@@ -800,3 +802,221 @@ Run `node tests/opening.cjs` without player intervention for 200 seconds. Before
 **01 and 23.** Batch visible build dots in one path and reject out-of-range troop pairs before measuring distance. Run `BUNDLE=1 E2_SECONDS=60 node tests/play.cjs` for the extended browser sample. Four additional 210-unit patrol cases measure movement with and without placement and fog. Hosted CI samples three seconds per case. These patrols do not model a full battle. Repeat on hardware with projectiles, crowded bridges and touch input.
 
 **Verification.** Node 24 passed the 12 standard suites, audio, bakeries, wealth, steel and the 0.4.3 save round trip. See [#16](https://github.com/osotrad/hartvale/pull/16) for the associated Actions jobs, signing warning and verified artifacts. Test real Android lifecycle and near-full storage before wider distribution.
+
+
+<a id="visual-review"></a>
+## 01, 23, 17 and M7 • Graphics review
+
+Branch `feature/visual-polish`, base 65141e0 (v0.4.4). Build 11 is for owner review. The previous field snapped to 50 ms positions, used a single marching pose for specialist troops and offered no graphics controls. Keep all E2 checks and test this preview separately from the installed game.
+
+- **01 / 23** — Run `node tests/frontiers.cjs` for the 48 deployments and 144 depth order checks, comparing grove geometry at all quality levels. The new decoration seed does not enter the terrain stream. In a first visual check, wakes at a curved crossing reached the grass. They now follow the river at each ripple's own height.
+- **17 / 23** — Run `node pack.cjs` and `node tests/graphics.cjs`. In Chromium check a visible fall against the simulation's dust event, pixel equality after moving a hidden enemy, a shadow change, a half-step sample, all 23 kinds, rain, snow and dry regions. Inspect melee, reload, arrows, rocks, death and bridge crossings in motion. The test inspects poses and pixels, not animation quality on hardware.
+- **M7 / 09** — At DPR 3 check the three caps, same-selection queued orders, language switch, Back, corrupt preference recovery and a cold custom restart. Touch checks cover 568×320, 390×844 and 844×390 in English and Arabic. An initial fixture compared an unannounced order with the already consumed message. Call the normal announcement before comparing the entire paused state.
+- **08** — Follow [the upgrade steps](../README.md#test-the-offline-web-update) for 0.4.4, 0.4.2 and 0.3.0. The Chromium upgrade checks passed locally with isolated Arabic data. The 0.4.4 case checks an identical manual slot, active campaign, saved group and independent longbow order offline. Node 24 also passed `node tests/preview-upgrade.cjs work/v043` on extracted 0.4.3 sources. No migration or clearing of stored progress.
+- **Measurement** — Chromium 156, 1280×800 at DPR 1, 3 s samples, 210 patrolling with fog. The base gave 47.91 FPS. The first pass projected silhouettes individually and gave 35.32 FPS. A combined cached footing gave 50.79 FPS. Placement with fog varied from 21.55 to 34.74 FPS across the two development runs. These short samples include runner noise. Compare the final revision using `BUNDLE=1 E2_SECONDS=60 node tests/play.cjs`.
+
+<a id="visual-build"></a>
+### Build 11 verification • a28b4b8
+
+- [GitHub verification](https://github.com/osotrad/hartvale/actions/runs/52246614255) passed, including the graphics test, offline and audio checks, v2/v3 APK verification, bundle validation and signature verification. [Android 13 emulator](https://github.com/osotrad/hartvale/actions/runs/52246634225) passed an Arabic launch and force-stop restart. Iron Pass stayed at 5880×3360 with two channels and three soldiers, two on patrol. The recovered autosave was at 6.65 s after observing 6.90 s before the stop.
+- Locally, Node 24.22.3 passed the twelve simulation, campaign and storage suites in AGENTS.md plus audio. Packaged Chromium passed graphics, language, menu (11 viewports), deployment and play checks. The downloaded archive matched the Actions digest. Verified ZIP integrity and compared all 39 files in `game/` with `assets/` in the APK and `base/assets/` in the AAB byte for byte. The HTML matched the local pack. After extracting the APK under `work/apk`, `APK=1 node tests/deployment.cjs` passed bilingual setup, cold reload and cross-map loading in Chromium.
+- E2 on Linux cloud CPU, headless Chromium 156.0.8078.79, Balanced, 1280×800 DPR 1. Ran `BUNDLE=1 E2_SECONDS=60 node tests/play.cjs`. Each row kept 210 units in view and advanced the simulation 60.05 seconds. All 210 moved in the patrol samples. Cold navigation took 2373 ms. Map 4 entry took 457 ms then 8 ms on reuse.
+
+| Scenario | Fog | FPS | Median frame (ms) | p95 (ms) |
+| --- | --- | ---: | ---: | ---: |
+| Stationary | Off | 53.51 | 17.6 | 24.2 |
+| Stationary | On | 50.94 | 18.6 | 26.2 |
+| Patrol | Off | 44.57 | 20.9 | 31.4 |
+| Patrol | On | 41.20 | 23.3 | 31.2 |
+| Patrol and building placement | Off | 38.61 | 24.9 | 32.7 |
+| Patrol and building placement | On | 34.58 | 27.7 | 37.0 |
+
+An additional short comparison used the same HTML in Arabic at 844×390 DPR 2 with fog and zoom 0.9. Two groups of 105 mixed troops advanced into combat on map 0. After 1.5 s warm-up, 7 s of animation callbacks averaged 57.72 FPS on Performance, 51.88 on Balanced and 35.97 on High. Casualties and render resolutions differed. Use this as a smoke test only. The four staged preview scenes were rendered at High with a fixed capture cadence.
+
+| Delivered build | SHA-256 |
+| --- | --- |
+| APK | `1bb6140607ff5a70470a2bd9418d1c9820a0cee6f121bf29e6aaa512d2937af4` |
+| AAB | `c0a19512bda2f9947e5e8eaae38b5a6fdb2bd483e6fa284fddaf7c65cd54ad8e` |
+| HTML | `9ec82bec62d36ca660458a245463eaac7cac52c52e176bd19713835784b8a64b` |
+
+**Open** — Repeat all presets with actual combat on Android. Record frame times, battery, touch delay, low-memory restarts and thermal behaviour. Verify health bars, faction recognition, night readability and contact of moving feet at high zoom. Keep the original field checks and owner acceptance open.
+
+<a id="village-review"></a>
+## 09, 17, 18 and 23 • Village and compact stores
+
+Review build 12 on `feature/visual-polish`. At a28b4b8 workers slid along straight lines between the hall and every active workplace with the same pose and arbitrary cargo. Freight showed a floating icon. Tap the six counters and zoom into the first sawmill to compare builds. For carts start a skirmish and wait for a harvest.
+
+- **17 / 23** — Run `node pack.cjs` then `node tests/villagers.cjs`. Inspect work, pickup, loaded steps, release and empty return. The first segmented sleeves left a painted hand underneath. Recut the torso, sleeve, forearm, trousers and shoes from the existing sheet. A first cache grouping also reused a farmer when the orchard worker walked. Test the two outfits together. The test compares pixels for ten work cycles and sixteen walking frames, distinct loads, correct staffing, building work, reduced motion and suspension. Local yard motion is illustrative. No new units or economic events are added.
+- **18** — Verify that only visible carts leave a previous pose, and that a blocked axle stops. Compare the half-step to the two real positions and check identical rendered pixels when moving a hidden cart. Inspect timber, stone, apples and bread. Recheck actual theft and deliveries with `node tests/relief.cjs` and `node tests/bakeries.cjs`.
+- **09** — Compare the initial counters before and after. At 844×390 the strip went from 504×45 to 411×35 CSS pixels. At 390×844 it went from 368×40 to 302×31. The Chromium test covers English and Arabic at seven sizes including 320×568, large counts, the touch margin and opening stores. On devices check notch clearance and digit contrast in sunlight.
+- **08** — Follow the [same-origin upgrade](../README.md#test-the-offline-web-update) with `UPGRADE_011=1`. Keep Arabic, High, Reduce Motion, the current campaign, exact manual save and independent squad orders when offline.
+
+### Build 12 checks • 6aeb042
+
+[Android 13 emulator](https://github.com/osotrad/hartvale/actions/runs/52250996611) passed launch at 4.10 simulated seconds and forced stop with a 3.95 s save on recovery. Both observations showed Arabic, Iron Pass (5880×3360), three troops, two channels and two patrol orders. The hosted [game checks](https://github.com/osotrad/hartvale/actions/runs/52250990416) include the new village regression alongside the existing graphics and play tests.
+
+Node 24.22.3 passed 24 relief cases, 128 bakery cases and 42 storage snapshots locally. Packaged Chromium passed menus at eleven viewports in both languages, campaign and deployment checks. Both offline upgrades from 0.4.4 and build 11 recovered the Arabic campaign and manual slot. Verified the new crew and freight pixel tests with Playwright. They can detect a repeated pose or a broken state transition. Visual acceptance still requires observing the whole cycle.
+
+**Village load.** Headless Chromium 156.0.8078.79 on Linux, 844×390 CSS pixels at DPR 2, Arabic. Start map 0 in Skirmish with fog at zoom 1, camera (1150, center). Remove soldiers and initial sawmills, defer enemy recruitment and give the player three extra cottages and 25 residents. Add kinds 2, 3, 10, 14 / 4, 6, 5, 14 / 2, 3, 22, 35 in three rows from (935, center − 131), spacing 145 by 131. Refresh staffing. Sample animation callbacks for 15 s after a 3.2 s warmup per preset. An initial probe expected a cart list before the first harvest. Count it as empty until dispatch. All three runs showed 19 workers, up to nine player carts and delivered 24 timber, 16 stone and 48 food.
+
+| Preset | Field pixels | FPS | p95 frame (ms) |
+| --- | --- | ---: | ---: |
+| Performance | 844×390 | 59.54 | 16.8 |
+| Balanced | 1266×585 | 58.87 | 16.8 |
+| High | 1688×780 | 42.42 | 33.4 |
+
+**E2 follow-up.** Short 3 s samples overlapped other work including video capture, with a low of 17.57 FPS for patrol plus fog and placement. Repeated the packaged `tests/battlefield.cjs` fixture alone at 12 s per large group (`BUNDLE=1 E2_SECONDS=12 node tests/play.cjs` runs it after the input checks). Balanced, 1280×800 DPR 1. All 210 moved. Patrol averaged 51.58 FPS without fog and 45.20 with fog. With placement the corresponding results were 41.91 and 36.04 FPS. The last case had p95 34 ms. These short cloud samples do not establish sustained performance.
+
+**Delivered files.** GitHub verification and Android packaging passed. Checked the [downloaded archive](https://github.com/osotrad/hartvale/actions/runs/52250990416/artifacts/18030454455) against its SHA-256 digest and tested ZIP integrity. All 40 game files in both APK and AAB matched source bytes. The single-file HTML matched the local build. After extracting the APK into `work/apk`, `APK=1 node tests/deployment.cjs` passed both languages, cold reload and cross-map manual loading in Chromium.
+
+| File | SHA-256 |
+| --- | --- |
+| APK | `ea00aac6688f2470d5e1de096ff3a24526e169a5ee89db8553c719746f42bb3c` |
+| AAB | `8ec5ed217114e1a001f6da4a921a369b62d4ba41ef4da772ecb0e6f7e5c5bff9` |
+| HTML | `c3792830f0a767c5760991bc55a5c8c3f3741c51421885033ff50c9a40f19bb4` |
+
+**Open** — Test two harvests in both languages on a separate physical Android phone. Check motion at the bench, leg and grip contact, large stores, touch, heat and sustained frame pacing. Verify that the owner accepts the result before any merge.
+
+<a id="android-pacing"></a>
+## E2 / 09 / 23 • Android frame pacing
+
+The owner reported stutter on high-end Android with Performance selected and lighting and shadows off. Build 12, Chromium 156 at 915×412 DPR 3, Performance on map 4 with fog, three rivals. A 4.5 s camera sweep near minimum zoom submitted about 3,192 field images per frame including 3,168 individual plants. A stationary home view recorded 532 HUD mutations in 4.5 s. This browser still reached 60 FPS.
+
+Run the Android device workflow on the exact branch. After the saved patrol resumes, the test switches to Performance in memory and samples Iron Pass with the same two guards. Each FIELD row gives scene, field width and height, callback FPS, p95 interval in ms, mean field image calls and elapsed simulation seconds. Allow one second to settle then five seconds per scene. The Android 13 emulator uses software rendering. Keep physical phone acceptance open.
+
+### Build 13 approach and local checks
+
+- The baseline Android run timed out waiting for WebView at startup. Its log contained a Chromium tile memory limit warning with GPU emulation off. This is evidence from the runner only. Repeat the same workload on a physical phone before concluding what caused that device's stalls.
+- The distant field now draws a cached 2240×1280 terrain and vegetation image with a crop matching the camera. The 1× resolution setting uses it through normal phone zoom. Other resolutions switch at a smaller scale. Close zoom retains tree depth sorting. The cache adds about 11 MiB of raw pixels. Map changes explicitly release prior terrain buffers. Individual sprite canvases used to allocate about 48 MiB at startup before uploads. The new code cuts out cells when first used. Neither number measures total process memory.
+- Run `node pack.cjs` and `node tests/pacing-render.cjs`. In Chromium the initial field allocated 16 of 128 sprite cells, and ten unchanged HUD calls produced zero DOM mutations. The new test checks map replacement, camera bounds, Arabic and English timing, pause exclusion, high detail restoration and loading a new scene. Check fog with `BUNDLE=1 node tests/play.cjs` and terrain geometry with `node tests/terrain.cjs`. Same-origin updates from builds 11 and 12 and 0.4.4 passed locally. The latest update retained Performance, the Arabic campaign, manual slot and group.
+- In the same desktop probe the overview fell from about 3,192 image submissions per frame to 29. HUD mutations over 4.5 s at home fell from 532 to 4. The browser delivered about 60 FPS before and after, so this documents reduced work. A transient 83 ms gap occurred on one camera sweep. Keep the original hardware report open.
+
+### Build 13 verification • 303c33c
+
+Compared the same Performance settings in desktop Chromium 156 with 4× CPU throttling. Arabic, mobile layout 915×412 at DPR 3, three rivals, map 4, fog on, all effects off, normal motion. After a 1.65 s warm-up per view, each sample used ten seconds of animation callbacks. Both runs used the game files directly. These short runs describe this machine and scene. The economy and AI continued to run.
+
+| View | FPS 12 → 13 | p95 frame interval in ms 12 → 13 |
+| --- | --- | --- |
+| Village | 55.8 → 58.2 | 33.3 → 16.8 |
+| Horizontal sweep | 55.0 → 58.9 | 33.3 → 16.7 |
+| Full map | 15.2 → 59.0 | 83.4 → 16.8 |
+| Building placement on full map | 14.1 → 57.7 | 100.0 → 16.8 |
+
+One gap during the sweep reached 183 ms on build 13. On the full map, intervals over 50.5 ms fell from 111 to zero. On the initial screen, the sum of width × height × 4 across live script-created canvases fell from 66.0 to 34.6 MiB. This estimate excludes decoded image files, browser buffers and GPU allocation.
+
+In a follow-up on the single-file HTML at the same throttle, six 10 s sweeps each averaged 56.7–60.0 FPS. Two first-pass stalls reached 383 and 117 ms. In the following five samples the largest gap was 50.1 ms. Instrumenting canvas calls implicated first-use sprite downsampling in one stall. Priming the estate icons alone still gave a 183 ms gap in one of two trials, so this experiment was left out. Without throttling the two 10 s sweeps reached 60.0 FPS on build 12 and 59.8–59.9 on build 13, with maximum gaps of 16.8 and 33.4 ms respectively. Recheck first discovery of new terrain and units on hardware.
+
+The [build and game suite](https://github.com/osotrad/hartvale/actions/runs/52308577930) passed. Build 13 uses package `games.hartvale.siege`, version `0.4.5-visual.3`. Verified APK v2/v3 and the AAB signature in CI. Verified the downloaded archive digest, all 40 game assets in both packages, exact HTML equality with the local bundle, and `APK=1 node tests/deployment.cjs` on extracted APK assets. It passed bilingual maps, camera travel, restart and cross-map saves in Chromium. Development signing certificates differ between builds 12 and 13. Preserve existing progress and use a clean test device.
+
+| File | SHA-256 |
+| --- | --- |
+| APK | `6827f1e8ee0abb1c1821cfc06b918d48b3cfe4cd242f8720a3098bc851a8941d` |
+| AAB | `88ef4f631b10d0f146dbea211f3e487dd9b949b4e809472ab5ade4b7571d4c4b` |
+| HTML | `32a1fbcc9d1857ecdb6871e82ea6024af667288680a9432421e176ebbe1aa307` |
+
+**Android 13 WebView.** The [baseline](https://github.com/osotrad/hartvale/actions/runs/52307285936/attempts/2) and [build 13](https://github.com/osotrad/hartvale/actions/runs/52308578126/attempts/3) passed Arabic launch, supply patrol, force-stop, restart and measurements. One baseline attempt and the first two build 13 attempts exceeded the 25 s WebView response timeout on the first loading check. Retries used unchanged code and timeouts. Cold launch reliability remains open. Each row below is one 5 s window per build at 763×400. The hosts are separate VMs with two emulator cores and GPU off. Timing varies and even a passing run is slow.
+
+| Scene | Field images/frame 12 → 13 | Callback FPS 12 → 13 | p95 gap in ms 12 → 13 | Simulation seconds 12 → 13 |
+| --- | --- | --- | --- | --- |
+| Village | 127 → 33 | 3.4 → 2.7 | 400 → 733 | 2.70 → 2.10 |
+| Drag | 150 → 20 | 6.0 → 7.5 | 383 → 433 | 3.35 → 3.70 |
+| Overview | 3,448 → 59 | 2.4 → 7.0 | 583 → 233 | 1.80 → 4.35 |
+
+The most consistent improvement is the full-map workload. The village sample slowed and the drag p95 worsened on the emulator. Direct navigation to the standalone HTML via `file://` was blocked by managed Chromium (`ERR_BLOCKED_BY_ADMINISTRATOR`). The browser suite tested the same bytes via a test origin and also tested the offline web app.
+
+**Open on hardware** — Check a cold start on the reporting phone. Compare initial and repeat sweeps, village work, full map, placement and 210 troops for a minute per scene with Performance selected. Aim for sustained 30 FPS or better without visible stops. Immediately after a hitch, pause and scroll to Settings → Graphics → Recent play before changing quality. Record device model, Android and WebView versions, scene, FPS and longest gap. No readings leave the device automatically.
+
+<a id="phone-pacing"></a>
+## E2 / 09 / 23 • Build 14 phone follow-up
+
+The owner's build 13 screenshot reports Balanced at 1356×609, 4 FPS and a 483 ms maximum gap. Shadows, lighting and weather are on. Particle effects and reduced motion are off. The earlier Performance report is separate. The screenshot does not identify the bottleneck, hardware, map or army size.
+
+- Run the [phone comparison](../README.md#phone-review) in Arabic at 904×406 CSS pixels and DPR 2.625. This produces the reported field size at 1.5×. Map 4 with three rivals, fog off and 12 added workshops is a synthetic case. Each view has 1.2 s to settle and 6 s of sampling. The simulation continues across views.
+- The first build 13 run averaged 10.64 FPS in the village. Rendering commands averaged 39.9 ms and simulation steps took 3.9 ms per frame. Workers had 557 distinct poses sharing a 288-canvas cache. Baking the poses alone reduced drawing time to 13.9 ms and improved this sample to 16.41 FPS, still under target. This motivated a second change to scale the field during sustained overload. A single isolated long interval must leave detail intact.
+- Local Chromium passed the deterministic 4 FPS replay with a 483 ms interval, all 557 frame bounds and coverage, fixed camera coordinates, manual override, recovery, pause and reload. Rendering reduced the 1356×609 buffer to 497×223 in the synthetic worst case. Build 13 → 14 preserved the campaign, manual slot, group and Balanced settings at one offline origin. The 144 terrain views, graphics, worker and HUD checks passed. Generated worker art requires about 10 MiB decoded plus 2.5 MiB for a shared reduced shadow sheet.
+- The first WebView load check now allows a 60 s bridge reply on the software emulator after previous cold-start timeouts. Subsequent gameplay calls keep 25 s. Report startup time alongside the field results. The extra Balanced scene precedes the three Performance samples. The last column of each FIELD row is the adaptive reduction level. The app has no test bridge or remote reporting.
+- On the reporting phone, install Hartvale 14 separately and repeat the original view. Keep Adaptive resolution on first. Pause after a hitch and record the report before changing settings. Compare with the option off. Check touch, close-up work, first sweep, build placement, 210 troops, cold restart and sustained heat. Require at least 30 FPS without visible stalls for phone acceptance.
+
+### Build 14 verification • 14ef978
+
+[Android 13 device run](https://github.com/osotrad/hartvale/actions/runs/52314997238) passed on the first attempt. The emulator listed both application IDs with separate paths. The test opened the review application, switched to Arabic, dispatched guards and recovered their patrol after force-stop. The first WebView readiness checks took 9.73 and 10.25 s. Both were within the old 25 s allowance. GPU emulation was disabled.
+
+| Android scene | Build 13 FPS | Build 14 FPS | Build 14 p95 gap in ms | Build 14 simulation seconds per 5 s |
+| --- | --- | --- | --- | --- |
+| Balanced village | — | 9.7 | 267 | 4.20 |
+| Performance village | 2.7 | 11.7 | 133 | 4.85 |
+| Performance sweep | 7.5 | 13.2 | 117 | 5.00 |
+| Performance overview | 7.0 | 8.9 | 167 | 4.95 |
+
+The emulator reduced to 419×220 by the end of every scene, from a 763×400 Performance field. Performance still missed the 30 FPS target. Different hosted VMs, resolutions and the additional Balanced warm-up prevent an isolated causal comparison. No build 13 Balanced result exists for this emulator. The owner's 4 FPS reading was from a separate physical device.
+
+**Desktop browser comparison.** Chromium 156, Android-style viewport and 4× CPU throttling, 6 s per view. Resolution is sampled at the end of each stage. FPS is based on animation callback intervals. The new setting was enabled. Initial Balanced size was 1356×609 for both.
+
+| Scene | FPS 13 → 14 | Field size at end, build 14 | p95 gap 13 → 14 in ms | Maximum gap 14 in ms |
+| --- | --- | --- | --- | --- |
+| Village | 10.64 → 57.51 | 650×292 | 133.3 → 16.8 | 116.7 |
+| Sweep | 18.35 → 45.04 | 904×406 | 116.6 → 49.9 | 166.6 |
+| Wide | 13.09 → 48.57 | 904×406 | 100.1 → 33.4 | 83.4 |
+| Overview | 26.02 → 35.31 | 904×406 | 99.9 → 50.0 | 116.7 |
+| Performance village | 30.17 → 54.19 | 904×406 | 50.1 → 33.3 | 66.6 |
+| Performance wide | 42.38 → 57.84 | 904×406 | 33.4 → 16.8 | 50.0 |
+
+The 13.9 ms draw cost for baked poses alone fell further to 2.2 ms with adaptive resolution in the village. The game logic test wrapper recorded 0.4 ms per frame in that sample. These timings exclude deferred browser and GPU work. First-pass stalls are still possible. On the same local renderer, comparing each trimmed pose with its 128×128 procedural source found identical alpha across all 557 poses and matching opaque pixel colors. Manual inspection covered the Arabic panel, full-size resources, benches, cargo and handcart.
+
+With throttling removed, a separate 904×406 Arabic version of the E2 patrol benchmark reached 44.86 FPS with 210 visible troops and fog, and 59.89 with placement at minimum zoom. Each ran for 60 s of wall time and 60 s of simulation. Both ended at 1356×609. A separate 15 s battle starting with 105 troops per side on map 0 at 0.9 zoom and fog on averaged 60.00 / 56.67 / 48.95 FPS on Performance / Balanced / High. Casualties reduced the workload over that sample. Keep hardware testing open.
+
+[Game suite and packages](https://github.com/osotrad/hartvale/actions/runs/52314992359) passed. Verified both APK v2/v3 signatures and the AAB signature in CI. Checked the downloaded artifact digest against GitHub, CRCs, all 42 assets in both APKs and the AAB, shared APK bytecode, unique review application ID, and byte-identical local and hosted HTML. `APK=1 node tests/deployment.cjs` passed in Chromium on extracted review APK files. Reran both offline web upgrades from 12 and 13 successfully. The emulator compiled the same revision independently. Development signing keys are temporary. Test the review APK beside the original. Progress stays in its own application.
+
+| File | SHA-256 |
+| --- | --- |
+| Review APK | `95b3720ec0df1ff9313998c79faf77b40862912d5a8a35e18fa5cd6c000f6e61` |
+| Standard APK | `34c0fce01b3fdd65f0301b8f4c22dc0f62d1d3d93decc902a8b7159fee969560` |
+| Standard AAB | `5161bc861953acc36c2b59b4b0cce66203f26b1615c2333d301500c71959456a` |
+| HTML | `8e5f3a987852b9395cd127adf6c1ec6859cbd7fa220d6c40c2e786fb46cd0583` |
+
+<a id="worker-returns"></a>
+## 09, 18, 20c, 23 and E2 • Worker returns in build 15
+
+- **09 / 23.** The owner saw the crew circle the building and the carrier disappear at storage. Build 14 animated the yard independently and removed the shipment at delivery. At normal zoom, follow one staffed sawmill, orchard and field beside their matching stores. Watch for an empty bench, the same outfit, a stop and set-down, empty return and work resuming at the original bench. Repeat with Reduce Motion on. A replacement may start a second paid load on a long route.
+- **20c.** Run `node tests/deliveries.cjs`. Trace timber, stone, fruit and bread at 50 ms intervals. Require one identity, bounded displacement, credit exactly once after lowering the goods, and no ledger entry on the empty return. Suspend storage while unloading, demolish the source on return, load a legacy cart, close and reopen a walled enclosure, and check Classic income. A destroyed source redirects its worker to the stronghold. The nearest eligible destination includes the stronghold. Hand trips for direct recipes and Classic preserve harvest timing.
+- **18.** Use `node tests/relief.cjs` and `node tests/fairness.cjs` for guards, ambush, truce, fog and gate coverage. Both journey lists use visibility checks. A captured shipment turns home empty. No second loot target remains. Changing the loading cell broke guard coverage, the opening reserve in mission 24 and Siege Master map 5. Returning it to the existing patrol origin restored the original tests.
+- **E2 / 09.** Run `node pack.cjs`, `node tests/villagers.cjs`, `node tests/phone-pacing.cjs` and the [offline upgrade](../README.md#phone-review) from 14. Check hand and cart phases, bench occupancy, reload during unloading and return, interpolation, seven screen sizes in both languages and the pre-rendered atlas. The owner reported better phone performance in 14. Repeat the field test on hardware with 15.
+
+### Build 15 verification • 2b5b461
+
+Node 24.22.3 passed all 20 local suites on [the game commit](https://github.com/osotrad/hartvale/commit/2b5b461d6ff3ae40b7b4fedca2404633899c0fb4). Reproduce with `for t in campaign siege relief trade buildings services bakeries simulation frontiers crews march fairness convoy storage blackwater story food-recovery round-two winter deliveries; do node tests/$t.cjs || break; done`.
+
+Chromium 156 passed the village, frame pacing, graphics and render checks, including the 591 baked poses. The service worker upgraded 14 to 15 offline with Arabic, campaign, squad and manual save intact. In a separate manual-slot check, save a six-timber cart 12 ticks into a journey in build 14. In build 15 restore it, save and reload four ticks into unloading and four ticks into the return. Position and phase survived both reloads. Timber stayed at 145 during lowering and increased to 151 once. The empty worker reached the original station. Reviewed the sawmill, orchard and wheat field at close zoom through a complete trip in the Arabic bundle.
+
+**Desktop comparison.** Run `tests/phone-load.cjs` with the build 14 bundle as the baseline, then 15 separately. Chromium 156, software rendering, 4× CPU throttling, Arabic touch viewport 904×406, three rivals, 27 buildings. Six seconds per scene. Field scale adapted from the starting 1356×609. One short sample per build cannot establish a change in sustained phone performance.
+
+| Scene | FPS 14 → 15 | Final field 15 | p95 interval 14 → 15 (ms) | Longest interval 14 → 15 (ms) |
+| --- | --- | --- | --- | --- |
+| Balanced village | 57.84 → 57.18 | 650×292 | 16.8 → 16.8 | 100.1 → 99.9 |
+| Camera sweep | 55.85 → 54.35 | 650×292 | 16.8 → 33.2 | 350.0 → 250.1 |
+| Wide | 55.51 → 56.35 | 904×406 | 33.3 → 33.3 | 50.0 → 83.3 |
+| Full map | 47.54 → 46.21 | 904×406 | 33.4 → 33.4 | 66.7 → 83.3 |
+| Performance village | 56.51 → 56.68 | 904×406 | 33.3 → 33.2 | 33.4 → 50.1 |
+| Performance wide | 59.67 → 59.50 | 904×406 | 16.7 → 16.8 | 33.3 → 50.0 |
+
+An additional route sweep used `tests/realm.cjs` with mode 0, difficulty 2, lord 1, three rivals and fog on each of the 16 maps. Remove troops to isolate navigation. Ship six timber from each side's first sawmill, advance freight every 50 ms for up to 40 seconds and refresh visibility every sixth tick. All 64 loads arrived, credit totalled 384 timber, and all 64 carriers returned to their own loading cells.
+
+[Build and game tests](https://github.com/osotrad/hartvale/actions/runs/52362355676) passed. Both APKs verified with v2 and v3 signatures and the AAB verified with jarsigner. The downloaded artifact matched its SHA-256 digest. All 42 game files matched the checked-out tree in each Android package. The standalone HTML matched a local pack. The review APK used its own application ID and the regular APK's bytecode. After extracting its assets into `work/apk`, `APK=1 node tests/deployment.cjs` passed bilingual previews, travel, four households, restart and cross-map loading.
+
+| Build 15 file | SHA-256 |
+| --- | --- |
+| Hartvale-review.apk | `5ffe4b463e61d99bea4b4d514f6f5f8745b8c4091757b8130b0cabd84ed7fd81` |
+| Hartvale.apk | `fa9347c6510493dbf7bf2f52f4c65d9c6d65e89bf0c074336faf3fe53eb28a48` |
+| Hartvale.aab | `d05be91cc9512bda6f7c2ac2035cb1afa6c26d9e3ac9381f2970d398957daa0a` |
+| Hartvale.html | `1ed7c55101e265f29421b2962696bc533a3fe728c7c15bc3da2b97c23abe46fb` |
+
+**Android 13.** Both [run A](https://github.com/osotrad/hartvale/actions/runs/52362359109) and [run B](https://github.com/osotrad/hartvale/actions/runs/52363068144) passed co-installation, launch, Arabic play and recovery after a force-stop. Launch / restart took 12.61 / 13.18 seconds in A and 10.73 / 9.58 in B. Each scene ended at 419×220 on the software emulator.
+
+| Android scene | FPS in 14 | FPS in 15 A / B | p95 interval A / B (ms) |
+| --- | --- | --- | --- |
+| Balanced village | 9.7 | 7.3 / 10.6 | 400 / 250 |
+| Performance village | 11.7 | 8.8 / 11.7 | 250 / 133 |
+| Performance sweep | 13.2 | 10.0 / 13.3 | 150 / 117 |
+| Performance overview | 8.9 | 6.8 / 8.4 | 217 / 167 |
+
+These short hosted runs varied substantially. Both fell short of 30 FPS. E2 remains open for the owner's phone. Test normal speed in Performance, follow the same worker over two harvests and pan across an active battle. Inspect the longest frame interval in Graphics as well as FPS.

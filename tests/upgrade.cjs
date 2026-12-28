@@ -6,7 +6,12 @@ const {readFileSync,existsSync}=require('node:fs')
 const {extname}=require('node:path')
 const assert=require('node:assert/strict')
 const court=process.env.UPGRADE_042==='1'
-let directory=court?'work/v042/dist/site':'work/prior/dist/site'
+const recent=process.env.UPGRADE_044==='1'
+const visual=process.env.UPGRADE_011==='1'
+const village=process.env.UPGRADE_012==='1'
+const pacing=process.env.UPGRADE_013==='1'
+const journeys=process.env.UPGRADE_014==='1'
+let directory=journeys?'work/v014/dist/site':pacing?'work/v013/dist/site':village?'work/v012/dist/site':visual?'work/v011/dist/site':recent?'work/v044/dist/site':court?'work/v042/dist/site':'work/prior/dist/site'
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webmanifest':'application/manifest+json','.ttf':'font/ttf','.webp':'image/webp','.png':'image/png','.ogg':'audio/ogg','.mp3':'audio/mpeg'}
 const server=createServer((req,res)=>{
  const file=req.url==='/'?'/index.html':req.url
@@ -52,13 +57,17 @@ const server=createServer((req,res)=>{
     return localStorage.getItem(profileKey()+'slot0')
    })
   }else{
-   assert(await page.evaluate('arabic && typeof filterCompany==="undefined"'))
+   if(journeys)assert(await page.evaluate("arabic&&typeof deliveryPose==='undefined'&&graphics.adaptive"))
+   else if(pacing)assert(await page.evaluate("arabic&&typeof adaptiveField==='undefined'&&storePref('hart.graphics',JSON.stringify({...graphicsPresets[1],reduced:false}))"))
+   else if(village)assert(await page.evaluate("arabic&&typeof fieldTiming==='undefined'&&storePref('hart.graphics',JSON.stringify({...graphicsPresets[0],reduced:false}))"))
+   else if(visual)assert(await page.evaluate("arabic&&typeof addVillagers==='undefined'&&storePref('hart.graphics',JSON.stringify({...graphicsPresets[2],reduced:true}))"))
+   else assert(await page.evaluate(recent?'arabic && typeof graphics==="undefined"':'arabic && typeof filterCompany==="undefined"'))
    await tap('story');await tap('mission:1');await tap('deploy')
    await page.keyboard.press('Control+a')
    await page.tap('[data-team="1"]')
    await tap('menu');await tap('saves');await tap('writeslot:0')
    snapshot=await page.evaluate('localStorage.getItem(profileKey()+"slot0")')
-   assert.equal(JSON.parse(snapshot).groups[1].length,3)
+   assert.equal(await page.evaluate(s=>JSON.parse(typeof unpackSave==="function"?unpackSave(s):s).groups[1].length,snapshot),3)
   }
   directory='dist/site'
   await page.evaluate(async()=>{
@@ -94,7 +103,12 @@ const server=createServer((req,res)=>{
   await tap('extras');await tap('filter:1');await tap('hold');await tap('filter:-1')
   assert(await page.evaluate('arabic && picked.size===3 && chosen().every(u=>(u.cmd==="hold")===(u.kind===1))'))
   assert.deepEqual(errors,[])
-  console.log('Offline v0.3.0 upgrade preserved Arabic, current campaign, manual slot and squad. Independent orders passed.')
+  if(recent)assert(await page.evaluate('graphicsTier()===1'))
+  if(visual)assert(await page.evaluate('typeof addVillagers==="function"&&graphicsTier()===2&&graphics.reduced'))
+  if(village)assert(await page.evaluate('typeof fieldTiming==="object"&&graphicsTier()===0&&!graphics.reduced'))
+  if(journeys)assert(await page.evaluate("typeof deliveryPose==='function'&&graphics.adaptive"))
+  if(pacing)assert(await page.evaluate('graphicsTier()===1&&graphics.adaptive&&!graphics.reduced&&typeof workerFrames==="object"'))
+  console.log('Offline '+(journeys?'visual 14':pacing?'visual 13':village?'visual 12':visual?'visual 11':recent?'v0.4.4':'v0.3.0')+' upgrade preserved Arabic, current campaign, manual slot and squad. Independent orders passed.')
  }finally{
   server.close();await browser.close()
  }

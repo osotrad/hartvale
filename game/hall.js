@@ -5,6 +5,7 @@ const perkSlots=()=>book.cycle?3:Math.min(3,Object.keys(book.stars).length)
 const effectiveLevel=()=>Math.min(4,setup.difficulty+book.cycle)
 const totalStars=()=>Object.values(book.stars).reduce((a,b)=>a+b,0)
 function changeRealm(state){
+ fieldTiming.reset()
  setBadge('task',true);setBadge('raid',true)
  cancel();g=state;speed=1;acc=0;formation=0;lastArchive=g.t;recruitPage=0
  selectUnits([]);landscape();resetView();hud();render();closePanel();save()
@@ -81,8 +82,11 @@ function warPanel(){
 function gamePanel(d){
  let n=g.config?.mission||0,select=selectedMission
  switch(d){
+ case 'graphics':return graphicsPanel()
  case 'volume':return [L('Settings','الإعدادات'),
-  lineRow(L('Language','اللغة'),languageButton())+lineRow(L('Audio','الصوت'),btn(sound?'Sound on':'Sound off','audio',sound?'active':''))+
+  lineRow(L('Language','اللغة'),languageButton())+
+  lineRow(L('Graphics','الرسومات'),btn(tierName(graphicsTier())+'  '+L('›','‹'),'graphics','primary',L('Graphics','الرسومات')))+
+  lineRow(L('Audio','الصوت'),btn(sound?'Sound on':'Sound off','audio',sound?'active':''))+
   lineRow(L('Music','الموسيقى'),actions(btn('−','music:0','',L('Lower music volume','خفض صوت الموسيقى')),musicVol+'%',btn('+','music:1','',L('Raise music volume','رفع صوت الموسيقى'))))+
   lineRow(L('Effects','المؤثرات'),actions(btn('−','effects:0','',L('Lower effects volume','خفض صوت المؤثرات')),effectVol+'%',btn('+','effects:1','',L('Raise effects volume','رفع صوت المؤثرات'))))+actions(btn('Back','back'))]
  case 'honours':{
@@ -193,6 +197,8 @@ function gamePanel(d){
 function replacement(){return para(L('Starting replaces the current match. Manual saves are kept.','تستبدل البداية المعركة الحالية. يبقى الحفظ اليدوي.'))}
 function hallAction(a,i){
  switch(a){
+  case 'graphics':show('graphics');break
+  case 'quality':case 'resolution':case 'visual':adjustGraphics(a,i);break
   case 'music':case 'effects':{
    let vol=clamp((a==='music'?musicVol:effectVol)+(i?10:-10),0,100)
    setVolume(a,vol);show('volume');break

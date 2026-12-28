@@ -105,50 +105,65 @@ function tickBadges(dt){
   if(badgeTime[id]<=0)setBadge(id,false)
  }
 }
-function labelBadges(){
- for(const id of ['task','raid']){
-  const el=$(id)
-  const summary=[...el.querySelector('div').children].map(e=>e.textContent).join(' · ')
-  el.setAttribute('aria-label',summary)
-  el.setAttribute('aria-expanded',String(badgeTime[id]>0))
+// Avoid tearing down translated controls on each 350 ms HUD poll.
+// Compare the displayed value including any RTL isolation characters.
+function hudText(el,value){
+ const out=arabic?isolateNumbers(tr(value)):value
+ if(el.textContent!==out)el.textContent=out
+}
+function hudAttr(el,key,value){
+ const out=arabic?isolateNumbers(tr(value)):value
+ if(el.getAttribute(key)!==out)el.setAttribute(key,out)
+}
+function badge(id,art,size,title,subtitle){
+ const el=$(id),tag=id==='task'?'small':'span'
+ if(el.firstElementChild?.style.width!==size+'rem'){
+  el.innerHTML=icon(art,size)+'<div><strong></strong><'+tag+'></'+tag+'></div>'
  }
- $('raid').classList.toggle('treaty',g.truce>g.t)
- $('raid').classList.toggle('warning',g.spottedRaid&&!(g.truce>g.t))
+ const [heading,detail]=el.lastElementChild.children
+ hudText(heading,title);hudText(detail,subtitle)
+ hudAttr(el,'aria-label',heading.textContent+' · '+detail.textContent)
+ hudAttr(el,'aria-expanded',String(badgeTime[id]>0))
 }
 function hud(){
- let s=g.stock
- const bar=$('stock')
- if(!bar.childElementCount)bar.innerHTML=goods.map(i=>'<span>'+icon(i,37)+'<b></b></span>').join('')
+ const s=g.stock,bar=$('stock')
+ if(!bar.childElementCount)bar.innerHTML=goods.map(i=>'<span>'+icon(i,33)+'<b></b></span>').join('')
  goods.forEach((i,j)=>{
   const item=bar.children[j],value=i===6?s[i]+'/'+g.capacity:s[i]>999?Math.floor(s[i]/100)/10+'k':String(s[i])
-  item.title=tr(resources[i])
-  if(item.lastElementChild.textContent!==value)item.lastElementChild.textContent=value
+  hudAttr(item,'title',resources[i])
+  hudText(item.lastElementChild,value)
  })
- bar.setAttribute('aria-label',tr('Royal stores')+' · '+goods.map(i=>tr(resources[i])+' '+s[i]).join(L(', ','، ')))
- $('speed').setAttribute('aria-label',L('Game speed','سرعة اللعب')+' · '+speed+'×')
- $('happy').textContent=g.loyalty+'%';$('bar').style.width=g.loyalty+'%'
- $('day').textContent='Day '+(1+Math.floor(g.t/60));$('speed').textContent=speed+'×'
- $('task').innerHTML=icon(11,48)+'<div><strong>'+(g.tasks<rules.length?'Royal Decree':'Final decree')+'</strong><small>'+(rules[g.tasks]||['Defend the keep','Raze Redspire','Hold the valley','Grow your realm'][g.mode])+'  ›</small></div>'
- $('raid').innerHTML=icon(9,38)+'<div><strong>'+(g.mode===3?'Free build':g.raid?'On the march':'Redspire')+'</strong><span>'+(g.mode===3?'Peace':g.raid?counted(g.raiders.length,'soldier'):counted(g.b.filter(b=>b.red&&!b.left).length,'site'))+'</span></div>'
+ hudAttr(bar,'aria-label',tr('Royal stores')+' · '+goods.map(i=>tr(resources[i])+' '+s[i]).join(L(', ','، ')))
+ hudAttr($('speed'),'aria-label',L('Game speed','سرعة اللعب')+' · '+speed+'×')
+ hudText($('happy'),g.loyalty+'%')
+ if($('bar').style.width!==g.loyalty+'%')$('bar').style.width=g.loyalty+'%'
+ hudText($('day'),'Day '+(1+Math.floor(g.t/60)));hudText($('speed'),speed+'×')
+ const raid=g.raid,foe=g.foe
+ let title=g.mode===3?'Free build':raid?'On the march':'Redspire'
+ let detail=g.mode===3?'Peace':raid?counted(g.raiders.length,'soldier'):counted(g.b.filter(b=>b.red&&!b.left).length,'site')
  if(g.config){
-  $('task').innerHTML=icon(11,42)+'<div><strong>'+titleOf(g)+'</strong><small>'+ (g.goal?goalText(g.goal):label(regions[regionId]))+'</small></div>'
-  if(g.config.fog&&g.foe){
-   $('raid').querySelector('span').textContent=L('Spotted · ','المرصودون · ')+g.u.filter(u=>u.red&&visible(u)).length
-   $('raid').querySelector('strong').textContent=rivalLabel()
+  badge('task',11,42,titleOf(g),g.goal?goalText(g.goal):label(regions[regionId]))
+  if(g.config.fog&&foe){
+   detail=L('Spotted · ','المرصودون · ')+g.u.filter(u=>u.red&&visible(u)).length
+   title=rivalLabel()
   }
-  if(!g.foe&&g.goal){
-   $('raid').querySelector('strong').textContent=L('Settlement','المستوطنة')
-   $('raid').querySelector('span').textContent=L('Objectives ›','الأهداف ‹')
+  if(!foe&&g.goal){
+   title=L('Settlement','المستوطنة')
+   detail=L('Objectives ›','الأهداف ‹')
   }
-  if(g.foe&&!g.raid)$('raid').querySelector('strong').textContent=rivalLabel()
- }
- if(g.truce>g.t)$('raid').querySelector('span').textContent=L('Truce · ','هدنة · ')+clock(g.truce-g.t)
- $('training').hidden=!g.queue.length
+  if(foe&&!raid)title=rivalLabel()
+ }else badge('task',11,48,g.tasks<rules.length?'Royal Decree':'Final decree',
+  (rules[g.tasks]||['Defend the keep','Raze Redspire','Hold the valley','Grow your realm'][g.mode])+'  ›')
+ if(g.truce>g.t)detail=L('Truce · ','هدنة · ')+clock(g.truce-g.t)
+ badge('raid',9,38,title,detail)
+ $('raid').classList.toggle('treaty',g.truce>g.t)
+ $('raid').classList.toggle('warning',g.spottedRaid&&!(g.truce>g.t))
+ if($('training').hidden!==!g.queue.length)$('training').hidden=!g.queue.length
  if(g.queue.length){
   const q=g.queue[0]
-  $('training').innerHTML=troopNames[q.kind]+' · '+trainingTime(q.kind,q.left)+' · '+L('Queue','الانتظار')+' '+g.queue.length
+  hudText($('training'),troopNames[q.kind]+' · '+trainingTime(q.kind,q.left)+' · '+L('Queue','الانتظار')+' '+g.queue.length)
  }
- chart($('mini'),true);updateSquad();localize($('hud'));labelBadges()
+ chart($('mini'),true);updateSquad()
 }
 let mapOrder=''
 function mapLegend(){
@@ -208,7 +223,7 @@ function chart(el,mini){
  ctx.strokeStyle='#fff5c6';ctx.lineWidth=mini?18:7;ctx.strokeRect(cam.x-W/(2*Z),cam.y-H/(2*Z),W/Z,H/Z)
 }
 const trail=[]
-const sections=new Set(['title','menu','story','brief','perks','honours','cycle','ending','epilogue','new','classic','confirm','setup','maps','war','help','saves','write','cancelwrite','deleteSlot','volume','newwar'])
+const sections=new Set(['title','menu','story','brief','perks','honours','cycle','ending','epilogue','new','classic','confirm','setup','maps','war','help','saves','write','cancelwrite','deleteSlot','volume','graphics','newwar'])
 function goBack(){
  if(dialog==='boon'||dialog==='end')return
  if(trail.length)show(trail.at(-1).d)
@@ -267,6 +282,7 @@ function saveMenu(){
  return html+actions(btn('Back','back'),btn('Main menu','title'))
 }
 function closePanel(){
+ fieldTiming.pause()
  deletion=null
  trail.length=0;$('hud').inert=false
  dialog='';$('overlay').hidden=true;selection=null
@@ -335,6 +351,7 @@ function foodPanel(){
  return text+actions(...options)
 }
 function show(d){
+ fieldTiming.pause()
  let s=g.stock,body='',title='',b=selection,close=true
  $('panel').classList.toggle('construction',d==='build')
  $('panel').classList.toggle('deployment',d==='setup'||d==='maps')
@@ -495,6 +512,7 @@ function show(d){
   let rivals=[0,1].includes(setup.mode)?setup.rivals:1
   survey($('survey'),geography(setup.map,rivals,layouts[setup.map],setup.mode===4?siegeLayout:false),[3,5].includes(setup.mode)?0:rivals)
  }
+ if(d==='graphics')previewField()
  if(d==='world'){hideNotice();chart($('overview'),false)}
 }
 function languageButton(){return btn(arabic?'English':'العربية','language','lang')}
@@ -638,7 +656,7 @@ function action(a){
  }
  if(act==='warNow'){g.endTruce();show('raid');return}
  if(act==='gate'){
-  if(!b.closed&&(g.u.some(u=>dist(u,b)<77)||g.carts?.some(c=>dist(c,b)<77)||g.wagon&&dist(g.wagon,b)<77)){notice(L('Clear the gate first','أخلِ البوابة أولًا'));return}
+  if(!b.closed&&(g.u.some(u=>dist(u,b)<77)||g.carts?.some(c=>dist(c,b)<77)||g.haulers?.some(c=>dist(c,b)<77)||g.wagon&&dist(g.wagon,b)<77)){notice(L('Clear the gate first','أخلِ البوابة أولًا'));return}
   b.closed=!b.closed;g.rev++;show('building');return
  }
  if(act==='demolish'){
@@ -731,7 +749,10 @@ document.addEventListener('click',e=>{
 const hudTemplate=['brand','lord'].map(id=>[id,$(id).innerHTML])
 for(let e of document.querySelectorAll('[aria-label]'))e.dataset.alt=e.getAttribute('aria-label')
 bindInput()
-window.onresize=layout
+window.onresize=()=>{
+ layout()
+ if(ready&&dialog){render();if(dialog==='graphics')show(dialog)}
+}
 document.onvisibilitychange=()=>{
  if(document.hidden){save();pauseAudio();if(ready&&!dialog&&g.started)show('menu')}
  else {last=0;if(audio)wake()}
@@ -739,28 +760,34 @@ document.onvisibilitychange=()=>{
 function frame(ms){
  let dt=last?Math.min((ms-last)/1000,.15):0;last=ms
  if(!dialog){
+  const measuring=g.started&&fieldTiming.last>0
+  const startTime=performance.now()
+  if(g.started)fieldTiming.record(ms)
   tickBadges(dt)
   keyboardPan(dt)
   time+=dt*(g.started?speed:1)
   if(g.started){
    let wave=g.wave
    acc+=dt*speed
-   while(acc>=.05){g.tick(.05);acc-=.05}
+   while(acc>=.05){fieldTick();acc-=.05}
    if(g.wave!==wave&&!g.config?.fog)cue('attack')
    if(g.pending||g.end){
     cancel();cue(g.end==='Fallen'?'lost':'win');show(g.end?'end':'boon');save()
    }
    announce()
   }
+  const drawTime=performance.now()
   render()
+  if(measuring)fieldTiming.cost(startTime,drawTime)
  }
  requestAnimationFrame(frame)
 }
 function drawDock(){
  $('map').querySelector('b').textContent=tr('Map')
  $('dock').innerHTML=['Build','Army','Orders','Trade','Council'].map((t,i)=>'<button data-a="'+['build','army','orders','trade','council'][i]+'">'+icon([10,13,9,7,7][i],36,i===3?'village':'icons')+'<span>'+t+'</span>'+'</button>').join('')
+ localize($('hud'))
 }
-Promise.all(['village','people','valley','icons','grass','frontier','march','army','guild','citadel'].map(getPic)).then(()=>{
+Promise.all(['village','people','valley','icons','grass','frontier','march','army','guild','citadel','workers'].map(getPic)).then(()=>{
  landscape();layout()
  drawDock()
  reserveSpace();ready=true;hud();render();$('loading').hidden=true

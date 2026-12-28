@@ -88,6 +88,13 @@ function produceGoods(g,red,h,s,count){
  s[0]+=luxury*14+Math.min(count(38),count(7))*5-2*fair;s[7]+=luxury+2*count(39)
  v.crime=g.config?Math.max(0,Math.floor(s[6]/20)-count(32)*3-count(46)):0
  s[0]=Math.max(0,s[0]-v.crime)
+ // Keep recipe order and quantities unchanged. A workshop with no
+ // inputs has nothing for its worker to carry this harvest.
+ const batches={10:smithy,17:count(17),18:meat,19:count(19),20:beer,22:mines,23:bows,24:armor,31:count(31),35:forge,42:count(42),43:cloth}
+ for(const b of g.b)if(b.red===red&&b.active&&batches[b.k]>0){
+  handDelivery(g,b,[17,18,19,20,31].includes(b.k)?3:1)
+  batches[b.k]-=b.lv
+ }
  return fair*14+poured*9+count(27)*3
 }
 function support(g){

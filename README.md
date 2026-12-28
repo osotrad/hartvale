@@ -94,7 +94,65 @@ node pack.cjs
 UPGRADE_042=1 node tests/upgrade.cjs
 ```
 
+For the 0.4.4 → visual preview check, build the previous copy at `work/v044` and use the same local-origin test.
+
+```sh
+mkdir -p work/v044
+git archive v0.4.4 game web pack.cjs | tar -x -C work/v044
+(cd work/v044 && node pack.cjs)
+node pack.cjs
+UPGRADE_044=1 node tests/upgrade.cjs
+node tests/graphics.cjs
+```
+
+To upgrade from the first visual review build with High and Reduce Motion saved, use the same local-origin check. The village regression covers work cycles, freight, fog and compact counters.
+
+```sh
+mkdir -p work/v011
+git archive a28b4b8 game web pack.cjs | tar -x -C work/v011
+(cd work/v011 && node pack.cjs)
+node pack.cjs
+UPGRADE_011=1 node tests/upgrade.cjs
+node tests/deliveries.cjs
+node tests/villagers.cjs
+```
+
+For the Android performance review, verify the previous village build and check field submissions, HUD stability, sprite allocation, settings and pause timing.
+
+```sh
+mkdir -p work/v012
+git archive 6aeb042 game web pack.cjs | tar -x -C work/v012
+(cd work/v012 && node pack.cjs)
+node pack.cjs
+UPGRADE_012=1 node tests/upgrade.cjs
+node tests/pacing-render.cjs
+```
+
+<a id="phone-review"></a>
+### Phone review
+
+On `feature/visual-polish` the workflows set `REVIEW_APK=1`. With the same Android build prerequisites, run `REVIEW_APK=1 bash build.sh` and `REVIEW_APK=1 bash tests/device.sh` on a clean test emulator. The second signed APK `dist/Hartvale-review.apk` has application ID `games.hartvale.siege.review15` for build 15. It uses the regular game assets and a separate Android sandbox. The standard APK and AAB keep their original ID. Preserve valuable saves on installations with different development certificates.
+
+```sh
+mkdir -p work/v013
+git archive 303c33c game web pack.cjs | tar -x -C work/v013
+(cd work/v013 && node pack.cjs)
+node pack.cjs
+UPGRADE_013=1 node tests/upgrade.cjs
+mkdir -p work/v014
+git archive 14ef978 game web pack.cjs | tar -x -C work/v014
+(cd work/v014 && node pack.cjs)
+UPGRADE_014=1 node tests/upgrade.cjs
+node tests/phone-pacing.cjs
+BASE=1 node tests/phone-load.cjs
+node tests/phone-load.cjs
+```
+
+Run the last two commands separately on an idle host. Both use software-rendered Chromium with 4× CPU throttling by default. Set `CPU=1` for normal speed. See [field samples](docs/PLAYTEST.md#phone-pacing). Use `node tools/bake-workers.cjs` only when editing the worker poses. It uses Playwright, Chromium and ImageMagick with lossless WebP support to reproduce `game/assets/workers.webp` and `game/worker-frames.js` from the game's own Canvas drawings in `game/villagers.js`. These assets have the same terms as the game code. Repack and test after regeneration.
+
 ## Artwork, audio and research
+
+The visual preview uses original Canvas drawing code in `game/villagers.js`, `game/animation.js`, `game/atmosphere.js` and `game/landscape.js` with the project's own painted sprite sheets. These additions belong to Hartvale under the same terms as its game code. No new third-party artwork, font, recording or runtime dependency was added.
 
 The landscape, village, troop and icon sheets are original generated assets. The game draws walls, projectiles, banners, movement, smoke, overlays and other effects in code. The original two-part score was rendered with FluidSynth using Tim Brechbill and David Bolton's TimGM6mb General MIDI instruments. Cinzel, Noto Naskh Arabic and Noto Sans Arabic are bundled under the SIL Open Font License. See game/assets/OFL.txt and game/assets/NOTO.txt. The crown painting, chapter art, guild, citadel and army sheets are original generated illustrations.
 

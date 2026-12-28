@@ -1,25 +1,29 @@
 'use strict'
-const $=id=>document.getElementById(id), canvas=$('field'), c=canvas.getContext('2d')
+const $=id=>document.getElementById(id), canvas=$('field'), c=canvas.getContext('2d',{alpha:false})
 const sheets={},cam={x:804,y:center,z:1},tau=Math.PI*2
 let rejectedSite=null
 let W,H,Z,D,time=0,selection=null,mode='',start=null,ghost=null
 const getPic=async name=>{
  let img=new Image()
  img.src='assets/'+name+'.webp';await img.decode()
- if(name==='valley'||name==='grass'){sheets[name]=img;return}
+ if(name==='valley'||name==='grass'||name==='workers'){sheets[name]=img;return}
  // The hand-painted cells have slightly irregular gutters.
  let xs=name==='village'?[0,318,625,934,1254]:[0,313,624,939,1254]
  let ys=name==='icons'?[0,315,619,935,1247]:name==='people'||name==='march'?[0,311,621,940,1254]:name==='frontier'?[0,311,625,929,1254]:[0,311,616,933,1254]
- sheets[name]=Array.from({length:16},(_,i)=>{
-  let m=i%4,n=i>>2,x=xs[m],y=ys[n]
-  let tile=document.createElement('canvas')
+ // Materialize only cells used by this match. A full set of 128 WebView
+ // canvases held about 48 MiB before any terrain or animation buffers.
+ const cells=sheets[name]=[]
+ for(let i=0;i<16;i++)Object.defineProperty(cells,i,{configurable:true,enumerable:true,get(){
+  const m=i%4,n=i>>2,x=xs[m],y=ys[n]
+  const tile=document.createElement('canvas')
   tile.width=xs[m+1]-x;tile.height=ys[n+1]-y
-  tile.getContext('2d').drawImage(img,-x,-y)
+  tile.getContext('2d').drawImage(img,x,y,tile.width,tile.height,0,0,tile.width,tile.height)
+  Object.defineProperty(cells,i,{value:tile})
   return tile
- })
+ }})
 }
 function resize(){
- W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio,2)
+ W=innerWidth;H=innerHeight;D=fieldScale()
  canvas.width=W*D;canvas.height=H*D;constrain()
 }
 function constrain(){
@@ -41,7 +45,19 @@ function oval(x,y,w,h,color,stroke=0,width=1){
 function line(x,y,X,Y,col,w){
  c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=col;c.lineWidth=w;c.stroke()
 }
+// Cache small copies of painted artwork to avoid shimmering at field scale.
+const miniatures=new WeakMap()
 function stamp(src,x,y,w,h=w,flip=1){
+ const screen=w*Z*D
+ if(src.width>150&&screen<88){
+  const n=screen<33?56:128
+  let levels=miniatures.get(src)
+  if(!levels){levels={};miniatures.set(src,levels)}
+  if(!levels[n])levels[n]=textureCanvas(n,p=>{
+   p.imageSmoothingQuality='high';p.drawImage(src,0,0,n,n)
+  })
+  src=levels[n]
+ }
  if(flip<0){c.save();c.translate(x,y);c.scale(-1,1);c.drawImage(src,-w/2,-h,w,h);c.restore()}
  else c.drawImage(src,x-w/2,y-h,w,h)
 }
@@ -54,12 +70,6 @@ function shadow(x,y,w){c.drawImage(shade,x-w*.55,y-w*.24,w*1.35,w*.58)}
 function bar(x,y,hp,max,red,w){
  c.fillStyle='#171416';c.fillRect(x-w/2-1,y-1,w+2,6)
  c.fillStyle=red?factionColor(red):'#92cf62';c.fillRect(x-w/2,y,w*clamp(hp/max,0,1),4)
-}
-function smoke(x,y){
- for(let i=0;i<9;i++){
-  let n=(time*.25+i/9)%1
-  oval(x+n*n*32+Math.sin(n*8+time)*5*n,y-n*74,4+n*13,6+n*11,'rgba(240,237,219,'+(.24*(1-n))+')')
- }
 }
 const masonry=new WeakMap()
 function stone(b){
@@ -102,16 +112,6 @@ function stone(b){
   cache={el,X,Y};masonry.set(b,cache)
  }
  c.drawImage(cache.el,cache.X,cache.Y,cache.el.width/2,cache.el.height/2)
-}
-const square=document.createElement('canvas')
-square.width=480;square.height=290
-{
- const p=square.getContext('2d')
- p.translate(233,145);p.scale(1,.55);p.rotate(Math.PI*.25)
- p.fillStyle='#705036';p.fillRect(-139,-139,278,278)
- for(let x=-139;x<139;x+=8)for(let y=-139;y<139;y+=8){
-  p.fillStyle='hsl(35 25% '+(45+Math.random()*17)+'%)';p.fillRect(x,y,7.2,7.2)
- }
 }
 function spriteFor(k){
  if(k>=45)return [[8,13,11][k-45],'guild']
@@ -179,9 +179,11 @@ function structure(b){
  else{
   let sprite=isSeat(b)&&lv<3?sheets.frontier[(lv-1)*2+Number(!!b.red)]:b.red&&k===9?sheets.frontier[13]:buildingSheet(k)
   if(b.left)sprite=sheets.frontier[11]
+  if(graphics.shadows)castShadow(sprite,x,y,w,h)
   if(selection===b)oval(x,y,w*.63,w*.32,'#ffe793',3)
   if(b.red&&!b.left&&[8,15,11].includes(k))sprite=factionSprite(sprite,b.red,true)
   stamp(sprite,x,base,w,h)
+  lanterns(b,w)
   if(b.k===0)banner(x+w*.32,y-w*.19,bannerColor(),w*.55)
   if(b.red>1)banner(x,y-w*.32,b.red===2?'#8f3ec4':'#e4620c',w*.7)
   else if(b.red&&!isSeat(b)&&k!==9)banner(x+w*.31,y,'#a62115',w*.61)
@@ -193,61 +195,9 @@ function structure(b){
   }
  }
  if(b.hp<b.max)bar(x,y-(h*.84||50),b.hp,b.max,b.red,Math.max(w*.46,42))
- if(b.hp<b.max*.45){
-  for(let j=0;j<14;j++){
-   let t=(time*1.7+j/14)%1
-   oval(x+Math.sin(j*5)*18+t*9,y-22-t*36,6-5*t,11-8*t,j%2?'#ff9424c0':'#fff25bdf')
-  }
-  smoke(x,y-48)
- }
+ if(b.hp<b.max*.45)blaze(x,y)
 }
 const factionColor=side=>side===2?'#c773ff':side===3?'#ffab48':side?'#ff543c':'#389fff'
-function person(u){
- let {kind,x,y,red,walk,face}=u
- if(u.garrison){
-  let wall=g.b.find(b=>b.id===u.garrison)
-  if(wall){
-   let anchor=position(u,wall)
-   x=anchor.x+((u.id%4)-1.5)*13;y=anchor.y-(wall.k===16?32:62)
-  }
- }
- let step=Math.floor(u.stride/6)%4,act=u.swing>.08,selected=picked.has(u.id)
- shadow(x,y,kind===2?49:25)
- if(selected||withinBox(u)){
-  const w=u.via?14:19,h=u.via?7:10
-  oval(x,y,w,h,'#93ef903f');oval(x,y,w,h,'#162f18',4);oval(x,y,w,h,'#c3ff8d',2.3)
- }
- if(kind===2){
-  oval(x,y,24,9,red?factionColor(red)+'bf':'#0369a4bc')
-  stamp(sheets.village[13],x,y+6,55,49,face)
- }else if(kind>=3){
-  let size=kind>=17?76:kind>=9&&kind<=13&&kind!==12?62:45
-  const sprite=kind>=19?sheets.citadel[kind-19]:sheets.army[kind-3]
-  stamp(factionSprite(sprite,red),x+(act?4*face:0),y+2+(walk?Math.sin(u.stride*.5)*2:0),size,size,face)
-  oval(x,y-size+5,6,3,factionColor(red),'#251805',1)
- }else if(walk&&!act){
-  const sprite=red>1?factionSprite(sheets.march[kind*4+step],red):sheets.march[(red?8:0)+kind*4+step]
-  stamp(sprite,x,y+2-(step%2)*1.7,42,43,face)
- }else{
-  let i=red?8+kind*2+Number(act):kind*4+(act?3:0)
-  const sprite=red>1?factionSprite(sheets.people[kind*4+(act?3:0)],red):sheets.people[i]
-  stamp(sprite,x+face*(act?4:0),y+2+Math.sin(time*2+u.id)*.6,42,43,face*(red===true?-1:1))
- }
- if(u.hp<u.max||red||selected&&!u.via)bar(x,y-48,u.hp,u.max,red,28)
-}
-function drawEffect(f){
- let t=1-f.life/f.total,x=f.x,y=f.y
- if(f.type==='arrow'||f.type==='rock'){
-  x+=(f.X-x)*t;y+=(f.Y-y)*t-50*Math.sin(Math.PI*t)
-  if(f.type==='rock')oval(x,y,8,8,'#332d28')
-  else {line(x,y,x+(f.x-f.X)*.1,y+(f.y-f.Y)*.1+15*Math.cos(Math.PI*t),'#fff1b2',2.3);oval(x,y,2,2,'#281603')}
- }else if(f.type==='dust'){
-  for(let i=0;i<12;i++)oval(x+Math.sin(i*7)*t*50,y+Math.cos(i*7)*t*30,5+t*11,5+t*10,'rgba(233,207,161,'+(.7*(1-t))+')')
- }else if(f.type==='volley'){oval(x,y,110,110,'rgba(241,92,23,'+(.35*(1-t))+')');oval(x,y,110,110,'#ffe7a4',2)}else if(f.type==='strike'){oval(x,y,32-12*t,18-8*t,'#ff684d',4)}else if(f.type==='flag'){
-  oval(x,y,22+10*t,10+6*t,'#fff398',3)
-  line(x,y,x,y-72,'#3c1c0d',4);line(x,y-62,x+29,y-55,'#1360c1',16)
- }else line(x-17+t*20,y-34,x+19,y-7,'#ffdf8d',4*(1-t))
-}
 function drawSupplies(){
  c.save()
  const guards=new Set(g.soldiers.map(u=>u.supplyPost))
@@ -256,7 +206,7 @@ function drawSupplies(){
   c.beginPath();c.moveTo(start.x,start.y)
   for(const p of route)c.lineTo(p.x,p.y)
   c.setLineDash([]);c.lineWidth=6/Z;c.strokeStyle='#1c1916b8';c.stroke()
-  c.setLineDash([10/Z,6/Z]);c.lineDashOffset=-time*18/Z
+  c.setLineDash([10/Z,6/Z]);c.lineDashOffset=graphics.reduced?0:-time*18/Z
   c.lineWidth=2.7/Z;c.strokeStyle=guards.has(b.id)?'#82ffdc':'#ffda79';c.stroke()
  }
  c.setLineDash([])
@@ -269,7 +219,9 @@ function drawSupplies(){
 function render(){
  c.setTransform(Z*D,0,0,Z*D,(W/2-cam.x*Z)*D,(H/2-cam.y*Z)*D)
  let list=[]
- scenery(list)
+ markDepartures()
+ const flat=useOverview()
+ scenery(list,flat)
  if(g.truce>g.t){
   c.save();c.setLineDash([12/Z,7/Z])
   for(const b of g.b)if(isSeat(b)&&visible(b))oval(b.x,b.y,truceRadius,truceRadius,'#ffe096cd',2/Z)
@@ -324,29 +276,18 @@ function render(){
    let r=fortRange(b);oval(b.x,b.y,r,r,b.red?'#df463130':'#ffcf6030');oval(b.x,b.y,r,r,'#ffe4a7a0',2)
   }
   list.push({y:b.k===16?b.y-24:b.y,draw:()=>structure(b)})
-  if(b.active&&labor[b.k]&&![9,15].includes(b.k)&&Z>.38){
-   let hall=g.seat(b.red)
-   if(!hall)continue
-   for(let i=0;i<labor[b.k];i++){
-    let f=(time/(dist(hall,b)/36+3)+b.id*.56+i*.73)%2,t=Math.abs(f-1)
-    let x=hall.x+(b.x-hall.x)*t,y=hall.y+38+(b.y-hall.y-17)*t+Math.sin(t*5+i)*10
-    list.push({y,draw:()=>{shadow(x,y,15);stamp(sheets.people[12+(b.id+i)%4],x,y+1+Math.sin(time*10+i),25,27,Math.sign((b.x-hall.x)*(f-1)))}})
-   }
-  }
+  addVillagers(list,b)
  }
  for(let u of g.u)if(visible(u)&&inView(u))list.push({y:u.y+(u.garrison?130:0),draw:()=>person(u)})
- for(let cart of g.carts||[])if(inView(cart)&&visible(cart)){
-  let {x,y,face,cargo}=cart
-  list.push({y,draw:()=>{
-   shadow(x,y,22);stamp(sheets.people[12],x,y,27,31,face||1)
-   stamp(sheets.icons[cargo],x,y-32,18,18)
-  }})
+ for(const group of [g.carts,g.haulers])if(group)for(const trip of group)if(inView(trip)&&visible(trip)){
+  const pose=deliveryPose(trip)
+  list.push({y:pose.y+18,draw:()=>drawDelivery(trip,pose)})
  }
- drawInDepth(list)
+ drawInDepth(list,flat)
  fogLayer()
  if(g.rally)banner(g.rally.x,g.rally.y,bannerColor(),46)
  for(let f of g.fx)drawEffect(f)
- for(let i=0;i<5;i++){
+ if(!graphics.reduced&&graphics.particles)for(let i=0;i<5;i++){
   let x=(time*42+i*43+320)%MW,y=1060+Math.sin(time*.3+i)*32+i*11,d=5*Math.sin(time*5+i)
   line(x-7,y+d,x,y,'#232016b8',2);line(x,y,x+8,y+d,'#232016b8',2)
  }
@@ -371,20 +312,7 @@ function render(){
    }
   }
  }
- if(g.config&&g.started){
-  c.save();c.setTransform(D,0,0,D,0,0)
-  let phase=(1-Math.cos(g.t*Math.PI/90))*.5
-  c.fillStyle='rgba(9,20,64,'+phase*.21+')';c.fillRect(0,0,W,H);c.restore()
- }
- if(regions[regionId][5]===8||regionId===9){
-  let snow=regionId!==9
-  c.save();c.setTransform(D,0,0,D,0,0)
-  for(let i=0;i<100;i++){
-   let x=(i*319+time*27)%W,y=(i*179+time*(snow?35:320))%H
-   line(x,y,x+(snow?1:3),y+(snow?1:10),'#e9f4ff99',snow?2:1)
-  }
-  c.restore()
- }
+ sky()
  if(box){
   c.setTransform(D,0,0,D,0,0)
   c.fillStyle='#8ceb8940';c.strokeStyle='#d8ffae';c.lineWidth=1.6

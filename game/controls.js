@@ -68,9 +68,10 @@ function updateSquad(){
  document.body.classList.toggle('commanding',on)
  const select=document.querySelector('[data-a=select]')
  select.classList.toggle('active',boxTool)
- select.setAttribute('aria-pressed',String(boxTool))
- el.hidden=!on;updateTeams()
- if(!on){extraOrders=false;el.dataset.state='';return}
+ if(select.getAttribute('aria-pressed')!==String(boxTool))select.setAttribute('aria-pressed',String(boxTool))
+ if(el.hidden===on)el.hidden=!on
+ updateTeams()
+ if(!on){extraOrders=false;if(el.dataset.state)el.dataset.state='';return}
  let members=company(),counts=troopNames.map(()=>0)
  for(let u of members)counts[u.kind]++
  const labels={
@@ -223,15 +224,17 @@ function fieldTap(e){
 }
 function updateTeams(){
  let container=$('teams')
- let groups=[1,2,3].map(n=>g.soldiers.filter(u=>g.groups[n]?.includes(u.id)))
- container.hidden=!picked.size&&!groups.some(team=>team.length)
+ const soldiers=g.soldiers
+ const groups=[1,2,3].map(n=>soldiers.filter(u=>g.groups[n]?.includes(u.id)))
+ const hide=!picked.size&&!groups.some(team=>team.length)
+ if(container.hidden!==hide)container.hidden=hide
  let content=groups.map((team,i)=>{
   const label=L('Squad ','الفرقة ')+(i+1)+' · '+(team.length?
    counted(team.length,'soldier')+L(' · Tap to recall, hold to replace',' · المس للاستدعاء واضغط مطوّلًا للاستبدال'):
    L('Save selected soldiers','حفظ الجنود المحدّدين'))
   return '<button class="plate" data-team="'+(i+1)+'" aria-label="'+label+'">'+(i+1)+' <span>'+(team.length||'+')+'</span></button>'
  }).join('')
- if(container.dataset.state!==content){container.innerHTML=content;container.dataset.state=content}
+ if(container.dataset.state!==content){container.innerHTML=content;container.dataset.state=content;localize(container)}
 }
 function saveSquad(n){
  const units=chosen()

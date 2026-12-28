@@ -1,4 +1,4 @@
-const cacheName='hartvale-preview-044-v10'
+const cacheName='hartvale-visual-preview-5'
 const files=/*MANIFEST*/[]
 const urls=new Set(files.map(file=>new URL(file,self.registration.scope).href))
 self.addEventListener('install',event=>event.waitUntil((async()=>{
