@@ -1,5 +1,12 @@
 # Hartvale releases
 
+## 0.4.5-visual.3 • Review build 13 • نسخة للمراجعة
+
+- Reduced repeated scenery, visibility and HUD work on Android and web. Performance uses a prepared landscape through normal zoom. Zoom in to see the individual canopies again.
+- Pause and open Settings → Graphics after playing for a few seconds to see recent frame timing. This stays on the device. The simulation, orders and save format are unchanged.
+
+خفّضنا تكرار رسم النباتات والضباب وتحديث القوائم. يستخدم وضع الأداء طبقة مُعدّة مسبقًا للمشهد العام، وتعود التفاصيل عند التقريب. تُظهر إعدادات الرسومات معدل الإطارات وأطول فاصل حديث أثناء اللعب على الجهاز نفسه.
+
 ## 0.4.5-visual.2 • Review build 12 • نسخة للمراجعة
 
 - Workers now walk, bend, use tools and carry their wares in the yard. Visible shipments travel in loaded handcarts. Reduced motion keeps the work sites visible.

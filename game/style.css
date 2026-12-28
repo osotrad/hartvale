@@ -10,6 +10,9 @@ button:disabled{opacity:.48;cursor:default}
 #field,#shade,#hud,#overlay,#loading{width:100%;height:100%;position:fixed;inset:0}
 #field{touch-action:none}
 #shade{background:linear-gradient(#03091399,transparent 21%,transparent 74%,#03091482),radial-gradient(ellipse at center,transparent 59%,#081b222b);pointer-events:none}
+/* Do not composite a second full-display gradient over low-resolution play. */
+.economyView #shade{display:none}
+.economyView #hud .sprite{filter:none}
 #hud{pointer-events:none}
 #hud>button,#dock,#controls,#command{position:absolute;pointer-events:auto}
 .plate,#lord span,#raid{background:linear-gradient(#304051ed 0%,#172536f7 12%,#0c1724f7 82%,#060d17fa),#142333da;border:2rem solid var(--edge);box-shadow:0 0 0 2rem #2e2117,0 4rem 12rem #0a0709ab,inset 0 0 0 2rem #0c1119,inset 0 0 0 3rem #9678497a,inset 0 0 18rem #010916c4;border-radius:7rem}

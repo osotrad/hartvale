@@ -52,7 +52,7 @@ function riverDetail(p,stream){
   }
  }
 }
-let groves=[],surface,atlas,paintedField,paintedScale,paintedShadows
+let groves=[],surface,overview,atlas,paintedField,paintedScale,paintedShadows
 function landscape(){
  const small=innerWidth<950
  const res=Math.min((small?[.5,.62,1.18]:[.6,.86,1.18])[graphics.resolution],4040/MW)
@@ -61,6 +61,8 @@ function landscape(){
  groves=[];let seed=591+regionId*491
  const rnd=()=>((seed=seed*16807%2147483647)/2147483647)
  const pick=(a,b)=>a+rnd()*(b-a)
+ // Relinquish old map backing stores before allocating the next set.
+ for(const old of [surface,overview,atlas])if(old)old.width=0
  surface=document.createElement('canvas')
  surface.width=Math.ceil(MW*res);surface.height=Math.ceil(MH*res)
  let p=surface.getContext('2d')
@@ -212,10 +214,14 @@ function landscape(){
   p.fillRect(0,0,MW,MH)
  }
  groves.sort((a,b)=>a.y-b.y)
+ // One terrain-only level for distant views. Keep mutable objects, orders,
+ // ownership and fog out of it. Use a small copy for frequent map updates.
+ overview=document.createElement('canvas');overview.width=2240;overview.height=1280
+ const ctx=overview.getContext('2d',{alpha:false})
+ ctx.scale(overview.width/MW,overview.height/MH);ctx.drawImage(surface,0,0,MW,MH)
+ for(const t of groves)ctx.drawImage(sheets.frontier[t.i],t.x-t.w*.5,t.y-.87*t.h,t.w,t.h)
  atlas=document.createElement('canvas');atlas.width=672;atlas.height=384
- let ctx=atlas.getContext('2d')
- ctx.scale(atlas.width/MW,atlas.height/MH);ctx.drawImage(surface,0,0,MW,MH)
- for(let t of groves)ctx.drawImage(sheets.frontier[t.i],t.x-t.w*.5,t.y-.85*t.h,t.w,t.h)
+ atlas.getContext('2d').drawImage(overview,0,0,atlas.width,atlas.height)
  paintedField=field;paintedScale=res;paintedShadows=graphics.shadows
 }
 function banner(x,y,col,h=58){
@@ -240,8 +246,12 @@ function banner(x,y,col,h=58){
 }
 // Trees are already sorted. Merge visible trees with moving objects, keeping
 // the previous tree-first order at equal depth without allocating a draw per tree.
-function drawInDepth(list){
+function drawInDepth(list,flat=false){
  list.sort((a,b)=>a.y-b.y)
+ if(flat){
+  for(const item of list)item.draw()
+  return
+ }
  let i=0
  const dx=W/Z*.5+165,dy=H/Z*.5+165
  for(const t of groves){
@@ -253,16 +263,27 @@ function drawInDepth(list){
  }
  while(i<list.length)list[i++].draw()
 }
-function scenery(list){
- c.drawImage(surface,0,0,MW,MH)
+function useOverview(){
+ // Keep full, depth-sorted canopies when inspecting the village up close.
+ return Z<=(graphics.resolution===0?1.02:.46)
+}
+function blitView(image){
+ // Clip in world space, not CSS pixels. Preserve the exact camera transform
+ // across fractional zoom, map edges and high density displays.
+ const w=W/Z,h=H/Z,x=cam.x-w/2,y=cam.y-h/2
+ const sx=image.width/MW,sy=image.height/MH
+ c.drawImage(image,x*sx,y*sy,w*sx,h*sy,x,y,w,h)
+}
+function scenery(list,flat){
+ blitView(flat?overview:surface)
  const halfW=W/Z*.5+26,halfH=H/Z*.5+4
- if(!graphics.reduced&&field.layout===2&&cam.y-H/Z/2<800){
+ if(!graphics.reduced&&!flat&&field.layout===2&&cam.y-H/Z/2<800){
   for(let i=0;i<240;i++){
    let x=i*31%MW,y=field.shore(x)-12-((i*109+time*7)%103)
    if(y>0&&Math.abs(cam.x-x)<halfW&&Math.abs(cam.y-y)<halfH)line(x,y,x+17+6*Math.sin(i+time),y-2,'#c3f9ff61',2)
   }
  }
- if(!graphics.reduced)for(let [j,crossings] of field.channels.entries())if(Math.abs(cam.x-field.stream(center,j))<W/Z/2+630){
+ if(!graphics.reduced&&!flat)for(let [j,crossings] of field.channels.entries())if(Math.abs(cam.x-field.stream(center,j))<W/Z/2+630){
   const river=y=>field.stream(y,j)
   if(Z>.5)for(const y of crossings){
    if(Math.abs(cam.y-y)>halfH+110)continue

@@ -1,5 +1,5 @@
 'use strict'
-const $=id=>document.getElementById(id), canvas=$('field'), c=canvas.getContext('2d')
+const $=id=>document.getElementById(id), canvas=$('field'), c=canvas.getContext('2d',{alpha:false})
 const sheets={},cam={x:804,y:center,z:1},tau=Math.PI*2
 let rejectedSite=null
 let W,H,Z,D,time=0,selection=null,mode='',start=null,ghost=null
@@ -10,13 +10,17 @@ const getPic=async name=>{
  // The hand-painted cells have slightly irregular gutters.
  let xs=name==='village'?[0,318,625,934,1254]:[0,313,624,939,1254]
  let ys=name==='icons'?[0,315,619,935,1247]:name==='people'||name==='march'?[0,311,621,940,1254]:name==='frontier'?[0,311,625,929,1254]:[0,311,616,933,1254]
- sheets[name]=Array.from({length:16},(_,i)=>{
-  let m=i%4,n=i>>2,x=xs[m],y=ys[n]
-  let tile=document.createElement('canvas')
+ // Materialize only cells used by this match. A full set of 128 WebView
+ // canvases held about 48 MiB before any terrain or animation buffers.
+ const cells=sheets[name]=[]
+ for(let i=0;i<16;i++)Object.defineProperty(cells,i,{configurable:true,enumerable:true,get(){
+  const m=i%4,n=i>>2,x=xs[m],y=ys[n]
+  const tile=document.createElement('canvas')
   tile.width=xs[m+1]-x;tile.height=ys[n+1]-y
-  tile.getContext('2d').drawImage(img,-x,-y)
+  tile.getContext('2d').drawImage(img,x,y,tile.width,tile.height,0,0,tile.width,tile.height)
+  Object.defineProperty(cells,i,{value:tile})
   return tile
- })
+ }})
 }
 function resize(){
  W=innerWidth;H=innerHeight;D=fieldScale()
@@ -215,7 +219,8 @@ function drawSupplies(){
 function render(){
  c.setTransform(Z*D,0,0,Z*D,(W/2-cam.x*Z)*D,(H/2-cam.y*Z)*D)
  let list=[]
- scenery(list)
+ const flat=useOverview()
+ scenery(list,flat)
  if(g.truce>g.t){
   c.save();c.setLineDash([12/Z,7/Z])
   for(const b of g.b)if(isSeat(b)&&visible(b))oval(b.x,b.y,truceRadius,truceRadius,'#ffe096cd',2/Z)
@@ -277,7 +282,7 @@ function render(){
   const pose=freightPose(cart)
   list.push({y:pose.y,draw:()=>drawHandcart(cart,pose)})
  }
- drawInDepth(list)
+ drawInDepth(list,flat)
  fogLayer()
  if(g.rally)banner(g.rally.x,g.rally.y,bannerColor(),46)
  for(let f of g.fx)drawEffect(f)

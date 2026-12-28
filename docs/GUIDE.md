@@ -18,6 +18,8 @@ Open **Settings → Graphics** from Title or Pause. The strip shows the centre o
 
 You can adjust cast shadows, daylight and lanterns, rain and snow, and dust and sparks independently. **Reduce motion** still shows troop positions, orders and hits. It starts with your system preference and stays selected when you change quality. These settings are local to this installation and shared by its three profiles.
 
+For a quick check, play for five seconds, pause and open **Settings → Graphics**. Scroll to **Recent play**. It shows the average rate of game frame callbacks and the longest gap in roughly the last five seconds of play. A long gap can explain a hitch even when the average is high. Changing a graphics option clears the sample. The game keeps these timings in memory only. Performance combines trees and ground at normal and distant zoom. Zoom in for individually layered trees.
+
 ### Sound
 
 Open **Settings** from the title or pause menu. **Audio** mutes both channels and remembers your choice. **Music** and **Effects** have independent levels. At zero, music stops loading and playing. Raise its level to restart it. An approaching raid changes the music only when spotted. You hear combat when the attacker or target is in view. If the device interrupts sound, tap a control after returning.
@@ -144,6 +146,8 @@ On Android, give a new battle time to save. The game updates its current snapsho
 افتح **الإعدادات ← الرسومات** من شاشة البداية أو أثناء الإيقاف المؤقت. يعرض الشريط وسط الميدان الحالي. اختر **أداء** للمعارك المزدحمة أو **متوازن** للعب المعتاد أو **عالٍ** لمزيد من التفاصيل والمؤثرات. يحدّد الخيار الرقمي أقصى دقة للميدان بحسب شاشتك. تعرض اللوحة عدد البكسلات الفعلي، وتبقى أحجام النصوص وأزرار اللمس ثابتة.
 
 يمكنك ضبط الظلال وضوء النهار والفوانيس والمطر والثلج والغبار والشرر. يُبقي **تقليل الحركة** مواقع الجنود والأوامر والإصابات ظاهرة. يتبع هذا الخيار إعداد جهازك في البداية ويظلّ مستقلًا عند تغيير مستوى الجودة. تُحفظ الإعدادات على الجهاز وتشترك فيها الملفات الثلاثة.
+
+للتحقق من السلاسة، العب خمس ثوانٍ ثم أوقف اللعب مؤقتًا وافتح **الإعدادات ← الرسومات**. مرّر إلى **اللعب الأخير** لترى متوسط معدل الإطارات وأطول فاصل بينها خلال نحو خمس ثوانٍ من اللعب. قد يكشف الفاصل الطويل عن تقطّع حتى مع ارتفاع المتوسط. تُمسح العيّنة عند تغيير خيار الرسومات ولا تُحفظ على الجهاز. يدمج وضع الأداء الأشجار بالأرض عند العرض العام والتصغير ويعيد رسمها منفردة عند التقريب.
 
 ### الصوت
 

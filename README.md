@@ -116,6 +116,17 @@ UPGRADE_011=1 node tests/upgrade.cjs
 node tests/villagers.cjs
 ```
 
+For the Android performance review, verify the previous village build and check field submissions, HUD stability, sprite allocation, settings and pause timing.
+
+```sh
+mkdir -p work/v012
+git archive 6aeb042 game web pack.cjs | tar -x -C work/v012
+(cd work/v012 && node pack.cjs)
+node pack.cjs
+UPGRADE_012=1 node tests/upgrade.cjs
+node tests/pacing-render.cjs
+```
+
 ## Artwork, audio and research
 
 The visual preview uses original Canvas drawing code in `game/villagers.js`, `game/animation.js`, `game/atmosphere.js` and `game/landscape.js` with the project's own painted sprite sheets. These additions belong to Hartvale under the same terms as its game code. No new third-party artwork, font, recording or runtime dependency was added.

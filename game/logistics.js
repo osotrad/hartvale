@@ -221,12 +221,23 @@ function fogLayer(){
   p.globalCompositeOperation='source-over';p.clearRect(0,0,w,h)
   p.fillStyle='#071425bc';p.fillRect(0,0,w,h)
   p.globalCompositeOperation='destination-out'
+  // Moving armies used to allocate a new radial gradient per soldier
+  // on each dirty tick. Reuse the same soft disc for equal sight radii.
+  const discs=fogLayer.discs??=new Map()
   for(let j=0;j<i;j+=3){
    const x=sources[j]/10,y=sources[j+1]/10,r=sources[j+2]/10
-   const f=p.createRadialGradient(x,y,r*.7,x,y,r)
-   f.addColorStop(0,'black');f.addColorStop(1,'transparent')
-   p.fillStyle=f;p.fillRect(x-r,y-r,2*r,2*r)
+   const half=Math.ceil(r)+1
+   if(!discs.has(r)){
+    const stamp=document.createElement('canvas')
+    stamp.width=stamp.height=half*2
+    const q=stamp.getContext('2d')
+    const f=q.createRadialGradient(half,half,r*.7,half,half,r)
+    f.addColorStop(0,'black');f.addColorStop(1,'transparent')
+    q.fillStyle=f;q.fillRect(0,0,stamp.width,stamp.height)
+    discs.set(r,stamp)
+   }
+   p.drawImage(discs.get(r),x-half,y-half)
   }
  }
- c.drawImage(mask,0,0,MW,MH)
+ blitView(mask)
 }

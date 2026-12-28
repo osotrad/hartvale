@@ -54,7 +54,7 @@ const courtyard=textureCanvas(384,p=>{
  }
 })
 function smoke(x,y,fire=false){
- if(graphics.reduced||Z<.38)return
+ if(graphics.reduced||Z<.38||!graphics.particles&&graphics.resolution===0)return
  c.save()
  const count=graphics.particles?10:5
  for(let i=0;i<count;i++){
@@ -104,6 +104,7 @@ function lanterns(b,w){
  c.restore()
 }
 function sky(){
+ if(!graphics.lighting&&(!graphics.weather||graphics.reduced))return
  const night=nightfall(),sunset=Math.sin(night*Math.PI)
  c.save();c.setTransform(D,0,0,D,0,0)
  if(graphics.lighting){

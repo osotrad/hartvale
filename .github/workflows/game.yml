@@ -38,6 +38,7 @@ jobs:
       - run: BUNDLE=1 node tests/play.cjs
       - run: node tests/graphics.cjs
       - run: node tests/villagers.cjs
+      - run: node tests/pacing-render.cjs
       - run: BUNDLE=1 node tests/languages.cjs
       - run: BUNDLE=1 node tests/menus.cjs
       - run: BUNDLE=1 node tests/deployment.cjs

@@ -11,8 +11,9 @@ const villageArt=(()=>{
    // Keep the frame pool under 18 MiB before GPU uploads, even after
    // visiting every trade. Only the small static prop set stays resident.
    if(cache.size>=288)cache.delete(cache.keys().next().value)
-   cache.set(key,textureCanvas(128,p=>{
-    p.translate(56,104);p.scale(2,2)
+   const size=cache===frames&&graphics.resolution===0?80:128
+   cache.set(key,textureCanvas(size,p=>{
+    p.scale(size/64,size/64);p.translate(28,52)
     p.lineJoin=p.lineCap='round'
     draw(p)
    }))
@@ -222,7 +223,11 @@ const villageArt=(()=>{
    const i=clamp(Math.floor(u*n),0,n-1)
    const family=(job==='bread'||job==='fruit')?'fruit':strikes.includes(job)?'axe':'crate'
    const key=['walk','rise','stoop'].includes(action)?family:job
-   return tile(key+'/'+action+i,p=>body(p,job,action,i/(action==='work'||n===9?n-1:n)),frames)
+   // Lifting and setting down traverse the same poses in opposite order.
+   const phase=action==='rise'||action==='lift'?n-1-i:i
+   const clip=action==='rise'?'stoop':action==='lift'?'lower':action
+   const id=(graphics.resolution===0?'small/':'')+key+'/'+clip+phase
+   return tile(id,p=>body(p,job,clip,phase/(clip==='work'||n===9?n-1:n)),frames)
   }}
 })()
 
