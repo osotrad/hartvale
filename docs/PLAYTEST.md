@@ -1093,3 +1093,19 @@ The native store tap registered in 177 ms after 84 casualties or wounds. The fir
 - Leave army, construction, store, trade, council, orders, map, objective and building views open for a harvest. Check production, training, battle and current balances. Open Pause → Help and check that the clock stops. End and reward screens must take precedence. A destroyed building must never allow an old confirmation to dismantle another site. Live simulation means an early muster request is scheduled at tap time, which may be later than the moment the panel opened.
 - Local Chromium 156 touch checks covered Arabic and English, including 320, 390, 640 and 904 px widths. `tests/field-panels.cjs` exercised the starting mill round trip, rates and access to routes in 24 story missions, 16 region starts and four Classic starts. Classic had hidden the Supply lines control, so it now describes hand deliveries and shows routes. It has no raidable carts. Other differences reported without a particular mission or feature remain unconfirmed.
 - `node tests/trade.cjs`, `node tests/relief.cjs`, `node tests/deliveries.cjs`, `node tests/simulation.cjs` and `node tests/story.cjs` passed after preserving route timing. See [review commands](../README.md#phone-review). Recheck on a physical phone before merging.
+
+**Extended local check.** Repeated the 44-case run on the packaged review HTML, expanding the region loop to six standalone modes and the twelve provinces. All 136 starts passed (24 missions, 96 mode/region combinations, 12 provinces and four Classic scenarios). This checks rates, the presence of the quantity and supply controls, single credit and return to the starting bench. It does not play all 136 scenarios through to victory. Reproduce by replacing just the region loop in a temporary copy of `tests/field-panels.cjs` and running that copy from the project root.
+
+```js
+for(let mode=0;mode<=6;mode++){
+ for(let map=0;map<(mode===6?12:regions.length);map++){
+  test(setupBattle({map,mode,difficulty:2,lord:map%8,fog:true,tribute:[],rivals:3}),'mode '+mode+' map '+map)
+ }
+}
+```
+
+Both `UPGRADE_016=1` and `UPGRADE_044=1` passed with the same Web origin. Arabic, active campaign, manual slot and independent company orders were preserved. A separate Android review application cannot read the older application's saves.
+
+**Android 13.** The [device run](https://github.com/osotrad/hartvale/actions/runs/52477272084) at [f5321e5](https://github.com/osotrad/hartvale/commit/f5321e51e633fa808788d4bd2bc9b37bd6c2dc86) passed installation alongside the standard package, Arabic launch, force-stop, recovered patrol and live stock time. On the disposable second scene the test tapped 100 and sold stone from 137 to 37. The GPU-disabled emulator was still slow, with 3.3 fps and a 450 ms peak frame gap in the separate 210-unit combat sample. Store tap to callback took 360 ms. Keep performance acceptance on physical Android open.
+
+[Hartvale checks](https://github.com/osotrad/hartvale/actions/runs/52477265840) passed at the same SHA. Verified the archive digest and package checksums, APK signatures v2/v3, AAB verification, all 44 assets in both APKs and the AAB, matching bytecode with separate app IDs and identical standalone HTML. `APK=1 node tests/deployment.cjs` passed using the extracted review files. The SHA-256 of the development-signed review APK is `188d4c3e996440201687a3fa4901281cd48017a3e7c7cc21893869500a620c34`.

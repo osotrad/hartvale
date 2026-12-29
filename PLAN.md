@@ -14,6 +14,7 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 - يصل العامل بالحمولة إلى باب المقر أو المخزن. تُعرض خطوط الإمداد أيضًا في النمط الكلاسيكي، مع الاحتفاظ بالدخل المباشر. السوق يدعم الكميات حتى أقصى عدد من العشرات. تستمر المحاكاة والحفظ التلقائي خلف نوافذ اللعب. يبقى الإيقاف في القائمة الرئيسية وفروعها والنتيجة واختيار المكافأة وعند مغادرة التطبيق.
 - راجع [حالات 07 و09 و14 و18](docs/PLAYTEST.md#field17) و[اختبار التحديث](README.md#phone-review). نجحت فحوص اللمس واللغة و44 حالة لرحلة العامل والسوق. التالي مراجعة التسليم على الهاتف، وتجربة صفقة كبيرة أثناء الحصاد والتحقق من المؤقت في القوائم. لا تدمج قبل موافقة المالك. تبقى مراجعة الأداء على الهاتف للبناء 16 وما بعده مفتوحة.
+- اجتاز [f5321e5](https://github.com/osotrad/hartvale/commit/f5321e51e633fa808788d4bd2bc9b37bd6c2dc86) [فحوص اللعبة](https://github.com/osotrad/hartvale/actions/runs/52477265840) و[محاكي أندرويد 13](https://github.com/osotrad/hartvale/actions/runs/52477272084). نجح بيع 100 حجر من 137، ونجح الفحص الموسّع في 136 بداية بالمتصفح. راجع الحالة التي يحددها المالك إذا بقي اختلاف بين مراحل بعينها.
 
 **مراجعة المعارك • 0.4.5-battle.1 • بناء 16** — فرع [perf/android-battles](https://github.com/osotrad/hartvale/tree/perf/android-battles) من `53f3e74`. أبقِه منفصلًا حتى يختبره المالك ويوافق. لا نشر ولا وسم. يبقى قياس الهاتف الفعلي مفتوحًا.
 
@@ -402,6 +403,7 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 116. Align the final worker steps with the hall, warehouse, stockpile and granary art in `storageDoor` and `deliveryPose`. Park the cart on the road. Extending simulation routes instead broke six-second production checks and the campaign. Keep the existing accounting, patrol and gate rules.
 117. Add full-lot market quantities, maximum affordable and sellable orders and atomic transactions in `marketPanel` and `Realm.trade`. Keep single-lot default prices.
 118. Run and refresh field panels while keeping pause navigation and mandatory choices safe. Provide a Classic supply route view. Add [cross-mode checks](docs/PLAYTEST.md#field17), a build 16 save upgrade and an Android touch transaction.
+119. Verify [build 17](docs/PLAYTEST.md#field17) in 136 local starts, on the Android 13 emulator and against the extracted review APK. Keep the physical performance gate open.
 
 ### Next field test • اختبار الميدان المقبل
 
