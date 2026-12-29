@@ -1050,3 +1050,35 @@ Follow [Phone review](../README.md#phone-review). In Performance, `tests/scenes/
 - Building stride canvases at first contact and compositing one gradient per observer cost time on busy fields. A single compositing pass and a readback hint were insufficient in trials. `fieldFrames` now uses pre-rendered clips. `sightDisc` and `revealDisc` accumulate feathered edges into one reusable mask. Only the visual mask rounds centers to quarter cells. Unit revelation still uses world coordinates. `prepareEstateSigns` avoids measuring fonts during the first field draw. The standalone HTML reuses embedded icon rules across menu updates.
 - Local checks passed for all 804 clips, overlapping and clipped fog discs, icon banks, language switching, graphics options, villagers and touch layout. `UPGRADE_015=1` recovered Arabic, campaign, manual slot and squad orders. `tests/deliveries.cjs` exercises 12 soldiers and a returning carrier at a reopened gate, saves during transit and checks recovery and single credit.
 - على الهاتف ثبّت نسخة المراجعة بجوار اللعبة، واحتفظ بالنسخة القديمة. جرّب الاشتباك والضباب وتحريك الكاميرا ومعاينة البناء، وافتح المخزون أثناء القتال. بعد خمس ثوانٍ لكل حالة، أوقف اللعب وافتح الرسومات وسجّل معدل الإطارات وأطول فاصل ودقة الميدان. تحقّق من حركة الجنود عند التقريب ومن استئناف الحفظ أثناء عبور البوابة. نحتاج 30 إطارًا/ث على الأقل دون تقطّع ملحوظ أو أوامر ضائعة.
+
+#### Build 15 against [f9e1511](https://github.com/osotrad/hartvale/commit/f9e15117a7b8613dc501357b591a7c8d7a42eec6)
+
+Local Node 24.22.3, Chromium 156, software rendering with 4× CPU throttling, Arabic touch profile 904×406 at DPR 2.625. Each pair shows frames/s and the longest interval in ms. First run with game defaults for Performance, then repeat in reverse order with the field fixed to 497×223. To reproduce the latter, insert `await page.evaluate(()=>{adaptiveField.cap=()=>.55})` immediately after loading army.js in a temporary copy of `tests/battle-load.cjs`. Leave the game unchanged.
+
+| Scene | 15 adaptive | 16 adaptive | 15 fixed | 16 fixed |
+| --- | ---: | ---: | ---: | ---: |
+| Patrol | 45.7 / 133 | 49.2 / 50 | 45.5 / 133 | 57.8 / 33 |
+| Fog | 42.4 / 50 | 43.7 / 50 | 35.7 / 67 | 58.5 / 33 |
+| Camera | 42.4 / 67 | 44.4 / 50 | 34.7 / 67 | 59.8 / 33 |
+| Placement | 36.1 / 117 | 47.2 / 50 | 32.1 / 83 | 56.7 / 50 |
+| Battle | 28.0 / 67 | 28.8 / 67 | 28.7 / 83 | 42.2 / 167 |
+
+Adaptive combat ended at 497×223 on 15 and 650×292 on 16. Initial patrol draw peak fell from 1234 to 22 ms. Touch to store callback fell from 882 to 346 ms (fixed run 795 to 240 ms). The standalone icon change applies only to the HTML bundle. The fixed battle p95 interval improved from 66.6 to 49.9 ms, but the longest gap increased. These are single samples on a shared host. Adaptive combat remains below 30 fps here. Check frame gaps and touch on physical hardware before acceptance.
+
+Also passed the same-origin offline update from v0.4.4. Inspected Arabic store icons, normal battle view and close-up detail in Chromium. Selecting an entire army in a tight clash produces overlapping health bars. Keep this legibility issue open for the controls review.
+
+#### Android 13 WebView • [device run](https://github.com/osotrad/hartvale/actions/runs/52455132954)
+
+Both application IDs installed on the two-core x86_64 emulator with GPU off. Arabic launch and forced restart passed in 11.40 and 11.30 seconds. It recovered the map, squad and patrols. The saved scene at 419×220 reached 10.4 fps in Balanced, 11.5 in Performance, 14.1 during drag and 9.3 in overview. The previous device run did not include the new army scenes.
+
+| Army scene | FPS | p95 / max gap (ms) | Mean tick / draw (ms) | Simulated seconds |
+| --- | ---: | ---: | ---: | ---: |
+| Patrol | 7.9 | 250 / 317 | 5.5 / 5.6 | 4.80 |
+| Fog | 7.6 | 167 / 217 | 1.7 / 8.4 | 5.10 |
+| Camera | 7.6 | 183 / 200 | 1.7 / 5.8 | 5.05 |
+| Placement | 6.9 | 183 / 233 | 1.1 / 7.0 | 4.95 |
+| Battle | 5.2 | 300 / 317 | 2.3 / 10.1 | 4.05 |
+
+The native store tap registered in 177 ms after 84 casualties or wounds. The first patrol warmup draw reached 2779 ms. In battle, callback intervals averaged 194 ms, much longer than the measured JS drawing commands. The emulator lost simulation time under load. Check WebView rasterization, frame presentation, first texture upload and memory on a real phone. The new sheet adds 3.88 MB compressed and about 20 MiB decoded. No physical-device acceptance or release yet.
+
+[Game checks](https://github.com/osotrad/hartvale/actions/runs/52455129736) passed on the same commit, including offline launch, APK v2/v3 signatures and AAB validation. Verified the downloaded archive digest and individual SHA-256 values. All 44 assets matched the branch in each Android package. The two APKs shared bytecode with separate IDs. The HTML matched the local bundle. Extracted the review assets into `work/apk` and passed `APK=1 node tests/deployment.cjs` including bilingual controls, cold reload and cross-map saves. The development-signed review APK SHA-256 is `1fa6a29257176435178036704780d5fc43c00517f363bd10aaca7554f23be1e8`.

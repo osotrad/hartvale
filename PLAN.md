@@ -13,7 +13,8 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 **مراجعة المعارك • 0.4.5-battle.1 • بناء 16** — فرع [perf/android-battles](https://github.com/osotrad/hartvale/tree/perf/android-battles) من `53f3e74`. أبقِه منفصلًا حتى يختبره المالك ويوافق. لا نشر ولا وسم. يبقى قياس الهاتف الفعلي مفتوحًا.
 
 - خفّضنا كلفة رسم الجنود والضباب وجهّزنا لافتات الميدان مسبقًا. لم تتغير خطوة المحاكاة أو قواعد الرؤية أو صيغة الحفظ. ذاكرة الويب `hartvale-battle-preview-1`. لتطبيق المراجعة `review16` حفظ مستقل.
-- راجع [اختبار 210 جنود](docs/PLAYTEST.md#battle16) و[أوامر المقارنة](README.md#phone-review). نجحت محليًا فحوص الرسم والترقية من 15 والبوابة المزدحمة. التالي قياس الاشتباك على الهاتف الفعلي مع الضباب والتحريك ومعاينة البناء. الهدف 30 إطارًا/ث على الأقل بلا توقف ملحوظ، مع استجابة اللمس واستعادة الحفظ.
+- راجع [اختبار 210 جنود](docs/PLAYTEST.md#battle16) و[أوامر المقارنة](README.md#phone-review). نجحت محليًا فحوص الرسم والترقية من 0.4.4 و15 والبوابة المزدحمة. نجح [اختبار أندرويد 13](https://github.com/osotrad/hartvale/actions/runs/52455132954) في التشغيل والاستئناف. بلغ الاشتباك على المحاكي البرمجي 5.2 إطارًا/ث، وعلى Chromium المبطّأ 28.8 تلقائيًا و42.2 عند تثبيت الدقة على 497×223. ظهرت فواصل طويلة، فتبقى الحالة مفتوحة. التالي قياس الاشتباك على الهاتف الفعلي مع الضباب والتحريك ومعاينة البناء. الهدف 30 إطارًا/ث على الأقل بلا توقف ملحوظ، مع استجابة اللمس واستعادة الحفظ.
+- اجتاز [f9e1511](https://github.com/osotrad/hartvale/commit/f9e15117a7b8613dc501357b591a7c8d7a42eec6) [فحوص اللعبة والحزم](https://github.com/osotrad/hartvale/actions/runs/52455129736). طابقنا حزمة المراجعة بملفات الفرع. اختبرها بجانب النسخة القديمة، واحتفظ بالحفظ السابق.
 
 **الدمج المعتمد • بناء 15 على `main`** — وافق المالك على الدمج. دُمج `feature/visual-polish` عند [eb1fafb](https://github.com/osotrad/hartvale/commit/eb1fafb0c950d3e6f29c631e3308e5d4f7d29339) بمحتوى مطابق لآخر مراجعة. لم ننشر إصدارًا أو وسمًا جديدًا. آخر إصدار تمهيدي منشور هو `v0.4.4`. تظل نسخة المراجعة `review15` مستقلة عن حفظ التطبيق العادي.
 
@@ -392,6 +393,7 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 112. Bake 804 trimmed troop frames for field scale from existing game art. Keep full paintings and procedural strides above 1.6 physical pixels per world unit. Reuse selection, contact and projectile artwork in `game/animation.js`.
 113. Replace per-observer canvas erases with reusable scanlines in `game/logistics.js`. Preserve live visibility. Warm estate signs after fonts load and reference each embedded icon bank once in `pack.cjs`.
 114. Add equivalent browser and Android army scenes, fog and frame comparisons, an upgrade from 15 and an occupied gate recovery test. Build an isolated Android review copy. See [battle checks](docs/PLAYTEST.md#battle16).
+115. Verify [build 16](https://github.com/osotrad/hartvale/actions/runs/52455129736) and [Android 13 recovery](https://github.com/osotrad/hartvale/actions/runs/52455132954) at `f9e1511`. Record [adaptive and fixed comparisons](docs/PLAYTEST.md#battle16), long gaps and package checks. Pending physical phone review on the performance branch.
 
 ### Next field test • اختبار الميدان المقبل
 
