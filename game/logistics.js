@@ -269,12 +269,22 @@ function reveal(g){
  const objects=[...g.b,...g.u],byId=new Map(objects.map(o=>[o.id,o]))
  for(let red of [false,true]){
   const own=objects.filter(o=>!!o.red===red&&o.hp>0&&!o.left)
+  const ranges=own.map(sightRange)
+  function inSight(o){
+   for(let i=0;i<own.length;i++){
+    const s=own[i],dx=s.x-o.x,r=ranges[i]
+    if(Math.abs(dx)>=r)continue
+    const dy=s.y-o.y
+    if(dx*dx+dy*dy<r*r)return true
+   }
+   return false
+  }
   for(let o of objects)if(!!o.red!==red){
-   o.exposed=own.some(s=>dist(s,o)<sightRange(s))
+   o.exposed=inSight(o)
    if(o.exposed)o.discovered=true
   }
   for(const group of [g.carts,g.haulers])for(const cart of group||[])if(!!cart.red!==red)
-   cart.exposed=own.some(s=>dist(s,cart)<sightRange(s))
+   cart.exposed=inSight(cart)
  }
  // A focus order remembers a sighting, never a live pointer through fog.
  function updateFocus(job,point){
@@ -299,43 +309,76 @@ function reveal(g){
  }
 }
 function visible(o){return !g.config?.fog||!o.red||o.exposed}
+// Rasterize the soft mask in its existing 1:10 grid. Repeated canvas
+// destination-out draws were expensive for overlapping patrols.
+// The fully visible core is a contiguous clear. Only the fringe needs alpha
+// multiplication. Gameplay sight always uses the original world positions.
+const fogColor=new Uint32Array(new Uint8Array([7,20,37,188]).buffer)[0]
+const sightDiscs=new Map()
+// Quarter-cell offsets keep the feathered boundary moving smoothly.
+function sightDisc(radius,fx,fy){
+ const key=radius*16+fy*4+fx
+ let rows=sightDiscs.get(key)
+ if(rows)return rows
+ const r=radius/10,half=Math.ceil(r)+1,cx=fx/4-.5
+ rows=[]
+ for(let v=-half;v<half;v++){
+  const q=(v+.5-fy/4)**2
+  const outer=Math.sqrt(Math.max(0,r*r-q))
+  const inner=Math.sqrt(Math.max(0,.49*r*r-q))
+  const left=Math.ceil(cx-outer),right=Math.ceil(cx+outer)
+  const start=Math.ceil(cx-inner),end=Math.ceil(cx+inner)
+  const fade=new Uint8ClampedArray(right-left)
+  for(let d=left;d<right;d++)if(d<start||d>=end){
+   fade[d-left]=(Math.sqrt((d-cx)**2+q)/r-.7)*255/.3
+  }
+  rows.push({left,right,start,end,fade})
+ }
+ sightDiscs.set(key,rows)
+ return rows
+}
+function revealDisc(rgba,alpha,w,h,X,Y,radius){
+ const rows=sightDisc(radius,X%4,Y%4)
+ const x=X>>2,y=Y>>2
+ for(let row=0;row<rows.length;row++){
+  const line=y+row-rows.length/2
+  if(line<0||line>=h)continue
+  const {left,right,start,end,fade}=rows[row]
+  const mid=line*w+x
+  if(start<end)rgba.fill(0,mid+Math.max(start,-x),mid+Math.min(end,w-x))
+  for(let d=Math.max(left,-x),stop=Math.min(start,w-x);d<stop;d++){
+   if(rgba[mid+d])alpha[4*(mid+d)+3]*=fade[d-left]/255
+  }
+  for(let d=Math.max(end,-x),stop=Math.min(right,w-x);d<stop;d++){
+   if(rgba[mid+d])alpha[4*(mid+d)+3]*=fade[d-left]/255
+  }
+ }
+}
 function fogLayer(){
  if(!g.config?.fog)return
  const mask=fogLayer.mask??=document.createElement('canvas')
- // Cache only the rendering inputs. Visibility and discovery still run on
- // every simulation tick. A move, death, conversion or range change invalidates.
+ // Reuse the mask until a source changes cell, range or ownership.
  const sources=fogLayer.sources??=[]
  const w=Math.floor(MW/10),h=Math.floor(MH/10)
  let dirty=mask.width!==w||mask.height!==h,i=0
  for(const group of [g.b,g.u])for(const o of group)if(!o.red&&o.hp>0&&!o.left){
-  const r=sightRange(o)
-  if(sources[i]!==o.x||sources[i+1]!==o.y||sources[i+2]!==r)dirty=true
-  sources[i++]=o.x;sources[i++]=o.y;sources[i++]=r
+  const r=sightRange(o),x=clamp(Math.round(o.x*.4),0,w*4),y=clamp(Math.round(o.y*.4),0,h*4)
+  if(sources[i]!==x||sources[i+1]!==y||sources[i+2]!==r)dirty=true
+  sources[i++]=x;sources[i++]=y;sources[i++]=r
  }
  if(i!==sources.length){dirty=true;sources.length=i}
  if(dirty){
   if(mask.width!==w||mask.height!==h){mask.width=w;mask.height=h}
   const p=mask.getContext('2d')
-  p.globalCompositeOperation='source-over';p.clearRect(0,0,w,h)
-  p.fillStyle='#071425bc';p.fillRect(0,0,w,h)
-  p.globalCompositeOperation='destination-out'
-  // Moving armies used to allocate a new radial gradient per soldier
-  // on each dirty tick. Reuse the same soft disc for equal sight radii.
-  const discs=fogLayer.discs??=new Map()
-  for(let j=0;j<i;j+=3){
-   const x=sources[j]/10,y=sources[j+1]/10,r=sources[j+2]/10
-   const half=Math.ceil(r)+1
-   if(!discs.has(r)){
-    const stamp=document.createElement('canvas')
-    stamp.width=stamp.height=half*2
-    const q=stamp.getContext('2d')
-    const f=q.createRadialGradient(half,half,r*.7,half,half,r)
-    f.addColorStop(0,'black');f.addColorStop(1,'transparent')
-    q.fillStyle=f;q.fillRect(0,0,stamp.width,stamp.height)
-    discs.set(r,stamp)
-   }
-   p.drawImage(discs.get(r),x-half,y-half)
+  let pixels=fogLayer.pixels
+  if(pixels?.width!==w||pixels.height!==h){
+   pixels=fogLayer.pixels=p.createImageData(w,h)
+   fogLayer.rgba=new Uint32Array(pixels.data.buffer)
   }
+  const rgba=fogLayer.rgba
+  rgba.fill(fogColor)
+  for(let j=0;j<i;j+=3)revealDisc(rgba,pixels.data,w,h,sources[j],sources[j+1],sources[j+2])
+  p.putImageData(pixels,0,0)
  }
  blitView(mask)
 }

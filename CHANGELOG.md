@@ -1,5 +1,11 @@
 # Hartvale releases
 
+## 0.4.5-battle.1 • Review build 16 • نسخة للمراجعة
+
+- Large armies use pre-rendered poses at field scale. Fog and estate labels take less work to draw. The standalone HTML reuses menu icons. The review APK has separate saves.
+
+تستخدم الجيوش في العرض العام حركات مجهّزة مسبقًا، مع الاحتفاظ بالتفاصيل عند التقريب. خفّفنا كلفة رسم ضباب الحرب واللافتات وفتح القوائم في ملف الويب المستقل. لنسخة المراجعة حفظ مستقل.
+
 ## 0.4.5-visual.5 • Review build 15 • نسخة للمراجعة
 
 - Workers now leave their stations, unload at storage and walk back. Loaded and empty carts use the same routes as their workers. A blocked return can resume when the gate opens.

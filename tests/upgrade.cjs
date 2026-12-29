@@ -11,7 +11,8 @@ const visual=process.env.UPGRADE_011==='1'
 const village=process.env.UPGRADE_012==='1'
 const pacing=process.env.UPGRADE_013==='1'
 const journeys=process.env.UPGRADE_014==='1'
-let directory=journeys?'work/v014/dist/site':pacing?'work/v013/dist/site':village?'work/v012/dist/site':visual?'work/v011/dist/site':recent?'work/v044/dist/site':court?'work/v042/dist/site':'work/prior/dist/site'
+const battles=process.env.UPGRADE_015==='1'
+let directory=battles?'work/v015/dist/site':journeys?'work/v014/dist/site':pacing?'work/v013/dist/site':village?'work/v012/dist/site':visual?'work/v011/dist/site':recent?'work/v044/dist/site':court?'work/v042/dist/site':'work/prior/dist/site'
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webmanifest':'application/manifest+json','.ttf':'font/ttf','.webp':'image/webp','.png':'image/png','.ogg':'audio/ogg','.mp3':'audio/mpeg'}
 const server=createServer((req,res)=>{
  const file=req.url==='/'?'/index.html':req.url
@@ -57,7 +58,8 @@ const server=createServer((req,res)=>{
     return localStorage.getItem(profileKey()+'slot0')
    })
   }else{
-   if(journeys)assert(await page.evaluate("arabic&&typeof deliveryPose==='undefined'&&graphics.adaptive"))
+   if(battles)assert(await page.evaluate("arabic&&typeof troopFrames==='undefined'&&typeof deliveryPose==='function'"))
+   else if(journeys)assert(await page.evaluate("arabic&&typeof deliveryPose==='undefined'&&graphics.adaptive"))
    else if(pacing)assert(await page.evaluate("arabic&&typeof adaptiveField==='undefined'&&storePref('hart.graphics',JSON.stringify({...graphicsPresets[1],reduced:false}))"))
    else if(village)assert(await page.evaluate("arabic&&typeof fieldTiming==='undefined'&&storePref('hart.graphics',JSON.stringify({...graphicsPresets[0],reduced:false}))"))
    else if(visual)assert(await page.evaluate("arabic&&typeof addVillagers==='undefined'&&storePref('hart.graphics',JSON.stringify({...graphicsPresets[2],reduced:true}))"))
@@ -106,9 +108,10 @@ const server=createServer((req,res)=>{
   if(recent)assert(await page.evaluate('graphicsTier()===1'))
   if(visual)assert(await page.evaluate('typeof addVillagers==="function"&&graphicsTier()===2&&graphics.reduced'))
   if(village)assert(await page.evaluate('typeof fieldTiming==="object"&&graphicsTier()===0&&!graphics.reduced'))
+  if(battles)assert(await page.evaluate("sheets.troops.complete&&troopFrames.length===92&&graphics.adaptive"))
   if(journeys)assert(await page.evaluate("typeof deliveryPose==='function'&&graphics.adaptive"))
   if(pacing)assert(await page.evaluate('graphicsTier()===1&&graphics.adaptive&&!graphics.reduced&&typeof workerFrames==="object"'))
-  console.log('Offline '+(journeys?'visual 14':pacing?'visual 13':village?'visual 12':visual?'visual 11':recent?'v0.4.4':'v0.3.0')+' upgrade preserved Arabic, current campaign, manual slot and squad. Independent orders passed.')
+  console.log('Offline '+(battles?'visual 15':journeys?'visual 14':pacing?'visual 13':village?'visual 12':visual?'visual 11':recent?'v0.4.4':'v0.3.0')+' upgrade preserved Arabic, current campaign, manual slot and squad. Independent orders passed.')
  }finally{
   server.close();await browser.close()
  }

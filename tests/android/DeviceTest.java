@@ -99,6 +99,23 @@ public final class DeviceTest extends Instrumentation {
         expect("samples.every(row=>row[5]>0 && row[6]>0)");
         return read("samples");
     }
+    // Run only after checking the real cold-start save in this disposable profile.
+    private String measureArmy() throws Exception {
+        try (java.io.InputStream file = getContext().getAssets().open("army.js");
+             java.util.Scanner scanner = new java.util.Scanner(file, "UTF-8")) {
+            read(scanner.useDelimiter("\\A").next());
+        }
+        read("window.armyResults=[]");
+        for (String scene : new String[]{"march","fog","sweep","place","battle"}) {
+            read("window.armyResult=null;armySample('" + scene + "',5).then(r=>{armyResults.push(r);window.armyResult=r});true");
+            expect("armyResult && armyResult.simulated>0 && armyResult.images>0");
+        }
+        expect("armyResult.hits>0");
+        read("watchArmyTap()");
+        tap("#stock");
+        expect("dialog==='store' && window.armyTap>=0");
+        return read("[armyResults,armyTap]");
+    }
     @Override public void onStart() {
         Bundle out = new Bundle();
         try {
@@ -142,7 +159,7 @@ public final class DeviceTest extends Instrumentation {
                 expect("g.showSupply && g.soldiers.filter(u=>u.supplyPost && u.patrol).length===2");
             }
             String state = read("[document.documentElement.lang,g.t,g.soldiers.length,MW,MH,field.channels.length,g.soldiers.filter(u=>u.supplyPost).length]");
-            String metrics = "restart".equals(phase) ? "\nFIELD " + measureField() : "";
+            String metrics = "restart".equals(phase) ? "\nFIELD " + measureField() + "\nARMY " + measureArmy() : "";
             out.putString("stream","PASS " + phase + " " + state + " startup_ms=" + startup + metrics);
             finish(Activity.RESULT_OK,out);
         } catch (Throwable ex) {

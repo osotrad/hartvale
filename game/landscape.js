@@ -274,6 +274,23 @@ function blitView(image){
  const sx=image.width/MW,sy=image.height/MH
  c.drawImage(image,x*sx,y*sy,w*sx,h*sy,x,y,w,h)
 }
+// Rasterize labels outside the frame loop. Changing the field canvas font
+// mid-pan can force a synchronous layout of the overlaid touch controls.
+let estateSigns=[]
+function prepareEstateSigns(){
+ estateSigns=estateNames.map((name,i)=>{
+  const tile=document.createElement('canvas')
+  tile.width=462;tile.height=87
+  const p=tile.getContext('2d')
+  p.scale(3,3);p.fillStyle='#112031df';p.fillRect(0,0,154,29)
+  p.font='bold 17px '+L('Georgia','naskh');p.textAlign='center'
+  p.fillStyle='#fff1c2';p.fillText(tr(name),77,20)
+  const icon=textureCanvas(128,q=>{
+   q.imageSmoothingQuality='high';q.drawImage(sheets.icons[estateRes[i]],0,0,128,128)
+  })
+  return {tile,icon}
+ })
+}
 function scenery(list,flat){
  blitView(flat?overview:surface)
  const halfW=W/Z*.5+26,halfH=H/Z*.5+4
@@ -305,11 +322,9 @@ function scenery(list,flat){
   let col=e.owner>0?bannerColor():e.owner<0?factionColor(owner||true):'#dfc488'
   oval(e.x,e.y,118,118,col+'23');oval(e.x,e.y,118,118,col+'b9',2)
   list.push({y:e.y,draw:()=>{
-   shadow(e.x,e.y,70);stamp(sheets.icons[estateRes[i]],e.x,e.y+5,46)
+   shadow(e.x,e.y,70);stamp(estateSigns[i].icon,e.x,e.y+5,46)
    banner(e.x-29,e.y,col,84)
-   c.font='bold 17px '+L('Georgia','naskh');c.textAlign='center'
-   c.fillStyle='#112031df';c.fillRect(e.x-77,e.y+16,154,29)
-   c.fillStyle='#fff1c2';c.fillText(tr(estateNames[i]),e.x,e.y+36)
+   c.drawImage(estateSigns[i].tile,e.x-77,e.y+16,154,29)
    if(e.meter)bar(e.x,e.y+44,Math.abs(e.meter),1,e.meter<0&&(owner||true),138)
   }})
  }

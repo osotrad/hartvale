@@ -19,7 +19,7 @@ if [ "${REVIEW_APK:-0}" = 1 ]; then
   sed "s/targetPackage=\"games.hartvale.siege\"/targetPackage=\"$target\"/" "$manifest" >"$OUT/AndroidManifest.xml"
   manifest="$OUT/AndroidManifest.xml"
 fi
-"$BT/aapt" package -f -M "$manifest" -I "$API" -F "$OUT/test.apk"
+"$BT/aapt" package -f -A tests/scenes -M "$manifest" -I "$API" -F "$OUT/test.apk"
 (cd "$OUT/dex" && "$BT/aapt" add "$OUT/test.apk" classes.dex)
 "$BT/apksigner" sign --ks work/local.p12 --ks-pass pass:android --out "$OUT/signed.apk" "$OUT/test.apk"
 "$BT/apksigner" verify "$OUT/signed.apk"

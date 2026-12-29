@@ -12,6 +12,8 @@
 <a id="audit-status"></a>
 ## حالة الملاحظات بعد دمج البناء 15 • Audit status
 
+**E2 / 01 / 09 / 18 / 23** — [مراجعة البناء 16](#battle16) تشمل المعارك والضباب واستئناف الحفظ عند البوابة. يبقى القبول على هاتف فعلي مفتوحًا.
+
 **حالة الدمج** — وافق المالك على [دمج الرسومات ورحلات العمّال](#merged-visuals) في `main`. تستمر اختبارات الهاتف قبل الإصدار المقبل.
 
 **نقطة الاستئناف** — [أداء المعارك على الهاتف](#merged-visuals) بعد [رحلات نقل البضائع](#worker-returns) و[حركة العمّال وشريط الموارد](#village-review) بعد [مراجعة الرسومات](#visual-review) بعد [نتائج الإصدار التمهيدي](#preview-044) بعد [اختبار 0.4.4 وملاحظات الجولة الثالثة](#round-three) بعد [واجهة الميدان المختصرة](#compact-hud) و[مسارات المهمة الخامسة وإنفاق الذهب](#e5-ford) بعد [دفاع الحصون والبقاء](#e5-siege) بعد [توقيت الغارات وتجنيد الخصوم](#e5-pacing) بعد [قياسات E5](#e5) بعد [المرحلة E4 واللمس](#e4) و [المرحلة E3 والصوت](#e3) بعد [أداء الميدان](#e2) و[الجولة الثانية](#round-two). هذا الملخص يميّز نتيجة كل اختبار عن إغلاق البند بكامل فروعه. الجداول اللاحقة تحتفظ بالملاحظات التاريخية. أعِد تحديث هذا الملخص عند تغيير الحالة واحتفظ بأدلة الاختبارات السابقة.
@@ -1039,3 +1041,12 @@ The owner authorized merging [the visual branch](https://github.com/osotrad/hart
 **Android 13.** [The regular application](https://github.com/osotrad/hartvale/actions/runs/52365893574) passed Arabic launch and recovery after force-stop on the software emulator. The five-second samples measured 7.9 FPS in Balanced village, 8.1 FPS in Performance village, 11.1 FPS while dragging and 6.6 FPS in overview. All ended at 419×220. This separate workload covers the saved Android scene. It does not measure the 210-unit patrol on hardware.
 
 **Next E2 / 01 / 09 / 23.** On a physical Android phone, measure a moving army at normal zoom with and without fog. Repeat with a camera sweep, placement and active fighting. Watch for missed input, long frame gaps and simulation slowdown. Keep the 30 FPS target open. Repeat a save and reload with soldiers and returning haulers crossing a gate. Do not uninstall an existing copy with valuable saves.
+
+<a id="battle16"></a>
+### Build 16 • أداء المعارك • E2 / 01 / 09 / 18 / 23
+
+Follow [Phone review](../README.md#phone-review). In Performance, `tests/scenes/army.js` starts 105 troops per side. Compare patrol without fog, patrol under fog, camera sweep under fog, build preview under fog and selected melee/ranged combat under fog. Each view warms for one second. Chromium samples six seconds, Android WebView five. The test harness stays outside the game. Record callback rate, mean / p95 / maximum interval, simulation and draw costs in ms, simulated seconds, casualties or wounds, and pointer down to the next frame callback with the store open. This last measurement excludes display latency. The first peak measures drawing commands during warmup only.
+
+- Building stride canvases at first contact and compositing one gradient per observer cost time on busy fields. A single compositing pass and a readback hint were insufficient in trials. `fieldFrames` now uses pre-rendered clips. `sightDisc` and `revealDisc` accumulate feathered edges into one reusable mask. Only the visual mask rounds centers to quarter cells. Unit revelation still uses world coordinates. `prepareEstateSigns` avoids measuring fonts during the first field draw. The standalone HTML reuses embedded icon rules across menu updates.
+- Local checks passed for all 804 clips, overlapping and clipped fog discs, icon banks, language switching, graphics options, villagers and touch layout. `UPGRADE_015=1` recovered Arabic, campaign, manual slot and squad orders. `tests/deliveries.cjs` exercises 12 soldiers and a returning carrier at a reopened gate, saves during transit and checks recovery and single credit.
+- على الهاتف ثبّت نسخة المراجعة بجوار اللعبة، واحتفظ بالنسخة القديمة. جرّب الاشتباك والضباب وتحريك الكاميرا ومعاينة البناء، وافتح المخزون أثناء القتال. بعد خمس ثوانٍ لكل حالة، أوقف اللعب وافتح الرسومات وسجّل معدل الإطارات وأطول فاصل ودقة الميدان. تحقّق من حركة الجنود عند التقريب ومن استئناف الحفظ أثناء عبور البوابة. نحتاج 30 إطارًا/ث على الأقل دون تقطّع ملحوظ أو أوامر ضائعة.

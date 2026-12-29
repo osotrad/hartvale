@@ -12,10 +12,18 @@ let html=read('index.html').replace(/<link rel="stylesheet".+>/,()=>'<style>'+cs
 html=html.replace(/<script src="(.+?)"><\/script>/g,(_,file)=>{
  let code=read(file)
  .replace("img.src='assets/'+name+'.webp'","img.src=bundle['assets/'+name+'.webp']")
- .replace("background-image:url(assets/'+bank+'.webp)","background-image:var(--'+bank+')")
+ .replace('class="sprite" style=', `class="sprite" data-sheet="'+bank+'" style=`)
+ .replace("background-image:url(assets/'+bank+'.webp);","")
  return '<script>'+code+'</script>'
 })
-const load='<script>const bundle='+data+';for(let b of ["icons","village","frontier","army","guild","citadel"]) document.documentElement.style.setProperty("--"+b,"url("+bundle["assets/"+b+".webp"]+")")</script>'
+// Parse each image URL once. Inherited base64 variables make every new
+// icon in a panel resolve and tokenize its full sheet during layout.
+const load=`<script>const bundle=${data}
+const spriteRules=document.createElement('style')
+document.head.appendChild(spriteRules)
+for(const bank of ['village','frontier','army','guild','citadel']){
+ spriteRules.sheet.insertRule('.sprite[data-sheet="'+bank+'"]{background-image:url('+bundle['assets/'+bank+'.webp']+')}')
+}</script>`
 html=html.replace('</head>',()=>load+'</head>')
 html=html.replace('</body>',()=>'<!-- '+(read('assets/OFL.txt')+read('assets/NOTO.txt')).replaceAll('--','—')+' -->\n</body>')
 fs.writeFileSync('dist/Hartvale.html',html)

@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 env:
-  REVIEW_APK: ${{ github.ref == 'refs/heads/feature/visual-polish' && '1' || '0' }}
+  REVIEW_APK: ${{ (github.ref == 'refs/heads/feature/visual-polish' || github.ref == 'refs/heads/perf/android-battles') && '1' || '0' }}
 jobs:
   verify:
     permissions:
@@ -43,6 +43,7 @@ jobs:
       - run: node tests/villagers.cjs
       - run: node tests/pacing-render.cjs
       - run: node tests/phone-pacing.cjs
+      - run: node tests/battle-frames.cjs
       - run: BUNDLE=1 node tests/languages.cjs
       - run: BUNDLE=1 node tests/menus.cjs
       - run: BUNDLE=1 node tests/deployment.cjs

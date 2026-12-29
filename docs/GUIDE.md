@@ -24,6 +24,8 @@ The timing report includes average JavaScript time per frame for game logic and 
 
 For a quick check, play for five seconds, pause and open **Settings → Graphics**. Scroll to **Recent play**. It shows the average rate of game frame callbacks and the longest gap in roughly the last five seconds of play. A long gap can explain a hitch even when the average is high. Changing a graphics option clears the sample. The game keeps these timings in memory only. Performance combines trees and ground at normal and distant zoom. Zoom in for individually layered trees.
 
+At field scale the game uses pre-rendered troop poses. Zooming in restores the original detail automatically with the same graphics settings.
+
 ### Sound
 
 Open **Settings** from the title or pause menu. **Audio** mutes both channels and remembers your choice. **Music** and **Effects** have independent levels. At zero, music stops loading and playing. Raise its level to restart it. An approaching raid changes the music only when spotted. You hear combat when the attacker or target is in view. If the device interrupts sound, tap a control after returning.
@@ -156,6 +158,8 @@ On Android, give a new battle time to save. The game updates its current snapsho
 يعرض تقرير اللعب متوسط وقت منطق اللعبة وإرسال أوامر الرسم لكل إطار، وعدد الوحدات التي يكشفها ضباب الحرب. قد يستغرق تنفيذ الرسم وعرض الصورة على الشاشة وقتًا إضافيًا.
 
 للتحقق من السلاسة، العب خمس ثوانٍ ثم أوقف اللعب مؤقتًا وافتح **الإعدادات ← الرسومات**. مرّر إلى **اللعب الأخير** لترى متوسط معدل الإطارات وأطول فاصل بينها خلال نحو خمس ثوانٍ من اللعب. قد يكشف الفاصل الطويل عن تقطّع حتى مع ارتفاع المتوسط. تُمسح العيّنة عند تغيير خيار الرسومات ولا تُحفظ على الجهاز. يدمج وضع الأداء الأشجار بالأرض عند العرض العام والتصغير ويعيد رسمها منفردة عند التقريب.
+
+تستخدم اللعبة صورًا مجهّزة مسبقًا لحركات الجنود في العرض العام وتعيد التفاصيل الأصلية عند التقريب تلقائيًا. لا تحتاج إلى تغيير الإعدادات.
 
 ### الصوت
 

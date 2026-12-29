@@ -549,7 +549,7 @@ function action(a){
   for(let e of document.querySelectorAll('[data-alt]'))e.setAttribute('aria-label',tr(e.dataset.alt))
   $('squad').dataset.state=''
   hideNotice()
-  drawDock();hud();if(mode)command();render();if(dialog)show(dialog);return
+  prepareEstateSigns();drawDock();hud();if(mode)command();render();if(dialog)show(dialog);return
  }
  if(hallAction(act,i))return
  if(act==='challenge'){if(dialog==='quests'&&g.challenge()){closePanel();notice(L('Earlier assault requested','طُلب تعجيل الغارة التالية'))}return}
@@ -787,8 +787,8 @@ function drawDock(){
  $('dock').innerHTML=['Build','Army','Orders','Trade','Council'].map((t,i)=>'<button data-a="'+['build','army','orders','trade','council'][i]+'">'+icon([10,13,9,7,7][i],36,i===3?'village':'icons')+'<span>'+t+'</span>'+'</button>').join('')
  localize($('hud'))
 }
-Promise.all(['village','people','valley','icons','grass','frontier','march','army','guild','citadel','workers'].map(getPic)).then(()=>{
- landscape();layout()
+Promise.all(['village','people','valley','icons','grass','frontier','march','army','guild','citadel','workers','troops'].map(getPic).concat(document.fonts.load('bold 17px naskh'))).then(()=>{
+ prepareEstateSigns();landscape();layout()
  drawDock()
  reserveSpace();ready=true;hud();render();$('loading').hidden=true
  if(g.end||g.pending)closePanel()

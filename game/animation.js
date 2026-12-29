@@ -20,13 +20,18 @@ function fieldTick(){
   if(u.hp<=0&&!graphics.reduced&&!pose.post&&inView(u)&&!siegeRoles.has(u.kind)){
    // Use only the simulation's visible impact, including its lifetime.
    const hit=g.fx.find(f=>f.type==='dust'&&f.x===u.x&&f.y===u.y)
-   if(hit)falls.set(hit,{sprite:troopArt(u,false),face:u.face,size:troopSize(u.kind)})
+   if(hit)falls.set(hit,{sprite:fieldFrames(u)?.[0]||troopArt(u,false),face:u.face,size:troopSize(u.kind)})
   }
  }
 }
 const mounted=k=>k===9||k===10||k===11||k===13
 function troopSize(k){
  return k===2?62:k>=17?76:mounted(k)?65:k===12?51:46
+}
+// At normal field scale use the same paintings and rig baked at 1.6×.
+// Retain the original high-resolution artwork for close inspection.
+function fieldFrames(u){
+ return Z*D<=1.6?troopFrames[Number(u.red)*23+u.kind]:null
 }
 function troopArt(u,fire){
  const k=u.kind
@@ -103,15 +108,20 @@ function unitPose(u){
  const recoil=hit?Math.sin(Math.PI*age/.28):0
  const ready=!!u.aim&&!u.walk&&u.wait>0&&u.wait<.23
  const size=troopSize(k)
- let art=troopArt(u,hit||shot&&ready),shift=0,lift=0,tilt=0
+ const frames=fieldFrames(u),firing=hit||shot&&ready
+ let art=frames?frames[k<2&&firing?1:0]:troopArt(u,firing),shift=0,lift=0,tilt=0
  if(!graphics.reduced){
   if(hit){
    shift=recoil*(shot?-3:k===17?9:5)
    tilt=recoil*(shot?-.07:engine?0:.14)
   }else if(u.walk){
    if(k<2){
-    art=factionSprite(sheets.march[k*4+Math.floor(phase*4)%4],u.red)
-   }else if(!engine&&Z>.43)art=strideFrame(art,k,Math.floor(phase*12)%12)
+    const i=Math.floor(phase*4)%4
+    art=frames?frames[2+i]:factionSprite(sheets.march[k*4+i],u.red)
+   }else if(!engine&&Z>.43){
+    const i=Math.floor(phase*12)%12
+    art=frames?frames[1+i]:strideFrame(art,k,i)
+   }
    lift=Math.abs(Math.sin(phase*tau))*(engine?.42:horse?2.6:1.25)
    if(horse&&u.aim)tilt=.055
   }else if(ready){
@@ -139,7 +149,8 @@ const footings=new Map()
 function footing(u,x,y,size,selected){
  const cast=graphics.shadows&&Z>.55&&!u.garrison
  const mark=!selected&&u.kind>=2
- const key=u.kind*64+Number(u.red)*8+Number(cast)*4+Number(mark)*2+Number(u.face<0)
+ const key=cast?u.kind*64+Number(u.red)*8+4+Number(mark)*2+Number(u.face<0):
+  mark?2000+size*4+Number(u.red):2000
  let tile=footings.get(key)
  if(!tile){
   tile=document.createElement('canvas')
@@ -148,7 +159,7 @@ function footing(u,x,y,size,selected){
   p.translate(66,28);p.scale(112,112)
   if(cast){
    p.save();p.transform(u.face,0,-.55,-.28,0,0)
-   p.globalAlpha=.3;p.drawImage(silhouette(troopArt(u,false)),-.5,-.93,1,1);p.restore()
+   p.globalAlpha=.3;p.drawImage(silhouette(troopArt({kind:u.kind,red:false},false)),-.5,-.93,1,1);p.restore()
   }
   p.drawImage(shade,-.43,-.19,1.06,.45)
   if(mark){
@@ -160,6 +171,24 @@ function footing(u,x,y,size,selected){
  }
  const scale=size/112
  c.drawImage(tile,x-66*scale,y-28*scale,192*scale,70*scale)
+}
+// Reuse selection outlines across a whole company and its queued orders.
+const outlines=new Map()
+function selectionRing(x,y,narrow,contactSize){
+ const key=contactSize*2+Number(narrow)
+ let tile=outlines.get(key)
+ if(!tile){
+  tile=textureCanvas(192,p=>{
+   p.translate(72,96);p.scale(2,2)
+   if(contactSize)p.drawImage(shade,-.43*contactSize,-.19*contactSize,1.06*contactSize,.45*contactSize)
+   p.beginPath();p.ellipse(0,0,narrow?14:19,narrow?7:10,0,0,tau)
+   p.fillStyle='#93ef903f';p.fill()
+   p.strokeStyle='#162f18';p.lineWidth=4;p.stroke()
+   p.strokeStyle='#c3ff8d';p.lineWidth=2.3;p.stroke()
+  })
+  outlines.set(key,tile)
+ }
+ c.drawImage(tile,x-36,y-48,96,96)
 }
 function person(u){
  const {kind,red,face}=u
@@ -173,11 +202,9 @@ function person(u){
  }
  const selected=picked.has(u.id),engine=siegeRoles.has(kind)
  const ring=selected||withinBox(u)
- footing(u,x,y,size,ring)
- if(ring){
-  const w=u.via?14:19,h=u.via?7:10
-  oval(x,y,w,h,'#93ef903f');oval(x,y,w,h,'#162f18',4);oval(x,y,w,h,'#c3ff8d',2.3)
- }
+ const combined=ring&&(!graphics.shadows||Z<=.55||u.garrison)
+ if(!combined)footing(u,x,y,size,ring)
+ if(ring)selectionRing(x,y,!!u.via,combined?size:0)
  if(graphics.particles&&!graphics.reduced&&u.walk&&Z>.57){
   const t=phase%1,r=4+t*10
   c.globalAlpha=(1-t)*.54;c.drawImage(sand,x-face*t*18-r,y-r-t*4,2*r,2*r);c.globalAlpha=1
@@ -190,6 +217,9 @@ function person(u){
  if(u.hp<u.max||red||selected&&!u.via)bar(x,y-size-5,u.hp,u.max,red,engine?38:28)
 }
 
+// Every arrow in a volley shares one texture. Flight, height, rotation
+// and impact timing still come from its own trajectory.
+let arrowHead
 function projectile(f,t){
  const rock=f.type==='rock',dx=f.X-f.x,dy=f.Y-f.y
  const height=graphics.reduced?0:Math.min(rock?98:45,Math.hypot(dx,dy)*.28)
@@ -209,12 +239,20 @@ function projectile(f,t){
   oval(0,0,7,6,'#615653','#281f20',1.7)
   oval(-2,-2,4,2,'#b8a395')
  }else{
-  line(-19,0,0,0,'#482715',2.8)
-  line(-19,-.5,0,-.5,'#ffefa7',1.3)
-  for(const sign of [-1,1]){
-   line(-15,0,-20,3*sign,'#ffdd91',1.7)
-   line(-4,2*sign,1,0,'#e4eff8',1.5)
-  }
+  arrowHead??=textureCanvas(96,p=>{
+   p.scale(4,4);p.translate(22,12)
+   const stroke=(x,y,X,Y,color,w)=>{
+    p.beginPath();p.moveTo(x,y);p.lineTo(X,Y)
+    p.strokeStyle=color;p.lineWidth=w;p.stroke()
+   }
+   stroke(-19,0,0,0,'#482715',2.8)
+   stroke(-19,-.5,0,-.5,'#ffefa7',1.3)
+   for(const sign of [-1,1]){
+    stroke(-15,0,-20,3*sign,'#ffdd91',1.7)
+    stroke(-4,2*sign,1,0,'#e4eff8',1.5)
+   }
+  })
+  c.drawImage(arrowHead,-22,-12,24,24)
  }
  c.restore()
 }

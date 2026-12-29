@@ -71,7 +71,27 @@ for(const [kind,resource,store] of [[2,1,25],[3,2,45],[14,3,26],[6,3,26]]){
  for(let i=0;i<50;i++)R.advanceFreight(g,.05)
  assert(c.stuck&&R.dist(c,parked)===0)
  gate.closed=false;g.rev++
- until(g,()=>!g.haulers.length)
+ // Resume a returning worker in a gate crowded with soldiers. Both copies
+ // must finish the same orders and never book the empty cart as cargo.
+ for(let j=0;j<12;j++){
+  const u=g.unit(j%2,950+j%4*30,1240+Math.floor(j/4)*28)
+  g.issue(u,{x:1320+j%3*28,y:1190+Math.floor(j/3)*43,cmd:'move'})
+ }
+ let saved
+ for(let i=0;i<350;i++){
+  for(const r of saved?[g,saved]:[g]){
+   r.t+=.05;R.advanceFreight(r,.05);r.fight(.05)
+  }
+  if(!saved&&Math.abs(c.x-gate.x)<15&&g.u.some(u=>R.dist(u,gate)<80)){
+   saved=Object.assign(Object.create(R.Realm.prototype),JSON.parse(JSON.stringify(g)))
+   saved.haulers[0].rev=-1
+  }
+ }
+ assert(saved,'no shared gate crossing')
+ assert(g.u.every(u=>u.x>gate.x),'straggler at the open gate')
+ assert.deepEqual(saved.u,g.u)
+ assert(!g.haulers.length&&!saved.haulers.length)
+ assert.equal(saved.freight.delivered[1],6)
  assert.equal(R.dist(c,c.home),0)
  assert.equal(g.freight.delivered[1],6)
 }

@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 env:
-  REVIEW_APK: ${{ github.ref == 'refs/heads/feature/visual-polish' && '1' || '0' }}
+  REVIEW_APK: ${{ (github.ref == 'refs/heads/feature/visual-polish' || github.ref == 'refs/heads/perf/android-battles') && '1' || '0' }}
 jobs:
   android:
     runs-on: ubuntu-24.04
