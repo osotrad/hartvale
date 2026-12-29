@@ -83,6 +83,20 @@ for(const [name,kinds,input,units,expected] of lines){
  assert.deepEqual(rows.map(r=>r.gold),expected,name)
  if(require.main===module)console.log(name,rows.map(r=>[r.capital.join('/'),r.staff,r.residents,r.eaten,r.bought,r.gold].join(' ')).join(' | '))
 }
+// A bulk order has the same price as repeated lots, or fails in full.
+for(let i=1;i<=5;i++){
+ const {g}=fixture([],1),{g:single}=fixture([],1)
+ for(const buy of [true,false]){
+  assert(g.trade(i,buy,100))
+  for(let n=0;n<10;n++)assert(single.trade(i,buy))
+  assert.deepEqual(g.stock,single.stock)
+ }
+ const before=g.stock.slice()
+ for(const amount of [0,5,11,-10,NaN,Infinity,'50',1e6]){
+  assert(!g.trade(i,true,amount)&&!g.trade(i,false,amount))
+ }
+ assert.deepEqual(g.stock,before)
+}
 // Treasury income is five gold per pair of staffed levels.
 for(const market of [1,2,3])for(const treasury of [1,2,3]){
  const {g}=fixture([38],treasury)

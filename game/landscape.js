@@ -335,7 +335,7 @@ function scenery(list,flat){
  }
  for(let b of g.b)if(visible(b)&&isSeat(b)&&inView(b,450)){
   let side=b.red?-1:1
-  for(let [i,dx,dy,w] of [[15,-270,175,65],[15,-329,119,42],[14,-64,70,73]]){
+  for(let [i,dx,dy,w] of [[15,-270,175,65],[15,-329,119,42],[14,88,45,73]]){
    let x=b.x+dx*side,y=b.y+dy
    list.push({y,draw:()=>{shadow(x,y-w*.09,w);stamp(sheets.frontier[i],x,y,w,w,side)}})
   }

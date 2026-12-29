@@ -44,6 +44,7 @@ jobs:
       - run: node tests/pacing-render.cjs
       - run: node tests/phone-pacing.cjs
       - run: node tests/battle-frames.cjs
+      - run: node tests/field-panels.cjs
       - run: BUNDLE=1 node tests/languages.cjs
       - run: BUNDLE=1 node tests/menus.cjs
       - run: BUNDLE=1 node tests/deployment.cjs

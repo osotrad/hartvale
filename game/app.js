@@ -222,6 +222,11 @@ function chart(el,mini){
  }
  ctx.strokeStyle='#fff5c6';ctx.lineWidth=mini?18:7;ctx.strokeRect(cam.x-W/(2*Z),cam.y-H/(2*Z),W/Z,H/Z)
 }
+// Only field panels run the simulation. Help inherits the screen it came from.
+const fieldViews=new Set(['build','army','orders','trade','council','store','supplies','quests','raid','estates','world','building','remove'])
+function fieldRunning(){
+ return !dialog||fieldViews.has(dialog)||dialog==='help'&&trail.some(item=>fieldViews.has(item.d))
+}
 const trail=[]
 const sections=new Set(['title','menu','story','brief','perks','honours','cycle','ending','epilogue','new','classic','confirm','setup','maps','war','help','saves','write','cancelwrite','deleteSlot','volume','graphics','newwar'])
 function goBack(){
@@ -308,6 +313,15 @@ function command(){
 const edicts=['Guild charters','Tempered blades','Crown levy']
 const fixCost=b=>[0,0,Math.ceil((b.max-b.hp)/16)]
 function supplyPanel(){
+ if(!g.config){
+  const trips=(g.haulers||[]).filter(c=>!c.red)
+  return para(L('In Classic, goods are credited at harvest. Workers carry them by hand and return.','في النمط الكلاسيكي تُحتسب السلع عند الحصاد ويحملها العمّال بأيديهم ثم يعودون.'))+
+   para(L('Workers on the road','عمّال في الطريق')+' · '+trips.length)+
+   actions(btn(g.showSupply?L('Hide routes','إخفاء الطرق'):L('Show routes','إظهار الطرق'),'routes','primary'))+
+   supplyLines(g).map(l=>lineRow(row(icon(l.b.k,42,'village'),tr(names[l.b.k])),
+    l.stuck?L('Blocked','الطريق مغلق'):L('Open','الطريق سالك'),btn('Travel','route:'+l.b.id))).join('')+
+   actions(btn('Stores','store'),btn('Return to field','close'))
+ }
  const ledger=freightBook(g),carts=(g.carts||[]).filter(a=>!a.red),lines=supplyLines(g)
  const labels=[L('Cargo','الحمولة'),L('Delivered','وصلت'),L('Lost','فُقدت'),L('Seized','غنائم')]
  const totals='<table class="freight"><thead><tr>'+labels.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+
@@ -346,12 +360,35 @@ function foodPanel(){
  if(empty){
   if(g.count(7))options.push(btn(L('Buy 10 food','شراء 10 وحدات طعام')+' · '+marketBuy[3]+L(' gold',' ذهب'),'foodBuy'))
   if(!idle)options.push(btn(L('Plant an orchard','زراعة بستان')+' · '+costs[14][1]+L(' timber',' خشب'),'pick:14'))
-  if(g.config&&g.count(14))options.push(btn(L('Supply lines','خطوط الإمداد'),'supplies'))
+  if(g.count(14))options.push(btn(L('Supply lines','خطوط الإمداد'),'supplies'))
  }
  return text+actions(...options)
 }
-function show(d){
- fieldTiming.pause()
+let marketQuantity=10
+function marketPanel(){
+ const s=g.stock
+ const quantity=(n,title)=>btn(title,'quantity:'+n,marketQuantity===n?'active':'')
+ const adjust=(n,label,name)=>btn(label,'quantity:'+n,'',name)
+ const picker='<div class="lots" role="group" aria-label="'+L('Trade quantity','كمية الصفقة')+'">'+
+  '<div class="lotSteps" dir="ltr">'+adjust('less','−',L('Subtract 10','إنقاص 10'))+
+  '<strong>'+ (marketQuantity||L('Max','الأقصى'))+'</strong>'+adjust('more','+',L('Add 10','زيادة 10'))+'</div>'+
+  '<div class="lotPresets">'+[10,50,100].map(n=>quantity(n,n)).join('')+quantity(0,L('Max','الأقصى'))+'</div></div>'
+ function quote(i,buy){
+  const rate=buy?marketBuy[i]:marketSell[i]
+  const limit=Math.floor(buy?s[0]/rate:s[i]/10)*10
+  const n=marketQuantity||limit
+  const label=(buy?L('Buy','شراء'):L('Sell','بيع'))+' '+n+' · '+n/10*rate+L(' gold',' ذهب')
+  return '<button class="action" data-a="'+(buy?'buy:':'sell:')+i+'" data-amount="'+n+'"'+
+   (!n||n>limit?' disabled':'')+'>'+label+'</button>'
+ }
+ return '<div class="marketBalance">'+icon(0,30)+tr('Treasury')+' · '+s[0]+'</div>'+picker+
+  [1,2,3,4,5].map(i=>'<div class="marketRow"><div>'+icon(i,35)+'<span>'+tr(resources[i])+' · '+s[i]+'</span></div>'+
+    quote(i,true)+quote(i,false)+'</div>').join('')+
+  para(L('Prices are per transaction. Max uses all available full lots of 10.','السعر المعروض للصفقة كاملة. يختار «الأقصى» كل العشرات المتاحة.'))
+}
+let panelMarkup=''
+function show(d,refresh=false){
+ if(!refresh&&!fieldViews.has(d))fieldTiming.pause()
  let s=g.stock,body='',title='',b=selection,close=true
  $('panel').classList.toggle('construction',d==='build')
  $('panel').classList.toggle('deployment',d==='setup'||d==='maps')
@@ -362,6 +399,7 @@ function show(d){
  $('hud').inert=true
  if(!same)hideNotice()
  if(!same)mapOrder=''
+ if(!same&&d==='trade')marketQuantity=10
  $('panel').classList.toggle('warMap',d==='world')
  dialog=d
  $('overlay').classList.toggle('titlepage',d==='title')
@@ -392,7 +430,7 @@ function show(d){
     para('Attack move engages targets along the way. Hold blocks pursuit. A direct attack focuses on a single target.')
  }else if(d==='trade'){
   title='Market'
-  body=g.count(7)?[1,2,3,4,5].map((i,j)=>lineRow(row(icon(i,38),resources[i]+' · '+s[i]),row(btn('Buy 10 · '+marketBuy[i]+' gold','buy:'+i),btn('Sell 10 · '+marketSell[i]+' gold','sell:'+i)))).join('')+para('Treasury · '+s[0]+' gold'):
+  body=g.count(7)?marketPanel():
    row(icon(7,123,'village'))+para('A staffed market lets you buy and sell supplies for gold.')+actions(btn('Place market','pick:7','primary'),price(costs[7]))
  }else if(d==='council'){
   title='Royal council'
@@ -400,11 +438,11 @@ function show(d){
     ['Taxes','Rations'].map((t,j)=>lineRow('<h3>'+t+'</h3>',actions(...(j?['Half','Full','Extra']:['None','Fair','Heavy']).map((v,i)=>btn(v,(j?'ration:':'tax:')+i,i===g[j?'ration':'tax']?'active':''))))).join('')+
     para('Loyalty above 64 draws settlers. Below 45, people leave. Heavy taxes and scarce food lower loyalty.')+actions(btn(g.feast>g.t?'Feast · '+clock(g.feast-g.t):'Host feast','feast','primary'),price([15,0,0,35]),btn('Stores','store'))+para('A feast boosts loyalty for 60 seconds and earns 15 honour.')
  }else if(d==='supplies'){
-  hideNotice()
+  if(!refresh)hideNotice()
   title=L('Supply lines','خطوط الإمداد');body=supplyPanel()
  }else if(d==='store'){
   title='Royal stores'
-  body=(g.config?actions(btn(L('Supply lines','خطوط الإمداد'),'supplies','primary')):'')+grid(resources.map((r,i)=>row(icon(i,42),r+' <b>'+s[i]+'</b>'+(g.delta?'<span class="'+(g.delta[i]<0?'bad':'good')+'">'+(g.delta[i]>0?'+':'')+g.delta[i]+'</span>':''))))+para('Flour · '+g.flour+' &nbsp; / &nbsp; Idle workers · '+g.idle)+
+  body=actions(btn(L('Supply lines','خطوط الإمداد'),'supplies','primary'))+grid(resources.map((r,i)=>row(icon(i,42),r+' <b>'+s[i]+'</b>'+(g.delta?'<span class="'+(g.delta[i]<0?'bad':'good')+'">'+(g.delta[i]>0?'+':'')+g.delta[i]+'</span>':''))))+para('Flour · '+g.flour+' &nbsp; / &nbsp; Idle workers · '+g.idle)+
    para('Green and red numbers show the change at the last harvest. Every six seconds, fields yield wheat, windmills grind flour and bakeries make bread. The hall supplies 2 timber. Smithies turn timber into steel.')+
    para('Tap buildings to upgrade, repair or suspend work. New villagers fill open jobs automatically.')+actions(btn('Council','council'),btn('Trade','trade'),btn('Build','build'))
   if(g.crafts){
@@ -460,7 +498,7 @@ function show(d){
    (labor[b.k]&&!b.left?para(b.off?'Work suspended':(b.active?L('Working','يعمل الآن'):L('Staff needed','العمال المطلوبون'))+' · '+counted(labor[b.k],'worker')):'')
   if(!b.left&&fortRange(b))body+=para(L('Range ','المدى ')+fortRange(b)+L(' · Arrow damage ',' · ضرر السهم ')+fortDamage(b))
   if(b.red)body+=actions(btn('Intelligence','raid'),btn('Attack with all','strike','danger'))
-  else if(b.left)body+=para('Return to the field to finish construction.')
+  else if(b.left)body+=para(L('Construction continues','البناء مستمر')+' · '+clock(b.left))
   else {
    if(b.id===g.orchardId&&b.k===14)body+=para(L('Priority worker · Manage in Council','عامل بالأولوية · يمكنك إدارة الأولوية من المجلس'))
    if(b.k===15)body+=actions(btn(b.closed?L('Open gate','فتح البوابة'):L('Close gate','إغلاق البوابة'),'gate'))
@@ -475,8 +513,8 @@ function show(d){
   title='Paused';body=pauseMenu()
  }else if(d==='help'){
   title='The steward’s guide'
-  body=para(L('Build an orchard, a quarry and a barracks. Tap to start the clock. Panels pause it. Tap your hall to upgrade or the rival badge for reports.',
-   'ابنِ بستانًا ومحجرًا وثكنة. يبدأ الوقت باللمس ويتوقف عند فتح النوافذ. المس مقرّك للترقية أو شارة الخصم لقراءة التقارير.'))+
+  body=para(L('Build an orchard, a quarry and a barracks. Field panels keep time running. Use Pause to stop the game. Tap your hall to upgrade or the rival badge for reports.',
+   'ابنِ بستانًا ومحجرًا وثكنة. يستمر اللعب أثناء فتح قوائم الميدان. استخدم زر الإيقاف لإيقاف الوقت. المس مقرّك للترقية أو شارة الخصم لقراءة التقارير.'))+
    para(L('After five seconds the side cards fold. Tap a badge to read it, then tap again for details.',
     'بعد خمس ثوانٍ تُطوى البطاقتان الجانبيتان. المس الأيقونة لقراءة الملخص، ثم المسها مجددًا للتفاصيل.'))+
    '<h3>Touch</h3>'+para('Drag to pan. Pinch to zoom. Tap a soldier to select, double tap for its type, or hold and drag a box. Tap ground to march or an enemy to attack. Shift adds troops and queues orders. Tap a numbered + to save a squad, hold to replace it. Tap the minimap to travel.')+
@@ -501,7 +539,10 @@ function show(d){
   body=row(icon(g.end==='Victory'?7:15,133))+para('Day '+(1+Math.floor(g.t/60))+' &nbsp; · &nbsp; '+L('Defeated','المهزومون')+' · '+counted(g.kills,'raider')+' &nbsp; · &nbsp; '+g.stock[7]+' honour')+actions(btn('Play again','start:'+g.mode,'primary'),btn('Campaigns','new'))
  }
  $('overlay').hidden=false
- $('panel').innerHTML='<header><h1>'+title+'</h1>'+(close?'<button aria-label="Close" data-a="close">×</button>':'')+'</header>'+body
+ const markup='<header><h1>'+title+'</h1>'+(close?'<button aria-label="Close" data-a="close">×</button>':'')+'</header>'+body
+ if(refresh&&panelMarkup===markup)return
+ panelMarkup=markup
+ $('panel').innerHTML=markup
  localize($('panel'))
  if(previous?.focus){
   const match=[...$('panel').querySelectorAll('[data-a]')].find(el=>el.dataset.a===previous.focus)
@@ -516,8 +557,22 @@ function show(d){
  if(d==='world'){hideNotice();chart($('overview'),false)}
 }
 function languageButton(){return btn(arabic?'English':'العربية','language','lang')}
-function action(a){
+function validSite(){
+ return selection&&selection.hp>0&&g.b.includes(selection)&&visible(selection)
+}
+function refreshField(){
+ if(!fieldRunning()||document.hidden)return
+ hud()
+ if(!dialog||dialog==='help')return
+ if(dialog==='world'){chart($('overview'),false);return}
+ // Avoid replacing an action under a finger during a live stock update.
+ if($('panel').matches(':active')||$('panel').querySelector(':active'))return
+ if((dialog==='building'||dialog==='remove')&&!validSite()){closePanel();return}
+ show(dialog,true)
+}
+function action(a,amount){
  let [act,v]=a.split(':'),i=+v,b=selection
+ if((dialog==='building'||dialog==='remove')&&!validSite()){closePanel();return}
  if(act==='retry'){retrySaves();return}
  if(act==='delete'){
   if(dialog==='saves'&&(deletion=manualCopy(i)))show('deleteSlot')
@@ -565,6 +620,7 @@ function action(a){
  }
  if(act==='incident'){
   const raid=freightBook(g).events[i]
+  if(!raid)return
   closePanel();cam.z=Math.max(1.15,cam.z);centerOn(raid);g.effect('flag',raid,2);return
  }
  if(act==='route'||act==='escort'){
@@ -614,8 +670,14 @@ function action(a){
  }
  if(act==='refund'){if(g.queue.length)g.earn(trainCost[g.queue.pop().kind]);show('army');return}
  if(act==='train'){if(g.train(i)){show('army');notice(troopNames[i]+' added to training')}else announce();return}
+ if(act==='quantity'&&dialog==='trade'){
+  marketQuantity=v==='less'?Math.max(10,marketQuantity-10):v==='more'?marketQuantity+10:i
+  show('trade');return
+ }
  if(act==='buy'||act==='sell'){
-  g.trade(i,act==='buy')
+  // Spend exactly what was quoted even if a harvest occurred during the tap.
+  if(dialog!=='trade')return
+  g.trade(i,act==='buy',amount??marketQuantity)
   show('trade');return
  }
  if(act==='orchard'||act==='foodBuy'){
@@ -642,6 +704,7 @@ function action(a){
   return
  }
  if(act==='cease'||act==='treaty'){
+  if(!g.foe||!g.config)return
   let cease=act==='cease'
   if(cease&&!g.canTruce()){notice(L('Wait for raids to end and both armies to withdraw 670 paces','انتظر انتهاء الغارات وابتعاد الجيشين 670 خطوة'));return}
   if(cease){
@@ -667,7 +730,8 @@ function action(a){
  if(act==='find'&&g.config?.fog)return
  if(act==='find'||act==='rival'||act==='estate'){
   let where=act==='rival'?g.foe:act==='find'?g.raiders.sort((a,b)=>dist(g.keep,a)-dist(g.keep,b))[0]:g.estates[i]
-  centerOn(where);closePanel();return
+  if(where)centerOn(where)
+  closePanel();return
  }
  if(['recall','assault','strike'].includes(act)){
   if(act==='strike'&&(!b||!visible(b)))return
@@ -715,7 +779,8 @@ function tap(p){
 function engage(){wake();g.started=true}
 document.addEventListener('click',e=>{
  if(!ready)return
- let a=e.target.closest('[data-a]')?.dataset.a
+ const button=e.target.closest('[data-a]')
+ let a=button?.dataset.a
  if(e.target===$('overlay')&&$('panel').querySelector('header button'))a='close'
  if(e.target.id==='overview'){
   let r=e.target.getBoundingClientRect()
@@ -743,8 +808,8 @@ document.addEventListener('click',e=>{
  const wasPlaying=!dialog
  if(wasPlaying||a==='close'&&dialog==='title')engage()
  else if(a!=='audio')wake()
- action(a);cue();announce();hud()
- if((wasPlaying||!dialog)&&a!=='retry')save()
+ action(a,button?.dataset.amount===undefined?undefined:Number(button.dataset.amount));cue();announce();hud()
+ if((wasPlaying||!dialog||a.startsWith('buy:')||a.startsWith('sell:'))&&a!=='retry')save()
 })
 const hudTemplate=['brand','lord'].map(id=>[id,$(id).innerHTML])
 for(let e of document.querySelectorAll('[aria-label]'))e.dataset.alt=e.getAttribute('aria-label')
@@ -754,22 +819,21 @@ window.onresize=()=>{
  if(ready&&dialog){render();if(dialog==='graphics')show(dialog)}
 }
 document.onvisibilitychange=()=>{
- if(document.hidden){save();pauseAudio();if(ready&&!dialog&&g.started)show('menu')}
+ if(document.hidden){save();pauseAudio();if(ready&&fieldRunning()&&g.started)show('menu')}
  else {last=0;if(audio)wake()}
 }
 function frame(ms){
  let dt=last?Math.min((ms-last)/1000,.15):0;last=ms
- if(!dialog){
+ if(fieldRunning()&&!document.hidden){
   const measuring=g.started&&fieldTiming.last>0
   const startTime=performance.now()
   if(g.started)fieldTiming.record(ms)
-  tickBadges(dt)
-  keyboardPan(dt)
+  if(!dialog){tickBadges(dt);keyboardPan(dt)}
   time+=dt*(g.started?speed:1)
   if(g.started){
    let wave=g.wave
    acc+=dt*speed
-   while(acc>=.05){fieldTick();acc-=.05}
+   while(acc>=.05&&!g.end&&!g.pending){fieldTick();acc-=.05}
    if(g.wave!==wave&&!g.config?.fog)cue('attack')
    if(g.pending||g.end){
     cancel();cue(g.end==='Fallen'?'lost':'win');show(g.end?'end':'boon');save()
@@ -793,6 +857,6 @@ Promise.all(['village','people','valley','icons','grass','frontier','march','arm
  reserveSpace();ready=true;hud();render();$('loading').hidden=true
  if(g.end||g.pending)closePanel()
  else show(g.started?'menu':'title')
- setInterval(()=>{if(!dialog)hud();updateScore()},350);setInterval(save,4000)
+ setInterval(()=>{refreshField();updateScore()},350);setInterval(save,4000)
  requestAnimationFrame(frame)
 }).catch(err=>{$('loading').innerText=tr('Loading failed. Reopen the game.');console.error(err)})

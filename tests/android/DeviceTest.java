@@ -114,6 +114,14 @@ public final class DeviceTest extends Instrumentation {
         read("watchArmyTap()");
         tap("#stock");
         expect("dialog==='store' && window.armyTap>=0");
+        read("window.storeTime=g.t");
+        expect("dialog==='store' && g.t>storeTime+.2");
+        // Use only the disposable benchmark settlement after the cold restart.
+        read("g.add(7,1070,center+130);g.staff();g.stock[2]=137;show('trade')");
+        tap("#panel [data-a=\"quantity:100\"]");
+        expect("marketQuantity===100");
+        tap("#panel [data-a=\"sell:2\"]");
+        expect("dialog==='trade' && g.stock[2]===37");
         return read("[armyResults,armyTap]");
     }
     @Override public void onStart() {

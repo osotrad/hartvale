@@ -185,8 +185,8 @@ function planDelivery(g,c,home){
   c.route=path(m,c,end)
   c.stuck=!c.route.length&&dist(c,end)>1
  }else{
-  const {route,stuck,sink}=cargoRoute(g,c.red,c.cargo,c)
-  c.route=route;c.stuck=stuck;c.sink=sink
+  const {end,route,stuck,sink}=cargoRoute(g,c.red,c.cargo,c)
+  c.route=route;c.stuck=stuck;c.sink=sink;c.bay=end
  }
  c.rev=g.rev
 }

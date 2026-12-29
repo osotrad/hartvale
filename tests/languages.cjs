@@ -178,7 +178,7 @@ const assert=require('node:assert/strict')
  assert(await val("!dialog&&dist(cam,g.wagon)<120"))
  await page.keyboard.press('Control+a');await tap('stop')
  assert(await val("g.soldiers.every(u=>!u.convoy)"))
- // Audit 20c. Read real cards and the queue timer while the panel pauses play.
+ // Audit 20c. Read real cards and the queue timer while the field stays live.
  for(const ar of [false,true]){
   if(ar){await tap('menu');await tap('language');await tap('close')}
   const result=await val(`(()=>{
@@ -320,7 +320,7 @@ const assert=require('node:assert/strict')
   await val("g.t=120;g.thinkAt=180;show('quests')")
   assert((await call.innerText()).includes(ar?'الأولى':'first assault'))
   await call.tap()
-  assert(await val('!dialog&&g.next===120&&g.calledWave===0&&!g.wave'))
+  assert(await val('!dialog&&g.next>=120&&g.next<=g.t&&g.calledWave===0&&!g.wave'))
   await val("show('quests')")
   assert.equal(await call.count(),0)
   await val("startConfig({mission:3,map:missions[3][4],mode:1,difficulty:4,lord:1});show('quests')")

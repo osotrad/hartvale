@@ -326,8 +326,9 @@ function paintVillager(x,y,face,job,action,u){
  c.drawImage(sheets.workers,sx,sy,w,h,dx,dy,w/2,h/2);c.restore()
 }
 function addVillagers(list,b){
- if(Z<=.38||!visible(b)||b.hp<=0||b.k===16)return
- if(deliveryJobs.has(b.k))workplaces.set(b.id,b)
+ if(!visible(b)||b.hp<=0||b.k===16)return
+ if(deliveryJobs.has(b.k)||isSeat(b)||[25,26,45].includes(b.k))workplaces.set(b.id,b)
+ if(Z<=.38)return
  const count=b.left?1:b.active&&!defenses[b.k]?labor[b.k]:0
  for(let i=0;i<count;i++){
   const pose=yardPose(b,i,time)
@@ -407,10 +408,21 @@ function cartWheel(){
   dot(p,0,0,2.35,2.35,'#a36738');dot(p,0,0,1,1,'#f6d69b')
  })
 }
+// The road cell is outside the footprint. Render the last strides to
+// each painted threshold without changing raid routes or harvest timing.
+function storageDoor(b){
+ const w=sizes[b.k]*(1+.09*(b.lv-1))
+ const [dx,dy]=isSeat(b)?[[-.28,.10],[-.26,.09],[-.13,.10]][b.lv-1]:
+  b.k===26?[.12,-.04]:[-.08,-.06]
+ return {x:b.x+w*dx,y:b.y+w*dy}
+}
 function deliveryPose(trip){
- const p=freightPose(trip),site=workplaces.get(trip.source)
+ const p=freightPose(trip),site=workplaces.get(trip.source),sink=workplaces.get(trip.sink)
+ const bay=trip.bay||(sink?workBay(g,sink):null)
+ const span=trip.home&&bay?Math.max(1,dist(trip.home,bay)):100
+ const remaining=bay?dist(p,bay):Infinity
  if(site&&trip.home){
-  const t=1-dist(p,trip.home)/100
+  const t=1-dist(p,trip.home)/Math.min(span,100)
   if(t>0){
    const bench=benchPoint(site,trip.slot)
    p.x+=(bench.x-trip.home.x)*t
@@ -420,31 +432,44 @@ function deliveryPose(trip){
  const job=yardJob(trip.kind??(trip.cargo===1?2:trip.cargo===2?3:14))
  const phase=trip.phase||'out',loaded=phase==='out'
  const drop=phase==='unload'||phase==='rise'
+ let docked=false,cart=null
+ if(sink&&(!trip.stuck||!loaded)){
+  const t=drop?1:Math.max(0,1-remaining/Math.min(span,96))
+  if(t>0){
+   const door=storageDoor(sink)
+   // Hand off the load from the trolley and leave it on the apron.
+   const blend=Math.min(1,t*3)
+   const side=door.x<bay.x?1:-1
+   cart={x:p.x+(bay.x-p.x)*blend,y:p.y+(bay.y-p.y)*blend,turn:p.turn+(side-p.turn)*blend}
+   if(drop){p.x=door.x+15;p.y=door.y}
+   else {p.x+=(door.x+15-bay.x)*t;p.y+=(door.y-bay.y)*t}
+   docked=t>.32
+   if(drop||loaded&&t>.85)p.face=-1
+  }
+ }
  const action=drop?(phase==='unload'?'lower':'rise'):
-  trip.hand?(loaded?'carry':'walk'):p.moving?'push':'brace'
+  trip.hand||docked?(loaded?'carry':'walk'):p.moving?'push':'brace'
  const u=drop?clamp((trip.elapsed+acc)/unloadTime,0,1):p.distance/24%1
- return {...p,job,action,u:graphics.reduced?0:u,loaded}
+ return {...p,job,action,docked,cart,u:graphics.reduced?0:u,loaded}
 }
 function drawDelivery(trip,pose){
  const {x,y,face,distance,turn,job,action,u,loaded}=pose
- if(Z>.38){
-  paintVillager(x,y,face,job,action,u)
-  if(action==='rise'){
-   const kind=yardLoad(job)
-   const goods=villageArt.tile('delivery'+kind,p=>villageArt.load(p,kind,0,-5))
-   c.save();c.globalAlpha=graphics.reduced?1:1-u*u
-   c.drawImage(goods,x+face*16-28,y-52,64,64);c.restore()
-  }
+ paintVillager(x,y,face,job,action,u)
+ if(action==='rise'){
+  const kind=yardLoad(job)
+  const goods=villageArt.tile('delivery'+kind,p=>villageArt.load(p,kind,0,-5))
+  c.save();c.globalAlpha=graphics.reduced?1:1-u*u
+  c.drawImage(goods,x+face*16-28,y-52,64,64);c.restore()
  }
  if(trip.hand)return
- // Pivot the trolley around the worker. The worker's feet follow the
- // walkable route itself, so a change of facing never jumps across the cart.
- const cargo=loaded?(trip.kind===6?4:trip.cargo):0
- const X=x+turn*36,Y=y+Math.sin((turn+1)*Math.PI/2)*10
- shadow(X-3,Y,27);oval(X+face,Y,7,1.25,'#2f1a0bb0')
- c.save();c.translate(X,Y);c.scale((turn<0?-1:1)*(.55+.45*Math.abs(turn)),1)
+ // Pivot the trolley on the road, then park it while the porter steps inside.
+ const cargo=loaded&&!pose.docked?(trip.kind===6?4:trip.cargo):0
+ const pivot=pose.cart?.turn??turn
+ const X=(pose.cart?.x??x)+pivot*36,Y=(pose.cart?.y??y)+Math.sin((pivot+1)*Math.PI/2)*10
+ shadow(X-3,Y,27);oval(X+pivot,Y,7,1.25,'#2f1a0bb0')
+ c.save();c.translate(X,Y);c.scale((pivot<0?-1:1)*(.55+.45*Math.abs(pivot)),1)
  c.drawImage(cartBody(cargo),-28,-52,64,64)
- c.translate(1,-8);c.rotate(distance/8)
+ c.translate(1,-8);if(!pose.docked)c.rotate(distance/8)
  c.drawImage(cartWheel(),-28,-52,64,64)
  c.restore()
 }

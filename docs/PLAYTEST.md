@@ -12,6 +12,8 @@
 <a id="audit-status"></a>
 ## حالة الملاحظات بعد دمج البناء 15 • Audit status
 
+**07 / 09 / 14 / 18** — [مراجعة البناء 17](#field17) تشمل موقع التسليم والتجارة واستمرار اللعب خلف نوافذ الميدان وتوافق المراحل.
+
 **E2 / 01 / 09 / 18 / 23** — [مراجعة البناء 16](#battle16) تشمل المعارك والضباب واستئناف الحفظ عند البوابة. يبقى القبول على هاتف فعلي مفتوحًا.
 
 **حالة الدمج** — وافق المالك على [دمج الرسومات ورحلات العمّال](#merged-visuals) في `main`. تستمر اختبارات الهاتف قبل الإصدار المقبل.
@@ -1082,3 +1084,12 @@ Both application IDs installed on the two-core x86_64 emulator with GPU off. Ara
 The native store tap registered in 177 ms after 84 casualties or wounds. The first patrol warmup draw reached 2779 ms. In battle, callback intervals averaged 194 ms, much longer than the measured JS drawing commands. The emulator lost simulation time under load. Check WebView rasterization, frame presentation, first texture upload and memory on a real phone. The new sheet adds 3.88 MB compressed and about 20 MiB decoded. No physical-device acceptance or release yet.
 
 [Game checks](https://github.com/osotrad/hartvale/actions/runs/52455129736) passed on the same commit, including offline launch, APK v2/v3 signatures and AAB validation. Verified the downloaded archive digest and individual SHA-256 values. All 44 assets matched the branch in each Android package. The two APKs shared bytecode with separate IDs. The HTML matched the local bundle. Extracted the review assets into `work/apk` and passed `APK=1 node tests/deployment.cjs` including bilingual controls, cold reload and cross-map saves. The development-signed review APK SHA-256 is `1fa6a29257176435178036704780d5fc43c00517f363bd10aaca7554f23be1e8`.
+
+<a id="field17"></a>
+### Build 17 • العامل والسوق ووقت اللعب • 07 / 09 / 14 / 18
+
+- The walkable cell in the owner's image lies south of the timber hall. Adding a physical detour changed harvest timing, caused outstanding loads after six seconds and failed campaign checks. Keep the road endpoint in `trip.bay` and project the porter and cargo to the door at the end of that trip. Old trips can derive the bay. Move the decorative wagon off the hall steps. The marker, worker and visible goods now reach the entrance. Inspect both delivery and empty return after an offline reload. Classic and workshops continue crediting harvests directly.
+- In a staffed market, select 100 and sell stone from 133 for 130 gold. Max then quotes 30 for 39 gold, leaving three. Verify insufficient stock and cash reject the entire transaction. Max takes full tens only. Desktop and phone controls use the same order code.
+- Leave army, construction, store, trade, council, orders, map, objective and building views open for a harvest. Check production, training, battle and current balances. Open Pause → Help and check that the clock stops. End and reward screens must take precedence. A destroyed building must never allow an old confirmation to dismantle another site. Live simulation means an early muster request is scheduled at tap time, which may be later than the moment the panel opened.
+- Local Chromium 156 touch checks covered Arabic and English, including 320, 390, 640 and 904 px widths. `tests/field-panels.cjs` exercised the starting mill round trip, rates and access to routes in 24 story missions, 16 region starts and four Classic starts. Classic had hidden the Supply lines control, so it now describes hand deliveries and shows routes. It has no raidable carts. Other differences reported without a particular mission or feature remain unconfirmed.
+- `node tests/trade.cjs`, `node tests/relief.cjs`, `node tests/deliveries.cjs`, `node tests/simulation.cjs` and `node tests/story.cjs` passed after preserving route timing. See [review commands](../README.md#phone-review). Recheck on a physical phone before merging.

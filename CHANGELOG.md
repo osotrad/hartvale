@@ -1,5 +1,11 @@
 # Hartvale releases
 
+## 0.4.5-field.1 • Review build 17 • نسخة للمراجعة
+
+- Porters unload at the entrance. Trade in multiple lots of ten or select Max. Field panels stay live. Use Pause to stop the game. Classic now shows supply routes and keeps direct harvest income.
+
+يفرغ العمّال الحمولة عند المدخل. يدعم السوق شراء وبيع عدة عشرات دفعة واحدة. تستمر اللعبة خلف قوائم الميدان حتى تضغط زر الإيقاف. تظهر خطوط الإمداد في النمط الكلاسيكي مع بقاء الدخل عند الحصاد.
+
 ## 0.4.5-battle.1 • Review build 16 • نسخة للمراجعة
 
 - Large armies use pre-rendered poses at field scale. Fog and estate labels take less work to draw. The standalone HTML reuses menu icons. The review APK has separate saves.

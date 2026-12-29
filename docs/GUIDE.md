@@ -8,7 +8,7 @@ Choose **Story campaign → The Empty Throne → Deploy**. Tap the difficulty bu
 
 Plant two orchards and build three cottages. Your first cottage already houses six people in addition to the hall's eight. Every six seconds a well-fed village with loyalty above 64 can welcome one more resident. Housing limits growth. Check **Council** for rations and taxes. Aim for 30 residents. The optional stars require 80 loyalty and 90 food at the moment of victory. Upgrade buildings to save space.
 
-Follow the objective in the upper corner. Tap it to see the briefing, bonus goals and next royal decree. The timers stop while a menu is open. Harvest rewards for decrees provide a useful early boost. Tap **Speed** to cycle 1×, 2×, 3× and ½×.
+Follow the objective in the upper corner. Tap it to see the briefing, bonus goals and next royal decree. Field panels keep the game running, including combat. Open Pause to stop time. Its submenus stay paused. Choosing spoils and leaving the app also stop play. Harvest rewards for decrees provide a useful early boost. Tap **Speed** to cycle 1×, 2×, 3× and ½×.
 
 Tap the six counters to open the full stores. Zoom in on a working sawmill, quarry, bakery or orchard. A worker takes the load to the nearest suitable active store or stronghold, unloads, then walks back with the empty cart. In scenarios the cargo enters stock once, at unloading. A long trip may need a second carrier for the next harvest. Closed gates can delay either leg. Field hands and artisans carry goods by hand. Their recipes and Classic income still settle at harvest. Reduce Motion holds poses steady along the route.
 
@@ -33,6 +33,8 @@ Open **Settings** from the title or pause menu. **Audio** mutes both channels an
 ## The economy
 
 **Out of food?** Open **Council**. If no orchard is working, choose **Reserve one orchard worker** to give the highest-level available orchard first choice of workers. This can interrupt another workplace. Choose **Restore normal staffing** after supplies recover. The priority stays in saved games until you cancel, suspend or lose that orchard. A staffed market can sell you 10 food for 9 gold. If an orchard is already working, check its supply route or plant another.
+
+In **Trade**, choose 10, 50 or 100, or use + and − to adjust by ten. **Max** quotes all the full lots you can buy or sell for each resource. Check the quantity and total gold before tapping. Workers unload at the entrance and return to work. Open **Stores → Supply lines** to see their routes in any mode.
 
 An unstaffed building produces nothing. Tap a building to suspend work and free workers. Bread needs a field, windmill and bakery. Build a market to exchange materials. A staffed treasury adds 5 gold per harvest for each level matched by an active market level. For trained infantry armour, pair a smithy with an armourer. Pig farms feed butchers. Hop gardens supply breweries and taverns. A sheep farm, weaver and bazaar earn gold. The stores screen shows the intermediates and lost taxes. A court or guard post reduces theft. Classic has no tax theft or freight carts. Elsewhere each bakery sends its own bread, so protect every route.
 
@@ -143,7 +145,7 @@ On Android, give a new battle time to save. The game updates its current snapsho
 
 ازرع بستانين وابنِ ثلاثة أكواخ. يستوعب المقر ثمانية أشخاص ويسكن كل كوخ ستة. تستقبل القرية قرويًا جديدًا كل ست ثوانٍ إن توافرت المساكن والطعام وتجاوز الولاء 64. تحكّم في الحصص والضرائب من المجلس. هدفك الأول 30 ساكنًا. تحصل على نجمتين إضافيتين إذا بلغت 80 نقطة ولاء وادّخرت 90 وحدة طعام عند النصر.
 
-اضغط هدف المهمة لقراءة التفاصيل والمكافآت والمرسوم التالي. تتوقف الساعة عند فتح القوائم. بدّل سرعة اللعبة بين السرعة العادية والضعف وثلاثة أضعاف ونصف السرعة.
+اضغط هدف المهمة لقراءة التفاصيل والمكافآت والمرسوم التالي. يستمر اللعب والقتال خلف قوائم الميدان. اضغط زر الإيقاف لإيقاف الوقت. تظل اللعبة متوقفة في فروع قائمة الإيقاف وعند اختيار المكافأة ومغادرة التطبيق. بدّل سرعة اللعبة بين السرعة العادية والضعف وثلاثة أضعاف ونصف السرعة.
 
 اضغط شريط الموارد لعرض المخزون كاملًا. قرّب الكاميرا من منشرة أو محجر أو مخبز أو بستان يعمل. يأخذ العامل الحمولة إلى أقرب مخزن مناسب يعمل أو إلى المقرّ، ويفرغها ثم يعود بعربته الفارغة إلى موقع عمله. في السيناريوهات تُضاف الشحنة مرة واحدة عند التفريغ. قد يتولى عامل إضافي الحصاد التالي إذا طال الطريق. قد تؤخّر البوابة المغلقة الذهاب أو العودة. يحمل المزارعون والحرفيون البضائع بأيديهم، ويظل توقيت احتساب الوصفات ودخل النمط الكلاسيكي عند الحصاد. يثبّت خيار تقليل الحركة وضعيات العمّال أثناء سيرهم.
 
@@ -168,6 +170,8 @@ On Android, give a new battle time to save. The game updates its current snapsho
 ## الاقتصاد
 
 **نفد الطعام؟** افتح **المجلس**. إذا لم يكن أي بستان يعمل، فاختر **تخصيص عامل للبستان** لإعطاء الأولوية لأعلى البساتين المتاحة مستوى. قد يتوقّف العمل في مبنى آخر. اختر **إلغاء أولوية البستان** بعد تحسّن الإمدادات. تبقى الأولوية في الحفظ حتى تلغيها أو تعلّق العمل في البستان أو تفقده. يمكنك شراء 10 وحدات طعام مقابل 9 ذهب من سوق عامل. إذا كان البستان يعمل بالفعل، فتحقّق من طريق الإمداد أو ازرع بستانًا آخر.
+
+في **التجارة** اختر 10 أو 50 أو 100، أو غيّر الكمية بمقدار عشرة بزرّي + و−. يعرض **الأقصى** لكل مورد أكبر كمية من العشرات يمكنك شراءها أو بيعها. راجع الكمية وإجمالي الذهب قبل الضغط. يفرغ العامل حمولته عند المدخل ثم يعود إلى عمله. افتح **المخازن ← خطوط الإمداد** لرؤية المسارات في جميع الأنماط.
 
 المبنى بلا عمّال لا ينتج شيئًا. علّق العمل في أحد المباني لتحرير العمّال. يحتاج الخبز إلى حقل قمح وطاحونة ومخبز. افتح سوقًا لشراء المواد وبيعها. يضيف بيت المال 5 قطع ذهبية في كل حصاد لكل مستوى يقابله مستوى سوق يعمل. يشغّل الفولاذ ورشة الدروع. تتكامل حظيرة الخنازير مع الجزّار، وحقول الجنجل مع المخمرة والحانة، ومزرعة الأغنام مع النسّاج والبازار. تبيّن المخازن البضائع والضرائب المسروقة. خفّض السرقة ببناء دار للقضاء أو مقر للحرس. في النمط الكلاسيكي تصل البضائع مباشرةً ولا تُسرق الضرائب. في الأنماط الأخرى يرسل كل مخبز خبزه بعربته، فاحمِ جميع الطرق.
 

@@ -115,11 +115,13 @@ class Realm{
   c.forEach((v,i)=>s[i]-=v);return true
  }
  earn(c){c.forEach((v,i)=>this.stock[i]+=v)}
- trade(resource,buy){
+ trade(resource,buy,quantity=10){
   if(!Number.isInteger(resource)||!marketBuy[resource]||!this.count(7))return false
   const lot=Array(6).fill(0)
-  lot[resource]=10
-  const gold=[buy?marketBuy[resource]:marketSell[resource]]
+  if(!Number.isSafeInteger(quantity)||quantity<10||quantity%10)return false
+  lot[resource]=quantity
+  const gold=[quantity/10*(buy?marketBuy[resource]:marketSell[resource])]
+  if(!Number.isSafeInteger(gold[0])||!Number.isSafeInteger(buy?this.stock[resource]+quantity:this.stock[0]+gold[0]))return false
   if(!this.spend(buy?gold:lot))return false
   this.earn(buy?lot:gold)
   return true

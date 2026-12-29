@@ -149,7 +149,7 @@ function save(){
   const raw=JSON.stringify(g)
   pendingMatch=!writeRecord('current',raw)
   if(g.end)pendingAuto=false
-  if(!pendingMatch&&!g.end&&(pendingAuto||!dialog&&g.t-lastArchive>=45)){
+  if(!pendingMatch&&!g.end&&(pendingAuto||(!dialog||fieldRunning())&&g.t-lastArchive>=45)){
    const slot=Number(readPref(profileKey()+'rotation','0'))%3
    pendingAuto=!writeRecord('slot'+(10+slot),raw)
    if(!pendingAuto){lastArchive=g.t;storePref(profileKey()+'rotation',slot+1)}

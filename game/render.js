@@ -208,10 +208,12 @@ const factionColor=side=>side===2?'#c773ff':side===3?'#ffab48':side?'#ff543c':'#
 function drawSupplies(){
  c.save()
  const guards=new Set(g.soldiers.map(u=>u.supplyPost))
- for(const {b,start,route,stuck} of supplyLines(g)){
+ for(const {b,start,route,stuck,sink} of supplyLines(g)){
   if(stuck){oval(start.x,start.y,23,15,'#f46e54',4);continue}
   c.beginPath();c.moveTo(start.x,start.y)
   for(const p of route)c.lineTo(p.x,p.y)
+  const store=g.b.find(site=>site.id===sink)
+  if(store){const door=storageDoor(store);c.lineTo(door.x,door.y)}
   c.setLineDash([]);c.lineWidth=6/Z;c.strokeStyle='#1c1916b8';c.stroke()
   c.setLineDash([10/Z,6/Z]);c.lineDashOffset=graphics.reduced?0:-time*18/Z
   c.lineWidth=2.7/Z;c.strokeStyle=guards.has(b.id)?'#82ffdc':'#ffda79';c.stroke()
@@ -288,7 +290,7 @@ function render(){
  for(let u of g.u)if(visible(u)&&inView(u))list.push({y:u.y+(u.garrison?130:0),draw:()=>person(u)})
  for(const group of [g.carts,g.haulers])if(group)for(const trip of group)if(inView(trip)&&visible(trip)){
   const pose=deliveryPose(trip)
-  list.push({y:pose.y+18,draw:()=>drawDelivery(trip,pose)})
+  list.push({y:pose.y+(pose.docked?38:18),draw:()=>drawDelivery(trip,pose)})
  }
  drawInDepth(list,flat)
  fogLayer()

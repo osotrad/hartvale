@@ -10,6 +10,11 @@ Build a medieval strategy game for Android and the web. Every milestone must upd
 
 اقرأ [تعليمات العمل والتسليم](AGENTS.md) أولًا. حدّث هذا القسم في نهاية كل مهمة، واترك التفاصيل التاريخية في سجل التنفيذ أدناه.
 
+**مراجعة الميدان • 0.4.5-field.1 • بناء 17** — تمّت متابعة [فرع الأداء](https://github.com/osotrad/hartvale/tree/perf/android-battles) من `7bb9dd9` دون دمج. لحزمة `games.hartvale.siege.review17` حفظ مستقل وتوقيع تطوير. ذاكرة الويب `hartvale-field-preview-1`. حافظ على النسخة السابقة.
+
+- يصل العامل بالحمولة إلى باب المقر أو المخزن. تُعرض خطوط الإمداد أيضًا في النمط الكلاسيكي، مع الاحتفاظ بالدخل المباشر. السوق يدعم الكميات حتى أقصى عدد من العشرات. تستمر المحاكاة والحفظ التلقائي خلف نوافذ اللعب. يبقى الإيقاف في القائمة الرئيسية وفروعها والنتيجة واختيار المكافأة وعند مغادرة التطبيق.
+- راجع [حالات 07 و09 و14 و18](docs/PLAYTEST.md#field17) و[اختبار التحديث](README.md#phone-review). نجحت فحوص اللمس واللغة و44 حالة لرحلة العامل والسوق. التالي مراجعة التسليم على الهاتف، وتجربة صفقة كبيرة أثناء الحصاد والتحقق من المؤقت في القوائم. لا تدمج قبل موافقة المالك. تبقى مراجعة الأداء على الهاتف للبناء 16 وما بعده مفتوحة.
+
 **مراجعة المعارك • 0.4.5-battle.1 • بناء 16** — فرع [perf/android-battles](https://github.com/osotrad/hartvale/tree/perf/android-battles) من `53f3e74`. أبقِه منفصلًا حتى يختبره المالك ويوافق. لا نشر ولا وسم. يبقى قياس الهاتف الفعلي مفتوحًا.
 
 - خفّضنا كلفة رسم الجنود والضباب وجهّزنا لافتات الميدان مسبقًا. لم تتغير خطوة المحاكاة أو قواعد الرؤية أو صيغة الحفظ. ذاكرة الويب `hartvale-battle-preview-1`. لتطبيق المراجعة `review16` حفظ مستقل.
@@ -394,6 +399,9 @@ The 0.3.0 preview is a development build. Production signing, store submission, 
 113. Replace per-observer canvas erases with reusable scanlines in `game/logistics.js`. Preserve live visibility. Warm estate signs after fonts load and reference each embedded icon bank once in `pack.cjs`.
 114. Add equivalent browser and Android army scenes, fog and frame comparisons, an upgrade from 15 and an occupied gate recovery test. Build an isolated Android review copy. See [battle checks](docs/PLAYTEST.md#battle16).
 115. Verify [build 16](https://github.com/osotrad/hartvale/actions/runs/52455129736) and [Android 13 recovery](https://github.com/osotrad/hartvale/actions/runs/52455132954) at `f9e1511`. Record [adaptive and fixed comparisons](docs/PLAYTEST.md#battle16), long gaps and package checks. Pending physical phone review on the performance branch.
+116. Align the final worker steps with the hall, warehouse, stockpile and granary art in `storageDoor` and `deliveryPose`. Park the cart on the road. Extending simulation routes instead broke six-second production checks and the campaign. Keep the existing accounting, patrol and gate rules.
+117. Add full-lot market quantities, maximum affordable and sellable orders and atomic transactions in `marketPanel` and `Realm.trade`. Keep single-lot default prices.
+118. Run and refresh field panels while keeping pause navigation and mandatory choices safe. Provide a Classic supply route view. Add [cross-mode checks](docs/PLAYTEST.md#field17), a build 16 save upgrade and an Android touch transaction.
 
 ### Next field test • اختبار الميدان المقبل
 

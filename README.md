@@ -131,7 +131,7 @@ node tests/pacing-render.cjs
 <a id="phone-review"></a>
 ### Phone review
 
-On `perf/android-battles` the workflows set `REVIEW_APK=1`. With the same Android build prerequisites, run `REVIEW_APK=1 bash build.sh` and `REVIEW_APK=1 bash tests/device.sh` on a clean test emulator. The second signed APK `dist/Hartvale-review.apk` has application ID `games.hartvale.siege.review16` for build 16. It uses the regular game assets and a separate Android sandbox. The standard APK and AAB keep their original ID. Preserve valuable saves on installations with different development certificates.
+On `perf/android-battles` the workflows set `REVIEW_APK=1`. With the same Android build prerequisites, run `REVIEW_APK=1 bash build.sh` and `REVIEW_APK=1 bash tests/device.sh` on a clean test emulator. The second signed APK `dist/Hartvale-review.apk` has application ID `games.hartvale.siege.review17` for build 17. It uses the regular game assets and a separate Android sandbox. The standard APK and AAB keep their original ID. Preserve valuable saves on installations with different development certificates.
 
 ```sh
 mkdir -p work/v013
@@ -149,6 +149,19 @@ node tests/phone-load.cjs
 ```
 
 Run the last two commands separately on an idle host. Both use software-rendered Chromium with 4× CPU throttling by default. Set `CPU=1` for normal speed. See [field samples](docs/PLAYTEST.md#phone-pacing). Use `node tools/bake-workers.cjs` only when editing the worker poses. It uses Playwright, Chromium and ImageMagick with lossless WebP support to reproduce `game/assets/workers.webp` and `game/worker-frames.js` from the game's own Canvas drawings in `game/villagers.js`. These assets have the same terms as the game code. Repack and test after regeneration.
+
+For the [build 17 field checks](docs/PLAYTEST.md#field17), use the previous branch head for the offline update.
+
+```sh
+mkdir -p work/v016
+git archive 7bb9dd9 game web pack.cjs | tar -x -C work/v016
+(cd work/v016 && node pack.cjs)
+node pack.cjs
+node tests/field-panels.cjs
+node tests/villagers.cjs
+node tests/trade.cjs
+UPGRADE_016=1 node tests/upgrade.cjs
+```
 
 For the [build 16 comparison](docs/PLAYTEST.md#battle16) run these in order on an idle host. Use `node tools/bake-troops.cjs` only to rebuild `game/assets/troops.webp` and `game/troop-frames.js` after changing the troop paintings or stride poses. These assets inherit the terms of the original game artwork. Repack after regeneration.
 

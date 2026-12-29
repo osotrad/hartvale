@@ -80,7 +80,7 @@ const {chromium}=require('playwright')
    check(dist(bench,deliveryPose(cart))<16,'departed from a different bench')
    const checkTrip=hand=>{
     const site=g.add(hand?4:2,1110,center)
-    g.add(hand?26:25,1360,center)
+    const sink=g.add(hand?26:25,1360,center)
     g.staff()
     cam.x=1235;cam.y=center
     if(hand)handDelivery(g,site,3)
@@ -89,11 +89,15 @@ const {chromium}=require('playwright')
     const clips=new Set(),saved=new Set()
     for(let i=0;i<320;i++){
      snapshotFreight();advanceFreight(g,.05)
-     markDepartures();addVillagers([],site)
+     markDepartures();addVillagers([],site);addVillagers([],sink)
      const away=awayFromBench.has(site.id*4)
      check(away===(g.carts.includes(trip)||!!g.haulers?.includes(trip)),'bench occupancy')
      if(!away)break
      const pose=deliveryPose(trip)
+     if(trip.phase==='unload'||trip.phase==='rise'){
+      check(pose.docked&&dist({x:pose.x+pose.face*15,y:pose.y},storageDoor(sink))<1,'drop at entrance')
+      check(dist(pose.cart,trip.bay)<1,'trolley must stay on the road')
+     }
      clips.add(pose.action)
      check(pose.job===yardJob(site.k),'outfit changed')
      if(!saved.has(trip.phase)&&['unload','back'].includes(trip.phase)){
